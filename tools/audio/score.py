@@ -1,4 +1,4 @@
-"""Zápis a vykreslení hudby: stopy, noty v dobách, dynamika, sál, mistrování."""
+# Zápis a vykreslení hudby: stopy, noty v dobách, dynamika, sál, mistrování.
 import numpy as np, os, re, glob, soundfile as sf
 from scipy import signal
 from sampler import index, load, VS, SR, PC

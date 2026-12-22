@@ -1,5 +1,21 @@
 # Změny
 
+## 2.0.0 (22. 12. 2026)
+
+Reakce na hodnocení 2,5 z 5: nová grafika od základu, pravidla hry zůstala stejná a uložené hry platí dál.
+
+- **Modely:** všech 66 kusů (jednotky, stavby, krajina) postavených znovu v Blenderu, povrch zapečený ze skenů skutečných kovů, rzi,
+  betonu, kamene a kůže. Huť jsou parní stroje a litina, Příliv tvorové z hlubiny, Chór tmavé sklo a titan.
+- **Světlo:** fyzikální odlesky s odrazy oblohy, stínová mapa, filmové tónování. Obraz je tmavší a kontrastnější, ve dne nic nepřepaluje.
+- **Krajina:** skenované povrchy, skály a útesy, podél Hutě struska, kolem Přílivu porost útesu.
+- **Efekty:** oheň, výbuchy a kouř ze simulace proudění, prach a hlína podle krajiny, trosky, padlé stroje zůstanou ležet, stavby se
+  sesypou.
+- **Suroviny:** místo jantaru ze stromů ruda z ložisek (ve světle praská skála a odkrývá novou) a místo rosy voda sražená z páry průduchů.
+- **Program pro Windows** na stránce Releases.
+- Ukazatel výkonu (F8 nebo Nastavení) a údaje ke zkopírování; verze a sestavení v *O hře*.
+- Opravy: ovládací panel zakrýval nastavení otevřené z pauzy; uložení nové hry mazalo starší uložené hry; krajina za okrajem mapy
+  prosvítala z neprozkoumané tmy.
+
 ## 1.0.4 (22. 12. 2026)
 
 - Ostřejší kresba povrchů, hlavně při sníženém rozlišení. Ve dne méně záře, jednotky v bitvě jsou čitelnější.

@@ -3,6 +3,7 @@ import { PAL } from './fx.js';
 import { TEAM_RGB } from './barvy.js';
 import { clamp, lerp, lerpA, sat, smooth } from '../core/math.js';
 import { DT } from '../sim/world.js';
+import { pruzeni } from './pruzeni.js';
 
 const GLOW = { hut: [0.75, 0.32, 0.08], priliv: [0.1, 0.55, 0.45], chor: [0.6, 0.42, 0.6] };
 export const AIR_Y = { vzducholod: 3.5, manta: 2.9, leviatan: 4.2, flazolet: 3.1, requiem: 4.0 };
@@ -49,7 +50,8 @@ export const KresliJednotku = {
       k = (t - u.atkT) / dur;
     a.k = k >= 0 && k < 1 ? k : -1;
     if (u.volley) a.k = clamp((t - u.atkT) * 1.2, 0, 0.6);
-    if (k >= 0 && k < 0.05 && !s.sw) {
+    const shot = k >= 0 && k < 0.05 && !s.sw;
+    if (shot) {
       s.alt2 = !s.alt2;
       s.sw = true;
     } else if (k > 0.2 || k < 0) s.sw = false;
@@ -77,9 +79,10 @@ export const KresliJednotku = {
       s.tilt += (Math.atan2(h2 - h1, 2 * u.r) - s.tilt) * Math.min(1, dt * 7);
       s.roll += (Math.atan2(h3 - h4, 2 * u.r) - s.roll) * Math.min(1, dt * 7);
     }
-    const yaw = lerpA(u.pface, u.face, al);
+    const yaw = lerpA(u.pface, u.face, al),
+      tr = Math.atan2(Math.sin(u.face - u.pface), Math.cos(u.face - u.pface)) / DT,
+      pr = pruzeni(s, u, sp, d.air ? 0 : tr, shot, t, dt);
     if (d.air) {
-      const tr = Math.atan2(Math.sin(u.face - u.pface), Math.cos(u.face - u.pface)) / DT;
       s.roll += (clamp(-tr * 0.22, -0.5, 0.5) * s.v - s.roll) * Math.min(1, dt * 4);
       s.tilt = 0;
     }
@@ -93,8 +96,8 @@ export const KresliJednotku = {
         gy: s.gy,
         z,
         yaw,
-        pitch: s.tilt,
-        roll: s.roll,
+        pitch: s.tilt + pr.p,
+        roll: s.roll + pr.r,
         team: TEAM_RGB[W.players[u.owner].color],
         flash: fl * 0.24 + (u.shineT && t - u.shineT < 0.4 ? 0.5 : 0),
         wave: s.wv,
@@ -196,13 +199,21 @@ export const KresliJednotku = {
         9,
         { d: 1 }
       );
+    // vyšlapané a vyjeté cesty: každý krok zem trochu utuží, kde se chodí pořád, vznikne pěšina
+    if (!d.air && s.v > 0.4 && !hid) {
+      s.cesta = (s.cesta ?? u.seed * 6) + sp * dt;
+      if (s.cesta > 6) {
+        s.cesta = 0;
+        this.terrain.stopa(x, z, 0.2 + u.r * 0.55, u.r);
+      }
+    }
     if (u.hp < u.hpMax * 0.35 && d.f !== 'priliv' && Math.random() < dt * 4)
       this.fx.smoke(x, s.gy + s.alt + s.H * 0.7, z, 1, 0.3 + u.r * 0.2, PAL.SMOKE, 1.1, 1.2, 0.4);
     const sel = this.sel.has(u.id),
       hv = this.hover === u.id;
     if (sel || hv) {
       const c = u.owner === this.me ? [0.35, 1.5, 0.45] : mine ? [0.4, 1, 1.5] : [1.7, 0.25, 0.12];
-      this.O.ring(x, z, u.r + 0.22, 0.13, c, sel ? 0.95 : 0.45);
+      this.O.ring(x, z, u.r + 0.2, 0.085, c, sel ? 0.9 : 0.4);
       if (sel && d.air) this.B.line(x, s.gy + 0.1, z, x, s.gy + s.alt - 0.2, z, 0.025, c, 0.35, 0);
     }
     if (this.barsAll === 'none') return;

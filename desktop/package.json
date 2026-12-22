@@ -1,0 +1,63 @@
+{
+  "name": "svetlolom",
+  "productName": "Svetlolom",
+  "version": "1.0.4",
+  "private": true,
+  "description": "Světlolom – realtimová strategie",
+  "author": "Ondřej Kaplan",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron . --okno",
+    "zip": "electron-builder --win zip -c.win.signAndEditExecutable=false --publish never",
+    "win": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "cz.ondrejkaplan.svetlolom",
+    "productName": "Svetlolom",
+    "copyright": "Ondřej Kaplan",
+    "directories": {
+      "output": "../out/win"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "ikona.png"
+    ],
+    "extraResources": [
+      {
+        "from": "../dist",
+        "to": "hra"
+      }
+    ],
+    "electronLanguages": [
+      "cs",
+      "en-US"
+    ],
+    "win": {
+      "icon": "ikona.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "Svetlolom_${version}.exe",
+      "splashImage": "rozbaluji.bmp"
+    },
+    "artifactName": "Svetlolom_${version}_slozka.${ext}"
+  }
+}

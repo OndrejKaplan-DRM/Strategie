@@ -1,4 +1,4 @@
-"""Hudba hry. Jeden motiv (D–A–C–B–A: světlo vystoupá a zlomí se) v sedmi podobách."""
+# Hudba hry. Jeden motiv (D–A–C–B–A: světlo vystoupá a zlomí se) v sedmi podobách.
 import sys, os
 from score import *
 PR = 'Percussion/'; V1 = 'VSCO 1 Percussion/'

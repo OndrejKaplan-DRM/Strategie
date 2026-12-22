@@ -1,3 +1,4 @@
+# Seznam použitých CC0 podkladů do CREDITS.md: projde blender/*.py a najde, co se z blender/seznam.json opravdu používá.
 """Seznam použitých CC0 podkladů do CREDITS.md: projde blender/*.py a najde, co se z blender/seznam.json opravdu používá.
 python3 tools/kredity.py            # přepíše oddíl mezi značkami v CREDITS.md"""
 import json, glob, re, os

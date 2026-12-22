@@ -18,10 +18,18 @@ export const asset = async (n) => {
   if (!r.ok) throw new Error(n + ' ' + r.status);
   return r.arrayBuffer();
 };
-const urls = {};
+/** Adresa hudby pro <audio>; u vložených dat dočasná, uvolní ji stop(). */
 const srcOf = (n) => {
   const e = window.__ZVUK?.[n];
-  return e ? (urls[n] ||= URL.createObjectURL(new Blob([b64(e)], { type: 'audio/mpeg' }))) : 'audio/' + n;
+  return e ? URL.createObjectURL(new Blob([b64(e)], { type: 'audio/mpeg' })) : 'audio/' + n;
+};
+/** Zastaví skladbu a vrátí paměť. */
+const stop = (a) => {
+  const u = a.src;
+  a.pause();
+  a.removeAttribute('src');
+  a.load();
+  if (u.startsWith('blob:')) URL.revokeObjectURL(u);
 };
 
 export class Audio_ {
@@ -422,9 +430,7 @@ export class Audio_ {
       m.v -= dt * m.down;
       m.a.volume = clamp(m.v * mv * this.duck, 0, 1);
       if (m.v <= 0) {
-        m.a.pause();
-        m.a.removeAttribute('src');
-        m.a.load();
+        stop(m.a);
         m.gone = true;
       }
     }
@@ -432,6 +438,7 @@ export class Audio_ {
     if ((!this.mus || this.mus.dead) && !this.mus?.once && ['klid', 'boj', 'menu'].includes(this.state)) {
       this.nextT = (this.nextT || 0) - dt;
       if (this.nextT <= 0) {
+        if (this.mus) stop(this.mus.a);
         this.mus = null;
         this.turn = (this.turn || 0) + 1;
         if (this.state === 'menu') this.track('menu', 2);

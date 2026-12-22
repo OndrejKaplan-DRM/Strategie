@@ -1,3 +1,4 @@
+# Dílna modelů: z popisu dílů vyrobí hrubý model pro hru a jemný model pro vypečení textur.
 """Dílna modelů: z popisu dílů vyrobí hrubý model pro hru a jemný model pro vypečení textur.
 
 Souřadnice jako ve hře: x vpravo, y nahoru, z dopředu. Jednotka = jedno pole mapy.

@@ -17,6 +17,13 @@ export const SCHEMA = [
   { id: 'stiny', name: 'Stíny', type: 'bool', def: true },
   { id: 'kvetena', name: 'Květena', type: 'bool', def: true },
   { id: 'zare', name: 'Záře', type: 'range', min: 0, max: 1, step: 0.1, def: 0.6, pct: true },
+  {
+    id: 'ukazatel',
+    name: 'Ukazatel výkonu',
+    type: 'bool',
+    def: false,
+    tip: 'Snímky za vteřinu a zátěž v rohu obrazovky. Přepíná ho i klávesa F8.',
+  },
   { id: 'otresy', name: 'Otřesy obrazu', type: 'range', min: 0, max: 1, step: 0.1, def: 0.7, pct: true },
   { sec: 'Zvuk' },
   { id: 'hlasitost', name: 'Celková hlasitost', type: 'range', min: 0, max: 1, step: 0.05, def: 0.8, pct: true },

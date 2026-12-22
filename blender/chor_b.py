@@ -1,4 +1,4 @@
-"""Chór: stavby. Katedrály z černého skla a titanu, píšťaly, prstence a ladičky."""
+# Chór: stavby. Katedrály z černého skla a titanu, píšťaly, prstence a ladičky.
 from chor import *
 
 
@@ -22,6 +22,11 @@ def pistala(m, mat, at, h, r, rot=(0, 0, 0), lseg=7, jad=None):
     return m
 
 
+def koberec(m, n, w, l, at):
+    """Cesta z tmavého skla lemovaná a členěná tenkými proužky světla (celá svítící plocha byla ve dne bílý flek)."""
+    x, y, z = at; m.box(w, .012, l, n.cire, (x, y, z), bev=0, lo=False); m.mir(lambda k: m.box(.02, .014, l, n.jadro, (x + k * w * .46, y + .003, z), bev=0, lo=False)); k = max(2, round(l / .34)); [m.box(w * .8, .014, .012, n.jadro, (x, y + .003, z - l / 2 + l * (i + .5) / k), bev=0, lo=False) for i in range(k)]
+
+
 def klenba():
     """Klenba: žebrová kupole z černého skla nad plovoucím srdcem, kolem věnec věží."""
     m, n = Model('klenba', 1280), N(); m.bone('telo'); h = podstavec(m, n, 2.4, .11, 8, 3)
@@ -33,7 +38,7 @@ def klenba():
         strep(m, n.sklo if i % 2 else n.sklo2, (s2 * 2.2, h - .1, c2 * 2.2), (s2 * 2.32, 2.05 - .35 * (i % 2), c2 * 2.32), .17, 6, 20 + i, (.15, .32)); m.box(.34, .3, .3, n.titan2, (s2 * 2.2, h + .1, c2 * 2.2), (0, b, 0), top=(.8, .8), bev=.03); m.plate([(-.12, 0), (.12, 0), (.08, .7), (0, .86), (-.08, .7)], .04, n.tym, (s * 2.12, .55, c * 2.12), (rad(-3), a, 0), bev=.012) if i % 2 == 0 else None
     m.lathe([(.3, 3.68), (.4, 3.8), (.3, 3.95), (.16, 4.05), (.1, 4.4), (0, 4.42)], n.titan, lprof=[(.3, 3.68), (.38, 3.84), (.14, 4.06), (0, 4.42)], lseg=10, seg=40); strep(m, n.cire, (0, 4.2, 0), (0, 5.3, 0), .13, 6, 3, (.2, .6)); prsten(m, n.svetly, .46, .035, (0, 4.05, 0), lseg=16); [strep(m, n.cire, (math.sin(a) * .46, 4.05, math.cos(a) * .46), (math.sin(a) * .72, 4.5, math.cos(a) * .72), .045, 5, i) for i, a in enumerate(np.linspace(0, 2 * PI, 7)[:-1])]
     # vstup
-    m.box(.9, .06, 1.0, n.titan, (0, h + .02, 1.75), bev=.01); m.mir(lambda k: m.box(.12, .9, .16, n.titan2, (k * .5, h + .45, 2.0), top=(.8, .8), bev=.02)); m.box(.7, .012, .9, n.jadro, (0, h + .055, 1.7), bev=0, lo=False)
+    m.box(.9, .06, 1.0, n.titan, (0, h + .02, 1.75), bev=.01); m.mir(lambda k: m.box(.12, .9, .16, n.titan2, (k * .5, h + .45, 2.0), top=(.8, .8), bev=.02)); koberec(m, n, .7, .9, (0, h + .055, 1.7))
     for i in range(5): pistala(m, n.svetly, (-.5 + i * .25, h + .1, -1.7), 1.5 + .35 * (2 - abs(i - 2)), .1, jad=n.jadro)
     m.bone('srdce', 'telo', (0, 1.55, 0)); strep(m, n.jadro2, (0, -.85, 0), (0, .95, 0), .34, 6, 8, (.42, .42)); prsten(m, n.titan, .74, .045, rot=(.25, 0, .1), lseg=18); prsten(m, n.svetly, .95, .025, rot=(-.35, 0, .2), lseg=20); m.pec = dict(ext=.07, aod=1.1); return m
 
@@ -71,7 +76,7 @@ def kalich():
 
 def zkusebna():
     """Zkušebna: dvě řady lomených oblouků, mezi nimi plošina s rezonujícími deskami."""
-    m, n = Model('zkusebna', 1152), N(); m.bone('telo'); h = podstavec(m, n, 1.92, .1, 8, 2); m.box(1.5, .05, 2.9, n.titan, (0, h + .02, 0), bev=.012); m.box(.5, .012, 2.7, n.jadro, (0, h + .05, 0), bev=0, lo=False)
+    m, n = Model('zkusebna', 1152), N(); m.bone('telo'); h = podstavec(m, n, 1.92, .1, 8, 2); m.box(1.5, .05, 2.9, n.titan, (0, h + .02, 0), bev=.012); koberec(m, n, .56, 2.7, (0, h + .05, 0))
     for i, z in enumerate((-1.25, -.62, 0, .62, 1.25)):
         y = 2.7 - abs(i - 2) * .22 + (.3 if i == 2 else 0); oblouk(m, n, n.titan, 0, 1.25, h, y, z, .075, lseg=6, ln=11); oblouk(m, n, n.jadro, 0, 1.17, h, y - .1, z, .014, lseg=3, ln=9) if i % 2 == 0 else None
         if i < 4: m.mir(lambda k: m.plate([(z + .07, h), (z + .55, h), (z + .55, 1.35), (z + .31, 1.85), (z + .07, 1.35)], .04, n.sklo if i % 2 else n.sklo2, (1.24, 0, 0), (0, -PI / 2, 0), bev=.012)); m.mir(lambda k: m.plate([(z + .05, 0), (z + .57, 0), (z + .57, 1.2), (z + .05, 1.2)], .035, n.sklo, (1.16, 1.75, 0), (0, -PI / 2, 0), bev=.01) if False else m.emit(lambda hi: panel([(1.2, 1.6), (.98, 2.02), (.72, 2.28)], z + .05, z + .57), n.sklo, bev=0, smooth=30))
@@ -100,7 +105,7 @@ def kur():
 
 def rozeta():
     """Rozeta: stojaté kruhové okno do oblohy, vitráž z tmavého skla, uprostřed průchod."""
-    m, n = Model('rozeta', 1152), N(); m.bone('telo'); h = podstavec(m, n, 1.92, .1, 8, 2); m.mir(lambda k: m.plate([(.55, 0), (1.55, 0), (1.45, .5), (1.2, 1.1), (1.0, .95), (.75, .55)], .62, n.titan2, (0, h, 0), (0, 0, 0), bev=.04, lobev=.032)); m.mir(lambda k: strep(m, n.sklo, (1.65, h - .1, 0), (1.95, 3.1, 0), .26, 6, 5, (.12, .32), (.8, 1.2))); m.mir(lambda k: m.plate([(-.14, 0), (.14, 0), (.1, 1.0), (0, 1.2), (-.1, 1.0)], .04, n.tym, (1.28, .35, .34), (rad(-3), .3, 0), bev=.012)); m.mir(lambda k: strep(m, n.sklo2, (1.25, h - .1, -.75), (1.4, 1.5, -.85), .17, 5, 9, (.15, .35))); m.box(1.2, .05, 1.5, n.titan, (0, h + .02, .75), bev=.012); m.box(.5, .012, 1.4, n.jadro, (0, h + .05, .75), bev=0, lo=False)
+    m, n = Model('rozeta', 1152), N(); m.bone('telo'); h = podstavec(m, n, 1.92, .1, 8, 2); m.mir(lambda k: m.plate([(.55, 0), (1.55, 0), (1.45, .5), (1.2, 1.1), (1.0, .95), (.75, .55)], .62, n.titan2, (0, h, 0), (0, 0, 0), bev=.04, lobev=.032)); m.mir(lambda k: strep(m, n.sklo, (1.65, h - .1, 0), (1.95, 3.1, 0), .26, 6, 5, (.12, .32), (.8, 1.2))); m.mir(lambda k: m.plate([(-.14, 0), (.14, 0), (.1, 1.0), (0, 1.2), (-.1, 1.0)], .04, n.tym, (1.28, .35, .34), (rad(-3), .3, 0), bev=.012)); m.mir(lambda k: strep(m, n.sklo2, (1.25, h - .1, -.75), (1.4, 1.5, -.85), .17, 5, 9, (.15, .35))); m.box(1.2, .05, 1.5, n.titan, (0, h + .02, .75), bev=.012); koberec(m, n, .56, 1.4, (0, h + .05, .75))
     m.bone('okno', 'telo', (0, 2.55, 0)); prsten(m, n.titan, 1.5, .13, rot=(PI / 2, 0, 0), lseg=26, seg=96, k=(1, 1.7)); prsten(m, n.svetly, 1.34, .03, rot=(PI / 2, 0, 0), lseg=22, seg=80, k=(1, 4)); prsten(m, n.titan2, .5, .06, rot=(PI / 2, 0, 0), lseg=16, seg=60, k=(1, 1.8)); prsten(m, n.jadro, .43, .014, rot=(PI / 2, 0, 0), lseg=14, seg=50)
     for i in range(12):
         a = i / 12 * 2 * PI; b = a + PI / 12; s, c = math.sin(a), math.cos(a); m.tube([(s * .52, c * .52, 0), (s * 1.34, c * 1.34, 0)], .03, n.titan, seg=12, lseg=5); s2, c2 = math.sin(b), math.cos(b); w = .2; L_ = [(s2 * .62 - c2 * .07, c2 * .62 + s2 * .07), (s2 * .62 + c2 * .07, c2 * .62 - s2 * .07), (s2 * 1.1 + c2 * w, c2 * 1.1 - s2 * w), (s2 * 1.29, c2 * 1.29), (s2 * 1.1 - c2 * w, c2 * 1.1 + s2 * w)]; m.plate(L_, .05, (n.cire, n.sklo2, n.jadro2)[i % 3], (0, 0, 0), (0, 0, 0), bev=.012)

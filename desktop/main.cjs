@@ -1,9 +1,9 @@
 // Obal pro Windows (Electron): okno přes celou obrazovku, hra se čte z přibalené složky přes vlastní protokol app://.
 // Přepínače: --okno spustí hru v okně, --smoke je samočinná zkouška pro CI (postaví bitvu, změří snímky, uloží obrázek).
-const { app, BrowserWindow, ipcMain, net, protocol } = require('electron');
+const { app, BrowserWindow, ipcMain, protocol, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
-const { pathToFileURL } = require('node:url');
+const { Readable } = require('node:stream');
 
 const SMOKE = process.argv.includes('--smoke');
 const OKNO = SMOKE || process.argv.includes('--okno');
@@ -20,12 +20,36 @@ if (SMOKE) {
   app.commandLine.appendSwitch('enable-unsafe-swiftshader');
 }
 
-/** Podá soubor hry; mimo její složku nepustí. */
-function serve(request) {
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.json': 'application/json',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.mp3': 'audio/mpeg',
+};
+
+/** Podá soubor hry i po částech (hudba se přetáčí na místo, kde minule skončila); mimo složku hry nepustí. */
+async function serve(request) {
   const name = decodeURIComponent(new URL(request.url).pathname).replace(/^\/+/, '') || 'index.html';
   const file = path.join(ROOT, name);
   if (!file.startsWith(ROOT + path.sep)) return new Response('', { status: 403 });
-  return net.fetch(pathToFileURL(file).toString());
+  const info = await fs.promises.stat(file).catch(() => null);
+  if (!info || !info.isFile()) return new Response('', { status: 404 });
+  const part = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get('range') || '');
+  const from = part ? Math.min(+part[1], info.size - 1) : 0;
+  const to = part && part[2] ? Math.min(+part[2], info.size - 1) : info.size - 1;
+  const headers = {
+    'content-type': MIME[path.extname(file)] || 'application/octet-stream',
+    'content-length': String(to - from + 1),
+    'accept-ranges': 'bytes',
+  };
+  if (part) headers['content-range'] = `bytes ${from}-${to}/${info.size}`;
+  return new Response(Readable.toWeb(fs.createReadStream(file, { start: from, end: to })), {
+    status: part ? 206 : 200,
+    headers,
+  });
 }
 
 async function smoke(win) {
@@ -37,6 +61,7 @@ async function smoke(win) {
     await run(
       'new Promise((ok, ko) => { const t = Date.now(), i = setInterval(() => { if (window.READY) { clearInterval(i); ok(1); } else if (Date.now() - t > 170000) { clearInterval(i); ko(new Error("hra nenaběhla")); } }, 200); })'
     );
+    await new Promise((r) => setTimeout(r, 3000)); // úvodní obrazovka se ještě rozplývá
     report.menu = true;
     fs.writeFileSync(path.join(out, 'nabidka.png'), (await win.webContents.capturePage()).toPNG());
     report.battle = await run('window.__svetlolom.selftest()');
@@ -49,15 +74,25 @@ async function smoke(win) {
   app.exit(report.ok ? 0 : 1);
 }
 
+// Druhé spuštění jen vytáhne okno, které už běží.
+let win = null;
+if (!SMOKE && !app.requestSingleInstanceLock()) app.quit();
+app.on('second-instance', () => {
+  if (!win) return;
+  if (win.isMinimized()) win.restore();
+  win.focus();
+});
+
 app.whenReady().then(() => {
   protocol.handle('app', serve);
-  const win = new BrowserWindow({
+  win = new BrowserWindow({
     width: 1280,
     height: 720,
     show: false,
     backgroundColor: '#07080c',
     fullscreen: !OKNO,
     title: 'Světlolom',
+    icon: path.join(__dirname, 'ikona.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -73,7 +108,12 @@ app.whenReady().then(() => {
       event.preventDefault();
     }
   });
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  // odkazy z obrazovky O hře patří do prohlížeče, ne do okna hry
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://')) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (event) => event.preventDefault());
   ipcMain.on('konec', () => app.quit());
   win.loadURL('app://hra/index.html');
   if (SMOKE) win.webContents.once('did-finish-load', () => smoke(win));

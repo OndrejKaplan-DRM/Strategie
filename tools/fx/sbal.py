@@ -1,3 +1,4 @@
+# Listy snímků ohně, kouře a prachu: spustí simulaci (dym.c) a sbalí ji do assets/fx/ohen.webp (3 vrstvy pod sebou, RGBA = světlo zboku, světlo shora, žár, krytí).
 """Listy snímků ohně, kouře a prachu: spustí simulaci (dym.c) a sbalí ji do assets/fx/ohen.webp (3 vrstvy pod sebou, RGBA = světlo zboku, světlo shora, žár, krytí).
 python3 tools/fx/sbal.py [--jen-sbal]"""
 import subprocess, sys, os, numpy as np, cv2

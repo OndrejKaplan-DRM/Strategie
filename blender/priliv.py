@@ -1,4 +1,4 @@
-"""Příliv: tvorové z temné hlubiny. Mokrý krunýř, blány, zuby, vlastní světlo."""
+# Příliv: tvorové z temné hlubiny. Mokrý krunýř, blány, zuby, vlastní světlo.
 from organika import *
 
 

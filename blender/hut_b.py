@@ -1,4 +1,4 @@
-"""Huť: stavby. Těžký průmysl: pece, haly, potrubí, jeřáby."""
+# Huť: stavby. Těžký průmysl: pece, haly, potrubí, jeřáby.
 from sada import *
 
 

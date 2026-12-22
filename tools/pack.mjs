@@ -1,9 +1,21 @@
 // Sestaví hru do dist/ (ostrá verze) nebo out/dev (--dev, nezmenšená, vystaví window.app): node tools/pack.mjs [--dev]
+import { execSync } from 'node:child_process';
 import { build } from 'esbuild';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 
 const dev = process.argv.includes('--dev'),
   out = dev ? 'out/dev' : 'dist';
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+const commit = () => {
+  try {
+    return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim();
+  } catch {
+    return 'bez gitu';
+  }
+};
+const stamp = `${new Date().toISOString().slice(0, 10)} ${commit()}`;
 const newer = (a, b) => existsSync(a) && statSync(a).mtimeMs > statSync(b).mtimeMs;
 
 mkdirSync(out, { recursive: true });
@@ -16,7 +28,7 @@ await build({
   target: 'es2022',
   legalComments: 'none',
   logLevel: 'warning',
-  define: { __DEV__: String(dev) },
+  define: { __DEV__: String(dev), __VERSION__: JSON.stringify(version), __BUILD__: JSON.stringify(stamp) },
   loader: { '.css': 'text', '.txt': 'text', '.json': 'json' },
 });
 cpSync('src/index.html', `${out}/index.html`);

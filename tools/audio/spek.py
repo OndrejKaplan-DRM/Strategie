@@ -1,4 +1,4 @@
-"""Přehled spektrogramů: python3 spek.py výstup.png soubor…"""
+# Přehled spektrogramů: python3 spek.py výstup.png soubor…
 import sys, numpy as np, soundfile as sf; from PIL import Image, ImageDraw; from scipy import signal
 o, fs = sys.argv[1], sys.argv[2:]; W, H = 230, 150; c = 8; S = Image.new('RGB', (W * c, (H + 14) * (-(-len(fs) // c))))
 for k, f in enumerate(fs):

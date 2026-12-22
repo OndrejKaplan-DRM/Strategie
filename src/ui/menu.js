@@ -619,13 +619,22 @@ export class Menu {
       }
       box.append(r);
     }
-    box.append(
-      el(
-        'p',
-        'dd',
-        `Grafika: ${a.E.gpu.replace(/^ANGLE \(|\)$/g, '').slice(0, 110)}. Teď se kreslí ${a.E.W} × ${a.E.H} bodů.`
-      )
-    );
+    box.append(el('h2', '', 'Údaje o výkonu'));
+    box.lastChild.style.margin = '.9em 0 .2em';
+    const m = el('p', 'dd mereni');
+    m.textContent = a.vykon.text();
+    const c = el('button', 'back pill', 'Zkopírovat údaje');
+    c.onclick = () => {
+      const done = (ok) => (c.textContent = ok ? 'Zkopírováno' : 'Označ text a zkopíruj ho ručně');
+      a.audio?.ui('klik');
+      const sel = getSelection();
+      sel.selectAllChildren(m);
+      (navigator.clipboard?.writeText(m.textContent) || Promise.reject()).then(
+        () => done(true),
+        () => done(document.execCommand('copy'))
+      );
+    };
+    box.append(m, c);
   }
   ulozene(s) {
     this.root.classList.add('full');
@@ -676,7 +685,7 @@ export class Menu {
       el(
         'div',
         'about scroll',
-        `<p>Světlolom je původní strategie v reálném čase. Svět, národy, jednotky, hudba, hlasy i mapy vznikly jen pro ni.</p><h2>Ovládání</h2><div class="keys">${KEYS.map(([a, b]) => `<kbd>${k(a)}</kbd><span>${b}</span>`).join('')}</div>${CREDITS}`
+        `<p>Světlolom je původní strategie v reálném čase. Svět, národy, jednotky, hudba, hlasy i mapy vznikly jen pro ni.</p><p class="dd">Verze ${this.app.version}, sestavení ${this.app.build}</p><h2>Ovládání</h2><div class="keys">${KEYS.map(([a, b]) => `<kbd>${k(a)}</kbd><span>${b}</span>`).join('')}</div>${CREDITS}`
       )
     );
   }
@@ -879,6 +888,7 @@ const KEYS = [
   ['H', 'další hlavní stavba'],
   ['F1', 'nečinný dělník'],
   ['F2', 'celé vojsko'],
+  ['F8', 'ukazatel výkonu'],
   ['Mezerník', 'poslední událost'],
   ['P', 'zastavit čas, rozkazy platí dál'],
   ['Esc', 'zrušit nebo nabídka'],

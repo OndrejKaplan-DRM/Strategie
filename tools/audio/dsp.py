@@ -1,4 +1,4 @@
-"""Základní stavebnice pro zvuky: obálky, šumy, filtry, modální kov a sklo, dozvuk."""
+# Základní stavebnice pro zvuky: obálky, šumy, filtry, modální kov a sklo, dozvuk.
 import numpy as np, soundfile as sf, os
 from scipy import signal
 from pedalboard import Pedalboard, Reverb, Compressor, Limiter, HighpassFilter, LowpassFilter, Distortion, Chorus, Delay, PitchShift

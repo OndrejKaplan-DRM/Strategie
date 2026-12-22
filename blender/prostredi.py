@@ -1,3 +1,4 @@
+# Odrazy okolí pro kovy: z panoramat CC0 (Poly Haven) složí den a noc a předpočítá je po drsnosti do osmistěnné mapy.
 """Odrazy okolí pro kovy: z panoramat CC0 (Poly Haven) složí den a noc a předpočítá je po drsnosti do osmistěnné mapy.
 Výstup assets/env/{den,noc}.bin: úrovně 128…4 px, každý bod RGB9E5. Spuštění: python3 -I blender/prostredi.py"""
 import cv2, math, numpy as np, os, sys

@@ -1,4 +1,4 @@
-"""Krajina: ložisko rudy, parní průduch, skály ze skenů, vraky, kosti, ruiny. Skály přebírají barvu krajiny ve hře."""
+# Krajina: ložisko rudy, parní průduch, skály ze skenů, vraky, kosti, ruiny. Skály přebírají barvu krajiny ve hře.
 from organika import *
 from sada import M, prihrada, kolo, vyfuk, mriz, hadice, trubka, pasy, nyty
 
@@ -34,13 +34,13 @@ def ruda():
 
 def pramen():
     """Parní průduch: popraskaný kužel s minerálními terasami a rozžhavenou puklinou v jícnu."""
-    m = Model('pramen', 896); ka = sken('rock_boulder_dry', .5, (.34, .31, .28), .35, None, 0., .7, 1.1, .05); vp = krunyr((.16, .14, .115), (.4, .36, .27), (.62, .55, .4), .7, .4, 0., 0., 0., 21, .5, 1.1, .7, ((.42, .26, .06), (.3, .12, .05))); m.bone('telo'); o = Org(m, .3)
-    o.el((0, .02, 0), (1.42, .3, 1.36)); o.el((-.12, .1, .06), (.98, .4, .92)); q0 = random.Random(3)
-    for i in range(16): a = i / 16 * 2 * PI + q0.uniform(-.1, .1); h = .42 + .16 * math.sin(a * 2 + 1) + q0.uniform(-.05, .06); o.ko((math.sin(a) * .56, h * .6, math.cos(a) * .56), (math.sin(a) * (.62 + q0.uniform(0, .2)), h * .35, math.cos(a) * .7), .15, .2, k=.18)
+    m = Model('pramen', 896); ka = sken('rock_boulder_dry', .5, (.34, .31, .28), .35, None, 0., .7, 1.1, .05); vp = krunyr((.075, .062, .052), (.19, .155, .115), (.42, .35, .23), .7, .46, 0., 0., 0., 21, .5, 1.1, .45, ((.36, .22, .05), (.2, .085, .04))); m.bone('telo'); o = Org(m, .3)
+    o.el((0, -.04, 0), (1.5, .24, 1.42)); o.ko((0, -.12, 0), (.03, .5, -.02), 1.02, .4, k=.34); q0 = random.Random(3)
+    for i in range(11): a = i / 11 * 2 * PI + q0.uniform(-.24, .24); h = .5 + .2 * math.sin(a * 2 + 1) + q0.uniform(-.12, .14); o.ko((math.sin(a) * .34, h, math.cos(a) * .34), (math.sin(a) * (.7 + q0.uniform(0, .3)), .04, math.cos(a) * (.7 + q0.uniform(0, .3))), q0.uniform(.09, .15), q0.uniform(.16, .26), k=.14)
     for i in range(5): a = q0.uniform(0, 6.28); r = q0.uniform(.95, 1.2); h = q0.uniform(.22, .4); o.ko((math.sin(a) * r, 0, math.cos(a) * r), (math.sin(a) * r * .97, h, math.cos(a) * r * .97), .2, .09, k=.16)
-    o.el((0, .2, 0), (.4, .95, .38), minus=True, k=.14)
+    o.el((.02, .3, -.01), (.255, .95, .225), minus=True, k=.09)
     def ter(P, N): y = P[:, 1]; t = y * 16 + sum3(P, 2.5) * 3; d1, d2, _ = bunky(P * [1, .4, 1], 3.1, 4); return .04 * (t - np.floor(t)) ** 2 * (N[:, 1] > .2) * (y > .05) + .34 * (sum3(P, 1.5, 4) - .5) + .1 * (sum3(P, 5) - .5) + .03 * (sum3(P, 14) - .5) - .07 * np.clip(1 - (d2 - d1) * 9, 0, 1)
-    o.hotovo(vp, .03, 620, ter); zh = zhave((1., .3, .05), (.02, .01, .008), 6., .9); m.cyl(.45, .3, .02, zh, (0, -.02, 0), lseg=9, seg=30, bev=0); q = random.Random(5)
+    o.hotovo(vp, .03, 620, ter); zh = zhave((1., .3, .05), (.02, .01, .008), 6., .9); m.cyl(.3, .24, .02, zh, (0, .02, 0), lseg=9, seg=30, bev=0); q = random.Random(5)
     for i in range(6): a = i * 1.05 + q.uniform(-.2, .2); r = q.uniform(1.15, 1.42); p_, _n = o.na(math.sin(a) * r, math.cos(a) * r); m.scan(('rock_07', 'stone_01', 'rock_09')[i % 3], q.uniform(.26, .5), (p_.x, p_.y - .07, p_.z), (0, a * 3, 0), (1, .75, 1), lo=50, tint=(.5, .45, .4), sat=.4, val=.6)
     m.pec = dict(ext=.05, aod=.7); return m
 

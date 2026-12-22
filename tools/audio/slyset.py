@@ -1,4 +1,4 @@
-"""Srozumitelnost: rozpoznávač řeči přepíše zpracované hlášky, porovná se se scénářem."""
+# Srozumitelnost: rozpoznávač řeči přepíše zpracované hlášky, porovná se se scénářem.
 import sys, os, json, subprocess, re, unicodedata, numpy as np, soundfile as sf
 from scipy import signal; from faster_whisper import WhisperModel
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'); J = json.loads(subprocess.check_output(['node', '-e', "import('" + os.path.abspath(ROOT) + "/src/data/hlasy.js').then(m=>console.log(JSON.stringify(m)))"]))

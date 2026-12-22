@@ -1,4 +1,4 @@
-"""Přehled skladeb: hlasitost v čase, spektrogram a rozložení pásem."""
+# Přehled skladeb: hlasitost v čase, spektrogram a rozložení pásem.
 import sys, numpy as np, soundfile as sf; from PIL import Image, ImageDraw; from scipy import signal
 fs = sys.argv[2:]; W, H = 1100, 120; S = Image.new('RGB', (W, (H + 46) * len(fs)), (12, 12, 18)); d = ImageDraw.Draw(S)
 for k, f in enumerate(fs):

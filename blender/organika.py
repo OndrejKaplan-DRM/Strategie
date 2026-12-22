@@ -1,4 +1,4 @@
-"""Živé tvary: hladce spojené elipsoidy a kužely → síť, jemný povrch, váhy kostí. Materiály mokrého krunýře, kůže a blan."""
+# Živé tvary: hladce spojené elipsoidy a kužely → síť, jemný povrch, váhy kostí. Materiály mokrého krunýře, kůže a blan.
 from dilna import *
 from scipy import ndimage
 from scipy.spatial import cKDTree

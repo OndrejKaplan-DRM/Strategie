@@ -1,4 +1,4 @@
-"""Zvuky hry. Každá funkce vrací mono signál; na konci se srovná hlasitost a složí jeden soubor + tabulka."""
+# Zvuky hry. Každá funkce vrací mono signál; na konci se srovná hlasitost a složí jeden soubor + tabulka.
 import sys, json, os, subprocess; from dsp import *; import dsp
 P2 = 'Percussion/'
 S = {}

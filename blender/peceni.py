@@ -1,3 +1,4 @@
+# Vypečení modelu z dílny: UV, textury z jemné sítě, binární soubor pro hru, náhled.
 """Vypečení modelu z dílny: UV, textury z jemné sítě, binární soubor pro hru, náhled.
 
 Výstup do assets/mod: <id>.bin (hlavička JSON + vrcholy + indexy), <id>_a.webp (barva), <id>_d.webp (mozaika šedých vrstev).
@@ -66,6 +67,9 @@ def rozvin(o, res, pad=3):
     root = np.array([find(i) for i in range(len(uv))]); uv = uv * [at.width, at.height]; out = uv.astype(np.float64).copy(); fr = root[idx[:, 0]]
     for r in np.unique(root):
         fs = fr == r; vs = root == r; q = idx[fs]; e1, e2 = uv[q[:, 1]] - uv[q[:, 0]], uv[q[:, 2]] - uv[q[:, 0]]; au = np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]).sum() / 2; a3 = A[fs].sum(); w = float((vid[fs] * A[fs]).sum() / max(a3, 1e-9)); k = math.sqrt(a3 / max(au, 1e-9)) * (.42 + .72 * math.sqrt(min(1., w * 2.2))) * float(dk[fs][0]); out[vs] = (uv[vs] - uv[vs].min(0)) * k
+    # každý ostrov na vlastní místo: xatlas spojuje plochy se stejnou hranou v UV, takže stejně velké desky u počátku slepil přes sebe
+    pitch = float(out.max()) * 1.01; roots = np.unique(root); side = math.ceil(math.sqrt(len(roots)))
+    for i, r in enumerate(roots): out[root == r] += [(i % side) * pitch, (i // side) * pitch]
     lo, hi, best = 8., 4000., None
     for _ in range(13):
         s = math.sqrt(lo * hi); a2 = xatlas.Atlas(); a2.add_uv_mesh((out * s).astype(np.float32), idx.astype(np.uint32)); p2 = xatlas.PackOptions(); p2.padding = pad; p2.resolution = res; p2.texels_per_unit = 1.; p2.bilinear = True; p2.rotate_charts = True; p2.create_image = False; a2.generate(xatlas.ChartOptions(), p2)

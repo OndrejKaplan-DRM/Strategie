@@ -6,6 +6,7 @@ import { Portrait } from './gfx/portrait.js';
 import { models, prepare } from './gfx/view.js';
 import { Settings, store } from './core/settings.js';
 import { Quality } from './game/quality.js';
+import { Vykon } from './ui/vykon.js';
 import { Session } from './game/session.js';
 import { MISSIONS } from './game/missions.js';
 import { Stage } from './ui/stage.js';
@@ -20,8 +21,8 @@ import { UNITS } from './data/units.js';
 import { BUILDINGS } from './data/buildings.js';
 import { COLORS, FACTIONS, FACTION_IDS } from './data/factions.js';
 
-const VERSION = '1.0.4',
-  RULES = '1.0.2',
+/** Pravidla hry: záznamy a uložené partie jiných pravidel se nenabízejí, protože by se odehrály jinak. */
+const RULES = '1.0.2',
   idle = (ms = 0) => new Promise((r) => setTimeout(r, ms)),
   frame = () => new Promise((r) => requestAnimationFrame(r));
 const NAMES = {
@@ -34,7 +35,9 @@ const when = (d = new Date()) =>
 
 class App {
   constructor() {
-    this.version = VERSION;
+    this.version = __VERSION__;
+    this.build = __BUILD__;
+    this.bootMs = 0;
     this.state = 'start';
     this.dev = __DEV__;
     this.last = 0;
@@ -74,6 +77,7 @@ class App {
       this.fatal('Grafická karta přerušila kreslení. Obnov stránku, uložená partie zůstala.');
     });
     this.quality = new Quality(this);
+    this.vykon = new Vykon(this);
     this.progress(0.12, 'Rozžíhám pece');
     await idle(20);
     const M = models();
@@ -132,6 +136,7 @@ class App {
     this.progress(1);
     document.querySelector('.load')?.classList.add('gone');
     setTimeout(() => document.querySelector('.load')?.remove(), 900);
+    this.bootMs = performance.now();
     window.READY = true;
   }
   fatal(text, e) {
@@ -167,7 +172,9 @@ class App {
     }
     this.E.toc();
     this.audio?.frame(dt, this);
-    this.quality.tick(ms, performance.now() - t0, dt);
+    const cpu = performance.now() - t0;
+    this.vykon.tick(ms, cpu, dt);
+    this.quality.tick(ms, cpu, dt);
   }
   resize() {
     clearTimeout(this.rsT);
@@ -442,7 +449,7 @@ class App {
       cfg: { ...S.cfg },
       log: S.log,
     };
-    let l = store.get('ulozene', []).filter((q) => q.id !== s.id && q.v === VERSION);
+    let l = store.get('ulozene', []).filter((q) => q.id !== s.id && q.v === RULES);
     l.unshift(s);
     l = [...l.filter((q) => !q.over).slice(0, 5), ...l.filter((q) => q.over).slice(0, 5)];
     while (l.length && !store.set('ulozene', l)) l.pop();
@@ -467,5 +474,6 @@ const app = new App();
 if (__DEV__) {
   window.app = app;
   window.__B = BUILDINGS;
+  app.UNITS = UNITS;
 } else window.__svetlolom = app;
 app.boot().catch((e) => app.fatal('Hru se nepovedlo spustit. Obnov stránku, a když to nepomůže, dej mi vědět.', e));

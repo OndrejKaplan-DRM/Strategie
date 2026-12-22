@@ -1,0 +1,71 @@
+# Sestaví program pro Windows, sám ho vyzkouší a vydá na stránce Releases.
+# Spouští ho změna souboru desktop/vydani.txt (první řádek je verze), nebo ručně z karty Actions.
+name: Windows
+on:
+  push:
+    branches: [main]
+    paths: [desktop/vydani.txt]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: windows
+  cancel-in-progress: true
+jobs:
+  program:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Hra
+        run: |
+          npm ci --no-audit --no-fund
+          node test/models.mjs
+          node tools/pack.mjs
+      - name: Program
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npm version --no-git-tag-version --allow-same-version "$(node -p "require('../package.json').version")"
+          npx electron-builder --win --publish never
+          ls -la ../out/win/*.exe ../out/win/*.zip
+      - name: Samočinná zkouška
+        id: zkouska
+        continue-on-error: true
+        run: |
+          mkdir -p out/smoke
+          export SMOKE_OUT="$(cygpath -w "$PWD/out/smoke")"
+          timeout 600 out/win/win-unpacked/Svetlolom.exe --smoke
+          cat out/smoke/smoke.json
+      - name: Výsledky do větve ci-results
+        if: always()
+        run: |
+          mkdir -p out/smoke
+          { echo "commit $GITHUB_SHA"; echo "zkouška ${{ steps.zkouska.outcome }}"; ls -la out/win/*.exe out/win/*.zip; (cd out/win && sha256sum *.exe *.zip); } > out/smoke/souhrn.txt 2>&1 || true
+          cp -r out/smoke /tmp/vysledky
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout --orphan ci-results
+          git rm -rf --quiet . || true
+          cp /tmp/vysledky/* .
+          git add souhrn.txt $(ls smoke.json *.png 2>/dev/null)
+          git commit -m "Výsledky zkoušky programu pro Windows"
+          git push -f origin ci-results
+      - name: Vydání
+        if: steps.zkouska.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git checkout -f "$GITHUB_SHA"
+          V="v$(node -p "require('./package.json').version")"
+          gh release delete "$V" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$V" out/win/*.exe out/win/*.zip --target "$GITHUB_SHA" --title "Světlolom ${V#v}" --notes-file docs/VYDANI_TEXT.md
+      - name: Konec
+        if: steps.zkouska.outcome != 'success'
+        run: exit 1

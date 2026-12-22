@@ -1,4 +1,4 @@
-"""Huť: těžké nýtované stroje."""
+# Huť: těžké nýtované stroje.
 from sada import *
 
 

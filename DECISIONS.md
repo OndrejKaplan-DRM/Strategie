@@ -1,0 +1,50 @@
+# DECISIONS – proč je to takhle
+
+Každý záznam: **datum – rozhodnutí** · proč · co to stojí / kdy to přehodnotit. Nové záznamy přidávej nahoru do příslušného oddílu.
+Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž strojově čitelně: `.std/journal.jsonl`. Změny verzí: `CHANGELOG.md`.
+
+## Postup a správa repa
+
+- **22. 12. 2026 (O)** – Paměť sešen patří do repa (`CLAUDE.md`, `TODO.md`, `DECISIONS.md`, `docs/PREDAVKA_*.md`), standardy a deník podle
+  STANDARDS. Důvod: další sešny začínají s prázdnou hlavou.
+- **22. 12. 2026 (O)** – Nad repem `Strategie` má AI plnou kontrolu: pracuje se rovnou v `main`, bez schvalování.
+- **22. 12. 2026 (K)** – Program pro Windows staví GitHub Actions, spouští ho push do `desktop/vydani.txt`. Proč: z cloudové sešny nejde
+  workflow spustit ručně (proxy vrací 403) a zdejší Linux neumí vyrobit přenosné `.exe`. Výsledky zkoušky čti z větve `ci-results`.
+- **22. 12. 2026 (K)** – Zkoušky hlídají chování (Playwright ve skutečné stránce), vzhled hlídají oči nad snímky ze hry, ne z Blenderu.
+  Vady jako „oči“ na vaku, kostkovaný štěrk, příliš hustý kouř nebo lososová místo červené byly vidět až ve hře.
+
+## Grafika
+
+- **22. 12. 2026 (O)** – Styl: temný, průmyslový, kovový, co nejrealističtější; blíž náladě původního StarCraftu. Verze 1 dostala 2,5 z 5:
+  „některé věci jsou infantilní a odfláknuté – přesvětlené, chybí průmyslový a kovový vzhled, nepřátelé nejsou ani zajímaví, ani hezcí“.
+  Rozložení ovládání a styl hry se mu líbí, neměnit.
+- **22. 12. 2026 (K)** – Nálada ano, kopie ne: žádné jednotky, názvy ani tvary ze StarCraftu. Huť je pára a litina, Příliv hlubokomořská
+  fauna, Chór zpívající sklo. Důvod: cizí značka a repo je veřejné.
+- **22. 12. 2026 (K)** – Modely ze skriptů v Blenderu, povrch zapečený ze skenů skutečných materiálů (Poly Haven, ambientCG, CC0). Proč:
+  procedurální shadery z verze 1 vypadaly jako hračka. Zamítnuto: generátory modelů (Ondřej je jinde odmítl), hotové balíky (styl nesedí).
+  Stojí to asi 1 až 3 minuty zapékání na model a 38 MB dat.
+- **22. 12. 2026 (K)** – Osvětlení GGX s odrazy skutečné oblohy a haly, tónování AgX, expozice 0,78, záře až od jasu 1,9. Proč: stížnost na
+  přesvětlení. AgX jasné barvy ztlumí místo přepálení. Přehodnotit: kdyby byl obraz na jeho displeji moc tmavý (přidat posuvník jasu).
+- **22. 12. 2026 (K)** – Vlastní stínová mapa promítnutá podél místního směru slunce. Proč: světlo putuje a na každém místě mapy svítí
+  odjinud, jedna stínová kamera to neumí. Meze: předpokládá skoro rovnou zem, na útesech stín trochu uhýbá.
+- **22. 12. 2026 (K)** – Ohně a kouř z vlastní simulace proudění (C, 4 minuty výpočtu, 0,7 MB výsledku). Zamítnuto: objemové kreslení
+  (Intel HD 520 by ho neutáhl), šum ve shaderu (vypadal kresleně).
+- **22. 12. 2026 (K)** – Barva hráče jen na lakovaných částech a tmavší odstín (`lak`), kov a kůže si nechávají svou barvu.
+- **22. 12. 2026 (K)** – Ve hře se drží v paměti jen modely národů, které hrají; slabé karty dostanou poloviční textury.
+
+## Obsah a pravidla
+
+- **22. 12. 2026 (O)** – „Těžit jantar z jantarového stromu je divné.“ → **ruda** z ložisek (na slunci praská skála a odkrývá novou, proto
+  ve světle dorůstá) a **voda** sražená z páry horkých průduchů. Pravidla zůstala stejná, změnil se vzhled, texty a hlasy.
+- **22. 12. 2026 (K)** – `RULES` 1.0.2 se nezvyšuje, dokud se nezmění simulace. Uložené hry z verze 1 platí dál.
+- **21. 12. 2026 (K)** – Putující pás světla jako hlavní nápad: každý národ z něj má jinou výhodu, takže má smysl hlídat čas a místo boje.
+- **21. 12. 2026 (K)** – Uložená hra = semínko a seznam rozkazů. Zadarmo z toho jsou záznamy, divák a zkoušky na shodu. Cena: v simulaci
+  nesmí být náhoda ani čas mimo svět a změna pravidel staré partie zneplatní.
+
+## Technika
+
+- **22. 12. 2026 (K)** – `.bin` se podává jako base64 v `.txt`. Hostitel artefaktů na claude.ai `.bin` nepodá a jednotný formát zjednoduší
+  i jednosouborovou verzi. Cena: o třetinu větší soubory modelů (jen geometrie, 8 MB).
+- **22. 12. 2026 (K)** – Pohled na svět rozdělen na soubory přes `Object.assign(View.prototype, …)`, ne na nové třídy: metody sdílejí hodně
+  stavu a oddělení tříd by přidalo jen předávání. Přehodnotit při dalším růstu `view.js`.
+- **21. 12. 2026 (K)** – Bez frameworku, za běhu jen three.js. HUD je obyčejné HTML nad plátnem.

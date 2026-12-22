@@ -1,4 +1,4 @@
-"""Chór: černé sklo, tmavý titan a studené vnitřní světlo. Stroje, které znějí."""
+# Chór: černé sklo, tmavý titan a studené vnitřní světlo. Stroje, které znějí.
 from dilna import *
 from sada import TYM
 
@@ -6,7 +6,7 @@ from sada import TYM
 class N:
     """Materiály Chóru."""
     def __getattr__(s, k):
-        return dict(sklo=lambda: sklo(), sklo2=lambda: sklo((.1, .07, .19), .6, 1.7, 2), cire=lambda: sklo((.16, .26, .42), .8, 2.4, 3, .34), titan=lambda: titan(), titan2=lambda: titan((.085, .08, .088), .42, 2), svetly=lambda: titan((.5, .48, .47), .24, 3, 0.), tym=lambda: smalt(), jadro=lambda: svetlo((.62, .86, 1.), 1.), jadro2=lambda: jadro(), zlab=lambda: G('zlab').done((.006, .006, .008), .7, 0.), kamen=lambda: kamen())[k]()
+        return dict(sklo=lambda: sklo(), sklo2=lambda: sklo((.1, .07, .19), .6, 1.7, 2), cire=lambda: sklo((.16, .26, .42), .8, 2.4, 3, .34), titan=lambda: titan(), titan2=lambda: titan((.085, .08, .088), .42, 2), svetly=lambda: titan((.5, .48, .47), .24, 3, 0.), tym=lambda: smalt(), jadro=lambda: svetlo((.34, .47, .56), 1.), jadro2=lambda: jadro(), zlab=lambda: G('zlab').done((.006, .006, .008), .7, 0.), kamen=lambda: kamen())[k]()
 
 
 @cached
@@ -32,7 +32,7 @@ def smalt(col=TYM, seed=0):
 
 
 @cached
-def jadro(col=(.6, .84, 1.), sc=3.):
+def jadro(col=(.38, .53, .64), sc=3.):
     """Proudící světlo pod sklem."""
     g = G('jadro'); n = g.noise((sc, sc * .4, sc), 5, .62); f = g.step(n, .34, .66); return g.done(g.mix(f, tuple(x * .16 for x in col), col), .12, 0., None, 0., g.add(.25, g.mul(f, .75)))
 

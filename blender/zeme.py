@@ -1,3 +1,4 @@
+# Povrchy země ze skenů CC0: barva + mozaika (výška, normála x, y, drsnost). Výstup assets/zem/<id>_{a,d}.webp, 1024 px.
 """Povrchy země ze skenů CC0: barva + mozaika (výška, normála x, y, drsnost). Výstup assets/zem/<id>_{a,d}.webp, 1024 px.
 Spuštění: python3 -I blender/zeme.py"""
 import cv2, numpy as np, os

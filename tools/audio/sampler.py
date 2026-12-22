@@ -1,4 +1,4 @@
-"""Vzorkový přehrávač nad VSCO 2 CE: výšky si změří ze zvuku, ne z názvu souboru."""
+# Vzorkový přehrávač nad VSCO 2 CE: výšky si změří ze zvuku, ne z názvu souboru.
 import os, re, json, glob, numpy as np, soundfile as sf
 from scipy import signal
 SR = 44100

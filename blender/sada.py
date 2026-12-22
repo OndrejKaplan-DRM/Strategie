@@ -1,4 +1,4 @@
-"""Společné díly Hutě: pásy, kola, písty, výfuky, lampy, mřížky, zábradlí, hadice."""
+# Společné díly Hutě: pásy, kola, písty, výfuky, lampy, mřížky, zábradlí, hadice.
 from dilna import *
 
 TYM = (.36, .36, .36)                                    # neutrální lak, který hra přebarví podle hráče
@@ -13,16 +13,16 @@ class M:
             pisek=lambda: lak((.2, .165, .11), .5, .5, .75, .5 * p, seed=3), cerv=lambda: lak((.17, .045, .025), .5, .5, .7, .45 * p, seed=4), kuze=lambda: sken('Leather037', 2.2, (.2, .15, .11), .7, None, 0., .7), ocel=lambda: ocel('Metal053B', 1.3, (.62, .61, .6), .7), tm_ocel=lambda: ocel('Metal046A', 1.2, (.34, .33, .33), .75, .04), lit=lambda: ocel('Metal055A', 1.6, (.3, .29, .28), .7, .12, metal=.85),
             chrom=lambda: ocel('Metal038', 1.5, (.8, .79, .77), .35, -.08), rez=lambda: ocel('Rust004', 1.5, (.62, .55, .5), .7, .05, metal=.25), mosaz=lambda: ocel('Metal053B', 1.4, (.62, .42, .17), .7, .02), pas=lambda: ocel('Metal046A', 1.6, (.2, .185, .17), .9, .14, metal=.8),
             guma=lambda: guma(), prouzky=lambda: vystraha(), plech=lambda: ocel('DiamondPlate008C', 1.6, (.4, .39, .38), .8, .06), vlnity=lambda: sken('corrugated_iron_02', 1.2, (.6, .58, .56), .7), beton=lambda: beton(), sklo=lambda: G('sklo').done((.012, .016, .02), .09, 0.),
-            lampa=lambda: svetlo((1., .72, .36), 1.), cervena=lambda: svetlo((1., .1, .03), .9), zar=lambda: zhave(), okno=lambda: okno(), vnitrek=lambda: vnitrek(), vyhen=lambda: svetlo((1., .4, .08), 1.), cerna=lambda: G('cerna').done((.008, .007, .006), .95, 0.), pisvit=lambda: svetlo((1., .5, .14), .8))[k]
+            lampa=lambda: svetlo((1., .72, .36), 1.), cervena=lambda: svetlo((1., .1, .03), .9), zar=lambda: zhave(), okn0=lambda: okno(.05), okn1=lambda: okno(.36), okn2=lambda: okno(.62), okn3=lambda: okno(.92), vnitrek=lambda: vnitrek(), vyhen=lambda: svetlo((1., .4, .08), 1.), cerna=lambda: G('cerna').done((.008, .007, .006), .95, 0.), pisvit=lambda: svetlo((1., .5, .14), .8))[k]
         return f()
 
 
 @cached
-def okno(col=(1., .5, .16)):
-    """Okno dílny: každá tabulka svítí jinak, některé jsou tmavé a zaprášené."""
-    g = G('okno'); v = g.n('ShaderNodeTexVoronoi', feature='F1'); g.l(g.map(7.), v.inputs['Vector']); v.inputs['Scale'].default_value = 1.; q = g.bw(v.outputs['Color']); n = g.noise(5., 4, .6); f = g.mul(g.step(q, .22, .62), g.add(.45, g.mul(n, .8))); return g.done(g.mix(f, (.03, .035, .04), col), g.fmix(f, .16, .4), 0., None, 0., g.mul(f, .8))
+def okno(k=.7, col=(.46, .215, .07)):
+    """Tabulka okna dílny: zakouřené sklo, k = jak silně za ním svítí. Světlá barva je schválně tmavá, ve dne nesmí vypadat jako oranžový nátěr."""
+    g = G('okno'); n = g.noise(4., 4, .6); p = g.noise(26., 3, .6); spi = g.step(g.add(g.mul(n, .75), g.mul(p, .35)), .42, .8); f = g.math('SUBTRACT', 1., g.mul(spi, .55)); return g.done(g.mix(g.mul(f, k), (.014, .017, .02), col), g.fmix(spi, .1, .55), 0., None, 0., g.mul(f, k))
 @cached
-def vnitrek(col=(1., .42, .1)):
+def vnitrek(col=(.62, .25, .06)):
     """Pohled do dílny: tma, odlesk pece u země a pár světel."""
     g = G('vnitrek'); q = g.n('ShaderNodeSeparateXYZ'); g.l(g.co(), q.inputs[0]); z = q.outputs[2]; n = g.noise((3., 3., 1.2), 4, .6); a = g.noise(9., 3, .5, (4, 2, 1)); f = g.mul(g.step(z, 1.15, .1), g.step(n, .36, .68)); f = g.math('MAXIMUM', f, g.mul(g.step(a, .7, .76), .9)); return g.done(g.mix(f, (.006, .005, .005), col), .9, 0., None, 0., g.mul(f, .75))
 @cached
@@ -194,7 +194,10 @@ def zebrik(m, mt, at, h, r=(0, 0, 0), w=.13):
 def okna(m, mt, w, h, at, r=(0, 0, 0), nx=4, ny=2, svit=True):
     """Osvětlené okno s rámy (rovina XY čelem k +z)."""
     with m.at(at, r):
-        m.box(w, h, .016, mt.okno if svit else mt.sklo, bev=0, lo=False); m.box(w + .05, .03, .05, mt.tmavy, (0, h / 2 + .01, .01), lo=False, bev=.006); m.box(w + .07, .03, .07, mt.tmavy, (0, -h / 2 - .01, .015), lo=False, bev=.006)
+        q = random.Random(int(abs(at[0] * 311 + at[1] * 173 + at[2] * 71 + w * 53 + r[1] * 19) * 100)); pw, ph = w / nx, h / ny
+        for i in range(nx * ny):                                                          # každá tabulka zvlášť: svítí jinak a trochu jinak se leskne
+            z = q.random(); m.box(pw, ph, .016, (mt.okn0 if z < .3 else mt.okn1 if z < .58 else mt.okn2 if z < .86 else mt.okn3) if svit else mt.sklo, (-w / 2 + pw * (i % nx + .5), -h / 2 + ph * (i // nx + .5), 0), (q.uniform(-.015, .015), q.uniform(-.02, .02), 0), bev=0, lo=False)
+        m.box(w + .05, .03, .05, mt.tmavy, (0, h / 2 + .01, .01), lo=False, bev=.006); m.box(w + .07, .03, .07, mt.tmavy, (0, -h / 2 - .01, .015), lo=False, bev=.006)
         for i in range(nx + 1): m.box(.018, h, .034, mt.tmavy, (-w / 2 + w * i / nx, 0, .008), lo=False, bev=.003)
         for i in range(1, ny): m.box(w, .014, .03, mt.tmavy, (0, -h / 2 + h * i / ny, .008), lo=False, bev=.003)
     return m

@@ -1,4 +1,4 @@
-"""Složí zvuky do několika MP3 a tabulky výřezů: python3 pack.py"""
+# Složí zvuky do několika MP3 a tabulky výřezů: python3 pack.py
 import os, re, json, glob, subprocess, numpy as np, soundfile as sf
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')); O = ROOT + '/out'; A = ROOT + '/assets/audio'; SR = 44100; GAP = int(.09 * SR); os.makedirs(A, exist_ok=True); tab = {}
 def mp3(wav, out, br, ch): subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-map_metadata', '-1', '-ac', str(ch), '-c:a', 'libmp3lame', '-b:a', br, '-compression_level', '0', out], check=True); return os.path.getsize(out)

@@ -1,0 +1,71 @@
+{
+  "about": "Původ všeho v assets/ a cizích knihoven. Úplný seznam použitých skenů je v CREDITS.md (vyrábí ho tools/kredity.py).",
+  "items": [
+    {
+      "path": "assets/mod/",
+      "what": "66 modelů: sítě a textury zapečené v Blenderu skripty z blender/",
+      "author": "Claude pro Ondřeje Kaplana; skeny Poly Haven a ambientCG",
+      "license": "autorské dílo projektu, licenci zatím neurčil autor; zdrojové skeny CC0-1.0",
+      "source": "https://polyhaven.com/ a https://ambientcg.com/ (jména v CREDITS.md)",
+      "modified": "skeny slouží jako povrch a předloha tvaru, ve hře jsou jen textury z nich vypečené"
+    },
+    {
+      "path": "assets/zem/",
+      "what": "povrchy krajiny",
+      "author": "Poly Haven, ambientCG",
+      "license": "CC0-1.0",
+      "source": "jména v CREDITS.md",
+      "modified": "zmenšeno, barva sjednocená podle krajiny, WebP; vyrábí blender/zeme.py"
+    },
+    {
+      "path": "assets/env/",
+      "what": "odrazy okolí a studiové světlo",
+      "author": "Poly Haven",
+      "license": "CC0-1.0",
+      "source": "jména v CREDITS.md",
+      "modified": "předfiltrováno pro drsnosti; vyrábí blender/prostredi.py"
+    },
+    {
+      "path": "assets/fx/",
+      "what": "list snímků ohně, kouře a prachu",
+      "author": "Claude pro Ondřeje Kaplana",
+      "license": "autorské dílo projektu, licenci zatím neurčil autor",
+      "source": "vlastní simulace proudění tools/fx/dym.c"
+    },
+    {
+      "path": "assets/audio/",
+      "what": "hudba, zvuky, hlasy",
+      "author": "Claude pro Ondřeje Kaplana; nástroje VSCO 2 Community Edition; hlas Piper cs_CZ jirka",
+      "license": "autorské dílo projektu, licenci zatím neurčil autor; VSCO 2 CE CC0-1.0; nahrávky hlasu CC0-1.0, Piper MIT",
+      "source": "tools/audio, https://versilian-studios.com/vsco-community/ , https://github.com/rhasspy/piper"
+    },
+    {
+      "path": "src/ui/fonts.css",
+      "what": "písma Grenze Gotisch a Alegreya Sans",
+      "author": "The Grenze Gotisch Project Authors, The Alegreya Sans Project Authors",
+      "license": "OFL-1.1",
+      "source": "https://fontsource.org/"
+    },
+    {
+      "path": "desktop/ikona.png",
+      "what": "ikona programu",
+      "author": "Claude pro Ondřeje Kaplana",
+      "license": "autorské dílo projektu, licenci zatím neurčil autor",
+      "source": "tools/ikona.py"
+    },
+    {
+      "path": "node:three",
+      "what": "three.js",
+      "author": "three.js authors",
+      "license": "MIT",
+      "source": "https://threejs.org/"
+    },
+    {
+      "path": "node:electron",
+      "what": "Electron (jen program pro Windows)",
+      "author": "OpenJS Foundation",
+      "license": "MIT",
+      "source": "https://www.electronjs.org/"
+    }
+  ]
+}

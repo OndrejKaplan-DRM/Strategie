@@ -1,17 +1,7 @@
 // Načítání s podporou souběžného překladu shaderů (tak to má Chrome na Windows): rozšíření se podvrhne a každý program je „hotový“ až po chvíli.
-import { chromium } from 'playwright';
+import { launch } from '../tools/prohlizec.mjs';
 import { pathToFileURL } from 'node:url';
-const b = await chromium.launch({
-    executablePath: '/usr/bin/google-chrome',
-    args: [
-      '--use-gl=angle',
-      '--use-angle=swiftshader',
-      '--enable-unsafe-swiftshader',
-      '--ignore-gpu-blocklist',
-      '--allow-file-access-from-files',
-      '--mute-audio',
-    ],
-  }),
+const b = await launch(),
   p = await b.newPage({ viewport: { width: 1280, height: 720 } }),
   errs = [];
 p.on('pageerror', (e) => errs.push(e.message));

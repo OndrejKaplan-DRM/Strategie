@@ -1,20 +1,9 @@
 // Ovládá hru ve skutečné stránce: node tools/play.mjs scénář.mjs [šířka výška]; scénář exportuje async (p, T) => {}
-import { chromium } from 'playwright';
+import { launch } from './prohlizec.mjs';
 import { pathToFileURL } from 'node:url';
 const [scen, w = '1536', h = '864'] = process.argv.slice(2),
   url = process.env.URL || pathToFileURL('out/dev/index.html').href;
-const b = await chromium.launch({
-  executablePath: '/usr/bin/google-chrome',
-  args: [
-    '--use-gl=angle',
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
-    '--ignore-gpu-blocklist',
-    '--allow-file-access-from-files',
-    '--autoplay-policy=no-user-gesture-required',
-    '--mute-audio',
-  ],
-});
+const b = await launch();
 const cx = await b.newContext({
     viewport: { width: +w, height: +h },
     deviceScaleFactor: +(process.env.DPR || 1),

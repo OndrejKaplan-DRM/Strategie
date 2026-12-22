@@ -1,1 +1,32 @@
-{"name":"svetlolom","version":"1.0.4","private":true,"type":"module","description":"Světlolom – realtimová strategie v prohlížeči","dependencies":{"@fontsource-variable/grenze-gotisch":"^5.3.1","@fontsource/alegreya-sans":"^5.3.1","@fontsource/alegreya-sans-sc":"^5.3.1","esbuild":"^0.28.2","three":"^0.188.0","three-mesh-bvh":"^0.10.1"},"devDependencies":{"prettier":"^3.10.3"}}
+{
+  "name": "svetlolom",
+  "version": "1.0.4",
+  "private": true,
+  "type": "module",
+  "description": "Světlolom – realtimová strategie v prohlížeči",
+  "author": "Ondřej Kaplan",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OndrejKaplan-DRM/Strategie.git"
+  },
+  "scripts": {
+    "dev": "node tools/pack.mjs --dev",
+    "build": "node tools/pack.mjs",
+    "offline": "node tools/offline.mjs",
+    "test": "node test/models.mjs && eslint src tools test",
+    "zkousky": "node tools/zkousky.mjs",
+    "format": "prettier --write \"{src,tools,test,desktop}/**/*.{js,mjs,cjs}\" --log-level warn"
+  },
+  "dependencies": {
+    "@fontsource-variable/grenze-gotisch": "^5.3.1",
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@fontsource/alegreya-sans-sc": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0",
+    "three-mesh-bvh": "^0.10.1"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3"
+  }
+}

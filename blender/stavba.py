@@ -1,4 +1,4 @@
-"""Postaví modely: python3 -I blender/stavba.py <jméno>… [--jemny] [--nahled] [--ss 2] [--spp 4]"""
+# Postaví modely: python3 -I blender/stavba.py <jméno>… [--jemny] [--nahled] [--ss 2] [--spp 4]
 import importlib, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy

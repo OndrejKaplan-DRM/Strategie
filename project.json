@@ -1,23 +1,53 @@
 {
-  "name": "svetlolom",
+  "name": "Světlolom",
   "id": "svetlolom",
   "stage": "S2",
-  "author": "Claude",
-  "repo": "https://github.com/OndrejKaplan-DRM/strategie",
-  "distribution": "private",
+  "author": "Ondřej Kaplan",
+  "repo": "https://github.com/OndrejKaplan-DRM/Strategie",
+  "url": "https://claude.ai/artifact/KMUQWB6G1TYt4RnUFS9d4D",
+  "distribution": "free",
   "ai": {
-    "tools": [
-      "Claude"
-    ],
-    "models": [],
+    "tools": ["Claude"],
+    "models": ["Claude Opus 5.6"],
     "tokens": "neznámé"
   },
-  "env": {},
-  "profiles": {},
-  "budgets": {},
+  "env": {
+    "browser": "chrome",
+    "gpu_low": "Intel HD 520",
+    "os": "Windows 10/11"
+  },
+  "profiles": {
+    "low": {
+      "device": "Lenovo T460: Core i5 6. generace, Intel HD 520, 8 GB RAM, okno 1536 × 864",
+      "target_fps": 30,
+      "pixel_ratio_max": 1.25
+    },
+    "high": {
+      "device": "stolní počítač se samostatnou grafikou",
+      "target_fps": 60,
+      "pixel_ratio_max": 2
+    }
+  },
+  "budgets": {
+    "low": {
+      "draw_calls": 60,
+      "tris_k": 450,
+      "frame_p95_ms": 33
+    },
+    "high": {
+      "draw_calls": 80,
+      "tris_k": 700,
+      "frame_p95_ms": 18
+    }
+  },
   "std": {
     "stage": "S2",
     "type": "app",
-    "std_version": "1.3.0"
+    "std_version": "1.3.0",
+    "src_dirs": ["src"],
+    "dist_dirs": ["dist"],
+    "settings_schema": "src/core/settings.js",
+    "build": "esbuild",
+    "changelog": "CHANGELOG.md"
   }
 }

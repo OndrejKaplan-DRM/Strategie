@@ -1,3 +1,4 @@
+# Stáhne zdrojové materiály CC0 (Poly Haven, ambientCG) podle seznam.json do složky mimo repo a zapíše evidenci původu.
 """Stáhne zdrojové materiály CC0 (Poly Haven, ambientCG) podle seznam.json do složky mimo repo a zapíše evidenci původu.
 Spuštění: python3 -I blender/stahni.py [cílová složka, výchozí ~/cc0/zdroj]"""
 import concurrent.futures as cf, io, json, os, sys, urllib.request, zipfile

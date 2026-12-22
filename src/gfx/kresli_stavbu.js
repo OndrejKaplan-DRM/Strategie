@@ -130,11 +130,25 @@ export const KresliStavbu = {
       const sm = MODELS[b.type].smoke;
       if (sm)
         for (const [x, y, z, r] of sm)
-          if (Math.random() < dt * (a.prod ? 6 : 2.4) * r)
-            this.P.add(b.x + x, s.gy + y, b.z + z, 0.3, 1.25, 0.14, 3.6, 0.3 * r, 1.45 * r, PAL.SMOKE, 0.62, 1, {
-              d: 0.3,
-              spin: 0.3,
-            });
+          if (Math.random() < dt * (a.prod ? 10 : 6) * r) {
+            // souvislá vlečka: hodně řídkých obláčků, které vítr rozfoukává
+            const q = Math.random();
+            this.P.add(
+              b.x + x + (q - 0.5) * 0.12 * r,
+              s.gy + y,
+              b.z + z,
+              0.42 + q * 0.2,
+              1.25 + q * 0.5,
+              0.12 + (q - 0.5) * 0.24,
+              3 + q * 1.6,
+              0.2 * r,
+              (1.35 + q * 0.6) * r,
+              PAL.SMOKE,
+              a.prod ? 0.34 : 0.24,
+              1,
+              { d: 0.32, spin: (q - 0.5) * 0.9 }
+            );
+          }
       const pr = MODELS[b.type].para;
       if (pr) this.vent(b.x + pr[0], s.gy + pr[1], b.z + pr[2], dt, 0.55);
       const vi = MODELS[b.type].vir;
@@ -234,7 +248,7 @@ export const KresliStavbu = {
       hv = this.hover === b.id;
     if (sel || hv) {
       const c = b.owner === this.me ? [0.35, 1.5, 0.45] : mine ? [0.4, 1, 1.5] : [1.7, 0.25, 0.12];
-      this.O.ring(b.x, b.z, d.size * 0.62, 0.16, c, sel ? 0.95 : 0.4);
+      this.O.ring(b.x, b.z, d.size * 0.62, 0.1, c, sel ? 0.85 : 0.35);
       if (sel && d.w) this.O.ring(b.x, b.z, weaponRange(W, b) + b.r, 0.08, [1.4, 0.7, 0.3], 0.4, 1);
       if (sel && d.light) this.O.ring(b.x, b.z, d.light, 0.12, [1.6, 1.2, 0.7], 0.5, 1);
       if (sel && b.rally && b.owner === this.me) {
@@ -267,7 +281,7 @@ export const KresliStavbu = {
   /** Sloup páry; v chladu tmy sráží víc a je hustší. */
   vent(x, y, z, dt, k = 1) {
     const l = 1 - this.W.light.at(x, z);
-    if (Math.random() < dt * (2.4 + l * 2))
+    if (Math.random() < dt * (4.6 + l * 3))
       this.P.add(
         x + (Math.random() - 0.5) * 0.35 * k,
         y,
@@ -279,9 +293,9 @@ export const KresliStavbu = {
         0.26 * k,
         1.25 * k,
         PAL.STEAM,
-        0.26 + 0.1 * l,
+        0.17 + 0.07 * l,
         1,
-        { d: 0.4, spin: 0.35 }
+        { d: 0.4, spin: (Math.random() - 0.5) * 0.8 }
       );
   },
 };

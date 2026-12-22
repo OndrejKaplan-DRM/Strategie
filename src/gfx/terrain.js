@@ -28,7 +28,7 @@ void main(){
   // mlha nejdřív: neprozkoumané místo je jen tma a zbytek výpočtu se ušetří
   vec2 out2 = max(abs(m - .5) - .5, 0.) * uMap; float od = max(out2.x, out2.y); vec2 fg = od > 0. ? fogAt(clamp(p, vec2(1.), uMap - 1.)) : fogAt(p); vec3 un = vec3(0.);
   if (fg.g < .995) { float mist = textureLod(uZA, vec3(p * .013 + vec2(uTime * .0025, uTime * .0015), 0.), 3.).a * textureLod(uZA, vec3(p * .021 - vec2(uTime * .002, 0.), 1.), 3.).a; un = vec3(.0028, .0036, .0052) + vec3(.011, .014, .02) * mist * mist * 2.2; }
-  if (fg.g + fg.r < .004) { o = vec4(un * (od > 0. ? exp(-od * .32) : 1.), 1.); return; }
+  if (fg.g + fg.r < .004) { o = vec4(un * (od > 0. ? exp(-od * .7) : 1.), 1.); return; }
   vec3 Ng = normalize(vN); float steep = smoothstep(.84, .6, Ng.y); vec4 ctl = texture(uCtl, m), dec = texture(uDec, m);
   // základ ve dvou měřítkách, aby nebylo vidět opakování
   vec2 u0 = p * uMer.x, uf = vec2(u0.y * .8 - u0.x * .6, u0.x * .8 + u0.y * .6) * .34 + .31; float mk = smoothstep(.34, .66, ctl.a + (texture(uZA, vec3(p * .017, 3.)).a - .5) * .5);
@@ -48,13 +48,15 @@ void main(){
   alb = mix(alb, alb * .12 + .003, clamp(dec.r, 0., 1.) * .88); ro = mix(ro, .93, clamp(dec.r, 0., 1.) * .7);
   vec3 V = normalize(uCam - vW), c = svit(N, V, alb, ro, me, ao, vS, vSc, stin(vSh), vL, vLd) + em;
   float zh = dec.a * smoothstep(.42, .85, 1. - h + (dec.a - .5) * .35); c += mix(vec3(2.6, .22, .02), vec3(6., 1.7, .22), zh) * zh * zh * (.85 + .15 * sin(uTime * 2.3 + p.x * 2. + p.y));
-  float k = clamp(fg.g * .36 + fg.r * .7, 0., 1.); c = mix(vec3(dot(c, vec3(.3, .55, .15))) * vec3(.78, .9, 1.15), c, .45 + .55 * fg.r); c = c * k + un * (1. - fg.g); if (od > 0.) c *= exp(-od * .32);
+  float k = clamp(fg.g * .36 + fg.r * .7, 0., 1.); c = mix(vec3(dot(c, vec3(.3, .55, .15))) * vec3(.78, .9, 1.15), c, .45 + .55 * fg.r); c = c * k + un * (1. - fg.g); if (od > 0.) c *= exp(-od * .7);
   o = vec4(c, 1.);
 }`;
 const WVS = /* glsl */ `in vec3 position; uniform mat4 viewMatrix, projectionMatrix; ${LIGHT}${FOGF}${SHK} out vec3 vW, vSc, vSh; out vec4 vS; void main(){ vW = position; vec3 d = sunDir(position.xz); vS = vec4(d, sunAt(position.xz)); vSc = sunCol(d.y); vSh = shPos(position, vec3(0., 1., 0.)); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
 const WFS = /* glsl */ `
 in vec3 vW, vSc, vSh; in vec4 vS; out vec4 o; ${LIGHT}${FOGF}${SHK}${STIN}${PBR}
 uniform sampler2DArray uZA, uZD; uniform sampler2D uHgt; uniform vec4 uHgtR; uniform vec3 uWd, uWs; uniform float uGlow, uGloss;
+// vlnění: šest směrů s poloviční výškou v každém dalším, každá vlna trochu ohýbá tu další, aby nevznikl pravidelný vzor
+vec2 vlny(vec2 p, float t){ vec2 g = vec2(0.), d = vec2(.8, .6); float f = 1.35, a = .5; for (int i = 0; i < 6; i++) { float w = dot(p, d) * f + t * sqrt(f) * 1.25 + dot(g, d) * .9; g += d * cos(w) * a; d = vec2(d.x * -.737 - d.y * .676, d.x * .676 - d.y * .737); f *= 1.72; a *= .74; } return g; }
 void main(){
   vec2 p = vW.xz; float d = vW.y - texture(uHgt, (p - uHgtR.xy) * uHgtR.zw).r; if (d < -.02) discard; vec3 V = normalize(uCam - vW), c; float k = smoothstep(0., 1.1, d), al;
   if (uGlow > .5) {
@@ -62,11 +64,11 @@ void main(){
     vec2 f = vec2(uTime * .006, uTime * .004); vec4 a = texture(uZA, vec3(p * .1 + f, 3.)), b = texture(uZA, vec3(p * .061 - f * .7 + .4, 0.)); float hot = smoothstep(.62, .22, a.a * .62 + b.a * .42) * smoothstep(-.02, .25, d); vec2 r = texture(uZD, vec3(p * .1 + f, 3.)).rg * 2. - 1.; vec3 N = normalize(vec3(r.x * 1.6, 1., -r.y * 1.6));
     c = svit(N, V, a.rgb * .8, .62, 0., .6, vS, vSc, stin(vSh), lmAt(p), vec3(0., 1., 0.)) + mix(vec3(.9, .05, .004), vec3(9., 2.7, .35), hot * hot) * hot * (.86 + .14 * sin(uTime * .9 + p.x * .4 + p.y * .3)); al = 1.;
   } else {
-    vec2 a = texture(uZD, vec3(p * .062 + uTime * vec2(.011, .006), 0.)).rg - .5, b = texture(uZD, vec3(p.yx * .101 - uTime * vec2(.009, .013), 0.)).rg - .5; vec3 N = normalize(vec3((a.x + b.x) * .5, 1., (a.y + b.y) * .5)); float nv = max(dot(N, V), .03), fr = .02 + .98 * pow(1. - nv, 5.);
-    vec3 lit = mix(uDarkSky, uDaySky + vSc * .32 * max(vS.y, 0.) * stin(vSh), vS.w) + lmAt(p); c = mix(uWs, uWd, k) * lit; vec3 R = reflect(-V, N); R.y = abs(R.y); c = mix(c, okoli(R, .06, vS.w), min(1., fr * 1.6 + .05) * uGloss); bool dn = vS.w > .5; vec3 L = dn ? vS.xyz : normalize(MOON), H = normalize(L + V); c += (dn ? vSc * vS.w : uMoon * (1. - vS.w)) * min(ggx(max(dot(N, H), 0.), .0016) * .02, 14.) * stin(vSh);
-    float fo = smoothstep(.2, .0, d + (a.x + b.y) * .3 + sin(uTime * .8 + p.x + p.y) * .02); c += fo * .1 * lit; al = mix(.5, .97, k);
+    float mel = smoothstep(0., .5, d); vec2 a = vlny(p, uTime) * mix(.05, .11, mel); vec3 N = normalize(vec3(-a.x, 1., -a.y)); float nv = max(dot(N, V), .03), fr = .02 + .98 * pow(1. - nv, 5.);
+    vec3 lit = mix(uDarkSky, uDaySky + vSc * .32 * max(vS.y, 0.) * stin(vSh), vS.w) + lmAt(p); c = mix(uWs, uWd, k) * lit; vec3 R = reflect(-V, N); R.y = abs(R.y); c = mix(c, okoli(R, .2, vS.w), min(1., fr * 1.8 + .055) * uGloss); c += (uWs * .05 + vec3(.003, .006, .010)) * (1. - vS.w) * (.7 + a.x * 1.6); bool dn = vS.w > .5; vec3 L = dn ? vS.xyz : normalize(MOON), H = normalize(L + V); c += (dn ? vSc * vS.w : uMoon * 2.5 * (1. - vS.w)) * min(ggx(max(dot(N, H), 0.), .0025) * .02, 14.) * stin(vSh);
+    float fo = smoothstep(.17, .0, d + (a.x + a.y) * .5 + sin(uTime * .8 + p.x + p.y) * .02); c += fo * .1 * lit; al = mix(.5, .97, k);
   }
-  vec2 fg = fogAt(clamp(p, vec2(1.), uMap - 1.)); c *= clamp(fg.g * .36 + fg.r * .7, 0., 1.); vec2 e = max(abs(p / uMap - .5) - .5, 0.) * uMap; c *= exp(-max(e.x, e.y) * .32); o = vec4(c, al);
+  vec2 fg = fogAt(clamp(p, vec2(1.), uMap - 1.)); c *= clamp(fg.g * .36 + fg.r * .7, 0., 1.); vec2 e = max(abs(p / uMap - .5) - .5, 0.) * uMap; c *= exp(-max(e.x, e.y) * .7); o = vec4(c, al);
 }`;
 
 /** Načte vrstvy země jedné krajiny do dvou polí textur. */
@@ -182,6 +184,7 @@ export class Terrain {
     renderer.clear();
     renderer.setRenderTarget(null);
     this.decQ = [];
+    this.trQ = [];
     this.decPass();
     const tx = { uZA: { value: ground.A }, uZD: { value: ground.D } },
       k = bio.mer.map((v) => 1 / v);
@@ -453,10 +456,18 @@ export class Terrain {
     this.decS = new T.Scene();
     this.decS.add(this.decMesh);
     this.decC = new T.Camera();
-    this.fade = new Pass(
-      'out vec4 o; void main(){ o = vec4(0., 0., 0., 0.02); }',
+    // zavátí: saze a pěšiny (kanál R) prach pomalu zakrývá, asi za sedm minut
+    this.zavej = new Pass(
+      'out vec4 o; void main(){ o = vec4(.96, 1., 1., 1.); }',
       {},
-      { transparent: true, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor }
+      {
+        transparent: true,
+        blending: T.CustomBlending,
+        blendSrc: T.ZeroFactor,
+        blendDst: T.SrcColorFactor,
+        blendSrcAlpha: T.ZeroFactor,
+        blendDstAlpha: T.OneFactor,
+      }
     );
     // ochlazování žhavých míst: násobí jen alfa kanál
     this.cool = new Pass(
@@ -476,7 +487,17 @@ export class Terrain {
   decal(x, z, r, v) {
     this.decQ.push([x, z, r, Math.random() * 6.28, ...v]);
   }
+  /** Našlápnutá zem: posílá se v dávkách, ať se kvůli ní nepřepíná cíl kreslení každý snímek. */
+  stopa(x, z, r, k) {
+    if (this.trQ.length < 512) this.trQ.push([x, z, r, Math.random() * 6.28, 0.006 + k * 0.006, 0, 0, 0]);
+  }
   flush(dt) {
+    this.trT = (this.trT || 0) + dt;
+    this.zavT = (this.zavT || 0) + dt;
+    if (this.trT > 0.6) {
+      this.trT = 0;
+      this.decQ.push(...this.trQ.splice(0));
+    }
     this.coolT = (this.coolT || 0) + dt;
     const hot = this.coolT > 0.25;
     if (!this.decQ.length && !(hot && this.hotUntil > performance.now())) return;
@@ -486,6 +507,10 @@ export class Terrain {
     if (hot) {
       this.coolT = 0;
       this.cool.draw(this.r, this.decRT);
+    }
+    if (this.zavT > 16) {
+      this.zavT = 0;
+      this.zavej.draw(this.r, this.decRT);
     }
     while (this.decQ.length) {
       const l = this.decQ.splice(0, 64);

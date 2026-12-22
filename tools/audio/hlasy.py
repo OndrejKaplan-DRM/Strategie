@@ -1,4 +1,4 @@
-"""Hlasy jednotek: český TTS → rozklad hlasu (WORLD) → postava → efekty. Chór hlášky skutečně zpívá v akordech."""
+# Hlasy jednotek: český TTS → rozklad hlasu (WORLD) → postava → efekty. Chór hlášky skutečně zpívá v akordech.
 import sys, os, json, hashlib, subprocess, numpy as np, soundfile as sf, pyworld as pw, sherpa_onnx
 from scipy import signal
 from pedalboard import Pedalboard, Reverb, Distortion, Chorus, Phaser, HighpassFilter, LowpassFilter, PeakFilter, Compressor, Bitcrush, Delay

@@ -147,6 +147,8 @@ Partií 648, z toho 8 bez vítěze do 40 minut. Obvyklá délka 12 minut.
 - Interval počítá s nezávislými partiemi. Partie se stejným otevřením na stejné mapě se ale podobají, skutečná nejistota je o něco větší.
 - Každá partie má vlastní semínko. Dřívější měření používala jedno pro všechny mapy a dvojice, takže se v nich opakovala stejná povaha
   soupeře (jak brzy a s jak velkým vojskem vyráží) a výsledek uhýbal o 6 až 12 bodů.
+- Startovní místo: na mapách pro dva je vyrovnané (39 až 59 % pro první místo). Na Kaldeře vyhrávalo první místo 70 % partií, když oba
+  začínali v sousedních rozích; proti sobě je to 27 z 53 a na Relé Lambda 26 z 48. Hra proto dva hráče na mapě pro čtyři staví proti sobě.
 - Počítač nehraje jako člověk: neumí číhat, obcházet ani přesně načasovat útok podle světla. Kdo to umí, bude mít s Benthosem a Plutonem
   víc než podíl v tabulce. Proti lidem zatím vyvážení nikdo neměřil.
 - Mise tažení se vyvažují zvlášť, tam rovnováha není cílem.
@@ -158,6 +160,7 @@ Partií 648, z toho 8 bez vítěze do 40 minut. Obvyklá délka 12 minut.
 | Mobula nezraňovala pozemní cíle (chyba v dopadu střely od verze 1) | opraveno, hlídá `test/pravidla.mjs` |
 | Rané střety: Benthos za stejnou cenu prohrával s Molotem o 0,72 a s Plutonem o 0,40 | nová čísla všech šesti prvních jednotek, Thermit nepálí celou řadu plnou silou |
 | Celé partie: Molot vyhrával jen 44 % | Konvertor vytaví z rudy o 6 % víc (dřív o 3 %); sílu bitev za stejnou cenu to nemění |
+| Kaldera a Relé Lambda ve dvou: první místo mělo výhodu | dva hráči začínají proti sobě |
 | Plný výzkum: Benthos vedl nad Molotem o 0,40 | výzkum útoku má každý národ jinak silný a Wolframové jádro proráží pancíř |
 | Aerostat prohrával v každém složení | víc zdraví, pancíře i škody, rychlejší |
 | Kolosové (Tokamak, Cetus, Eclipse) bez protiváhy | o něco slabší; Solenoid, Mobula a Vector jsou na letce silnější |

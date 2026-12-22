@@ -102,7 +102,13 @@ export const KresliJednotku = {
         flash: fl * 0.24 + (u.shineT && t - u.shineT < 0.4 ? 0.5 : 0),
         wave: s.wv,
         anim: a,
-        glow: u.mute > 0 ? 0.15 : u.stun > 0 ? 0.5 + 0.5 * Math.sin(T0 * 30) : 1,
+        // vylepšené zbraně a štíty jsou na stroji vidět: svítí víc
+        glow:
+          u.mute > 0
+            ? 0.15
+            : u.stun > 0
+              ? 0.5 + 0.5 * Math.sin(T0 * 30)
+              : 1 + 0.35 * (W.players[u.owner].up.dmg + (W.players[u.owner].up.lesk || 0)),
         cut: hid ? 3 : 0,
         prog: hid ? 0.42 + 0.06 * Math.sin(T0 * 3 + u.seed * 9) : 1,
         post: (P, o) => {
@@ -114,6 +120,14 @@ export const KresliJednotku = {
       V.prog = (t - u.born) / 0.6;
     }
     this.batch.add(V);
+    // kroky a dupot velkých strojů a tvorů
+    if (u.r > 0.8 && !d.air && s.v > 0.4) {
+      const kr = Math.floor(s.w / Math.PI);
+      if (kr !== s.krok) {
+        s.krok = kr;
+        this.fx.snd('kroky', x, z, 0.12 + u.r * 0.16, 1.15 - u.r * 0.18);
+      }
+    }
     this.ao.add(x, z, u.r * 1.75 * (d.air ? 1.15 : 1), u.r * 1.75 * (d.air ? 1.15 : 1), yaw, d.air ? 0.3 : 0.72);
     const g = GLOW[d.f],
       q = 0.32 + (d.sup > 4 ? 0.8 : 0);

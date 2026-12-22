@@ -252,7 +252,7 @@ export function buildMap(def) {
   const mista = (def.mista || []).flatMap((q, g) =>
     imgs.map((f) => {
       const [x, z] = f(q.x, q.z);
-      return { x, z, r: q.r || 4.5, g };
+      return { x, z, r: q.r || 4.5, g, k: q.k };
     })
   );
   return {

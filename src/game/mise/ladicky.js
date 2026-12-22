@@ -94,6 +94,7 @@ export const M3 = {
     ramps: [],
     bases: [],
     wells: [],
+    mista: [{ x: 83, z: 12, k: 'zrcadlo' }],
     props: [
       { t: 'fulgurit', x: 24, z: 22, r: 1.1 },
       { t: 'skala', x: 42, z: 38, r: 1.5 },

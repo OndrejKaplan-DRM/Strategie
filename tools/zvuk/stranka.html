@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <title>Zvukovna Dinferno</title>
+    <meta
+      name="claude:search"
+      content="Databáze __N__ volných zvuků pro strategii Dinferno a další hry: zbraně, výbuchy, zásahy, stroje, tvorové, energie, prostředí, rozhraní, pohyb a filmové zvuky. Každý jde přehrát, označit jako dobrý nebo k vyřazení a výběr zkopírovat."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@600&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#d8d4cb, #171310);
+        --ink: light-dark(#1a1511, #ebe4d8);
+        --deska: light-dark(#e9e5dd, #231d18);
+        --linka: light-dark(#a59e92, #4a4038);
+        --sur: light-dark(#a8261a, #ef6a52);
+        --tlum: light-dark(#51483f, #b8ab9b);
+        --hra: light-dark(#8a5a00, #f0b04a);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-padding-top: 124px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          500 16px/1.45 'Alegreya Sans',
+          'Segoe UI',
+          sans-serif;
+        overflow-x: clip;
+        padding-bottom: 76px;
+      }
+      .b {
+        padding-inline: max(16px, calc((100vw - 1360px) / 2 + 24px));
+      }
+      h1,
+      h2 {
+        font:
+          600 46px/1.02 'Grenze Gotisch',
+          Georgia,
+          serif;
+        margin: 0;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 34px;
+      }
+      h3 {
+        font-size: 19px;
+        line-height: 1.2;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+        max-width: 66ch;
+      }
+      button,
+      input {
+        font:
+          700 15px/1.1 'Alegreya Sans',
+          sans-serif;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid var(--sur);
+        outline-offset: 2px;
+      }
+      header {
+        padding-block: 34px 20px;
+      }
+      header p {
+        margin-top: 12px;
+        color: var(--tlum);
+      }
+      #pas {
+        display: block;
+        width: 100%;
+        height: 132px;
+        margin-top: 22px;
+        cursor: pointer;
+        touch-action: pan-y;
+      }
+      .leg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 20px;
+        font-size: 14px;
+        color: var(--tlum);
+        margin-top: 6px;
+      }
+      .leg i {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        margin-right: 6px;
+        background: var(--linka);
+      }
+      .leg i.h {
+        background: var(--hra);
+      }
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        background: var(--ink);
+        color: var(--bg);
+      }
+      nav .r {
+        display: flex;
+        gap: 2px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      nav a {
+        color: inherit;
+        text-decoration: none;
+        font-weight: 700;
+        flex: none;
+        padding: 14px 11px;
+      }
+      nav a.on {
+        background: var(--bg);
+        color: var(--ink);
+      }
+      .sit {
+        position: sticky;
+        top: 50px;
+        z-index: 2;
+        background: var(--bg);
+        border-bottom: 1px solid var(--linka);
+        padding-block: 9px;
+      }
+      .sit .r {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        align-items: center;
+      }
+      .sit input[type='search'] {
+        background: var(--deska);
+        border: 1px solid var(--linka);
+        border-radius: 3px;
+        min-height: 40px;
+        padding: 0 12px;
+        flex: 1 1 220px;
+        font-weight: 500;
+        font-size: 16px;
+      }
+      .sit label {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        font-weight: 700;
+        min-height: 40px;
+        cursor: pointer;
+      }
+      .sit input[type='checkbox'] {
+        width: 19px;
+        height: 19px;
+        accent-color: var(--sur);
+      }
+      #poc {
+        color: var(--tlum);
+        font-variant-numeric: tabular-nums;
+      }
+      .odd {
+        padding-top: 40px;
+      }
+      .sk {
+        padding-top: 22px;
+        content-visibility: auto;
+        contain-intrinsic-size: auto 420px;
+      }
+      .sk .z {
+        display: flex;
+        gap: 14px;
+        align-items: baseline;
+        border-top: 2px solid var(--ink);
+        padding-top: 9px;
+        flex-wrap: wrap;
+      }
+      .sk .z span {
+        color: var(--tlum);
+      }
+      .vse {
+        margin-left: auto;
+        background: none;
+        border: 0;
+        border-bottom: 2px solid var(--sur);
+        padding: 9px 0;
+        min-height: 36px;
+      }
+      .mr {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+        gap: 9px;
+        margin-top: 11px;
+      }
+      .d {
+        position: relative;
+        background: var(--deska);
+        border: 1px solid transparent;
+        border-radius: 3px;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        text-align: left;
+      }
+      .d.hr {
+        border-color: var(--sur);
+      }
+      .hr0 {
+        display: block;
+        width: 100%;
+        border: 0;
+        background: none;
+        padding: 9px 11px 3px;
+        text-align: left;
+        border-radius: 3px;
+        font-weight: 500;
+      }
+      .hr0 svg {
+        display: block;
+        width: 100%;
+        height: 38px;
+        overflow: visible;
+      }
+      .hr0 path {
+        stroke: var(--tlum);
+        stroke-width: 2;
+        fill: none;
+        stroke-linecap: round;
+        vector-effect: non-scaling-stroke;
+      }
+      .d.ve path {
+        stroke: var(--hra);
+      }
+      .d.hr path {
+        stroke: var(--sur);
+      }
+      .hr0 b {
+        display: flex;
+        justify-content: space-between;
+        font-size: 15px;
+        margin-top: 3px;
+        font-variant-numeric: tabular-nums;
+      }
+      .hr0 b em {
+        font-style: normal;
+        color: var(--tlum);
+        font-weight: 500;
+      }
+      .hr0 span {
+        display: block;
+        font-size: 14px;
+        line-height: 1.3;
+        color: var(--tlum);
+        min-height: 36px;
+      }
+      .pt {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 0 5px 5px 11px;
+        font-size: 13px;
+      }
+      .pt a {
+        color: var(--tlum);
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .pt button {
+        border: 0;
+        background: none;
+        width: 40px;
+        height: 36px;
+        border-radius: 3px;
+        font-size: 17px;
+        color: var(--tlum);
+      }
+      .pt button.on {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .vh {
+        color: var(--hra);
+        font-weight: 700;
+        font-size: 13px;
+        padding: 0 11px 4px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .d.pryc {
+        opacity: 0.42;
+      }
+      .lis {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 4;
+        background: var(--ink);
+        color: var(--bg);
+        padding-block: 9px;
+      }
+      .lis .r {
+        display: flex;
+        gap: 10px 20px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      #co {
+        flex: 1 1 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .lis button {
+        background: var(--bg);
+        color: var(--ink);
+        border: 0;
+        border-radius: 3px;
+        min-height: 40px;
+        padding: 0 15px;
+      }
+      .lis kbd {
+        font:
+          700 13px/1 'Alegreya Sans',
+          sans-serif;
+        border: 1px solid currentColor;
+        border-radius: 3px;
+        padding: 2px 6px;
+      }
+      .klav {
+        font-size: 14px;
+        opacity: 0.85;
+      }
+      @media (max-width: 640px) {
+        h1 {
+          font-size: 36px;
+        }
+        .mr {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .klav {
+          display: none;
+        }
+        #pas {
+          height: 92px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="b">
+      <h1>__N__ zvuků k poslechu</h1>
+      <p>
+        Všechny jsou volná díla (CC0), srovnané na stejnou hlasitost a rozdělené do __SK__ skupin. Dohromady __MIN__
+        minut. Ve hře jich teď hraje __NH__. Vybrala jsem je podle měření a podle neuronové sítě, která umí porovnat
+        zvuk s popisem. Uchem jsem je neslyšela, takže poslední slovo máš ty: označ, co se hodí a co vyhodit, a dole
+        výběr zkopíruj.
+      </p>
+      <canvas id="pas" aria-label="Všechny zvuky vedle sebe, výška je délka. Kliknutím se zvuk přehraje."></canvas>
+      <div class="leg">
+        <span><i></i>jeden proužek je jeden zvuk, výška je délka</span><span><i class="h"></i>hraje ve hře</span>
+      </div>
+    </header>
+    <nav aria-label="Oddíly"><div class="r b" id="nv"></div></nav>
+    <div class="sit">
+      <div class="r b">
+        <input type="search" id="q" placeholder="Hledat: hluboký, kovový, howitzer…" aria-label="Hledat zvuk" /><label
+          ><input type="checkbox" id="jh" />Jen ze hry</label
+        ><label><input type="checkbox" id="jo" />Jen označené</label><span id="poc"></span>
+      </div>
+    </div>
+    <main id="m" class="b"></main>
+    <div class="lis">
+      <div class="r b">
+        <span id="co" aria-live="polite">Klikni na zvuk.</span
+        ><span class="klav"
+          ><kbd>←</kbd> <kbd>→</kbd> další, <kbd>mezerník</kbd> znovu, <kbd>1</kbd> dobrý, <kbd>0</kbd> vyhodit</span
+        ><button id="kop">Zkopírovat výběr</button>
+      </div>
+    </div>
+    <script>
+      {
+        const ODD = __ODD__,
+          D = __D__;
+        const $ = (i) => document.getElementById(i),
+          e = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+        const cs = (n) => String(n).replace('.', ',');
+        const L = [];
+        D.forEach((g, gi) =>
+          g[3].forEach((z, i) =>
+            L.push({
+              id: g[0] + '_' + z[0],
+              g: gi,
+              z,
+              t: (g[2] + ' ' + z[1] + ' ' + z[5] + ' ' + z[6] + ' ' + z[8] + ' ' + g[0]).toLowerCase(),
+            })
+          )
+        );
+        let O = {};
+        try {
+          O = JSON.parse(localStorage.getItem('zvukovna') || '{}');
+        } catch {}
+        const uloz = () => {
+          try {
+            localStorage.setItem('zvukovna', JSON.stringify(O));
+          } catch {}
+        };
+        const vlna = (s) => {
+          let p = '';
+          for (let i = 0; i < s.length; i++) {
+            const v = Math.max(0.7, (parseInt(s[i], 36) / 35) * 18),
+              x = (i + 0.5) * (200 / s.length);
+            p += 'M' + x.toFixed(1) + ' ' + (19 - v).toFixed(1) + 'V' + (19 + v).toFixed(1);
+          }
+          return '<svg viewBox="0 0 200 38" preserveAspectRatio="none" aria-hidden="true"><path d="' + p + '"/></svg>';
+        };
+        $('nv').innerHTML = ODD.map((o) => '<a href="#' + o[0] + '">' + o[1] + '</a>').join('');
+        let n = 0;
+        $('m').innerHTML = ODD.map(
+          (o) =>
+            '<section class="odd" id="' +
+            o[0] +
+            '"><h2>' +
+            o[1] +
+            '</h2>' +
+            D.map((g, gi) =>
+              g[1] !== o[0]
+                ? ''
+                : '<div class="sk" data-g="' +
+                  gi +
+                  '"><div class="z"><h3>' +
+                  e(g[2]) +
+                  '</h3><span>' +
+                  g[3].length +
+                  (g[3][0][9] ? ' smyček' : ' zvuků') +
+                  '</span><button class="vse" data-v="' +
+                  gi +
+                  '">Přehrát všechny</button></div><div class="mr">' +
+                  g[3]
+                    .map((z) => {
+                      const i = L.findIndex((q) => q.id === g[0] + '_' + z[0]);
+                      return (
+                        '<div class="d' +
+                        (z[8] ? ' ve' : '') +
+                        '" id="d' +
+                        i +
+                        '"><button class="hr0" data-i="' +
+                        i +
+                        '" title="' +
+                        e(z[5]) +
+                        '">' +
+                        vlna(z[4]) +
+                        '<b>' +
+                        z[0] +
+                        '<em>' +
+                        cs(z[2]) +
+                        ' s</em></b><span>' +
+                        e(z[1]) +
+                        '</span></button><div class="vh">' +
+                        (z[8] ? 've hře: ' + e(z[8]) : '&nbsp;') +
+                        '</div><div class="pt"><a href="' +
+                        e(z[7].replace(/^f:/, 'https://freesound.org/s/')) +
+                        '" target="_blank" rel="noopener">' +
+                        e(z[6] || z[5]) +
+                        '</a><button data-o="1" data-i="' +
+                        i +
+                        '" aria-label="Dobrý">✓</button><button data-o="0" data-i="' +
+                        i +
+                        '" aria-label="Vyhodit">✕</button></div></div>'
+                      );
+                    })
+                    .join('') +
+                  '</div></div>'
+            ).join('') +
+            '</section>'
+        ).join('');
+        // zvuk: soubor skupiny se stáhne při prvním přehrání, v paměti zůstávají čtyři poslední
+        let ac,
+          cur = -1,
+          src = null,
+          rada = null;
+        const buf = new Map();
+        const nacti = async (g) => {
+          if (buf.has(g)) {
+            const b = buf.get(g);
+            buf.delete(g);
+            buf.set(g, b);
+            return b;
+          }
+          const p = fetch('zvuk/' + D[g][0] + '.mp3')
+            .then((r) => {
+              if (!r.ok) throw 0;
+              return r.arrayBuffer();
+            })
+            .then((b) => ac.decodeAudioData(b));
+          buf.set(g, p);
+          if (buf.size > 4) buf.delete(buf.keys().next().value);
+          return p;
+        };
+        const oznac = (i) => {
+          if (cur >= 0) $('d' + cur).classList.remove('hr');
+          cur = i;
+          if (i >= 0) $('d' + i).classList.add('hr');
+        };
+        const hraj = async (i, scroll) => {
+          ac ||= new (window.AudioContext || window.webkitAudioContext)();
+          ac.resume();
+          const q = L[i],
+            z = q.z;
+          oznac(i);
+          $('co').textContent = D[q.g][2] + ' ' + z[0] + ': ' + z[1] + ' (' + z[5] + ')';
+          if (scroll) $('d' + i).scrollIntoView({ block: 'nearest' });
+          let b;
+          try {
+            b = await nacti(q.g);
+          } catch {
+            $('co').textContent = 'Zvuk se nepodařilo stáhnout. Zkus to znovu.';
+            buf.delete(q.g);
+            return;
+          }
+          if (cur !== i) return;
+          try {
+            src?.stop();
+          } catch {}
+          const s = (src = ac.createBufferSource());
+          s.buffer = b;
+          s.connect(ac.destination);
+          s.start(0, Math.max(0, z[3] - 0.005), z[2] + 0.03);
+          s.onended = () => {
+            if (src !== s) return;
+            src = null;
+            if (rada && rada.length) hraj(rada.shift(), true);
+            else {
+              rada = null;
+            }
+          };
+        };
+        const kresli = () => {
+          for (const b of document.querySelectorAll('[data-o]')) {
+            const v = O[L[b.dataset.i].id];
+            b.classList.toggle('on', v === +b.dataset.o);
+          }
+          L.forEach((q, i) => $('d' + i).classList.toggle('pryc', O[q.id] === 0));
+          const a = Object.values(O);
+          $('kop').textContent =
+            'Zkopírovat výběr (' + a.filter((v) => v === 1).length + ' ✓, ' + a.filter((v) => v === 0).length + ' ✕)';
+        };
+        const dej = (i, v) => {
+          const k = L[i].id;
+          if (O[k] === v) delete O[k];
+          else O[k] = v;
+          uloz();
+          kresli();
+          if ($('jo').checked) filtr();
+        };
+        let vid = L.map((_, i) => i);
+        const filtr = () => {
+          const t = $('q').value.toLowerCase().trim().split(/\s+/).filter(Boolean),
+            h = $('jh').checked,
+            o = $('jo').checked;
+          vid = [];
+          L.forEach((q, i) => {
+            const v = t.every((x) => q.t.includes(x)) && (!h || q.z[8]) && (!o || O[q.id] !== undefined);
+            $('d' + i).hidden = !v;
+            $('d' + i).style.display = v ? '' : 'none';
+            if (v) vid.push(i);
+          });
+          document.querySelectorAll('.sk').forEach((s) => {
+            s.style.display = vid.some((i) => L[i].g === +s.dataset.g) ? '' : 'none';
+          });
+          document.querySelectorAll('.odd').forEach((s) => {
+            s.style.display = [...s.querySelectorAll('.sk')].some((x) => x.style.display !== 'none') ? '' : 'none';
+          });
+          $('poc').textContent = vid.length === L.length ? '' : 'nalezeno ' + vid.length;
+          pas();
+        };
+        document.addEventListener('click', (v) => {
+          const b = v.target.closest('button');
+          if (!b) return;
+          if (b.dataset.o !== undefined) dej(+b.dataset.i, +b.dataset.o);
+          else if (b.dataset.i !== undefined) {
+            rada = null;
+            hraj(+b.dataset.i);
+          } else if (b.dataset.v !== undefined) {
+            rada = vid.filter((i) => L[i].g === +b.dataset.v);
+            hraj(rada.shift(), true);
+          }
+        });
+        $('q').addEventListener('input', filtr);
+        $('jh').addEventListener('change', filtr);
+        $('jo').addEventListener('change', filtr);
+        $('kop').addEventListener('click', async () => {
+          const a = (v) => Object.keys(O).filter((k) => O[k] === v),
+            t = 'Zvuky: dobré ' + (a(1).join(', ') || 'žádné') + '. Vyhodit ' + (a(0).join(', ') || 'nic') + '.';
+          let ok = true;
+          try {
+            await navigator.clipboard.writeText(t);
+          } catch {
+            ok = false;
+          }
+          $('co').textContent = ok ? 'Výběr je ve schránce, vlož ho do chatu.' : t;
+        });
+        document.addEventListener('keydown', (v) => {
+          if (v.target.matches('input')) return;
+          const k = v.key,
+            p = vid.indexOf(cur);
+          if (k === 'ArrowRight' || k === 'ArrowLeft') {
+            v.preventDefault();
+            rada = null;
+            const i = vid[Math.max(0, Math.min(vid.length - 1, p + (k === 'ArrowRight' ? 1 : -1)))];
+            if (i !== undefined) hraj(i, true);
+          } else if (k === ' ' && cur >= 0) {
+            v.preventDefault();
+            rada = null;
+            hraj(cur);
+          } else if ((k === '1' || k === '0') && cur >= 0) dej(cur, +k);
+        });
+        // pás všech zvuků
+        const pas = () => {
+          const c = $('pas'),
+            w = c.clientWidth,
+            h = c.clientHeight,
+            r = Math.min(2, devicePixelRatio || 1);
+          c.width = w * r;
+          c.height = h * r;
+          const x = c.getContext('2d'),
+            s = getComputedStyle(document.body),
+            b = w / L.length,
+            V = new Set(vid);
+          x.scale(r, r);
+          const barva = (n) => {
+              const q = document.createElement('i');
+              q.style.color = 'var(' + n + ')';
+              document.body.append(q);
+              const v = getComputedStyle(q).color;
+              q.remove();
+              return v;
+            },
+            A = barva('--tlum'),
+            H = barva('--hra'),
+            S = barva('--sur');
+          L.forEach((q, i) => {
+            const y = Math.min(1, 0.12 + Math.log2(1 + q.z[2]) / 4.4) * h;
+            x.globalAlpha = V.has(i) ? 1 : 0.16;
+            x.fillStyle = i === cur ? S : q.z[8] ? H : A;
+            x.fillRect(i * b, h - y, Math.max(0.7, b * 0.72), y);
+          });
+        };
+        $('pas').addEventListener('click', (v) => {
+          const r = v.target.getBoundingClientRect(),
+            i = Math.min(L.length - 1, Math.floor(((v.clientX - r.left) / r.width) * L.length));
+          rada = null;
+          hraj(i, true);
+          pas();
+        });
+        addEventListener('resize', pas);
+        matchMedia('(prefers-color-scheme:dark)').addEventListener('change', pas);
+        const ob = new IntersectionObserver(
+          (l) => {
+            for (const q of l)
+              if (q.isIntersecting)
+                document
+                  .querySelectorAll('nav a')
+                  .forEach((a) => a.classList.toggle('on', a.hash === '#' + q.target.id));
+          },
+          { rootMargin: '-20% 0px -70% 0px' }
+        );
+        document.querySelectorAll('.odd').forEach((s) => ob.observe(s));
+        kresli();
+        filtr();
+      }
+    </script>
+  </body>
+</html>

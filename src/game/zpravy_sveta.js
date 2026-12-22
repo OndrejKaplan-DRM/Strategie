@@ -1,5 +1,6 @@
 // Hlášení o zahalených místech a událostech: nápis, tečka na minimapě, věta poradce.
 import { UNITS } from '../data/units.js';
+import { store } from '../core/settings.js';
 import { hyp } from '../core/math.js';
 
 const JANTAR = '#ffb040',
@@ -18,6 +19,14 @@ const MISTO = {
   past: ['Zaminované místo! Pryč odtud!', 'bad'],
 };
 
+/** Zapíše do Kroniky, co hráč potkal poprvé. */
+function objev(S, k) {
+  const O = store.get('objevy', {});
+  if (O[k] || S.watch) return;
+  O[k] = 1;
+  store.set('objevy', O);
+  S.hud.msg('Nový záznam v Kronice.', '');
+}
 /** Zpracuje událost světa; S = partie. */
 export function zpravaSveta(S, e) {
   const { hud, me } = S;
@@ -25,6 +34,7 @@ export function zpravaSveta(S, e) {
     case 'udalost': {
       const [a, b] = UDALOST[e.k](e);
       hud.banner(a, b, 5);
+      objev(S, e.k);
       S.say('anomalie', 1);
       if (e.k === 'meteor') {
         hud.mm.ping(e.x, e.z, JANTAR);
@@ -41,6 +51,7 @@ export function zpravaSveta(S, e) {
     case 'misto':
       if (e.owner !== me) return true;
       S.lastEv = e;
+      objev(S, e.k);
       hud.mm.ping(e.x, e.z, MODRA);
       if (e.k === 'hnizdo') {
         hud.banner('Hnízdo', 'Probudil se Prastarý. Když padne, zásoby z hnízda jsou tvoje.', 4.5);

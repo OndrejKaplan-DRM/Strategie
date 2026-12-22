@@ -1842,3 +1842,9 @@ table.sc {
 .vet b {
   color: var(--hi);
 }
+.vet .nic {
+  opacity: 0.55;
+}
+.zaz .ic {
+  color: #ffd27a;
+}

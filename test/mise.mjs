@@ -14,8 +14,15 @@ export function run(id, { diff = 1, seed = 1, max = 40, skill = 1, idle = false,
     map = buildMap(structuredClone(def.map)),
     pl = ms.players(),
     log = [];
-  const W = new World(map, pl, { seed, light: def.light, noEnd: true, empty: true, cap: def.cap });
-  W.ai = W.players.filter((p) => !p.human && !pl[p.id].noAI).map((p) => new AI(W, p, pl[p.id].diff ?? 1));
+  const W = new World(map, pl, {
+    seed,
+    light: def.light,
+    noEnd: true,
+    empty: true,
+    cap: def.cap,
+    mista: !!def.map.mista,
+  });
+  W.ai = W.players.filter((p) => !p.neutral && !p.human && !pl[p.id].noAI).map((p) => new AI(W, p, pl[p.id].diff ?? 1));
   W.mission = ms;
   ms.start(W);
   const me = W.players[0],

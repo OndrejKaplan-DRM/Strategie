@@ -225,8 +225,8 @@ export const MIX = {
   ],
   priliv: [
     { hejno: 4, jezovka: 3 },
-    { hejno: 4, jezovka: 4, zelva: 1.3, pistolnice: 1.7, sirena: 0.4 },
-    { hejno: 3, jezovka: 4, zelva: 1.5, pistolnice: 2, sirena: 0.5, manta: 1.6, leviatan: 0.6 },
+    { hejno: 3, jezovka: 4, zelva: 1.8, pistolnice: 1.4, sirena: 0.5 },
+    { hejno: 2, jezovka: 4, zelva: 2, pistolnice: 1.4, sirena: 0.6, manta: 1.3, leviatan: 0.8 },
   ],
   chor: [
     { tenor: 3, sopran: 2 },
@@ -235,7 +235,7 @@ export const MIX = {
   ],
 };
 export const LAB = {
-  hut: ['hlaven', 'utok1', 'trist', 'pancir1', 'dalkomer', 'odpich', 'pist', 'dilna', 'serie'],
-  priliv: ['proud', 'utok1', 'jed', 'pancir1', 'solna', 'hlas', 'anaer', 'enzym', 'cara'],
-  chor: ['tah', 'utok1', 'lesk1', 'kvinta', 'vrt', 'partitura', 'imploze', 'ringwood', 'seismo'],
+  hut: ['utok1', 'trist', 'pancir1', 'hlaven', 'odpich', 'dilna', 'dalkomer', 'pist', 'serie'],
+  priliv: ['utok1', 'pancir1', 'enzym', 'proud', 'jed', 'hlas', 'anaer', 'solna', 'cara'],
+  chor: ['utok1', 'lesk1', 'tah', 'kvinta', 'vrt', 'partitura', 'imploze', 'ringwood', 'seismo'],
 };

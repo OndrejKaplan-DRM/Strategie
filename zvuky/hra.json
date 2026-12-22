@@ -1,0 +1,556 @@
+{
+ "nyt": [
+  "zbrane_vystrel_puska_07",
+  "zbrane_delo_10",
+  "zbrane_vystrel_puska_06",
+  "zbrane_delo_24",
+  "zbrane_vystrel_puska_14",
+  "zbrane_delo_03",
+  "zbrane_vystrel_puska_05",
+  "zbrane_vystrel_puska_16",
+  "zbrane_vystrel_puska_08"
+ ],
+ "nyt2": [
+  "zbrane_delo_08",
+  "zbrane_delo_24",
+  "zbrane_delo_10",
+  "zbrane_delo_03"
+ ],
+ "plamen": [
+  "zbrane_plamenomet_02",
+  "zbrane_plamenomet_06",
+  "zbrane_plamenomet_01",
+  "zbrane_plamenomet_08",
+  "zbrane_plamenomet_05"
+ ],
+ "pist": [
+  "stroje_hydraulika_14",
+  "stroje_para_16",
+  "stroje_para_02",
+  "stroje_para_03",
+  "stroje_hydraulika_17"
+ ],
+ "rozbeh": [
+  "stroje_hydraulika_13",
+  "stroje_hydraulika_22"
+ ],
+ "uder": [
+  "zasahy_kov_tezky_18",
+  "zasahy_kov_tezky_05",
+  "zasahy_kov_tezky_13",
+  "zasahy_kov_tezky_02",
+  "zasahy_kov_tezky_15",
+  "zasahy_kov_tezky_03",
+  "zasahy_kov_tezky_06"
+ ],
+ "houfnice": [
+  "zbrane_delo_05",
+  "zasahy_kov_tezky_13",
+  "zbrane_delo_15",
+  "zbrane_delo_04",
+  "vybuchy_vzdaleny_04",
+  "zbrane_delo_02",
+  "zbrane_delo_07"
+ ],
+ "vybuch": [
+  "vybuchy_maly_09",
+  "vybuchy_maly_02",
+  "vybuchy_maly_12",
+  "vybuchy_maly_08",
+  "vybuchy_maly_15",
+  "vybuchy_maly_06"
+ ],
+ "vybuch1": [
+  "vybuchy_maly_16",
+  "vybuchy_maly_10",
+  "vybuchy_velky_04",
+  "vybuchy_maly_01",
+  "vybuchy_zriceni_17"
+ ],
+ "vybuch2": [
+  "vybuchy_velky_05",
+  "vybuchy_velky_08",
+  "vybuchy_velky_20",
+  "vybuchy_velky_10",
+  "vybuchy_velky_09"
+ ],
+ "vybuch_velky": [
+  "vybuchy_velky_02",
+  "vybuchy_velky_13",
+  "vybuchy_velky_06"
+ ],
+ "svist": [
+  "zbrane_prulet_11",
+  "film_svist_04",
+  "zbrane_prulet_08"
+ ],
+ "lava": [
+  "zbrane_plazma_02",
+  "zbrane_plamenomet_02",
+  "zbrane_plazma_06",
+  "zbrane_plazma_14"
+ ],
+ "lavadopad": [
+  "zbrane_plamenomet_04",
+  "vybuchy_maly_15",
+  "zbrane_plamenomet_09",
+  "zbrane_plamenomet_08"
+ ],
+ "odpich": [
+  "vybuchy_velky_12",
+  "zbrane_plamenomet_08",
+  "vybuchy_velky_10",
+  "zbrane_plamenomet_09"
+ ],
+ "magnet": [
+  "zbrane_vyboj_14",
+  "zbrane_vyboj_05"
+ ],
+ "oblouk": [
+  "zbrane_vyboj_13",
+  "zbrane_vyboj_06",
+  "zbrane_vyboj_09",
+  "zbrane_vyboj_02",
+  "zbrane_vyboj_11"
+ ],
+ "srot": [
+  "zasahy_kov_lehky_09",
+  "zasahy_kov_lehky_08",
+  "stroje_dilna_01",
+  "zasahy_kov_lehky_05"
+ ],
+ "krumpac": [
+  "zasahy_kamen_02",
+  "zasahy_kamen_09",
+  "zasahy_kamen_04",
+  "zasahy_kamen_03",
+  "zasahy_kamen_08"
+ ],
+ "kladivo": [
+  "stroje_dilna_04",
+  "stroje_dilna_07",
+  "stroje_dilna_06",
+  "stroje_dilna_18",
+  "zasahy_kov_lehky_13"
+ ],
+ "osten": [
+  "zasahy_maso_09",
+  "tvorove_sliz_14",
+  "zasahy_maso_08",
+  "tvorove_sliz_11",
+  "tvorove_sliz_09"
+ ],
+ "kous": [
+  "zasahy_maso_09",
+  "zasahy_maso_12",
+  "zasahy_maso_21",
+  "zasahy_maso_18",
+  "tvorove_sliz_19"
+ ],
+ "chnap": [
+  "zasahy_maso_16",
+  "zasahy_maso_12",
+  "zasahy_maso_07",
+  "zasahy_maso_20"
+ ],
+ "natah": [
+  "tvorove_sliz_03",
+  "tvorove_sliz_06",
+  "tvorove_sliz_10"
+ ],
+ "bublina": [
+  "zasahy_voda_12",
+  "zasahy_voda_06",
+  "zasahy_voda_03",
+  "zasahy_voda_11",
+  "zasahy_voda_09"
+ ],
+ "kapka": [
+  "tvorove_sliz_01",
+  "tvorove_sliz_09",
+  "zasahy_voda_09",
+  "tvorove_sliz_11",
+  "zasahy_voda_06"
+ ],
+ "chapadlo": [
+  "film_svist_03",
+  "film_svist_12",
+  "zbrane_cepel_04",
+  "film_svist_07"
+ ],
+ "velryba": [
+  "tvorove_hlubina_04",
+  "tvorove_hlubina_05",
+  "tvorove_hlubina_02",
+  "tvorove_hlubina_12"
+ ],
+ "zpevhlubin": [
+  "tvorove_hlubina_03",
+  "film_hloubka_02",
+  "tvorove_hlubina_02",
+  "film_hloubka_07"
+ ],
+ "zpevdopad": [
+  "vybuchy_energie_06",
+  "film_uder_02",
+  "film_uder_09"
+ ],
+ "vabeni": [
+  "tvorove_hlubina_02",
+  "energie_anomalie_04"
+ ],
+ "mlha": [
+  "stroje_para_01",
+  "stroje_para_13"
+ ],
+ "smrt_tvor": [
+  "tvorove_skrek_04",
+  "tvorove_skrek_07",
+  "tvorove_smrt_04",
+  "tvorove_smrt_10",
+  "tvorove_skrek_06",
+  "tvorove_skrek_17"
+ ],
+ "smrt_tvor2": [
+  "tvorove_rev_13",
+  "tvorove_rev_10",
+  "tvorove_rev_06",
+  "tvorove_smrt_11"
+ ],
+ "cepel": [
+  "zbrane_cepel_02",
+  "zbrane_cepel_03",
+  "zbrane_cepel_07",
+  "zbrane_cepel_15",
+  "zbrane_cepel_04",
+  "zbrane_cepel_14"
+ ],
+ "sklo": [
+  "vybuchy_sklo_11",
+  "vybuchy_sklo_21",
+  "vybuchy_sklo_10",
+  "vybuchy_sklo_14",
+  "vybuchy_sklo_02"
+ ],
+ "sopran": [
+  "zbrane_laser_05",
+  "zbrane_laser_22",
+  "zbrane_laser_13",
+  "zbrane_laser_04",
+  "zbrane_laser_14"
+ ],
+ "flazolet": [
+  "zbrane_laser_09",
+  "zbrane_laser_02",
+  "zbrane_laser_15",
+  "zbrane_laser_20"
+ ],
+ "fuga": [
+  "zbrane_plazma_10",
+  "zbrane_cepel_02",
+  "zbrane_laser_05",
+  "zbrane_cepel_07",
+  "zbrane_laser_12"
+ ],
+ "kanonnab": [
+  "zbrane_plazma_07",
+  "energie_stit_03"
+ ],
+ "kanon": [
+  "vybuchy_energie_06",
+  "zbrane_plazma_06",
+  "vybuchy_energie_11",
+  "zbrane_plazma_14",
+  "zbrane_plazma_12"
+ ],
+ "requiem": [
+  "zbrane_plazma_08",
+  "zbrane_laser_17",
+  "zbrane_laser_03",
+  "zbrane_laser_10"
+ ],
+ "finale": [
+  "zbrane_plazma_02",
+  "film_stoupani_05"
+ ],
+ "cocka": [
+  "zbrane_laser_17",
+  "zbrane_laser_20",
+  "zbrane_laser_06"
+ ],
+ "souzvuk": [
+  "energie_krystal_15",
+  "energie_krystal_08"
+ ],
+ "ticho": [
+  "film_hloubka_03",
+  "film_hloubka_04"
+ ],
+ "imploze": [
+  "vybuchy_energie_02",
+  "vybuchy_energie_06",
+  "vybuchy_energie_11",
+  "vybuchy_energie_05",
+  "film_hloubka_09"
+ ],
+ "cink": [
+  "energie_krystal_14",
+  "energie_krystal_06",
+  "energie_krystal_11",
+  "energie_krystal_04",
+  "energie_krystal_05"
+ ],
+ "smrt_sklo": [
+  "vybuchy_sklo_09",
+  "vybuchy_sklo_05",
+  "vybuchy_sklo_12",
+  "vybuchy_sklo_17",
+  "vybuchy_sklo_04"
+ ],
+ "smrt_sklo2": [
+  "vybuchy_sklo_01",
+  "vybuchy_energie_06",
+  "vybuchy_sklo_08",
+  "vybuchy_sklo_15",
+  "vybuchy_energie_05",
+  "vybuchy_sklo_06"
+ ],
+ "zasah_stit": [
+  "zasahy_stit_05",
+  "zasahy_stit_02",
+  "zasahy_stit_09",
+  "energie_stit_06"
+ ],
+ "polozit": [
+  "zasahy_kov_tezky_14",
+  "zasahy_kov_tezky_13",
+  "stroje_mechanismus_01"
+ ],
+ "zasad": [
+  "zasahy_maso_17",
+  "tvorove_sliz_06",
+  "tvorove_sliz_04"
+ ],
+ "zaloz": [
+  "energie_teleport_13",
+  "energie_teleport_12",
+  "energie_teleport_04"
+ ],
+ "hotovo_hut": [
+  "stroje_para_09",
+  "stroje_para_15"
+ ],
+ "hotovo_priliv": [
+  "tvorove_vrceni_04",
+  "tvorove_vrceni_03"
+ ],
+ "hotovo_chor": [
+  "energie_krystal_08",
+  "energie_teleport_13",
+  "energie_krystal_15",
+  "energie_teleport_11"
+ ],
+ "zrusit": [
+  "stroje_mechanismus_11",
+  "stroje_mechanismus_04"
+ ],
+ "zboreni_hut": [
+  "vybuchy_zriceni_16",
+  "vybuchy_velky_20",
+  "vybuchy_zriceni_11",
+  "vybuchy_velky_10",
+  "vybuchy_zriceni_07",
+  "vybuchy_maly_09"
+ ],
+ "zboreni_priliv": [
+  "tvorove_rev_01",
+  "tvorove_sliz_16",
+  "tvorove_rev_22",
+  "tvorove_sliz_13"
+ ],
+ "zboreni_chor": [
+  "vybuchy_sklo_19",
+  "vybuchy_energie_06",
+  "vybuchy_sklo_06",
+  "vybuchy_zriceni_13",
+  "vybuchy_sklo_08",
+  "vybuchy_energie_11"
+ ],
+ "naraz": [
+  "vybuchy_zriceni_13",
+  "vybuchy_zriceni_03",
+  "vybuchy_zriceni_17",
+  "vybuchy_zriceni_15"
+ ],
+ "cvak": [
+  "zbrane_mechanika_11",
+  "zbrane_mechanika_02",
+  "zbrane_mechanika_05",
+  "zbrane_mechanika_19",
+  "zbrane_mechanika_15"
+ ],
+ "kroky": [
+  "pohyb_stroj_07",
+  "pohyb_stroj_05",
+  "pohyb_stroj_06",
+  "pohyb_kroky_01"
+ ],
+ "servo": [
+  "stroje_hydraulika_01",
+  "stroje_hydraulika_15",
+  "stroje_hydraulika_20",
+  "stroje_hydraulika_10"
+ ],
+ "rev_male": [
+  "tvorove_vrceni_08",
+  "tvorove_vrceni_12",
+  "tvorove_hmyz_02",
+  "tvorove_vrceni_17",
+  "tvorove_hmyz_05"
+ ],
+ "misto": [
+  "energie_anomalie_07",
+  "film_svist_08",
+  "energie_anomalie_12",
+  "energie_anomalie_04",
+  "energie_anomalie_06"
+ ],
+ "nalez": [
+  "rozhrani_odmena_04",
+  "rozhrani_odmena_01"
+ ],
+ "strazce": [
+  "tvorove_rev_08",
+  "tvorove_rev_13",
+  "tvorove_rev_02"
+ ],
+ "strazce_utok": [
+  "tvorove_vrceni_08",
+  "tvorove_rev_06",
+  "tvorove_rev_16"
+ ],
+ "meteor": [
+  "zbrane_prulet_11",
+  "film_svist_02",
+  "zbrane_prulet_08",
+  "vybuchy_velky_01"
+ ],
+ "dopad": [
+  "vybuchy_velky_02",
+  "vybuchy_velky_05",
+  "vybuchy_velky_13",
+  "vybuchy_zriceni_09"
+ ],
+ "anaer": [
+  "tvorove_skrek_01",
+  "tvorove_vrceni_12",
+  "tvorove_skrek_17",
+  "tvorove_skrek_09"
+ ],
+ "enzym": [
+  "tvorove_sliz_05",
+  "tvorove_sliz_04",
+  "tvorove_sliz_08",
+  "tvorove_sliz_15"
+ ],
+ "dal_tvor": [
+  "tvorove_hlubina_05",
+  "tvorove_skrek_14",
+  "tvorove_skrek_19",
+  "tvorove_hlubina_12"
+ ],
+ "dal_kov": [
+  "zasahy_kov_tezky_11",
+  "stroje_mechanismus_13",
+  "stroje_mechanismus_14",
+  "stroje_mechanismus_04"
+ ],
+ "dal_dunit": [
+  "vybuchy_vzdaleny_02",
+  "vybuchy_vzdaleny_06",
+  "vybuchy_vzdaleny_07"
+ ],
+ "houfnice_dal": [
+  "zbrane_delo_21",
+  "zbrane_delo_13",
+  "zbrane_delo_20"
+ ],
+ "vybuch_dal": [
+  "vybuchy_vzdaleny_04",
+  "vybuchy_vzdaleny_02",
+  "vybuchy_vzdaleny_05",
+  "film_hloubka_06"
+ ],
+ "ui_klik": [
+  "rozhrani_klik_16",
+  "rozhrani_klik_06"
+ ],
+ "ui_najeti": [
+  "rozhrani_klik_12"
+ ],
+ "ui_ne": [
+  "rozhrani_chyba_07",
+  "rozhrani_chyba_06"
+ ],
+ "ui_polozit": [
+  "zasahy_kov_tezky_03"
+ ],
+ "ui_poplach": [
+  "rozhrani_poplach_02",
+  "rozhrani_poplach_07"
+ ],
+ "ui_rozkaz": [
+  "rozhrani_klik_12",
+  "rozhrani_klik_09",
+  "rozhrani_klik_20"
+ ],
+ "ui_vyber": [
+  "rozhrani_potvrzeni_04",
+  "rozhrani_potvrzeni_07"
+ ],
+ "ui_zpet": [
+  "rozhrani_klik_10"
+ ],
+ "ui_zahada": [
+  "film_stoupani_06",
+  "film_hloubka_02",
+  "film_stoupani_07"
+ ],
+ "ui_vypadek": [
+  "film_hloubka_05",
+  "film_hloubka_08"
+ ],
+ "amb_vitr": [
+  "prostredi_vitr_04"
+ ],
+ "amb_noc": [
+  "prostredi_podzemi_04"
+ ],
+ "amb_noc2": [
+  "prostredi_podzemi_06"
+ ],
+ "amb_sul": [
+  "prostredi_vitr_13"
+ ],
+ "amb_sopka": [
+  "prostredi_sopka_09"
+ ],
+ "amb_sopka2": [
+  "prostredi_dron_04"
+ ],
+ "amb_boure": [
+  "prostredi_vitr_09"
+ ],
+ "amb_mlha": [
+  "prostredi_dron_09"
+ ],
+ "smyc_stroje": [
+  "stroje_motor_13"
+ ],
+ "smyc_tvorove": [
+  "prostredi_noc_03"
+ ],
+ "smyc_pole": [
+  "energie_pole_12"
+ ]
+}

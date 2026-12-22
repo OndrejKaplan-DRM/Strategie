@@ -33,8 +33,15 @@
       "source": "vlastní simulace proudění tools/fx/dym.c"
     },
     {
-      "path": "assets/audio/",
-      "what": "hudba a zvuky",
+      "path": "assets/audio/zvuky.mp3, assets/audio/smycky.mp3, zvuky/",
+      "what": "zvuky (288 kusů z databáze 1024)",
+      "author": "347 autorů z Freesound a OpenGameArt, jmenovitě v zvuky/katalog.csv",
+      "license": "CC0-1.0",
+      "source": "https://freesound.org/, https://opengameart.org/"
+    },
+    {
+      "path": "assets/audio/hudba_*.mp3",
+      "what": "hudba",
       "author": "Claude pro Ondřeje Kaplana; nástroje VSCO 2 Community Edition",
       "license": "autorské dílo projektu, licenci zatím neurčil autor; VSCO 2 CE CC0-1.0",
       "source": "tools/audio, https://versilian-studios.com/vsco-community/"

@@ -148,6 +148,7 @@ export class Audio_ {
       k = d / (cam.d * 0.6);
     let g = (vol / (1 + k * k * 1.3)) * (1.18 - sat((cam.d - 15) / 40) * 0.5);
     if (g < 0.018) return;
+    if (k > 1.05 && TAB.zvuky[n + '_dal']) n += '_dal'; // z dálky zní rána tupěji
     const gap = t - (this.last[n] ?? -9);
     if (gap < 0.028) {
       this.stat.skip++;

@@ -1,12 +1,16 @@
-# Sestaví program pro Windows, sám ho vyzkouší a vydá na stránce Releases.
-# Spouští ho změna souboru desktop/vydani.txt, nebo ručně z karty Actions. Začíná-li soubor slovem „vydat“, po úspěšné zkoušce vznikne
-# vydání; jinak se program jen sestaví a vyzkouší.
+# Sestaví program pro Windows a sám ho vyzkouší. Hotové soubory nechá u běhu na kartě Actions (Artifacts, 90 dní).
+# Veřejné vydání na stránce Releases vytvoří jen majitel repa: Actions → Windows → Run workflow.
 name: Windows
 on:
   push:
     branches: [main]
     paths: [desktop/vydani.txt]
   workflow_dispatch:
+    inputs:
+      vydat:
+        description: Po úspěšné zkoušce vytvořit vydání na stránce Releases
+        type: boolean
+        default: true
 permissions:
   contents: write
 concurrency:
@@ -24,9 +28,6 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: Co se má stát
-        id: co
-        run: head -1 desktop/vydani.txt | grep -q '^vydat' && echo 'vydat=ano' >> "$GITHUB_OUTPUT" || echo 'vydat=ne' >> "$GITHUB_OUTPUT"
       - name: Hra
         run: |
           npm ci --no-audit --no-fund
@@ -48,6 +49,16 @@ jobs:
           export SMOKE_OUT="$(cygpath -w "$PWD/out/smoke")"
           timeout 600 out/win/win-unpacked/Dinferno.exe --smoke
           cat out/smoke/smoke.json
+      - name: Soubory ke stažení
+        if: steps.zkouska.outcome == 'success'
+        run: V="$(node -p "require('./package.json').version")"; cp out/Dinferno.html "out/win/Dinferno_$V.html"
+      - uses: actions/upload-artifact@v4
+        if: steps.zkouska.outcome == 'success'
+        with:
+          name: Dinferno_Windows
+          path: out/win/*.exe
+          compression-level: 0
+          retention-days: 90
       - name: Výsledky do větve ci-results
         if: always()
         run: |
@@ -63,14 +74,13 @@ jobs:
           git commit -m "Výsledky zkoušky programu pro Windows"
           git push -f origin ci-results
       - name: Vydání
-        if: steps.zkouska.outcome == 'success' && steps.co.outputs.vydat == 'ano'
+        if: steps.zkouska.outcome == 'success' && github.event_name == 'workflow_dispatch' && inputs.vydat
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git checkout -f "$GITHUB_SHA"
           V="v$(node -p "require('./package.json').version")"
           gh release delete "$V" --yes --cleanup-tag 2>/dev/null || true
-          cp out/Dinferno.html "out/win/Dinferno_${V#v}.html"
           gh release create "$V" out/win/*.exe out/win/*.zip out/win/*.html --target "$GITHUB_SHA" --title "Dinferno ${V#v}" --notes-file docs/VYDANI_TEXT.md
       - name: Konec
         if: steps.zkouska.outcome != 'success'

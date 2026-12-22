@@ -63,6 +63,7 @@ export const M1 = {
       { x: 15.5, z: 17.5, ang: -P * 0.7, n: 7, w: 1 },
     ],
     wells: [],
+    mista: [{ x: 17, z: 30, k: 'sklad' }],
     props: [
       { t: 'skala', x: 45, z: 34, r: 1.5 },
       { t: 'kost', x: 24, z: 29, r: 1.3, rot: 1 },

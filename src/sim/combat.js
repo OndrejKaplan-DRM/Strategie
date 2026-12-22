@@ -403,7 +403,7 @@ export function stepCombat(W, dt) {
       continue;
     }
     if (u.jed > 0) u.jed -= dt;
-    if (u.cd > 0) u.cd -= u.jed > 0 ? dt * 0.78 : dt;
+    if (u.cd > 0) u.cd -= u.jed > 0 ? dt * 0.72 : dt;
     if (W.tick % 4 === u.id % 4) {
       const f = u.def.f;
       let l = W.light.at(u.x, u.z);

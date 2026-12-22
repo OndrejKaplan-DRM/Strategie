@@ -1,5 +1,6 @@
 // Nabídka: Kronika (encyklopedie jednotek, staveb a pravidel).
-import { PLANETA, PRIBEHY } from '../data/pribehy.js';
+import { PLANETA, PRIBEHY, ZAZNAMY } from '../data/pribehy.js';
+import { store } from '../core/settings.js';
 import { models } from '../gfx/view.js';
 import { FACTIONS, FACTION_IDS } from '../data/factions.js';
 import { UNITS, ABILITIES } from '../data/units.js';
@@ -19,7 +20,20 @@ const TAGN = {
   stavba: 'stavba',
 };
 
-const RULES = `<h3>Inferno d</h3>${PLANETA.map((t) => `<p>${t}</p>`).join('')}<h3>Pravidla noční strany</h3><p>Nad planetou obíhá věnec zrcadel. Přes krajinu proto putuje pás světla a za ním tma. Nahoře uprostřed vidíš lištu: kde na mapě právě svítí a za jak dlouho se to u tebe změní.</p><p><b style="color:#ffd27a">Rudu</b> lámou dělníci v ložiskách. Na slunci skála praská a odkrývá další, i v těch skoro vytěžených.</p><p><b style="color:#7fe6f5">Voda</b> se sráží z páry na průduších. Ve tmě čtyřikrát rychleji než na světle.</p><p><b style="color:#ffb27a">Zázemí</b> určuje, kolik vojska uživíš.</p><p><b>Molot</b> světlo neřeší. <b>Benthos</b> se ve tmě hojí a zrychluje. <b>Pluton</b> si na světle nabíjí štíty a ve tmě mu je obnoví jen Daystar.</p><p>Kdy zaútočit, je proto stejně důležité jako čím. Na Pluton choď v noci, na Benthos ve dne.</p>`;
+const RULES = `<h3>Inferno d</h3>${PLANETA.map((t) => `<p>${t}</p>`).join('')}<h3>Pravidla noční strany</h3><p>Nad planetou obíhá věnec zrcadel. Přes krajinu proto putuje pás světla a za ním tma. Nahoře uprostřed vidíš lištu: kde na mapě právě svítí a za jak dlouho se to u tebe změní.</p><p><b style="color:#ffd27a">Rudu</b> lámou dělníci v ložiskách. Na slunci skála praská a odkrývá další, i v těch skoro vytěžených.</p><p><b style="color:#7fe6f5">Voda</b> se sráží z páry na průduších. Ve tmě čtyřikrát rychleji než na světle.</p><p><b style="color:#ffb27a">Zázemí</b> určuje, kolik vojska uživíš.</p><p><b>Molot</b> světlo neřeší. <b>Benthos</b> se ve tmě hojí a zrychluje. <b>Pluton</b> si na světle nabíjí štíty a ve tmě mu je obnoví jen Daystar.</p><p>Kdy zaútočit, je proto stejně důležité jako čím. Na Pluton choď v noci, na Benthos ve dne.</p><h3>Zahalená místa</h3><p>Některá místa leží pod mlhou, kterou žádný průzkum neprohlédne. Co skrývají, zjistíš, až do nich někoho pošleš. Občas se změní i svět kolem: spadne meteorit, zrcadla se stočí jinam, přižene se bouře.</p>`;
+/** Co už hráč na planetě potkal. */
+const zaznamy = () => {
+  const O = store.get('objevy', {}),
+    l = Object.entries(ZAZNAMY),
+    n = l.filter(([k]) => O[k]).length;
+  return `<h3>Záznamy z terénu <small>${n} z ${l.length}</small></h3><ul class="vet zaz">${l
+    .map(([k, [a, b, ik]]) =>
+      O[k]
+        ? `<li>${icon(ik)}<span><b>${a}</b> ${b}</span></li>`
+        : `<li class="nic">${icon('kostka')}<span><b>Neznámé</b> Tohle jsi ještě nepotkal.</span></li>`
+    )
+    .join('')}</ul>`;
+};
 
 /** Metody třídy Menu (this = nabídka). */
 export const MenuKronika = {
@@ -61,7 +75,8 @@ export const MenuKronika = {
       const us = Object.values(UNITS).filter((u) => u.f === K.f && !u.neutral),
         bs = Object.values(BUILDINGS).filter((u) => u.f === K.f),
         M = models(),
-        need = K.rules ? ['majak'] : [...us, ...bs].map((u) => u.id);
+        videl = !!store.get('objevy', {}).hnizdo,
+        need = K.rules ? [videl ? 'strazce' : 'majak'] : [...us, ...bs].map((u) => u.id);
       if (need.some((k) => !M.has(k))) {
         a.vit = null;
         L.append(el('p', 'cd2 pan', 'Načítám modely…'));
@@ -71,8 +86,8 @@ export const MenuKronika = {
         return;
       }
       if (K.rules) {
-        a.vit = { type: 'majak', color: 2, zoom: 1.9 };
-        L.append(el('div', 'cd2 pan', RULES));
+        a.vit = videl ? { type: 'strazce', color: 5, walk: true } : { type: 'majak', color: 2, zoom: 1.9 };
+        L.append(el('div', 'cd2 pan', RULES + zaznamy()));
         return;
       }
       const col = { hut: 0, priliv: 1, chor: 4 }[K.f],

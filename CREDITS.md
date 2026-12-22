@@ -18,9 +18,10 @@ druh hry (strategie v reálném čase, tři rozdílné strany).
 
 | Část | Kde | Licence |
 | --- | --- | --- |
-| VSCO 2 Community Edition | nástroje v hudbě, část zvuků | CC0 1.0, Versilian Studios |
+| 288 zvuků z databáze (347 autorů, Freesound a OpenGameArt) | `assets/audio/zvuky.mp3`, `smycky.mp3` | CC0 1.0; autor a odkaz ke každému kusu v `zvuky/katalog.csv`, použití ve hře v `zvuky/hra.json` |
+| VSCO 2 Community Edition | nástroje v hudbě | CC0 1.0, Versilian Studios |
 
-Ostatní zvuky a hudba jsou syntéza v `tools/audio`.
+Hudba je zatím syntéza v `tools/audio`.
 
 ## Skeny povrchů a předmětů
 

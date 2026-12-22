@@ -26,8 +26,8 @@ export function zalozMista(W, list) {
   let prvni = true;
   for (const q of list) {
     if (!G.has(q.g)) {
-      let k = prvni ? 'hnizdo' : vyber(W, SANCE);
-      if ((pocet[k] || 0) >= 2) k = vyber(W, SANCE, k);
+      let k = q.k || (prvni ? 'hnizdo' : vyber(W, SANCE));
+      if (!q.k && (pocet[k] || 0) >= 2) k = vyber(W, SANCE, k);
       prvni = false;
       pocet[k] = (pocet[k] || 0) + 1;
       G.set(q.g, k);
@@ -121,7 +121,8 @@ function otevri(W, m, u) {
       W.zones.push({ t: 'eye', id: W.nextId++, owner: u.owner, x, z, r, time, total: time });
     oko(m.x, m.z, 13, 1e6);
     for (const q of W.players)
-      if (!q.neutral && q.alive && q.team !== p.team) oko(W.map.starts[q.start].x, W.map.starts[q.start].z, 13, 25);
+      if (!q.neutral && q.alive && q.team !== p.team && W.map.starts[q.start])
+        oko(W.map.starts[q.start].x, W.map.starts[q.start].z, 13, 25);
   } else if (m.k === 'zrcadlo') W.light.body.push({ x: m.x, z: m.z, r: 10 });
   else if (m.k === 'past') m.bum = W.t + 2.6;
 }

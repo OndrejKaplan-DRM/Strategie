@@ -318,6 +318,7 @@ export class FX {
     if (t && t.lesk > 1) {
       this.flash(x, y, z, 0.35 * k, [0.8, 1.2, 1.7], 0.1);
       this.shards(x, y, z, 2, 2, SKLO, 0.06);
+      if (R() < 0.4) this.snd('zasah_stit', x, z, 0.22 * k, rr(0.9, 1.2));
       return;
     }
     if (f === 'priliv') {

@@ -1,0 +1,56 @@
+# Zvuk
+
+## Co kde je
+
+| Co | Kde |
+| --- | --- |
+| Databáze 1024 zvuků, FLAC 48 kHz, 217 MB | větev `zvuky` tohoto repa: `git clone --depth 1 --branch zvuky https://github.com/OndrejKaplan-DRM/Strategie.git zvuky` |
+| Katalog: kód, skupina, český popis, délka, autor, odkaz | `zvuky/katalog.csv` (středníky, otevře se v Excelu) |
+| Stránka na poslech s označováním | https://claude.ai/artifact/Kr4CLDiH9YqRfdeJbJpE77 |
+| Které zvuky z databáze hraje hra | `zvuky/hra.json`, zadání `tools/zvuk/hra_vyber.py` |
+| Hotové soubory hry | `assets/audio/zvuky.mp3` (mono), `smycky.mp3` (stereo), `tabulka.json` (výřezy a skladby) |
+| Hudba: 16 zadání pro Suno | `docs/HUDBA_SUNO.md`, stránka https://claude.ai/artifact/CkA6tP7C961nNFjbiymtA8 |
+| Příchozí skladby a nahrávky | `prijem/hudba`, `prijem/zvuk` |
+
+Všechno v databázi je CC0 1.0 (volné dílo). Autory uvádíme v katalogu, i když se to nemusí.
+
+## Jak databáze vznikla (`tools/zvuk`)
+
+Data leží mimo repo ve složce `ZVUK` (výchozí `/home/claude/zvuk`).
+
+1. `kategorie.py`: 68 skupin, u každé počet, délka, hledání v názvu a popis pro neuronovou síť.
+2. `hledej.py` → `stahni.py`: kandidáti z 228 tisíc CC0 nahrávek z Freesound (datová sada `benjamin-paine/freesound-laion-640k`).
+3. `analyza.py`, `oga.py`: rozstříhání na jednotlivé zvuky, měření (špička, šířka pásma, odstup od šumu, přebuzení) a shoda s popisem.
+   „Ucho“ je CLAP (`Xenova/larger_clap_general` v ONNX, `clap.py`): převede zvuk i větu do stejného prostoru a porovná je.
+4. `vyber.py`: 1024 kusů. Shoda se skupinou, čistota, pestrost, nejvýš pár kusů od jednoho autora; řeč, hudba a šum pryč.
+5. `sestav.py`: výřez, srovnaná hlasitost, smyčky beze švu, český popis z naměřených vlastností.
+6. `stranka.py`: stránka na poslech.
+
+**Nikdo to neposlouchal.** Výběr stojí na měření a na síti. Rozhoduje Ondřejův poslech: na stránce označí ✓ a ✕ a výběr pošle.
+
+## Zvuky hry
+
+`tools/zvuk/hra_vyber.py` je tabulka: jméno ve hře, nejdelší délka, hlasitost v dB a varianty. Varianta se skládá z vrstev, třeba
+`delo_05+kov_tezky_13@-12` je výstřel houfnice a pod ním tichá rána do kovu. `*0.8` zpomalí a prohloubí, `<2` přeskočí začátek, `>0.35` zpozdí.
+Po změně `python3 tools/zvuk/hra.py` a `node test/zvuky.mjs` (hlídá, že hra nevolá zvuk, který neexistuje).
+
+- Zvuk s koncovkou `_dal` se hraje místo základního, když je daleko od kamery.
+- `src/audio/prostredi.js`: vítr a noc podle mapy, bouře, šum zahalených míst, hučení vojska v záběru, vzdálené zvuky, ozvěna krajiny.
+- Hlasitost smyček se mění nejvýš čtyřikrát za sekundu (častější plánování shodilo Arénu na nedostatek paměti).
+
+## Hudba
+
+`src/audio/hudba.js`: menu, klid, nebezpečí, boj, záhada, pauza, výhra, prohra. Nová skladba nastupuje na začátku taktu té hrané, pokud
+zná tempo. Tempo, první dobu a hlasitost měří `tools/zvuk/hudba.py` a píše je do `tabulka.json`.
+
+Názvy souborů: `hudba_<slot>.mp3`. Sloty: `menu`, `pauza`, `molot_klid`, `molot_boj`, `benthos_klid`, `benthos_boj`, `pluton_klid`,
+`pluton_boj`, `mapa_prehrada`, `mapa_sul`, `mapa_ossarium`, `mapa_kaldera`, `nebezpeci`, `anomalie`, `vitezstvi`, `porazka`.
+Co chybí, zastoupí stará skladba národa (`hut_klid`…, syntéza v `tools/audio`) nebo hraje dál předchozí.
+
+Příchod skladeb ze Suno: originály neměnit, údaj o původu (Suno, id) v souboru nechat, jméno účtu nepsat, převod `ffmpeg -nostdin`,
+pak `python3 tools/zvuk/hudba.py`.
+
+## Hlasy
+
+Umělé hlasy z verze 1 jsou pryč, jednotky zatím odpovídají krátkým zvukem a text je v bublině. Texty jsou v `src/data/hlasy.js`
+(`originál|český překlad`). Čeká se na klíč ElevenLabs v tajných proměnných repa (`ELEVENLABS_API_KEY`), do chatu ani do repa nepatří.

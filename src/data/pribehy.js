@@ -53,3 +53,31 @@ export const PRIBEHY = {
     slabina: 'Cena a tma. Každý stroj se pěstuje dlouho a bez světla zůstane štít prázdný.',
   },
 };
+/** Záznamy z terénu: co hráč potkal, to se v Kronice odemkne. */
+export const ZAZNAMY = {
+  sklad: ['Opuštěný sklad', 'Výprava D-07 ho zamkla a už se nevrátila. Maják nad ním bliká dál.', 'ruda'],
+  kolos: ['Spící stroj', 'Cizí stroj, kterému v mlze došla síla. Kdo ho najde a probudí, tomu slouží.', 'serie'],
+  hnizdo: [
+    'Hnízdo',
+    'Vejce jsou teplá. Hlídá je Prastarý, jeden z těch, jejichž kosti leží v písku Ossaria.',
+    'vojsko',
+  ],
+  vysilac: ['Starý vysílač', 'Volá druhou loď, která nikdy nepřiletěla. Zato slyší všechno kolem.', 'seismo'],
+  zrcadlo: [
+    'Úlomek zrcadla',
+    'Kus jednoho ze zrcadel spadl z oběžné dráhy. Pořád svádí světlo na jedno místo.',
+    'slunce',
+  ],
+  past: ['Miny', 'Někdo tu nechal dárek pro zvědavé.', 'cil'],
+  meteor: [
+    'Meteorit',
+    'Dinferno rozdrtilo svůj měsíc a jeho kusy ještě padají. Jsou plné rudy, ale nejdřív zabíjejí.',
+    'trist',
+  ],
+  vypadek: [
+    'Výpadek zrcadel',
+    'Zrcadla jsou stará a občas se stočí jinam. Na půl minuty je všude tma, nebo všude den.',
+    'tma',
+  ],
+  boure: ['Písečná bouře', 'Vítr z denní strany přinese písek. Je vidět jen na pár kroků.', 'proud'],
+};

@@ -1,8 +1,0 @@
-# Přehled skladeb: hlasitost v čase, spektrogram a rozložení pásem.
-import sys, numpy as np, soundfile as sf; from PIL import Image, ImageDraw; from scipy import signal
-fs = sys.argv[2:]; W, H = 1100, 120; S = Image.new('RGB', (W, (H + 46) * len(fs)), (12, 12, 18)); d = ImageDraw.Draw(S)
-for k, f in enumerate(fs):
-    x, sr = sf.read(f); m = x.mean(1); hop = len(m) // W; q, t, Z = signal.stft(m, sr, nperseg=4096, noverlap=max(0, 4096 - hop) if hop < 4096 else 0); D = np.abs(Z); T = D.shape[1]; D = np.stack([D[:, int(i * T / W):max(int(i * T / W) + 1, int((i + 1) * T / W))].max(1) for i in range(W)], 1); L = 20 * np.log10(D + 1e-7); fr = np.geomspace(35, 14000, H); I = np.array([np.interp(fr, q, L[:, i]) for i in range(W)]).T; I = np.clip((I + 92) / 62, 0, 1); im = (np.stack([I ** 1.1, I ** 2, I ** .7 * .55], 2) * 255).astype(np.uint8)[::-1]; y = k * (H + 46); S.paste(Image.fromarray(im), (0, y + 16)); r = np.array([np.sqrt((x[i * hop:(i + 1) * hop] ** 2).mean()) for i in range(W)]); r = np.clip((20 * np.log10(r + 1e-6) + 48) / 40, 0, 1)
-    for i in range(W): d.line((i, y + 16 + H + 28, i, y + 16 + H + 28 - r[i] * 28), fill=(255, 180, 80))
-    P = np.abs(np.fft.rfft(m)) ** 2; ff = np.fft.rfftfreq(len(m), 1 / sr); b = [(30, 80), (80, 200), (200, 500), (500, 1200), (1200, 3000), (3000, 7000), (7000, 14000)]; e = np.array([P[(ff >= a) & (ff < c)].sum() for a, c in b]); e = 10 * np.log10(e / e.sum()); side = 10 * np.log10(((x[:, 0] - x[:, 1]) ** 2).mean() / ((x[:, 0] + x[:, 1]) ** 2).mean()); d.text((4, y + 2), f"{f} {len(x) / sr:.0f}s  pasma " + ' '.join(f'{v:.0f}' for v in e) + f"  sirka {side:.0f} dB", fill=(255, 230, 190))
-S.save(sys.argv[1])

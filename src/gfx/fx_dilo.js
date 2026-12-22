@@ -110,8 +110,18 @@ export const FxDilo = {
       this.flash(e.x, y + 0.4, e.z, 0.8, ARC, 0.16);
     }
   },
-  e_research(e) {
+  e_research(e, W) {
     const y = this.h(e.x, e.z) + 2;
+    // vlna vylepšení projde od stavby přes všechny vlastní jednotky
+    if (W.players[e.owner].team === this.v.team || this.v.all)
+      for (const u of W.units) {
+        if (u.owner !== e.owner || u.dead || !this.v.near(u.x, u.z, 2)) continue;
+        const wait = Math.min(1.6, Math.hypot(u.x - e.x, u.z - e.z) * 0.045),
+          p = this.v.pos(u),
+          c = { hut: AMBER, priliv: TEAL, chor: ARC }[u.def.f];
+        this.P.add(p.x, p.y + 0.12, p.z, 0, 0, 0, 0.7, u.r * 0.6, u.r * 2.6, c, 0.8, 3, { wait });
+        this.P.add(p.x, p.y + p.h * 0.5, p.z, 0, 0.6, 0, 0.5, u.r * 1.6, u.r * 0.6, c, 0.5, 0, { wait });
+      }
     this.light(e.x, e.z, 5, AMBER, 0.9, 0.8);
     this.sparks(e.x, y, e.z, 30, 4.5, HOT, 0.9);
     this.smoke(e.x, y, e.z, 5, 0.8, STEAM, 1.6, 1.2, 0.4);

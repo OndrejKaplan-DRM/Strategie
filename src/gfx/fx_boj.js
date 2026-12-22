@@ -162,7 +162,12 @@ export const FxBoj = {
       this.flash(e.x, y, e.z, 0.4, ARC, 0.09);
       this.snd('sklo', e.x, e.z, 0.35, rr(0.9, 1.2));
     } else if (e.type === 'hejno') this.snd('kous', e.x, e.z, 0.28, rr(0.9, 1.2));
-    else if (big) {
+    else if (e.type === 'strazce') {
+      this.dust(e.x, e.z, 12, 1.4);
+      this.dirt(e.x, y, e.z, 12, 4);
+      this.v.shakeAt(e.x, e.z, 0.08);
+      this.snd('strazce_utok', e.x, e.z, 0.9, rr(0.92, 1.08));
+    } else if (big) {
       this.dust(e.x, e.z, 5, 0.7);
       this.snd('uder', e.x, e.z, 0.7, rr(0.9, 1.1));
     }

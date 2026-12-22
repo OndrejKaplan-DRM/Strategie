@@ -1,4 +1,3 @@
-vydat
-První řádek: „vydat“ = po úspěšné zkoušce zveřejnit na Releases, cokoli jiného = jen sestavit a vyzkoušet.
-Každá změna tohoto souboru v main spustí .github/workflows/windows.yml.
-číslo pokusu: 2
+Změna tohoto souboru v main spustí .github/workflows/windows.yml: program se sestaví, vyzkouší a zůstane u běhu na kartě Actions.
+Veřejné vydání (Releases) spouští majitel repa ručně: Actions → Windows → Run workflow.
+číslo pokusu: 3

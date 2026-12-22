@@ -37,6 +37,7 @@ export const FxSvet = {
     this.wave(e.x, y, e.z, e.r * 1.2, [0.5, 0.7, 1.1], 0.9, 0.5);
     this.light(e.x, e.z, e.r * 1.6, AQUA, 1.4, 0.6);
     this.snd('misto', e.x, e.z, 1);
+    if (e.k === 'hnizdo') this.snd('strazce', e.x, e.z, 1.2);
   },
   e_nalez(e, W) {
     if (W.players[e.owner]?.team !== this.v.team && !this.v.all) return;
@@ -122,6 +123,7 @@ export const FxSvet = {
     this.splash(e.x, y + 0.4, e.z, 10, 2.8);
     this.wave(e.x, y, e.z, 1.5, KREV, 0.5, 0.8);
     this.light(e.x, e.z, 2.4, KREV, 0.6, 0.8);
+    this.snd('anaer', e.x, e.z, 0.5, rr(0.9, 1.15));
   },
   /** Benthos: enzymy rozloží padlého a živiny si vezmou nejbližší těla. */
   e_enzym(e) {
@@ -147,6 +149,7 @@ export const FxSvet = {
     }
     this.spray(e.x, y + 0.3, e.z, 0.8, [0.2, 0.34, 0.12], 0.45);
     this.light(e.x, e.z, 2.6, ZELEN, 0.5, 0.35);
+    this.snd('enzym', e.x, e.z, 0.4, rr(0.9, 1.15));
   },
   /** Trvalé stopy na jednotce: jed kape, tělo bez kyslíku žhne, dílna jiskří. */
   naJednotce(u, p, dt) {
@@ -166,6 +169,25 @@ export const FxSvet = {
         5,
         {
           g: 3.4,
+        }
+      );
+    if (u.jed > 0 && R() < dt * 5)
+      this.P.add(
+        p.x,
+        p.y + p.h * 0.55,
+        p.z,
+        rr(-0.2, 0.2),
+        0.45,
+        rr(-0.2, 0.2),
+        1,
+        u.r * 0.7,
+        u.r * 1.5,
+        [0.3, 0.46, 0.09],
+        0.34,
+        1,
+        {
+          d: 0.8,
+          spin: rr(-0.6, 0.6),
         }
       );
     if (u.posledni && R() < dt * 14)

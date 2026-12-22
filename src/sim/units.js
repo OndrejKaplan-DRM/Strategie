@@ -103,10 +103,12 @@ function doMove(W, u, o, fight) {
   const d = hyp(o.x - u.x, o.z - u.z);
   const near = d < 7 || o.sx === undefined;
   const done = near ? moveTo(W, u, gx, gz, u.def.air ? 0.5 : 0.18 + u.r * 0.2) : moveTo(W, u, o.x, o.z, 0.5, o.key);
-  if (done) { next(W, u); return; }
+  if (done) { u.arrK = o.key; next(W, u); return; }
   const w = stuck(W, u, hyp(gx - u.x, gz - u.z));
   const crowd = (o.n || 1) > 1 ? 0.6 + Math.sqrt(o.n) * 0.55 : 0.9;
-  if ((w > 0.7 && hyp(gx - u.x, gz - u.z) < crowd) || w > 9) next(W, u);
+  if ((w > 0.7 && hyp(gx - u.x, gz - u.z) < crowd) || w > 9) { if (w <= 9) u.arrK = o.key; next(W, u); return; }
+  // kdo se u cíle dotkne někoho, kdo už dorazil, je taky na místě a nekrouží kolem
+  if (w > 0.6 && o.key && d < 3 + crowd * 2.2 && W.tick % 4 === (u.id & 3)) { let hit = false; W.near(u.x, u.z, u.r + 0.9, (e) => { if (!hit && e !== u && e.kind === 'u' && e.owner === u.owner && e.arrK === o.key && e.order.t === 'idle' && hyp(e.x - u.x, e.z - u.z) < u.r + e.r + 0.35) hit = true; }); if (hit) { u.arrK = o.key; next(W, u); } }
 }
 
 function nearestDrop(W, u) {
@@ -140,12 +142,15 @@ function doGather(W, u, o) {
   if (u.gs === 0) {
     if (goAdj(W, u, tr, 0.5)) {
       if (u.carry >= CARRY) { u.gs = 2; u.navT = 0; return; }
-      if (tr.busyT > W.t && tr.busy !== u.id) {
-        u.waitT = (u.waitT || 0) + 0.05;
+      // u stromu těží jeden, ostatní čekají v pořadí, jak přišli
+      const wa = u.waitA || 0, first = !(tr.wqT > W.t - 0.15) || tr.wq === u.id || wa > tr.wqA;
+      if ((tr.busyT > W.t && tr.busy !== u.id) || !first) {
+        u.waitT = (u.waitT || 0) + 0.05; u.waitA = wa + 0.05; if (first) { tr.wq = u.id; tr.wqA = u.waitA; tr.wqT = W.t; }
+        if (u.waitA > 2.6) { const alt = W.treesNear(u.x, u.z, 9).filter((t) => t !== tr && t.amt >= CARRY && (t.mine0 || 0) < (tr.mine0 || 0) - 1).sort((a, b) => (a.mine0 || 0) - (b.mine0 || 0))[0]; if (alt) { u.waitA = u.waitT = 0; o.res = alt.id; u.navT = 0; return; } }
         if (u.waitT > 0.35) { u.waitT = 0; const alt = W.treesNear(tr.x, tr.z, 8).filter((t) => t !== tr && !(t.busyT > W.t) && t.amt >= CARRY)[0]; if (alt && (alt.mine0 || 0) <= (tr.mine0 || 0)) { o.res = alt.id; u.navT = 0; } }
         return;
       }
-      u.gs = 1; u.mineT = MINE_T; u.waitT = 0;
+      u.gs = 1; u.mineT = MINE_T; u.waitT = u.waitA = 0;
     }
   }
   if (u.gs === 1) {
@@ -284,7 +289,8 @@ function physics(W, dt) {
   for (const u of W.units) {
     if (u.dead) continue;
     if (u.def.air) { u.x = clamp(u.x, 1.5, mw - 1.5); u.z = clamp(u.z, 1.5, mh - 1.5); continue; }
-    const r = Math.min(u.r, u.r > 0.6 ? 0.7 : 0.45), cx = u.x | 0, cz = u.z | 0;
+    // u zdi se velká jednotka přitiskne, aby prošla každou uličkou, kterou jí cesta nabídne
+    const cx = u.x | 0, cz = u.z | 0, r = u.r > 0.6 && nav.clear[cz * mw + cx] > 1 ? 0.7 : Math.min(u.r, 0.45);
     for (let pass = 0; pass < 2; pass++) for (let j = cz - 1; j <= cz + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) {
       if (i < 0 || j < 0 || i >= mw || j >= mh) continue;
       const k = j * mw + i; if (nav.clear[k]) continue;

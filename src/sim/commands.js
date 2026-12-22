@@ -7,7 +7,7 @@ import { canPlace } from './place.js';
 
 const give = (W, u, o, queue) => {
   if (queue && u.order.t !== 'idle') { if (u.queue.length < 14) u.queue.push(o); else if (o.paid) W.refund(W.players[u.owner], o.paid); return; }
-  dropOrders(W, u); u.order = o; u.navT = 0; u.tgt = 0; u.prog = 1e9; u.progT = W.t; u.charging = null; u.casting = 0; u.halt = false;
+  dropOrders(W, u); u.order = o; u.arrK = null; u.navT = 0; u.tgt = 0; u.prog = 1e9; u.progT = W.t; u.charging = null; u.casting = 0; u.halt = false;
   if (o.t === 'gather') u.gs = u.carry >= 4.9 ? 2 : 0;
   if (o.t !== 'attack' && u.wind > 0 && o.t !== 'amove') u.wind = 0;
 };

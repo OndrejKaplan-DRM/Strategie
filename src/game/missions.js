@@ -59,7 +59,7 @@ const M1 = {
   light: { period: 520, share: 0.42, wave: 1.7, dir: 0.5, phase: 0.36 }, cap: 80,
   map: { id: 'pec', name: 'Zhasnutá pec', w: 80, h: 68, sym: 1, seed: 91, biome: 'jantar', ground: 1, light: {}, flora: 1900,
     shapes: [{ k: 'blob', x: 13, z: 52, rx: 20, rz: 17, lv: 2, p: 3.4 }, { k: 'line', pts: [[34, -4], [36, 13], [31, 25]], w: 4.4, lv: 2, n: 1.6 }, { k: 'blob', x: 47, z: 56, rx: 10, rz: 5.5, lv: 0, rot: 0.25, n: 1.8 }, { k: 'line', pts: [[84, 30], [68, 30], [58, 25]], w: 3, lv: 2, n: 1.2 }],
-    ramps: [{ x0: 31, z0: 45.5, x1: 38, z1: 42, w: 7, l0: 2, l1: 1 }],
+    ramps: [{ x0: 31, z0: 45.5, x1: 38, z1: 42, w: 8.5, l0: 2, l1: 1 }],
     bases: [{ x: 13.5, z: 52.5, ang: P * 0.86, start: true, w: 1 }, { x: 66.5, z: 13.5, ang: -P * 0.28, n: 7, w: 1 }, { x: 15.5, z: 17.5, ang: -P * 0.7, n: 7, w: 1 }], wells: [], props: [{ t: 'skala', x: 45, z: 34, r: 1.5 }, { t: 'kost', x: 24, z: 29, r: 1.3, rot: 1 }, { t: 'fulgurit', x: 55, z: 41, r: 1.1 }] },
   players: (d) => [{ faction: 'hut', color: 0, human: true, name: 'Děvínská huť', J: 150, R: 0 }, { faction: 'priliv', color: 1, name: 'Divoký příliv', noAI: true }],
   setup(M, W) {
@@ -87,7 +87,7 @@ const M2 = {
   light: { period: 700, share: 0.5, wave: 2.6, dir: -0.5, phase: 0, lock: 0 }, cap: 100,
   map: { id: 'svetla', name: 'Čtyři světla', w: 92, h: 84, sym: 1, seed: 44, biome: 'kost', ground: 1, light: {}, flora: 2300,
     shapes: [{ k: 'blob', x: 13, z: 68, rx: 18, rz: 16, lv: 2, p: 3.2 }, { k: 'line', pts: [[-4, 40], [14, 42], [24, 36]], w: 4, lv: 2, n: 1.6 }, { k: 'blob', x: 48, z: 47, rx: 8, rz: 6, lv: 2, rot: 0.4, n: 1.4 }, { k: 'line', pts: [[58, 88], [60, 70], [70, 62]], w: 4.4, lv: 2, n: 1.6 }, { k: 'line', pts: [[40, -4], [42, 14], [36, 22]], w: 4, lv: 2, n: 1.4 }, { k: 'blob', x: 76, z: 16, rx: 18, rz: 14, lv: 2, p: 3.2 }, { k: 'blob', x: 32, z: 60, rx: 5, rz: 3.4, lv: 0, rot: 0.6 }],
-    ramps: [{ x0: 29.5, z0: 66, x1: 36.5, z1: 67.5, w: 7, l0: 2, l1: 1 }, { x0: 62, z0: 24.5, x1: 56, z1: 28, w: 7, l0: 2, l1: 1 }, { x0: 46, z0: 52, x1: 44, z1: 57.5, w: 5.5, l0: 2, l1: 1 }],
+    ramps: [{ x0: 29.5, z0: 66, x1: 36.5, z1: 67.5, w: 8.5, l0: 2, l1: 1 }, { x0: 62, z0: 24.5, x1: 56, z1: 28, w: 8.5, l0: 2, l1: 1 }, { x0: 46, z0: 52, x1: 44, z1: 57.5, w: 7, l0: 2, l1: 1 }],
     bases: [{ x: 12.5, z: 69.5, ang: P * 0.75, start: true }, { x: 78.5, z: 13.5, ang: -P * 0.25, n: 8, w: 1 }, { x: 12.5, z: 26.5, ang: P, n: 7, w: 1 }, { x: 76.5, z: 74.5, ang: P * 0.25, n: 7, w: 1 }], wells: [], props: [{ t: 'zebro', x: 30, z: 46, r: 0.9, s: 1.5 }, { t: 'zebro', x: 35, z: 43, r: 0.9, s: 1.3, rot: 0.3 }, { t: 'zebro', x: 66, z: 46, r: 0.9, s: 1.5, rot: 0.6 }, { t: 'kost', x: 54, z: 60, r: 1.4, rot: 2 }] },
   players: (d) => [{ faction: 'priliv', color: 1, human: true, name: 'Příliv', J: 260, R: 60 }, { faction: 'chor', color: 4, name: 'Chór', noAI: true }],
   setup(M, W) {

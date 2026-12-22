@@ -144,7 +144,7 @@ export class AI {
     else {
       const rh = hqs.filter((b) => b.ready); if (rh.length > 1 && (d.sup || d.light) && this.R() < 0.5) base = this.R.pick(rh);
       const c = { x: W.map.w / 2, z: W.map.h / 2 }, dir = Math.sign(1);
-      spot = findSpot(W, p, type, base.x, base.z, this.R, { min: 5, max: d.sup ? 16 : 14, want: d.sup ? 11 : 9, gap: 1, score: (x, z) => (d.train ? 0.12 : d.light ? 0.05 : -0.05) * hyp(x - c.x, z - c.z) * dir });
+      spot = findSpot(W, p, type, base.x, base.z, this.R, { min: 5, max: d.sup ? 16 : 14, want: d.sup ? 11 : 9, gap: 2, score: (x, z) => (d.train ? 0.12 : d.light ? 0.05 : -0.05) * hyp(x - c.x, z - c.z) * dir });
       if (!spot) spot = findSpot(W, p, type, base.x, base.z, this.R, { min: 5, max: 21, want: 14, gap: 1, tries: 300 });
     }
     if (!spot) return false;

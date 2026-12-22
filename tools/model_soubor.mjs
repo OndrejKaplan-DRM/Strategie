@@ -14,8 +14,41 @@ export function read(id) {
     idx = bon + h.v * 4;
   const pos = new Int16Array(b.slice(o, o + h.v * 8)),
     bones = new Uint8Array(b, bon, h.v * 4),
+    uv = new Uint16Array(b.slice(o + h.v * 16, bon)),
     index = new (h.v < 65536 ? Uint16Array : Uint32Array)(b.slice(idx));
-  return { h, pos, bones, index };
+  return { h, pos, bones, uv, index };
+}
+/** Podíl textury, na který míří víc než jeden trojúhelník (ostrovy přes sebe). Kopie dílů sdílejí texturu schválně, počítají se jednou. */
+export function overlap({ h, uv, index }, N = 768) {
+  const grid = new Uint8Array(N * N),
+    seen = new Set(),
+    edge = (a, b, x, y) => (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
+  let over = 0,
+    cover = 0;
+  for (let i = 0; i < h.i; i += 3) {
+    const p = [0, 1, 2].map((k) => [uv[index[i + k] * 2], uv[index[i + k] * 2 + 1]]),
+      key = p
+        .map((q) => q.join())
+        .sort()
+        .join('|');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const [a, b, c] = p.map((q) => q.map((v) => (v / 65535) * N)),
+      s = Math.sign(edge(a, b, c[0], c[1]));
+    if (!s) continue;
+    const lim = (k, f) => f(a[k], b[k], c[k]),
+      x1 = Math.min(N - 1, Math.ceil(lim(0, Math.max))),
+      y1 = Math.min(N - 1, Math.ceil(lim(1, Math.max)));
+    for (let y = Math.max(0, Math.floor(lim(1, Math.min))); y <= y1; y++)
+      for (let x = Math.max(0, Math.floor(lim(0, Math.min))); x <= x1; x++) {
+        const X = x + 0.5,
+          Y = y + 0.5;
+        if (s * edge(a, b, X, Y) <= 0.03 || s * edge(b, c, X, Y) <= 0.03 || s * edge(c, a, X, Y) <= 0.03) continue;
+        cover++;
+        if (grid[y * N + x]++) over++;
+      }
+  }
+  return over / Math.max(1, cover);
 }
 /** Matice kostí v dané póze; data se předem naplní NaN, aby šlo poznat vynechanou kost. */
 export function pose(id, h, a, yaw = 0) {

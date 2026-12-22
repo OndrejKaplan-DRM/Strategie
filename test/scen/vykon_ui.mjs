@@ -31,6 +31,16 @@ export default async (p, T) => {
     app.menu.open('nastaveni', () => app.menu.open('pauza'));
     document.querySelector('.sets').scrollTop = 1e5;
   });
+  await p.waitForTimeout(700);
+  ok(
+    'nastavení z pauzy leží nad ovládacím panelem',
+    await T.js(() => {
+      const b = [...document.querySelectorAll('.sets button')].at(-1),
+        r = b.getBoundingClientRect(),
+        q = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return q === b;
+    })
+  );
   await p.screenshot({ path: 'out/vykon_nast.png', timeout: 180000 });
   ok('nastavení ukazuje údaje', await T.js(() => /Grafika/.test(document.querySelector('.mereni')?.textContent)));
   await T.js(() => app.menu.open('ohre'));

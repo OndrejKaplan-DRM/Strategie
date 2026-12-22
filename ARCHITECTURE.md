@@ -38,9 +38,16 @@ main.js stavy aplikace: start → menu ⇄ hra ⇄ pauza → konec; ukládání
 | `poses/*` | pohyb: `hut`, `priliv`, `chor`, `svet`; `kroky.js` je chůze s chodidly na zemi |
 | `view.js` | pohled na svět: kamera, plynulost mezi kroky simulace, skládání snímku |
 | `trosky.js` | pád těl, rozlet dílů, zřícení staveb, suť |
-| `fx.js`, `particles.js` | efekty z událostí; částice, paprsky; ohně a kouře ze simulace |
+| `kresli_jednotku.js`, `kresli_stavbu.js`, `kresli_strely.js`, `rozmisteni.js` | metody pohledu: jednotka, stavba, střela, skály a vraky |
+| `pruzeni.js` | setrvačnost těl: rozjezd, brzdění, zatáčka, zásah, zpětný ráz |
+| `fx.js`, `fx_boj.js`, `fx_dilo.js`, `fx_barvy.js` | efekty z událostí: základ a ovzduší, boj, práce a schopnosti, barvy |
+| `particles.js` | částice a paprsky; ohně a kouře ze simulace |
 | `overlay.js` | kruhy výběru, ukazatele zdraví, dosahy |
 | `portrait.js` | portrét a ikony z týchž modelů ve studiovém světle |
+
+Velké třídy (`View`, `FX`, `Menu`, `AI`) mají metody v několika souborech, na konci hlavního souboru je spojí
+`Object.assign(Třída.prototype, …)`. V simulaci takhle: `sim/ai.js` (rozum), `ai_hospodarstvi.js`, `ai_vojsko.js`, `ai_plany.js` (data).
+Mise jsou po jedné v `game/mise/`, společné skriptování v `skript.js`.
 
 Pořadí snímku (`View.render`): mapa světel → stínová mapa (krajina, modely) → modely → krajina → kontaktní zastínění → tráva → voda →
 značky → částice → značky navrch → portrét → závěrečný průchod.

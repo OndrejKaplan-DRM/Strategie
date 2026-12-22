@@ -13,8 +13,8 @@
 - [ ] Podle čísel z T460 doladit předvolby v `src/game/quality.js`.
 - [ ] Animace: přechody mezi postojem, chůzí a střelbou u Hutě, otřesy podvozků na nerovnostech.
 - [ ] Interiér dílen za vraty (teď jen žár), pohyblivé jeřáby v Doku.
-- [ ] Rozdělit největší soubory: `src/sim/ai.js`, `src/game/missions.js`, `src/gfx/fx.js`, `src/ui/menu.js` (standard B1).
-- [ ] Ikona a úvodní obrázek při rozbalování programu, instalátor místo přenosného souboru (rychlejší start).
+- [ ] Rozdělit `src/ui/hud.js` a `src/ui/input.js` (standard B1, meze 600 řádků).
+- [ ] Instalátor místo přenosného souboru, který se při každém spuštění rozbaluje.
 
 ## Nápady
 

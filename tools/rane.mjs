@@ -1,8 +1,9 @@
 // Rané střety: směsi prvních dvou jednotek každého národa bez výzkumů, stejná cena, světlo i tma, malá i větší skupina.
 // Z tabulky směs × směs spočítá cenu hry (co získá strana, která si směs vybírá nejlíp, jak to jde; 0 = rovnováha).
-// node tools/rane.mjs [--tab]                      ceny všech tří dvojic, s --tab i tabulky zvlášť ve světle a ve tmě
+// node tools/rane.mjs [--tab] [--json soubor]      ceny všech tří dvojic, s --tab i tabulky zvlášť ve světle a ve tmě
 // node tools/rane.mjs --zkus '{"topic.hp":95}'     totéž s jinými čísly, bez zápisu do dat
 // node tools/rane.mjs --hledej 300 [semínko]       tolik vteřin hledá čísla, při kterých vyjdou všechny dvojice nastejno
+import { writeFileSync } from 'node:fs';
 import { UNITS } from '../src/data/units.js';
 import { buildMap } from '../src/sim/mapgen.js';
 import { World } from '../src/sim/world.js';
@@ -187,6 +188,7 @@ if (process.argv[1]?.endsWith('rane.mjs')) {
     za = (k) => (arg.includes(k) ? arg[arg.indexOf(k) + 1] : null),
     zmeny = JSON.parse(za('--zkus') || '{}');
   for (const k in zmeny) pis(k, zmeny[k]);
+  const ven = {};
   if (arg.includes('--hledej')) hledej(+za('--hledej') || 300, +arg[arg.indexOf('--hledej') + 2] || 11);
   else
     for (const [a, b] of DVOJICE)
@@ -198,6 +200,7 @@ if (process.argv[1]?.endsWith('rane.mjs')) {
           ]
         : [['', [0, 1]]]) {
         const M = tabulka(a, b, { svetla });
+        if (svetla.length > 1) ven[`${a}-${b}`] = { M, v: cenaHry(M).v, prumer: prumer(M) };
         console.log(
           `${`${a}-${b} ${jm}`.trim().padEnd(20)} cena hry ${cenaHry(M).v.toFixed(2).padStart(5)} (kladná = lepší ${a}), průměr ${prumer(M).toFixed(2)}`
         );
@@ -208,4 +211,5 @@ if (process.argv[1]?.endsWith('rane.mjs')) {
             )
           );
       }
+  if (za('--json')) writeFileSync(za('--json'), JSON.stringify(ven));
 }

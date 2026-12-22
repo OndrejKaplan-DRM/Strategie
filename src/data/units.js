@@ -482,7 +482,7 @@ export const UNITS = {
     tags: ['lehky', 'sklo'],
     w: {
       kind: 'beam',
-      dmg: 17,
+      dmg: 16.5,
       bonus: { lehky: 5 },
       range: 6.2,
       cd: 1.1,

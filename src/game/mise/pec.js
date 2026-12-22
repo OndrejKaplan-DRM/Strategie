@@ -98,7 +98,7 @@ export const M1 = {
     prvniNajezd(M, W) {
       M.say('m1d');
       M.ping(37, 43);
-      wave(M, 1, [['hejno', K(M.diff, 3, 4, 5)]], [52, 30], [18, 49]);
+      wave(M, 1, [['hejno', K(M.diff, 3, 4, 4)]], [52, 30], [18, 49]);
       M.goal('obr', 'Ubraň základnu');
       M.t1 = W.t;
     },

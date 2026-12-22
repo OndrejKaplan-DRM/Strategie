@@ -140,7 +140,7 @@ export const M2 = {
     M.L = at.map(([x, z], i) => {
       const b = M.bld('majak', 1, x, z);
       if (i > 0) M.bld('cocka', 1, x + (i === 2 ? 4 : -4), z + 2);
-      const k = K(M.diff, 0.7, 1, 1.4);
+      const k = K(M.diff, 0.7, 1, 1.25);
       g[i].forEach(([t, n]) => M.unit(t, 1, x + 2, z + 2.6, Math.max(1, Math.round(n * k)), { t: 'hold' }));
       return b.id;
     });
@@ -167,8 +167,8 @@ export const M2 = {
     rada: (M) => M.say('m2d'),
     vlna(M, W, n) {
       const t = [
-        ['tenor', 1 + Math.floor(n * K(M.diff, 0.4, 0.6, 0.9))],
-        ['sopran', Math.floor(n * K(M.diff, 0.4, 0.6, 0.8))],
+        ['tenor', 1 + Math.floor(n * K(M.diff, 0.4, 0.6, 0.75))],
+        ['sopran', Math.floor(n * K(M.diff, 0.4, 0.6, 0.7))],
         ['fuga', n > 3 ? Math.floor(n / 3) : 0],
         ['kanon', n > 5 ? 1 : 0],
       ].map(([a, b]) => [a, Math.min(6, b)]);

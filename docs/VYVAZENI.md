@@ -119,30 +119,34 @@ Obě strany hraje Velitel. Každá dvojice hraje každé otevření proti každ�
 
 | Dvojice | Výhry | Podíl prvního | 95% interval |
 | --- | --- | --- | --- |
-| Molot – Benthos | 26 : 35 | 43 % | 31–55 % |
-| Benthos – Pluton | 27 : 27 | 50 % | 37–63 % |
-| Pluton – Molot | 18 : 20 | 47 % | 32–63 % |
+| Molot – Benthos | 43 : 31 | 58 % | 47–69 % |
+| Benthos – Pluton | 47 : 26 | 64 % | 53–74 % |
+| Pluton – Molot | 33 : 38 | 46 % | 35–58 % |
 
 | Národ | Výhry | Podíl | otevření vyrovnané | otevření rychlý útok | otevření hospodářské |
 | --- | --- | --- | --- | --- | --- |
-| Molot | 46 z 99 | 46 % | 66 % | 25 % | 45 % |
-| Benthos | 62 z 115 | 54 % | 64 % | 42 % | 55 % |
-| Pluton | 45 z 92 | 49 % | 53 % | 47 % | 47 % |
+| Molot | 81 z 145 | 56 % | 61 % | 27 % | 68 % |
+| Benthos | 78 z 147 | 53 % | 61 % | 41 % | 35 % |
+| Pluton | 59 z 144 | 41 % | 45 % | 38 % | 26 % |
 
 | Mapa | Molot | Benthos | Pluton |
 | --- | --- | --- | --- |
-| Přehrada Sigma | 11 | 22 | 20 |
-| Solné zrcadlo | 20 | 20 | 14 |
-| Ossarium | 10 | 18 | 11 |
-| Kaldera | 5 | 2 | 0 |
+| Přehrada Sigma | 15 | 13 | 11 |
+| Solné zrcadlo | 12 | 14 | 8 |
+| Ossarium | 12 | 16 | 11 |
+| Kaldera | 9 | 14 | 11 |
+| Acheron | 16 | 12 | 11 |
+| Lethe | 17 | 9 | 7 |
 
-Partií 154, z toho 1 bez vítěze do 40 minut. Obvyklá délka 11 minut.
+Partií 221, z toho 3 bez vítěze do 40 minut. Obvyklá délka 12 minut.
 
 <!-- /tab -->
 
 **Co z partií plyne a co ne**
 
 - Interval počítá s nezávislými partiemi. Partie se stejným otevřením na stejné mapě se ale podobají, skutečná nejistota je o něco větší.
+- Každá partie má vlastní semínko. Dřívější měření používala jedno pro všechny mapy a dvojice, takže se v nich opakovala stejná povaha
+  soupeře (jak brzy a s jak velkým vojskem vyráží) a výsledek uhýbal o 6 až 12 bodů.
 - Počítač nehraje jako člověk: neumí číhat, obcházet ani přesně načasovat útok podle světla. Kdo to umí, bude mít s Benthosem a Plutonem
   víc než podíl v tabulce. Proti lidem zatím vyvážení nikdo neměřil.
 - Mise tažení se vyvažují zvlášť, tam rovnováha není cílem.
@@ -153,6 +157,7 @@ Partií 154, z toho 1 bez vítěze do 40 minut. Obvyklá délka 11 minut.
 | --- | --- |
 | Mobula nezraňovala pozemní cíle (chyba v dopadu střely od verze 1) | opraveno, hlídá `test/pravidla.mjs` |
 | Rané střety: Benthos za stejnou cenu prohrával s Molotem o 0,72 a s Plutonem o 0,40 | nová čísla všech šesti prvních jednotek, Thermit nepálí celou řadu plnou silou |
+| Celé partie: Molot vyhrával jen 44 % | Konvertor vytaví z rudy o 6 % víc (dřív o 3 %); sílu bitev za stejnou cenu to nemění |
 | Plný výzkum: Benthos vedl nad Molotem o 0,40 | výzkum útoku má každý národ jinak silný a Wolframové jádro proráží pancíř |
 | Aerostat prohrával v každém složení | víc zdraví, pancíře i škody, rychlejší |
 | Kolosové (Tokamak, Cetus, Eclipse) bez protiváhy | o něco slabší; Solenoid, Mobula a Vector jsou na letce silnější |

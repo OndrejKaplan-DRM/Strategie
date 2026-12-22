@@ -125,4 +125,16 @@ export default async (p, T) => {
     return W.over && W.over.team === W.players[1].team;
   });
   ok(j, 'jatka vyhraje vyšší skóre po uplynutí času');
+  // dva na mapě pro čtyři: proti sobě, ne v sousedních rozích
+  const uhly = await T.js(() => {
+    const M = app.maps.kotel,
+      begin = app.begin,
+      l = [];
+    app.begin = (cfg) => l.push(cfg.players.map((q) => M.starts[q.start]));
+    for (let i = 0; i < 12; i++)
+      app.startSkirmish({ map: 'kotel', ai: [{ on: 1, f: 'hut', d: 0 }, { on: 0 }, { on: 0 }] });
+    app.begin = begin;
+    return l.map(([a, b]) => Math.hypot(a.x + b.x - M.w, a.z + b.z - M.h));
+  });
+  ok(uhly.length === 12 && uhly.every((d) => d < 3), 'dva na mapě pro čtyři začínají proti sobě');
 };

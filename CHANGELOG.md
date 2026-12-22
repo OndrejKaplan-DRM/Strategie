@@ -7,8 +7,8 @@ hráče. Pravidla se změnila, záznamy a uložené hry z verze 2.0 v ní nejdou
 
 - **Technický pohled** (levý `Alt` nebo tlačítko s okem): síť polí 1×1, zelené siluety vlastních a červené cizích jednotek i staveb,
   dostřel plnou a dohled přerušovanou čarou. Kruhy jedné strany se slévají do jednoho obrysu a plocha je sytější tam, kam dostřelí víc
-  zbraní; vybrané jednotky (nejvýš dvanáct) mají navíc každá svůj kruh. Ťuknutí ho rozsvítí na tři vteřiny, podržení na celou dobu.
-  Neprozradí nic, co hráč nevidí.
+  zbraní; vybrané jednotky (nejvýš dvanáct) mají navíc každá svůj kruh. Barvy stran dostane i minimapa. Ťuknutí ho rozsvítí na tři
+  vteřiny, podržení na celou dobu. Neprozradí nic, co hráč nevidí.
 - **Uložené pozice:** vlastní jméno, obrázek bojiště, kolik jich chceš. Otevřou se hned a platí i pro mise. `F5` uloží rychle, `F9` se
   vrátí. Hra se sama uloží při pauze, odchodu i skrytí okna a po pádu prohlížeče z ní zůstane záchranný záznam. V pauze je *Uložit*,
   *Nahrát*, *Začít znovu* a *Ovládání*; co nejde vzít zpátky, se nejdřív zeptá.
@@ -34,6 +34,7 @@ hráče. Pravidla se změnila, záznamy a uložené hry z verze 2.0 v ní nejdou
   z verze 1, místa pro nových šestnáct jsou připravená.
 - **Vyvážení** raných střetů, dlouhých bitev a celých partií, postup a čísla jsou v `docs/VYVAZENI.md`. První jednotky všech národů mají
   nová čísla, Thermit už nepálí celou řadu plnou silou. Výzkum útoku má každý národ jinak silný a Wolframové jádro proráží pancíř.
+  Molot vytaví z rudy o 6 % víc, protože mu dělníci při stavbě netěží.
 - **Jas** v nastavení; noční bouře už obraz tolik nezatmí a oko si na tmu zvykne.
 - **Vylepšení jsou vidět:** stroje, krunýře a krystaly s každým stupněm víc září, po dokončení výzkumu projede vojskem vlna. V panelu
   jednotky je seznam vylepšení, která jí pomáhají, počet zničených cílů a hodnost.

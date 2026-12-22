@@ -11,3 +11,11 @@
 - **Skeny s barvou ve vrcholech** (Poly Haven `rock_07`) po sloučení zčernají; před zapečením násobení odpojit.
 - **Matoucí snímek nejdřív ověř.** Kus těsně po `addUnit` roste a vypadá rozbitý; tmavý čtverec při skrytém HUD je portrét.
 - **Dělení souborů skriptem + shoda dvou celých partií** (stejné semínko před a po) dovolí přeskládat i simulaci bez obav.
+- **Rovnováhu měř ve třech vrstvách** (rané střety, dlouhé bitvy, celé partie). Průměr zakryje, že národ je v páté minutě bezmocný: rané
+  střety končily 0,72 : 0, dlouhé bitvy byly přitom vyrovnané. Rozsah: hry s více stranami. Důkaz: `docs/VYVAZENI.md`.
+- **Každý měřený zápas potřebuje vlastní semínko.** Se společným se náhodná povaha soupeře opakuje ve všech partiích a výsledek uhne
+  o 6–12 bodů, i když interval spolehlivosti vypadá těsně. Rozsah: všechna měření s losováním. Důkaz: `tools/otevreni.mjs`.
+- **Rozehraná hra jde uložit, jen když je její stav čistá data.** Funkce a uzávěry v misích se musely přepsat na jména akcí. Rozsah: všechny
+  hry s ukládáním, myslet na to od začátku. Důkaz: `src/game/snimek.js`, `test/snimek.mjs`.
+- **Sjednocený obrys mnoha kruhů** kresli jako pole vzdáleností se směsí „větší vyhrává“ a čáru dej tam, kde je nula. Žádné počítání
+  průniků, 400 dosahů za jeden průchod. Rozsah: dosahy, zóny, dohled. Důkaz: `src/gfx/technika.js`.

@@ -1,5 +1,5 @@
 // Vyvážení bez štěstí na otevření: každá dvojice národů, každá dvojice otevření, obě strany, zadané mapy a semínka.
-// Měření: node tools/otevreni.mjs hraz,zebra 1,2 > out/otevreni_a.log   (108 partií na mapu a semínko… 54 × obě strany)
+// Měření: node tools/otevreni.mjs hraz,zebra 1,2 > out/otevreni_a.log   (54 partií na mapu a semínko, z obou míst)
 // Součet: node tools/otevreni.mjs --souhrn out/otevreni_*.log
 import { readFileSync } from 'node:fs';
 import { play } from './match.mjs';
@@ -65,19 +65,22 @@ if (arg[0] === '--souhrn') {
     `\nPartií ${P.length}, bez vítěze ${P.filter((p) => !p.vitez).length}, medián ${(T[T.length >> 1] / 60).toFixed(1)} min`
   );
 } else {
-  const [mapy = 'hraz', sem = '1'] = arg;
+  const [mapy = 'hraz', sem = '1'] = arg,
+    // každá partie má vlastní semínko: soupeř podle něj losuje, jak brzy útočí, a se společným by se tahle náhoda opakovala všude
+    semeno = (t) => [...t].reduce((h, z) => (h * 31 + z.charCodeAt(0)) % 999983, 7);
+  // mapy a dvojice se střídají nejrychleji, takže i přerušené měření má všechno zastoupené stejně
   for (const s of sem.split(',').map(Number))
-    for (const map of mapy.split(','))
-      for (const [a, b] of DVOJICE)
-        for (const sa of STYLY)
-          for (const sb of STYLY)
-            for (const obr of [0, 1]) {
+    for (const sa of STYLY)
+      for (const sb of STYLY)
+        for (const obr of [0, 1])
+          for (const map of mapy.split(','))
+            for (const [a, b] of DVOJICE) {
               const { W } = play({
                 fs: obr ? [b, a] : [a, b],
                 style: obr ? [sb, sa] : [sa, sb],
                 map,
                 diff: [2, 2],
-                seed: s * 7 + obr,
+                seed: semeno([s, map, a, b, sa, sb, obr].join()),
                 max: 40,
                 mista: true,
                 udalosti: true,

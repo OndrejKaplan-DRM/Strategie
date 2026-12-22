@@ -19,7 +19,7 @@ export const FACTIONS = {
     start: 6,
     utok: 0.12, // o kolik zvedne poškození jeden stupeň výzkumu útoku
     prurazne: 1, // a kolik bodů pancíře k tomu střely proniknou
-    vytez: 1.03, // staví dělníci sami a těží při tom míň, tohle to srovná
+    vytez: 1.06, // staví dělníci sami a těží při tom míň, tohle to srovná
     glow: '#ff7a1e',
     lead: 'Stavební divize, která zůstala na povrchu bez dodávek. Litina, pára a velké ráže: méně přesné, zato k neudolání.',
     traits: [
@@ -27,7 +27,7 @@ export const FACTIONS = {
       ['Těžká montáž', 'Stavbu musí postavit Karbid. Víc strojů staví rychleji a umějí i opravovat.'],
       [
         'Hutní mistři',
-        'Konvertor vytaví z každého nákladu rudy o 3 % víc. Solenoid sbírá po bitvě vraky a vrací je do výroby.',
+        'Konvertor vytaví z každého nákladu rudy o 6 % víc. Solenoid sbírá po bitvě vraky a vrací je do výroby.',
       ],
       ['Hrubá síla', 'Asi pětina ran jde vedle. Kde dopadnou, tam zasáhnou všechno kolem.'],
     ],

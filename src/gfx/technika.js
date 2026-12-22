@@ -58,7 +58,7 @@ void main(){
   vec4 m = texture(uMaska, vUv); vec3 b = vec3(0.), s = vec3(0.); float dira = 1.;
   for (int i = 0; i < 8; i++) { float an = float(i) * .7854; vec2 e = vec2(cos(an), sin(an)) * uPx; vec4 x = texture(uMaska, vUv + e * uTl), y = texture(uMaska, vUv + e * uTl * 2.8); b = max(b, x.rgb); s += y.rgb; dira = min(dira, x.a); }
   float ven = 1. - m.a, linka = max(max(b.r, b.g), b.b) * ven, zare = max(max(s.r, s.g), s.b) * .125 * ven, vnitrni = m.a * (1. - dira);
-  vec3 c = barva(b) * ven * .95 + barva(s * .125) * ven * .4 + barva(m.rgb) * (.11 + vnitrni * .35);
+  vec3 c = barva(b) * ven * .95 + barva(s * .125) * ven * .4 + barva(m.rgb) * (.06 + vnitrni * .35);
   float a = mix(.3, 0., m.a) * (1. - linka) + linka * .75 + m.a * (.1 + vnitrni * .3); o = vec4(c, a) * uK;
 }`;
 const MIX = {

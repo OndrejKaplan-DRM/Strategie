@@ -44,6 +44,10 @@ informace → Přesto spustit_. Nároky: Windows 10 nebo 11 (64 bitů) a grafika
 
 Celý seznam je ve hře pod _O hře_.
 
+![Technický pohled na obranu základny](docs/obr/technicky_pohled.jpg)
+
+_Technický pohled na levém Altu: zelená je tvoje, červená soupeřova, plná čára dostřel, přerušovaná dohled._
+
 ## Pro vývoj
 
 ```

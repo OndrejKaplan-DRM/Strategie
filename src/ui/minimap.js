@@ -157,6 +157,9 @@ export class Minimap {
     c.fillRect(0, 0, S, S);
     c.drawImage(this.base, ox, oz, m.w * k, m.h * k);
     c.drawImage(this.fog, ox, oz, m.w * k, m.h * k);
+    // technický pohled barví i minimapu podle stran
+    const cizi = V.tech.k > 0.5 && ['', '#57e08c', '#57e08c', '#ff523c', '#f2b44a'],
+      barva = (e) => (cizi ? cizi[V.strana(e)] : COLORS[W.players[e.owner].color].hex);
     const E = (i) => (V.all ? 1 : ex[i]),
       dot = (x, z, r, col) => {
         c.fillStyle = col;
@@ -167,7 +170,7 @@ export class Minimap {
     for (const w of W.wells) if (!w.taken && E(w.cz * m.w + w.cx)) dot(w.x, w.z, k * 1.1, '#45d8e8');
     for (const b of W.builds) {
       if (b.dead || !(V.all || W.fog.sees(team, b) || V.ghosts.has(b.id))) continue;
-      const col = COLORS[W.players[b.owner].color].hex;
+      const col = barva(b);
       c.fillStyle = '#000';
       c.fillRect(ox + b.cx * k - 1, oz + b.cz * k - 1, b.size * k + 2, b.size * k + 2);
       c.fillStyle = W.t - b.hurtT < 0.6 && Math.sin(this.t * 24) > 0 ? '#fff' : col;
@@ -179,7 +182,7 @@ export class Minimap {
         u.x,
         u.z,
         Math.max(1.4, k * (u.r > 0.6 ? 0.85 : 0.6)),
-        W.t - u.hurtT < 0.4 && Math.sin(this.t * 24) > 0 ? '#fff' : COLORS[W.players[u.owner].color].hex
+        W.t - u.hurtT < 0.4 && Math.sin(this.t * 24) > 0 ? '#fff' : barva(u)
       );
     }
     if (V.poly) {

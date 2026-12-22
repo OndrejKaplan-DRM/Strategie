@@ -60,5 +60,32 @@ export default async (p, T) => {
     'H a Q vyrábí dělníka'
   );
   await p.screenshot({ path: 'out/ostra.png', timeout: 120000 });
+  // technický pohled a uložené hry v ostrém sestavení
+  await p.keyboard.down('Alt');
+  await p
+    .waitForFunction(() => window.__dinferno.session.V.tech.k > 0.9, null, { timeout: 30000 })
+    .then(() => ok(true, 'levý Alt rozsvítí technický pohled'))
+    .catch(() => ok(false, 'levý Alt rozsvítí technický pohled'));
+  await p.keyboard.up('Alt');
+  const kam = await g(() => window.__dinferno.poz.zkouska());
+  ok(kam === 'databáze', 'hry se ukládají do databáze prohlížeče', kam);
+  await p.keyboard.press('F5');
+  await p.waitForFunction(() => window.__dinferno.poz.l.some((q) => q.typ === 'rychla'), null, { timeout: 30000 });
+  const tik = await g(() => window.__dinferno.poz.l.find((q) => q.typ === 'rychla').tick);
+  await T.wait(4000);
+  await g(() => {
+    window.__stara = window.__dinferno.session;
+  });
+  await p.keyboard.press('F9');
+  await p.waitForFunction(
+    () => {
+      const a = window.__dinferno;
+      return a.state === 'game' && a.session?.opened && !a.busy && a.session !== window.__stara;
+    },
+    null,
+    { timeout: 120000 }
+  );
+  const po = await g(() => window.__dinferno.session.W.tick);
+  ok(po >= tik && po - tik < 60, 'F5 a F9 vrátí partii na uložené místo', [tik, po]);
   console.log('nepovedlo se:', bad);
 };

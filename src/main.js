@@ -274,10 +274,11 @@ class App {
         return u(i) - u(j);
       }),
       od = Math.floor(R() * n),
-      smer = R() < 0.5 ? 1 : n - 1,
+      // dva na mapě pro čtyři začínají proti sobě; v sousedních rozích by jeden měl druhou základnu blíž k soupeři
+      krok = players.length * 2 === n ? 2 : R() < 0.5 ? 1 : n - 1,
       rada = players.map((_, i) => i).sort((i, j) => players[i].team - players[j].team || i - j);
     rada.forEach((i, k) => {
-      players[i].start = c.starty === 'pevne' ? i : obvod[(od + k * smer) % n];
+      players[i].start = c.starty === 'pevne' ? i : obvod[(od + k * krok) % n];
       Object.assign(players[i], { J, R: voda });
     });
     const lo = LIGHT_OPT[c.light],

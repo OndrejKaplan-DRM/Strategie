@@ -12,10 +12,11 @@ import { Hud } from '../ui/hud.js';
 import { Input } from '../ui/input.js';
 import { MISSIONS, Mission } from './missions.js';
 import { zpravaSveta, strazSveta } from './zpravy_sveta.js';
+import { ozivni } from './snimek.js';
 import { hyp } from '../core/math.js';
 
 export class Session {
-  /** cfg popisuje partii, o = { log, to, replay, sid } obnovuje uloženou. */
+  /** cfg popisuje partii, o = { log, stav, kam, to, replay, sid } obnovuje uloženou: ze snímku hned, bez něj odehráním rozkazů. */
   constructor(app, cfg, o = {}) {
     this.app = app;
     this.cfg = cfg;
@@ -24,6 +25,8 @@ export class Session {
     this.log = o.log ? [...o.log] : [];
     this.li = 0;
     this.to = o.to || 0;
+    this.nahrano = !!o.to && !o.replay;
+    this.kde = o.replay ? null : o.kam;
     this.replaying = !!o.replay;
     this.watch = !!cfg.watch || this.replaying;
     this.me = 0;
@@ -42,6 +45,13 @@ export class Session {
       ms = def ? new Mission(def, this, cfg.diff ?? 1) : null,
       map = buildMap(structuredClone(def ? def.map : MAPS[cfg.map]));
     this.players = ms ? ms.players() : cfg.players;
+    if (o.stav) {
+      this.W = ozivni(o.stav, map, this);
+      this.mission = this.W.mission || null;
+      this.p = this.W.players[this.me];
+      this.li = this.log.length;
+      return;
+    }
     const W = (this.W = new World(map, this.players, {
       seed: cfg.seed,
       light: def ? def.light : cfg.light,
@@ -87,7 +97,31 @@ export class Session {
       this.V.extra = (d) => this.mission.marks(d);
     }
     if (def0(this)) this.hud.root.classList.add('nores');
+    if (this.kde) {
+      Object.assign(this.V.cam, this.kde.cam, { td: this.kde.cam.d, gy: undefined });
+      this.input.groups = structuredClone(this.kde.skupiny);
+      for (const id of this.kde.duchy || []) if (this.W.get(id)) this.V.ghosts.set(id, { type: this.W.get(id).type });
+    }
     this.opened = true;
+  }
+  /** Kde se hráč dívá, jaké má skupiny a které cizí stavby už zná: patří k uložené pozici, ale ne do simulace. */
+  kam() {
+    const { x, z, d } = this.V.cam;
+    return { cam: { x, z, d }, skupiny: this.input.groups, duchy: [...this.V.ghosts.keys()] };
+  }
+  /** Obrázek bojiště do seznamu uložených her. */
+  obrazek(w = 320) {
+    try {
+      const g = this.app.canvas,
+        c = document.createElement('canvas');
+      c.width = w;
+      c.height = Math.round((w * g.height) / g.width);
+      this.V.render();
+      c.getContext('2d').drawImage(g, 0, 0, c.width, c.height);
+      return c.toDataURL('image/webp', 0.72);
+    } catch {
+      return '';
+    }
   }
   home() {
     const l = this.W.builds.find((b) => b.owner === this.me && b.def.hq) ||
@@ -101,6 +135,7 @@ export class Session {
     const a = this.app;
     a.audio?.music('klid', this.p.faction, this.cfg.map);
     if (this.mission) this.mission.intro();
+    else if (this.nahrano) this.hud.banner(this.W.map.name, 'Pozice nahraná', 2);
     else if (this.watch) this.hud.banner(this.replaying ? 'Záznam' : 'Divák', this.title, 3);
     else {
       this.hud.banner(this.W.map.name, this.p.F.motto, 3.4);

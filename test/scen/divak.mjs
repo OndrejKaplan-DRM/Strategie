@@ -11,8 +11,8 @@ export default async (p, T) => {
   const ready = () =>
     p.waitForFunction(() => app.state === 'game' && app.session?.opened && !app.busy, null, { timeout: 120000 });
   await p.mouse.click(5, 5);
-  await T.js(() => {
-    localStorage.removeItem('dinferno.ulozene');
+  await T.js(async () => {
+    for (const q of [...app.poz.l]) await app.poz.smaz(q.id);
     app.startSkirmish({ map: 'zebra', f: 'hut', color: 0, light: 0, ai: [{ on: 1, f: 'chor', d: 1 }] }, true);
   });
   await ready();
@@ -49,8 +49,12 @@ export default async (p, T) => {
     app.session.end(false, 'Vzdal ses.');
   });
   await p.waitForFunction(() => app.state === 'end', null, { timeout: 60000 });
-  ok(await T.js(() => app.saves()[0]?.over === true), 'dohraná bitva je v záznamech');
-  await T.js(() => app.load(app.saves()[0], true));
+  const zapsano = () =>
+    p.waitForFunction(() => app.poz.l.some((q) => q.id === 'zaznam-' + app.session.sid), null, { timeout: 60000 });
+  await zapsano();
+  ok(await T.js(() => !app.poz.seznam().some((q) => q.sid === app.session.sid)), 'dohraná bitva je jen v záznamech');
+  await zapsano();
+  await T.js(() => app.poz.nahraj(app.poz.seznam(true)[0], true));
   await T.wait(500);
   await ready();
   ok(await T.js(() => app.session.replaying), 'záznam se přehrává');
@@ -73,7 +77,8 @@ export default async (p, T) => {
   await T.sim(20);
   await T.js(() => app.session.end(false, 'Vzdal ses.'));
   await p.waitForFunction(() => app.state === 'end', null, { timeout: 60000 });
-  await T.js(() => app.load(app.saves()[0], true));
+  await zapsano();
+  await T.js(() => app.poz.nahraj(app.poz.seznam(true)[0], true));
   await T.wait(500);
   await ready();
   await T.js(() => {

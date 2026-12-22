@@ -58,18 +58,18 @@ export default async (p, T) => {
       }
     });
     const a = await h(),
-      n = await T.js(() => ({
+      n = await T.js(async () => ({
         log: app.session.log.length,
         u: app.session.W.units.length,
         b: app.session.W.builds.length,
         t: app.session.W.t,
-        id: app.save(),
-        kb: Math.round((localStorage.getItem('dinferno.ulozene') || '').length / 1024),
+        id: await app.poz.uloz('pozice', 'Zkouška'),
+        kb: Math.round(JSON.stringify(app.session.log).length / 1024),
       }));
     T.log(fs.join('/'), n);
     await T.js(() => {
       app.hold = false;
-      app.load(app.saves()[0]);
+      return app.poz.nahraj(app.poz.seznam()[0]);
     });
     await p.waitForFunction(
       () => !app.busy && app.session?.opened && app.session.log.length && !app.hold && app.state === 'game',
@@ -86,8 +86,8 @@ export default async (p, T) => {
     ]);
     const b = await T.js(async (to) => {
       const { Session } = { Session: app.session.constructor };
-      const s = app.saves()[0];
-      const S = new Session(app, { ...s.cfg }, { log: s.log, to: s.tick });
+      const s = app.poz.seznam().find((q) => q.typ === 'pozice');
+      const S = new Session(app, { ...s.cfg }, { log: (await app.poz.u.nacti(s.id)).log, to: s.tick });
       const t0 = performance.now();
       await S.forward(s.tick);
       const W = S.W;

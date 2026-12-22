@@ -155,26 +155,25 @@ export const M2 = {
     M.say('m2a', 'm2b');
     M.goal('maj', 'Zhasni 4 Daystary (0/4)');
     M.goal('uts', 'Ochraň Acroporu');
-    M.after(34, () => {
+    M.after(34, 'ukaz');
+    M.after(75, 'rada');
+    M.every(K(M.diff, 130, 100, 78), 'vlna', 150);
+  },
+  deje: {
+    ukaz(M) {
       M.say('m2c');
-      M.ping(...at[0]);
-    });
-    M.after(75, () => M.say('m2d'));
-    let n = 0;
-    M.every(
-      K(M.diff, 130, 100, 78),
-      () => {
-        n++;
-        const t = [
-          ['tenor', 1 + Math.floor(n * K(M.diff, 0.4, 0.6, 0.9))],
-          ['sopran', Math.floor(n * K(M.diff, 0.4, 0.6, 0.8))],
-          ['fuga', n > 3 ? Math.floor(n / 3) : 0],
-          ['kanon', n > 5 ? 1 : 0],
-        ].map(([a, b]) => [a, Math.min(6, b)]);
-        wave(M, 1, t, [62, 25], [16, 66]);
-      },
-      150
-    );
+      M.ping(...M.at[0]);
+    },
+    rada: (M) => M.say('m2d'),
+    vlna(M, W, n) {
+      const t = [
+        ['tenor', 1 + Math.floor(n * K(M.diff, 0.4, 0.6, 0.9))],
+        ['sopran', Math.floor(n * K(M.diff, 0.4, 0.6, 0.8))],
+        ['fuga', n > 3 ? Math.floor(n / 3) : 0],
+        ['kanon', n > 5 ? 1 : 0],
+      ].map(([a, b]) => [a, Math.min(6, b)]);
+      wave(M, 1, t, [62, 25], [16, 66]);
+    },
   },
   tick(M, W) {
     if (!W.get(M.hq)) return M.lose('Acropora se rozpadla.');

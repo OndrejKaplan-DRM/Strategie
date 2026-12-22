@@ -556,6 +556,14 @@ export class Input {
         e.preventDefault();
         S.lastEvent();
         return;
+      case 'F5':
+        e.preventDefault();
+        if (!S.watch) S.app.poz.rychle();
+        return;
+      case 'F9':
+        e.preventDefault();
+        if (!S.watch) S.app.poz.rychleZpet();
+        return;
       case 'F1':
         e.preventDefault();
         this.nextIdle();

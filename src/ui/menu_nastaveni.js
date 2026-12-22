@@ -1,8 +1,7 @@
 // Nabídka: nastavení, údaje o výkonu, uložené hry a O hře.
 import { SCHEMA } from '../core/settings.js';
-import { icon } from './icons.js';
 import { el } from './hud.js';
-import { mmss, seg } from './spolecne.js';
+import { seg } from './spolecne.js';
 
 const KEYS = [
   ['Levé tlačítko', 'výběr, tažením celá skupina'],
@@ -23,6 +22,8 @@ const KEYS = [
   ['F1', 'nečinný dělník'],
   ['F2', 'celé vojsko'],
   ['Levý Alt', 'technický pohled: síť polí, siluety, dosahy (ťuknutí 3 s, podržení stále)'],
+  ['F5', 'rychlé uložení'],
+  ['F9', 'zpět na rychlé uložení'],
   ['F8', 'ukazatel výkonu'],
   ['Mezerník', 'poslední událost'],
   ['P', 'zastavit čas, rozkazy platí dál'],
@@ -121,49 +122,9 @@ export const MenuNastaveni = {
     };
     box.append(m, c);
   },
-  ulozene(s) {
+  ohre(s, zpet = 'hlavni') {
     this.root.classList.add('full');
-    const a = this.app;
-    this.head(s, 'Uložené hry', () => this.open('hlavni'));
-    const l = el('div', 'mlist scroll');
-    l.style.maxWidth = '60em';
-    s.append(l);
-    const sv = a.saves();
-    if (!sv.length) l.append(el('p', '', 'Zatím tu nic není.'));
-    for (const q of sv) {
-      const r = el(
-          'div',
-          `mi f-${q.f}`,
-          `<div class="em">${icon(q.f)}</div><div><b>${q.title}</b><span>${q.over ? 'Záznam dohrané partie' : 'Rozehraná'}, ${mmss(q.t)}, ${q.when}</span></div><div class="btns" style="margin:0"></div>`
-        ),
-        b = r.lastChild;
-      if (!q.over) {
-        const x = el('button', 'back', 'Pokračovat');
-        x.onclick = () => a.load(q);
-        b.append(x);
-      }
-      const y = el('button', 'back', `${icon('hrat')}Záznam`);
-      y.title = 'Přehraje celou partii s odkrytou mapou.';
-      y.onclick = () => a.load(q, true);
-      const z = el('button', 'back', 'Smazat');
-      z.onclick = () => {
-        a.drop(q.id);
-        this.open('ulozene');
-      };
-      b.append(y, z);
-      l.append(r);
-    }
-    l.append(
-      el(
-        'p',
-        'dd',
-        'Hra si pamatuje tvoje rozkazy a při načtení partii znovu rychle odehraje. U dlouhých bitev to chvíli trvá.'
-      )
-    );
-  },
-  ohre(s) {
-    this.root.classList.add('full');
-    this.head(s, 'O hře', () => this.open('hlavni'));
+    this.head(s, zpet === 'pauza' ? 'Ovládání' : 'O hře', () => this.open(zpet));
     const lay = this.app.set.get('klavesy'),
       k = (q) => (lay === 'qwertz' ? q.replace('Y', '#').replace('Z', 'Y').replace('#', 'Z') : q);
     s.append(

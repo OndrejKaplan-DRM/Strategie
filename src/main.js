@@ -9,6 +9,7 @@ import { Quality } from './game/quality.js';
 import { Vykon } from './ui/vykon.js';
 import { Session } from './game/session.js';
 import { MISSIONS } from './game/missions.js';
+import { Ukladani } from './game/ukladani.js';
 import { Stage } from './ui/stage.js';
 import { loadEnv } from './gfx/pbr.js';
 import { loadFx } from './gfx/particles.js';
@@ -21,17 +22,13 @@ import { UNITS } from './data/units.js';
 import { BUILDINGS } from './data/buildings.js';
 import { COLORS, FACTIONS, FACTION_IDS } from './data/factions.js';
 
-/** Pravidla hry: záznamy a uložené partie jiných pravidel se nenabízejí, protože by se odehrály jinak. */
-const RULES = '2.1.0',
-  idle = (ms = 0) => new Promise((r) => setTimeout(r, ms)),
+const idle = (ms = 0) => new Promise((r) => setTimeout(r, ms)),
   frame = () => new Promise((r) => requestAnimationFrame(r));
 const NAMES = {
   hut: ['Divize Kobalt', 'Závod Omega', 'Sbor Titan', 'Kolona Vanad'],
   priliv: ['Regina Profunda', 'Mare Nigrum', 'Vox Abyssi', 'Umbra Magna'],
   chor: ['Meridian', 'Null Horizon', 'Prime Lattice', 'Silent Theorem'],
 };
-const when = (d = new Date()) =>
-  d.toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 class App {
   constructor() {
@@ -55,6 +52,7 @@ class App {
     document.body.append(this.fade_);
     this.set = new Settings();
     this.audio = new Audio_(this);
+    this.poz = new Ukladani(this);
     for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => this.audio.unlock(), { capture: true });
   }
   progress(k, t) {
@@ -102,6 +100,7 @@ class App {
     this.progress(0.8, 'Zaostření');
     await idle();
     this.menu = new Menu(this);
+    await this.poz.start();
     await this.E.warm([...this.E.passes, ...this.stage.V.scenes, ...this.por.scenes], (k) =>
       this.progress(0.8 + 0.14 * k)
     );
@@ -119,11 +118,12 @@ class App {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         this.audio?.hidden(true);
+        this.poz.nouze();
         if (this.state === 'game' && !this.session.ended && !this.session.watch) this.pause();
-        if (this.session) this.autosave();
+        else this.poz.auto();
       } else this.audio?.hidden(false);
     });
-    addEventListener('pagehide', () => this.autosave());
+    addEventListener('pagehide', () => this.poz.nouze());
     this.state = 'menu';
     this.menu.open('hlavni');
     this.audio?.music('menu');
@@ -169,6 +169,7 @@ class App {
       }
       this.E.tic();
       this.session.frame(this.state === 'pause' ? 0 : dt);
+      if (this.state === 'game') this.poz.tik(dt);
     }
     this.E.toc();
     this.audio?.frame(dt, this);
@@ -303,7 +304,7 @@ class App {
       await idle();
       const S = (this.session = new Session(this, cfg, o));
       this.state = 'game';
-      if (o.to && !o.replay)
+      if (o.to && !o.replay && !o.stav)
         await S.forward(o.to, (k) => {
           const b = this.fade_.querySelector('.bar i');
           if (b) b.style.width = Math.round(k * 100) + '%';
@@ -340,6 +341,7 @@ class App {
     this.session.hud.hideTip();
     this.menu.open('pauza');
     this.audio?.pause(true);
+    this.poz.auto();
   }
   resume() {
     if (this.state !== 'pause') return;
@@ -349,7 +351,8 @@ class App {
     this.audio?.pause(false);
   }
   leave() {
-    this.autosave();
+    this.poz.auto();
+    store.del('nouzova');
     this.toMenu();
   }
   /** Celá obrazovka; Esc v ní dál otevírá pauzu, prohlížeč ji zavře až podržením. */
@@ -368,15 +371,15 @@ class App {
   }
   finish(S, win, text) {
     if (S !== this.session) return;
-    const id = S.watch ? null : this.save(true);
     this.state = 'end';
+    const zaznam = S.watch ? null : this.poz.dohrano();
     if (S.mission && win && !S.watch) {
       const d = store.get('tazeni', {});
       d[S.mission.def.id] = 1;
       store.set('tazeni', d);
     }
     S.hud.root.classList.add('off');
-    this.menu.open('konec', { S, win, text, id, watch: S.replaying });
+    this.menu.open('konec', { S, win, text, zaznam, watch: S.replaying });
   }
   async toMenu(name = 'hlavni', arg) {
     await this.fade(async () => {
@@ -429,48 +432,6 @@ class App {
       cas: Math.round(W.t),
       chyby: err,
     };
-  }
-
-  // ── ukládání: záznam rozkazů, partie se z něj přesně zopakuje ──
-  saves() {
-    const l = store.get('ulozene', []);
-    return l.filter((s) => s.v === RULES).sort((a, b) => b.at - a.at);
-  }
-  save(over = false) {
-    const S = this.session;
-    if (!S || S.watch || S.W.t < 5) return null;
-    const s = {
-      id: S.sid,
-      v: RULES,
-      at: Date.now(),
-      when: when(),
-      title: S.title,
-      f: S.p.faction,
-      t: Math.round(S.W.t),
-      tick: S.W.tick,
-      over,
-      cfg: { ...S.cfg },
-      log: S.log,
-    };
-    let l = store.get('ulozene', []).filter((q) => q.id !== s.id && q.v === RULES);
-    l.unshift(s);
-    l = [...l.filter((q) => !q.over).slice(0, 5), ...l.filter((q) => q.over).slice(0, 5)];
-    while (l.length && !store.set('ulozene', l)) l.pop();
-    return l.some((q) => q.id === s.id) ? s.id : null;
-  }
-  autosave() {
-    const S = this.session;
-    if (S && !S.ended && !S.watch && this.state !== 'end') this.save();
-  }
-  drop(id) {
-    store.set(
-      'ulozene',
-      store.get('ulozene', []).filter((q) => q.id !== id)
-    );
-  }
-  load(s, replay) {
-    this.audio?.ui('vyber');
-    this.begin({ ...s.cfg }, { log: s.log, to: s.tick, replay: !!replay, sid: s.id });
   }
 }
 const app = new App();

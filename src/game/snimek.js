@@ -10,15 +10,23 @@ import { BUILDINGS } from '../data/buildings.js';
 import { UPGRADES } from '../data/upgrades.js';
 import { FACTIONS } from '../data/factions.js';
 import { rng } from '../core/math.js';
+import { MISSIONS, Mission } from './missions.js';
 
-const TRIDY = { World, AI, Nav, Fog, Light },
+const TRIDY = { World, AI, Nav, Fog, Light, Mission },
   JMENA = new Map(Object.entries(TRIDY).map(([k, t]) => [t, k])),
-  TABULKY = { u: UNITS, s: BUILDINGS, v: UPGRADES, n: FACTIONS, a: ABILITIES },
+  TABULKY = {
+    u: UNITS,
+    s: BUILDINGS,
+    v: UPGRADES,
+    n: FACTIONS,
+    a: ABILITIES,
+    m: Object.fromEntries(MISSIONS.map((m) => [m.id, m])),
+  },
   ODKAZ = new Map();
 for (const t in TABULKY) for (const k in TABULKY[t]) ODKAZ.set(TABULKY[t][k], `${t}:${k}`);
 
 /** Udělá z libovolného stavu kopii bez tříd a funkcí. Společné a kruhové odkazy zůstanou společné. */
-function sbal(koren, mapa) {
+function sbal(koren, mapa, sezeni) {
   const memo = new Map(),
     z = (v) => {
       if (typeof v === 'function') {
@@ -27,6 +35,7 @@ function sbal(koren, mapa) {
       }
       if (v === null || typeof v !== 'object') return v;
       if (v === mapa) return { $m: 1 };
+      if (v === sezeni) return { $s: 1 };
       const s = ODKAZ.get(v);
       if (s) return { $o: s };
       if (memo.has(v)) return memo.get(v);
@@ -56,7 +65,7 @@ function sbal(koren, mapa) {
   return z(koren);
 }
 /** Opak: vrátí třídy, náhodu a odkazy do dat hry. */
-function rozbal(koren, mapa) {
+function rozbal(koren, mapa, sezeni) {
   const memo = new Map(),
     z = (v) => {
       if (v === null || typeof v !== 'object') return v;
@@ -74,6 +83,7 @@ function rozbal(koren, mapa) {
         memo.set(v, (o = new Set()));
         for (const x of v) o.add(z(x));
       } else if (v.$m) return mapa;
+      else if (v.$s) return sezeni;
       else if (v.$o) {
         const [t, k] = v.$o.split(':');
         if (!TABULKY[t]?.[k]) throw new Error('chybí ' + v.$o);
@@ -89,10 +99,7 @@ function rozbal(koren, mapa) {
     };
   return z(koren);
 }
-/** Stav světa k uložení, nebo null, když ho uložit nejde (mise drží rozepsaný děj ve funkcích, ta se přehraje z rozkazů). */
-export function sejmi(W) {
-  if (W.mission) return null;
-  return sbal(W, W.map);
-}
-/** Svět ze snímku; mapa je ta, kterou si nová partie právě postavila. */
-export const ozivni = (stav, mapa) => rozbal(stav, mapa);
+/** Stav světa k uložení, i s rozepsaným dějem mise. */
+export const sejmi = (W) => sbal(W, W.map, W.mission?.S || null);
+/** Svět ze snímku; mapa a sezení jsou ty, které si nová partie právě postavila. */
+export const ozivni = (stav, mapa, sezeni = null) => rozbal(stav, mapa, sezeni);

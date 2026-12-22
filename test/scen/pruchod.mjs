@@ -26,8 +26,9 @@ export default async (p, T) => {
         };
       });
   await p.mouse.click(5, 5);
-  await T.js(() => {
-    for (const k of ['tazeni', 'ulozene']) localStorage.removeItem('dinferno.' + k);
+  await T.js(async () => {
+    localStorage.removeItem('dinferno.tazeni');
+    for (const q of [...app.poz.l]) await app.poz.smaz(q.id);
   });
   await T.js(() => app.toMenu('tazeni'));
   await T.wait(1200);
@@ -63,15 +64,17 @@ export default async (p, T) => {
     app.hold = true;
   });
   const a2 = await st(),
-    id = await T.js(() => app.save());
+    id = await T.js(() => app.poz.uloz('pozice', 'Zkouška mise'));
   ok(!!id, 'mise se uloží');
   await T.js(() => {
     app.hold = false;
-    app.toMenu('ulozene');
+    app.toMenu('pozice');
   });
   await T.wait(2500);
-  await T.shot('pruchod_ulozene');
-  await T.js(() => app.load(app.saves()[0]));
+  await T.shot('pruchod_pozice');
+  await T.js(() => {
+    return app.poz.nahraj(app.poz.seznam()[0]);
+  });
   await T.wait(600);
   await p.waitForFunction(() => app.session?.opened && app.state === 'game', null, { timeout: 90000 });
   const b = await T.js(() => {

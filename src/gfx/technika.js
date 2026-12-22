@@ -160,6 +160,7 @@ export class Technika {
   zrus() {
     this.dole = false;
     this.do = -99;
+    this.k = 0;
   }
   get aktivni() {
     return this.k > 0.004;

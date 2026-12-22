@@ -9,7 +9,7 @@ export default async (p, T) => {
       [2560, 1300],
       [1100, 900],
     ],
-    SC = [['hlavni'], ['bitva'], ['tazeni'], ['kronika'], ['nastaveni'], ['ohre'], ['ulozene'], ['zaver']];
+    SC = [['hlavni'], ['bitva'], ['tazeni'], ['kronika'], ['nastaveni'], ['ohre'], ['pozice'], ['zaver']];
   let bad = 0;
   const check = (n) =>
     T.js((n) => {
@@ -41,6 +41,29 @@ export default async (p, T) => {
     }, n);
   await T.js(() => {
     app.hold = true;
+    // plný seznam pozic, aby se zkoušelo i jeho posouvání
+    app.poz.l = Array.from({ length: 14 }, (_, i) => ({
+      id: 'z' + i,
+      sid: 'z' + i,
+      typ: ['pozice', 'rychla', 'auto', 'zaznam'][i % 4],
+      nazev: i % 3 ? 'Přehrada Sigma 12:34' : 'Hodně dlouhé jméno uložené pozice před útokem',
+      at: Date.now() - i * 7e6,
+      title: 'Přehrada Sigma, Závod Omega a Vox Abyssi',
+      f: ['hut', 'priliv', 'chor'][i % 3],
+      misto: 'Přehrada Sigma',
+      hraci: ['hut', 'priliv', 'chor', 'hut'].map((f, q) => ({
+        name: 'Silent Theorem',
+        f,
+        color: q,
+        team: q,
+        zije: q < 3,
+      })),
+      t: 754,
+      tick: 15080,
+      cfg: { map: 'hraz', players: ['hut', 'priliv', 'chor', 'hut'].map((f, q) => ({ human: !q, team: q, diff: q })) },
+      obr: '',
+    }));
+    app.poz.obnov = async () => 0;
   });
   for (const [w, h] of V) {
     await p.setViewportSize({ width: w, height: h });

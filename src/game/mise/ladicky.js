@@ -209,33 +209,31 @@ export const M3 = {
     M.goal('ut', 'Seven musí přežít');
     M.goal('sv', 'Zůstaň v pásu světla');
     M.ping(44, 27);
-    let n = 0;
-    M.every(
-      K(d, 34, 26, 20),
-      () => {
-        n++;
-        const l = W.units.filter((q) => q.owner === 0 && !q.dead);
-        if (!l.length) return;
-        const L = l.filter((q) => W.light.at(q.x, q.z) < 0.35);
-        const t = L.length > 1 ? L[0] : null;
-        if (!t && n % 3) return;
-        const c = t || W.get(M.ut) || l[0],
-          x = Math.max(4, c.x - (t ? 13 : 17)),
-          z = Math.max(16, Math.min(44, c.z + W.rand() * 16 - 8));
-        wave(
-          M,
-          1,
-          [
-            ['hejno', Math.min(8, 2 + Math.round(n * 0.3))],
-            ['jezovka', t ? 2 : 0],
-            ['manta', n > 12 && t ? 2 : 0],
-          ],
-          [x, z],
-          [c.x, c.z]
-        );
-      },
-      60
-    );
+    M.every(K(d, 34, 26, 20), 'lov', 60);
+  },
+  deje: {
+    /** Kdo zůstane ve tmě, toho si Benthos najde. */
+    lov(M, W, n) {
+      const l = W.units.filter((q) => q.owner === 0 && !q.dead);
+      if (!l.length) return;
+      const L = l.filter((q) => W.light.at(q.x, q.z) < 0.35);
+      const t = L.length > 1 ? L[0] : null;
+      if (!t && n % 3) return;
+      const c = t || W.get(M.ut) || l[0],
+        x = Math.max(4, c.x - (t ? 13 : 17)),
+        z = Math.max(16, Math.min(44, c.z + W.rand() * 16 - 8));
+      wave(
+        M,
+        1,
+        [
+          ['hejno', Math.min(8, 2 + Math.round(n * 0.3))],
+          ['jezovka', t ? 2 : 0],
+          ['manta', n > 12 && t ? 2 : 0],
+        ],
+        [x, z],
+        [c.x, c.z]
+      );
+    },
   },
   tick(M, W) {
     const u = W.get(M.ut);

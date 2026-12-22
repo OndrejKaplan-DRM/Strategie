@@ -94,6 +94,28 @@ export const M1 = {
     M.say('m1a');
     M.goal('opr', 'Oprav Konvertor', 'Tažením vyber stroje Karbid, pravým tlačítkem klikni na Konvertor.');
   },
+  deje: {
+    prvniNajezd(M, W) {
+      M.say('m1d');
+      M.ping(37, 43);
+      wave(M, 1, [['hejno', K(M.diff, 3, 4, 5)]], [52, 30], [18, 49]);
+      M.goal('obr', 'Ubraň základnu');
+      M.t1 = W.t;
+    },
+    nocniNajezd(M, W, n) {
+      if (W.light.at(18, 48) > 0.5) return;
+      wave(
+        M,
+        1,
+        [
+          ['hejno', Math.min(9, 2 + Math.round(n * K(M.diff, 0.6, 1, 1.35)))],
+          ['jezovka', n > 1 ? Math.min(5, Math.round(n * K(M.diff, 0.4, 0.7, 1))) : 0],
+        ],
+        [52, 28],
+        [18, 49]
+      );
+    },
+  },
   tick(M, W) {
     const p = W.players[0],
       h = W.get(M.hq);
@@ -116,14 +138,7 @@ export const M1 = {
     if (M.has(0, 'kovarna')) M.done('kov');
     if (M.goals.some((g) => g.id === 'kov') && !f.prvni) {
       const c = W.builds.some((b) => b.owner === 0 && b.type === 'kovarna');
-      if ((c || W.t > 260) && M.once('prvni'))
-        M.after(16, () => {
-          M.say('m1d');
-          M.ping(37, 43);
-          wave(M, 1, [['hejno', K(M.diff, 3, 4, 5)]], [52, 30], [18, 49]);
-          M.goal('obr', 'Ubraň základnu');
-          M.t1 = W.t;
-        });
+      if ((c || W.t > 260) && M.once('prvni')) M.after(16, 'prvniNajezd');
     }
     if (M.t1 && W.t > M.t1 + 12 && !f.obr && !M.near(20, 48, 22, (u) => u.owner === 1).length && M.once('obr')) {
       M.done('obr');
@@ -134,21 +149,7 @@ export const M1 = {
         'Shromáždi 10 Korditů a 2 Thermity',
         'Vyber Arzenál, Q a W. Pravým tlačítkem jim urči místo srazu.'
       );
-      let n = 0;
-      M.nt = M.every(K(M.diff, 105, 85, 72), () => {
-        n++;
-        if (W.light.at(18, 48) > 0.5) return;
-        wave(
-          M,
-          1,
-          [
-            ['hejno', Math.min(9, 2 + Math.round(n * K(M.diff, 0.6, 1, 1.35)))],
-            ['jezovka', n > 1 ? Math.min(5, Math.round(n * K(M.diff, 0.4, 0.7, 1))) : 0],
-          ],
-          [52, 28],
-          [18, 49]
-        );
-      });
+      M.every(K(M.diff, 105, 85, 72), 'nocniNajezd');
     }
     if (M.has(0, 'jimka')) M.done('jim');
     if (M.goals.some((g) => g.id === 'voj' && !g.done)) {

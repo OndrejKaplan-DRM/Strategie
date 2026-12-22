@@ -16,13 +16,13 @@ export default async (p, T) => {
   ok('F8 ho schová', await T.js(() => !document.querySelector('.vykon')));
   const text = await T.js(() => app.vykon.text());
   ok('souhrn bitvy je k dispozici', /Poslední bitva: \d+ snímků/.test(text), text.split('\n')[3]);
-  const n = await T.js(() => {
-    localStorage.removeItem('dinferno.ulozene');
+  const n = await T.js(async () => {
+    for (const q of [...app.poz.l]) await app.poz.smaz(q.id);
     app.session.W.t = 30;
-    app.save();
+    await app.poz.uloz('auto');
     app.session.sid = 'druha';
-    app.save();
-    return app.saves().length;
+    await app.poz.uloz('auto');
+    return app.poz.seznam().length;
   });
   ok('druhé uložení nesmaže první', n === 2, n);
   await T.js(() => {

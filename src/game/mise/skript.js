@@ -30,13 +30,13 @@ export class Mission {
     W.recount();
   }
   // ── skriptování ──
-  after(s, fn) {
-    this.timers.push({ t: this.W.t + s, fn });
+  /** Naplánuje děj podle jména (funkce v `deje` mise). Rozehraná mise je tak jen hromádka dat a jde kdykoli uložit. */
+  after(s, a) {
+    this.timers.push({ t: this.W.t + s, a, n: 0 });
   }
-  every(s, fn, first = s) {
-    const q = { t: this.W.t + first, fn, s };
-    this.timers.push(q);
-    return q;
+  /** Děj opakovaný po s vteřinách; dostane i pořadí, po kolikáté běží. */
+  every(s, a, first = s) {
+    this.timers.push({ t: this.W.t + first, a, n: 0, s });
   }
   once(k) {
     if (this.flags[k]) return false;
@@ -135,7 +135,7 @@ export class Mission {
         if (W.t >= q.t) {
           if (q.s) q.t += q.s;
           else this.timers.splice(this.timers.indexOf(q), 1);
-          q.fn(this, W);
+          this.def.deje[q.a](this, W, ++q.n);
           if (this.over) return;
         }
     if (W.tick % 5 === 0) this.def.tick?.(this, W);
@@ -151,14 +151,15 @@ export class Mission {
 
   // ── obraz (mimo simulaci) ──
   open() {
-    this.q = [];
+    // po nahrání pozice zůstane rozepsaný rozhovor, přerušená replika zazní znovu
+    this.q = [...(this.cur ? [this.cur.k] : []), ...(this.q || [])];
     this.cur = null;
-    this.S.hud.objectives(this.goals);
+    this.dirty = true;
   }
   intro() {
     const d = this.def;
     this.S.hud.banner(d.name, d.sub, 4.5);
-    if (!this.S.to) this.wait = 1.6;
+    this.wait = this.S.nahrano ? 0.8 : 1.6;
   }
   frame(dt) {
     const S = this.S,

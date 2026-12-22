@@ -80,8 +80,29 @@ export const M4 = {
     M.guard = M.near(64, 64, 14, (u) => u.owner === 1).map((u) => u.id);
     M.say('m4a', 'm4b', 'm4c');
     M.goal('brz', 'Znič Gyrostat Omega');
-    M.after(150, () => M.say('m4d', 'm4e'));
+    M.after(150, 'rada');
     M.ping(64, 64);
+  },
+  deje: {
+    rada: (M) => M.say('m4d', 'm4e'),
+    protiutok(M, W, n) {
+      const r = W.map.starts[0],
+        e = (64 - r.x) * 0.35,
+        f = (64 - r.z) * 0.35;
+      wave(
+        M,
+        1,
+        [
+          ['nytar', 4 + n],
+          ['topic', 1 + (n >> 1)],
+          ['beran', n > 1 ? 1 + (n >> 1) : 0],
+          ['houfnice', n > 2 ? 1 : 0],
+          ['vyhen', n === K(M.diff, 5, 4, 3) || n === 7 ? 1 : 0],
+        ].map(([t, q]) => [t, Math.min(9, Math.round(q * K(M.diff, 0.65, 0.9, 1.15)))]),
+        [r.x + e, r.z + f],
+        [64, 64]
+      );
+    },
   },
   tick(M, W) {
     if (M.guard && W.tick % 100 === 0)
@@ -107,30 +128,7 @@ export const M4 = {
       M.lost = 0;
       M.goal('drz', 'Udrž kráter');
       M.spots = [{ x: 64, z: 64, r: 9 }];
-      const r = W.map.starts[0];
-      let n = 0;
-      M.every(
-        K(M.diff, 34, 28, 22),
-        () => {
-          n++;
-          const e = (64 - r.x) * 0.35,
-            f = (64 - r.z) * 0.35;
-          wave(
-            M,
-            1,
-            [
-              ['nytar', 4 + n],
-              ['topic', 1 + (n >> 1)],
-              ['beran', n > 1 ? 1 + (n >> 1) : 0],
-              ['houfnice', n > 2 ? 1 : 0],
-              ['vyhen', n === K(M.diff, 5, 4, 3) || n === 7 ? 1 : 0],
-            ].map(([t, q]) => [t, Math.min(9, Math.round(q * K(M.diff, 0.65, 0.9, 1.15)))]),
-            [r.x + e, r.z + f],
-            [64, 64]
-          );
-        },
-        8
-      );
+      M.every(K(M.diff, 34, 28, 22), 'protiutok', 8);
     }
     if (M.hold) {
       const me = M.near(64, 64, 9, (u) => W.players[u.owner].team === 0 && !u.def.worker).length,

@@ -70,12 +70,21 @@ export const MenuHra = {
     this.back = () => a.resume();
     const m = el('div', 'mid', '<h1>Pauza</h1>');
     s.append(m);
-    const it = [
-      ['Pokračovat', '', () => a.resume()],
+    const it = [['Pokračovat', '', () => a.resume()]];
+    if (!S.watch)
+      it.push(['Uložit hru', 'Rychle klávesou F5', () => this.open('pozice', { ulozit: true, zpet: 'pauza' })]);
+    it.push(
+      ['Nahrát hru', S.watch ? '' : 'Rychle klávesou F9', () => this.open('pozice', { zpet: 'pauza' })],
+      [
+        'Začít znovu',
+        S.mission ? 'Mise od začátku' : 'Stejná mapa a soupeři',
+        () => a.restart(),
+        'Opravdu od začátku?',
+      ],
       ['Nastavení', '', () => this.open('nastaveni', () => this.open('pauza'))],
-    ];
-    if (window.obal) it.push(['Ukončit hru', '', () => window.obal.konec()]);
-    else if (document.fullscreenEnabled)
+      ['Ovládání', '', () => this.open('ohre', 'pauza')]
+    );
+    if (document.fullscreenEnabled && !window.obal)
       it.push([
         document.fullscreenElement ? 'Zmenšit okno' : 'Celá obrazovka',
         '',
@@ -86,34 +95,29 @@ export const MenuHra = {
       ]);
     if (!S.watch)
       it.push([
-        'Uložit hru',
-        '',
-        () => {
-          const ok = a.save();
-          a.resume();
-          S.hud.msg(ok ? 'Hra je uložená.' : 'Uložit se nepovedlo, prohlížeč to nedovolil.', ok ? 'ok' : 'bad');
-        },
-      ]);
-    it.push(
-      ['Začít znovu', '', () => a.restart()],
-      [S.watch ? 'Zpět do nabídky' : 'Odejít do nabídky', S.watch ? '' : 'Partie se uloží', () => a.leave()]
-    );
-    if (!S.watch)
-      it.push([
         'Vzdát se',
         '',
         () => {
           a.resume();
           S.end(false, 'Vzdal ses.');
         },
+        'Opravdu se vzdát?',
       ]);
+    it.push([S.watch ? 'Zpět do nabídky' : 'Odejít do nabídky', S.watch ? '' : 'Partie se uloží', () => a.leave()]);
+    if (window.obal) it.push(['Ukončit hru', S.watch ? '' : 'Partie se uloží', () => window.obal.konec()]);
     m.append(this.nav(it));
     m.querySelector('button').dataset.first = 1;
     if (S.mission) {
       m.append(el('div', 'dd', S.mission.def.goals.map((t) => '• ' + t).join('<br>')));
     }
   },
+  /** Návrat na obrazovku konce ze seznamu pozic. */
+  konec2(s) {
+    this.name = 'konec';
+    this.konec(s, this.kon);
+  },
   konec(s, o) {
+    this.kon = o;
     const a = this.app,
       S = o.S,
       W = S.W;
@@ -163,13 +167,13 @@ export const MenuHra = {
         ).dataset.first = 1;
       else add('Konec tažení', () => a.toMenu('zaver'), 'go').dataset.first = 1;
     } else add('Hrát znovu', () => a.restart(), 'go').dataset.first = 1;
-    if (o.id)
-      add('Přehrát záznam', () =>
-        a.load(
-          a.saves().find((q) => q.id === o.id),
-          true
-        )
-      );
+    if (!o.win && !o.watch && a.poz.seznam().length)
+      add('Nahrát pozici', () => this.open('pozice', { zpet: 'konec2' }));
+    if (o.zaznam)
+      add('Přehrát záznam', async () => {
+        const q = a.poz.get(await o.zaznam);
+        if (q) a.poz.nahraj(q, true);
+      });
     add('Do nabídky', () => a.toMenu());
     m.append(b);
   },

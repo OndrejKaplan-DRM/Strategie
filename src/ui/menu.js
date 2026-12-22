@@ -8,6 +8,7 @@ import { MenuBitva } from './menu_bitva.js';
 import { MenuKronika } from './menu_kronika.js';
 import { MenuNastaveni } from './menu_nastaveni.js';
 import { MenuHra } from './menu_hra.js';
+import { MenuPozice } from './menu_pozice.js';
 
 export { LIGHT_OPT } from './menu_bitva.js';
 export class Menu {
@@ -85,11 +86,16 @@ export class Menu {
   }
   nav(items) {
     const n = el('nav', 'nav');
-    for (const [t, sub, fn, dis] of items) {
-      const b = el('button', '', `${t}<small>${sub || ''}</small>`);
-      b.disabled = !!dis;
+    for (const [t, sub, fn, dotaz] of items) {
+      const b = el('button', '', `<span>${t}</span><small>${sub || ''}</small>`);
       b.onclick = () => {
         this.app.audio?.ui('vyber');
+        // co nejde vzít zpátky, se napoprvé jen zeptá
+        if (dotaz && !b.dataset.jo) {
+          b.dataset.jo = 1;
+          b.firstChild.textContent = dotaz;
+          return;
+        }
         fn();
       };
       n.append(b);
@@ -101,7 +107,7 @@ export class Menu {
   hlavni(s) {
     this.back = null;
     const a = this.app,
-      sv = a.saves(),
+      sv = a.poz.seznam(),
       done = store.get('tazeni', {}),
       next = MISSIONS.findIndex((m) => !done[m.id]);
     s.append(
@@ -114,7 +120,7 @@ export class Menu {
     );
     if (a.stage) a.stage.r = null;
     const it = [];
-    if (sv[0]) it.push(['Pokračovat', `${sv[0].title}, ${mmss(sv[0].t)}`, () => a.load(sv[0])]);
+    if (sv[0]) it.push(['Pokračovat', `${sv[0].title}, ${mmss(sv[0].t)}`, () => a.poz.nahraj(sv[0])]);
     it.push(
       [
         'Tažení',
@@ -124,7 +130,8 @@ export class Menu {
       ['Bitva', 'Volná partie proti soupeřům', () => this.open('bitva')],
       ['Kronika', 'Jednotky, stavby a pravidla zblízka', () => this.open('kronika')]
     );
-    if (sv.length) it.push(['Uložené hry', 'Pokračování i záznamy', () => this.open('ulozene')]);
+    if (sv.length || a.poz.seznam(true).length)
+      it.push(['Nahrát hru', 'Uložené pozice i záznamy', () => this.open('pozice')]);
     it.push(
       ['Nastavení', '', () => this.open('nastaveni', () => this.open('hlavni'))],
       ['O hře', '', () => this.open('ohre')]
@@ -150,4 +157,4 @@ export class Menu {
     );
   }
 }
-Object.assign(Menu.prototype, MenuBitva, MenuKronika, MenuNastaveni, MenuHra);
+Object.assign(Menu.prototype, MenuBitva, MenuKronika, MenuNastaveni, MenuHra, MenuPozice);

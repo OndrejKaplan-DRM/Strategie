@@ -1,0 +1,121 @@
+/* Základ: proměnné, písma, tlačítka, kurzory */
+:root {
+  --bone: #f1e8d8;
+  --dim: #b3a994;
+  --ink: #07090f;
+  --amber: #ffb13d;
+  --ac: #ffb13d;
+  --line: rgba(255, 200, 130, 0.32);
+  --pan: rgba(9, 11, 18, 0.86);
+  --ko: #ff6a4a;
+  --ok: #8fe07a;
+  --s: 1;
+  --disp: 'Grenze Gotisch', 'Old English Text MT', serif;
+  --txt: 'Alegreya Sans', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--bone);
+  font: 500 16px/1.35 var(--txt);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: 2px;
+}
+.ic {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+[hidden] {
+  display: none !important;
+}
+#gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#ui > * {
+  pointer-events: none;
+}
+#ui > .menu {
+  pointer-events: auto;
+}
+.f-hut {
+  --ac: #ff9a3c;
+  --line: rgba(222, 160, 92, 0.5);
+  --pan: rgba(17, 14, 14, 0.88);
+  --hi: #ffd9a8;
+}
+.f-priliv {
+  --ac: #3fe6c6;
+  --line: rgba(120, 214, 200, 0.45);
+  --pan: rgba(5, 20, 27, 0.88);
+  --hi: #c9fff2;
+}
+.f-chor {
+  --ac: #a9b8ff;
+  --line: rgba(168, 186, 226, 0.5);
+  --pan: rgba(12, 15, 27, 0.9);
+  --hi: #e2e8ff;
+}
+
+/* kurzory */
+body,
+body #gl {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M3 2l20 12.500-9 1.800-4.600 8.700z' fill='%23f6ead2' stroke='%23140c08' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M6 6l6.500 13 1-4.500z' fill='%23d9a04c'/%3E%3C/svg%3E")
+      3 2,
+    default;
+}
+body[data-cur='attack'] #gl,
+body[data-cur='attack'] .mini {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' fill='none'%3E%3Cg stroke='%23200' stroke-width='6'%3E%3Ccircle cx='18' cy='18' r='10'/%3E%3Cpath d='M18 2v9M18 25v9M2 18h9M25 18h9'/%3E%3C/g%3E%3Cg stroke='%23ff4a2e' stroke-width='2.800'%3E%3Ccircle cx='18' cy='18' r='10'/%3E%3Cpath d='M18 2v9M18 25v9M2 18h9M25 18h9'/%3E%3C/g%3E%3Ccircle cx='18' cy='18' r='1.800' fill='%23ffd0c0'/%3E%3C/svg%3E")
+      18 18,
+    crosshair;
+}
+body[data-cur='target'] #gl,
+body[data-cur='target'] .mini {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' fill='none'%3E%3Cg stroke='%23120' stroke-width='6'%3E%3Ccircle cx='18' cy='18' r='10'/%3E%3Cpath d='M18 2v9M18 25v9M2 18h9M25 18h9'/%3E%3C/g%3E%3Cg stroke='%2386f070' stroke-width='2.800'%3E%3Ccircle cx='18' cy='18' r='10'/%3E%3Cpath d='M18 2v9M18 25v9M2 18h9M25 18h9'/%3E%3C/g%3E%3Ccircle cx='18' cy='18' r='1.800' fill='%23e8ffe0'/%3E%3C/svg%3E")
+      18 18,
+    crosshair;
+}
+body[data-cur='point'] #gl {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M3 2l20 12.500-9 1.800-4.600 8.700z' fill='%23a8ff8c' stroke='%23102008' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")
+      3 2,
+    pointer;
+}
+body[data-cur='place'] #gl {
+  cursor: none;
+}

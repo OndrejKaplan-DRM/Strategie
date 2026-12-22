@@ -9,7 +9,11 @@ const VS = /* glsl */ `
 in vec4 aPos, aNor, aTan, aBon; in vec2 aUv;
 uniform sampler2D uBones; uniform int uBase, uStride; uniform mat4 viewMatrix, projectionMatrix; uniform float uSc; uniform vec3 uRest[NB];
 ${LIGHT}${FOGF}${SHK}${LDIR}
+#ifdef MASKA
+flat out float vSt;
+#else
 out vec3 vW, vN, vSc, vSh, vL, vLd; out vec4 vT, vS; out vec2 vUv; flat out vec3 vTeam; flat out vec4 vX; out float vH;
+#endif
 vec4 tx(int i){ return texelFetch(uBones, ivec2(i & ${TW - 1}, i >> 10), 0); }
 void main(){
   int b0 = uBase + gl_InstanceID * uStride; vec4 h0 = tx(b0), h1 = tx(b0 + 1), h2 = tx(b0 + 2); vec3 p0 = aPos.xyz * uSc; p0 += aNor.xyz * aPos.w * .16 * sin(h2.x + dot(p0, vec3(2.3, 1.1, 3.1)));
@@ -19,6 +23,8 @@ void main(){
 #endif
 #ifdef SHADOW
   vX = vec4(h1.a, h2.yzw); vW = w; vH = w.y - h0.y; vec3 q = shPos(w, vec3(0.)); gl_Position = vec4(q.xy * 2. - 1., (q.z + .0022) * 2. - 1., 1.); if (fogAt(h0.xz).r < .05 && uFogOn > .5) gl_Position = vec4(2., 2., 2., 1.);
+#elif defined(MASKA)
+  vSt = h0.a; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); if (h0.a < .5 || fogAt(h0.xz).g < .05) gl_Position = vec4(2., 2., 2., 1.);
 #else
   vN = vec3(dot(r0.xyz, aNor.xyz), dot(r1.xyz, aNor.xyz), dot(r2.xyz, aNor.xyz)); vT = vec4(dot(r0.xyz, aTan.xyz), dot(r1.xyz, aTan.xyz), dot(r2.xyz, aTan.xyz), aNor.w); vUv = aUv; vTeam = h1.rgb; vX = vec4(h1.a, h2.yzw); vW = w; vH = w.y - h0.y;
   vec3 sd = sunDir(w.xz); vS = vec4(sd, sunAt(w.xz)); vSc = sunCol(sd.y); vSh = shPos(w, normalize(vN)); vLd = ldir(w.xz, vL); vL *= smoothstep(6., 0., vH - 1.);
@@ -74,6 +80,9 @@ void main(){
 }`;
 const FS_STIN = /* glsl */ `uniform float uTime; flat in vec4 vX; in vec3 vW; in float vH; out vec4 o; ${CUTF} void main(){ rez(vW, vH, vX); o = vec4(1.); }`;
 
+// siluety technického pohledu: červený kanál moje, zelený nepřítel, modrý spojenec a ostatní
+const FS_MASKA = `flat in float vSt; out vec4 o; void main(){ o = vec4(vSt < 1.5, abs(vSt - 3.) < .5, abs(vSt - 2.) < .5 || vSt > 3.5, 1.); }`;
+
 export class Batch {
   constructor(models, o = {}) {
     this.models = models;
@@ -87,11 +96,13 @@ export class Batch {
     this.pose = new Pose(this.data);
     this.scene = new T.Scene();
     this.shadow = new T.Scene();
-    this.scene.matrixWorldAutoUpdate = this.shadow.matrixWorldAutoUpdate = false;
+    this.maska = new T.Scene();
+    this.scene.matrixWorldAutoUpdate = this.shadow.matrixWorldAutoUpdate = this.maska.matrixWorldAutoUpdate = false;
     this.lists = new Map();
     this.ent = new Map();
     this.uni = o.uniforms || {};
     this.shadows = o.shadows !== false;
+    this.siluety = !!o.siluety;
     this.ghost = o.ghost || null;
     this.used = 0;
     this.stats = { n: 0, tris: 0, calls: 0 };
@@ -154,6 +165,10 @@ export class Batch {
         e.s = mk('#define SHADOW\n', FS_STIN, { side: T.DoubleSide });
         this.shadow.add(e.s);
       }
+      if (this.siluety) {
+        e.t = mk('#define MASKA\n', FS_MASKA, { side: T.DoubleSide, depthTest: false, depthWrite: false });
+        this.maska.add(e.t);
+      }
     }
     this.ent.set(type, e);
     return e;
@@ -162,7 +177,7 @@ export class Batch {
   dispose() {
     this.tex.dispose();
     for (const e of this.ent.values())
-      for (const q of [e.a, e.c, e.s, e.pre]) {
+      for (const q of [e.a, e.c, e.s, e.t, e.pre]) {
         if (!q) continue;
         q.geometry.attributes = {};
         q.geometry.index = null;
@@ -188,7 +203,7 @@ export class Batch {
     d[k] = v.x;
     d[k + 1] = v.gy ?? v.y;
     d[k + 2] = v.z;
-    d[k + 3] = v.s || 1;
+    d[k + 3] = v.strana || 0;
     d[k + 4] = v.team[0];
     d[k + 5] = v.team[1];
     d[k + 6] = v.team[2];
@@ -219,7 +234,7 @@ export class Batch {
         n = N + C;
       if (!n) {
         const e = this.ent.get(type);
-        if (e) for (const q of [e.a, e.c, e.s, e.pre]) if (q) q.visible = false;
+        if (e) for (const q of [e.a, e.c, e.s, e.t, e.pre]) if (q) q.visible = false;
         continue;
       }
       const e = this.meshes(type),
@@ -227,6 +242,7 @@ export class Batch {
       if (o + st * n > this.max) {
         e.a.visible = e.c.visible = false;
         if (e.s) e.s.visible = false;
+        if (e.t) e.t.visible = false;
         continue;
       }
       run(e.a, o, N);
@@ -236,6 +252,7 @@ export class Batch {
         e.pre.material.uniforms.uGhost = e.a.material.uniforms.uGhost = this.ghost;
       }
       if (e.s) run(e.s, o, n);
+      if (e.t) run(e.t, o, n);
       for (const v of l.n) {
         this.put(v, e, o * 4);
         o += st;

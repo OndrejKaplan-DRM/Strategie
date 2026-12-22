@@ -46,9 +46,16 @@ export class Input {
       if (S.active()) e.preventDefault();
     });
     on(window, 'keydown', (e) => this.keydown(e));
-    on(window, 'keyup', (e) => this.keys.delete(e.code));
+    on(window, 'keyup', (e) => {
+      this.keys.delete(e.code);
+      if (e.code === 'AltLeft') {
+        e.preventDefault(); // jinak prohlížeč na Windows přejde do své nabídky
+        S.technika(false);
+      }
+    });
     on(window, 'blur', () => {
       this.keys.clear();
+      S.technika(false);
       this.pan = null;
       this.drag = null;
       this.box.hidden = true;
@@ -505,6 +512,13 @@ export class Input {
     if (!S.active() || e.target.tagName === 'INPUT') return;
     const c = e.code,
       dig = /^(Digit|Numpad)(\d)$/.exec(c);
+    if (c === 'AltLeft') {
+      e.preventDefault();
+      if (!e.repeat) S.technika(true);
+      return;
+    }
+    const drzi = e.altKey && this.V.tech.dole; // s podrženým technickým pohledem fungují klávesy dál
+    if (drzi) e.preventDefault();
     if (e.repeat && !c.startsWith('Arrow')) {
       if (/^Key[QWERASDFZXCV]$/.test(c)) S.hud.key(c, e.shiftKey);
       return;
@@ -514,12 +528,13 @@ export class Input {
     if (dig && !e.metaKey) {
       e.preventDefault();
       const k = +dig[2];
+      if (e.altKey) this.V.tech.zrus();
       if (e.ctrlKey || e.altKey) this.assign(k);
       else if (e.shiftKey && c.startsWith('Digit') && !this.czech(e)) this.assign(k, true);
       else this.recall(k);
       return;
     }
-    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.ctrlKey || e.metaKey || (e.altKey && !drzi)) return;
     switch (c) {
       case 'Escape':
         e.preventDefault();

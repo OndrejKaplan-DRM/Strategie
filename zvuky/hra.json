@@ -504,6 +504,10 @@
   "rozhrani_klik_09",
   "rozhrani_klik_20"
  ],
+ "ui_sken": [
+  "film_svist_12",
+  "rozhrani_potvrzeni_13"
+ ],
  "ui_vyber": [
   "rozhrani_potvrzeni_04",
   "rozhrani_potvrzeni_07"

@@ -21,6 +21,25 @@ main.js stavy aplikace: start → menu ⇄ hra ⇄ pauza → konec; ukládání
 - Svět hlásí dění polem `W.events` (výstřel, zásah, smrt…). `gfx/fx.js` a `audio/` z něj dělají efekty.
 - V simulaci se suroviny jmenují zkratkami `J` (ruda) a `R` (voda); `cost: [ruda, voda]`.
 
+## Pravidla navíc (od 2.1)
+
+| Soubor | Úkol |
+| --- | --- |
+| `data/upgrades.js` | 27 vylepšení: ceny, texty, komu pomáhají (`pro`, funkce `prospiva`); větve a příběh jsou v `data/pribehy.js` |
+| `sim/mista.js` | zahalená místa a události: co kde je (losuje semínko), kdy se otevřou, co z nich vypadne, strážce hnízda |
+| `sim/combat.js` | rozptyl Molotu, jed, život bez kyslíku, implozní pulz, paprsek proti letcům |
+| `sim/fog.js` | postranní čára a seismika (pohyb v mlze), zahalené ostrůvky, bouře |
+| `game/zpravy_sveta.js` | hlášení o místech a událostech, odemykání záznamů v Kronice, odhad hrozby pro hudbu |
+| `gfx/mlha.js`, `gfx/fx_svet.js` | vrstvy mlhy nad ostrůvkem a její rozplynutí; meteorit, bouře, hnízdo, zrcadlo |
+| `ui/hud_vyber.js` | popis vybrané jednotky: údaje, vylepšení, zničené cíle, hodnost, fronta |
+
+Zahalená místa a události zapíná `opt.mista` a `opt.udalosti` (volba *Neznámo*). Vzhled čte jen `W.mista` a události z `W.events`.
+
+## Zvuk (`src/audio`)
+
+`audio.js` směs, hlasitosti, zvuky jednotek; `soubory.js` načítání výřezů; `prostredi.js` vítr, bouře, hučení vojska, ozvěna;
+`hudba.js` skladby podle dění s nástupem na začátku taktu. Podrobnosti a dílna: `docs/ZVUK.md`.
+
 ## Moduly obrazu (`src/gfx`)
 
 | Soubor | Úkol |

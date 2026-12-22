@@ -1,6 +1,6 @@
 // Dinferno: vstup aplikace. Stavy: start → menu ⇄ hra ⇄ pauza → konec.
 import fonts from './ui/fonts.css';
-import css from './ui/style.css';
+import css from './ui/styl/index.js';
 import { Engine } from './gfx/engine.js';
 import { Portrait } from './gfx/portrait.js';
 import { models, prepare } from './gfx/view.js';
@@ -186,7 +186,7 @@ class App {
   }
   setting(id) {
     if (!this.quality) return;
-    if (['*', 'kvalita', 'stiny', 'kvetena', 'zare'].includes(id)) {
+    if (['*', 'kvalita', 'stiny', 'kvetena', 'zare', 'jas'].includes(id)) {
       if (id === 'kvalita') {
         this.quality.drop = 0;
         this.quality.i = 0;
@@ -336,6 +336,7 @@ class App {
     this.state = 'pause';
     this.pz = 1;
     this.session.input.cancel(true);
+    this.session.V.tech.zrus();
     this.session.hud.hideTip();
     this.menu.open('pauza');
     this.audio?.pause(true);

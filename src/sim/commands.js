@@ -1,6 +1,7 @@
 // Jediná cesta, kterou hráč i soupeř ovládají hru.
 import { UNITS } from '../data/units.js';
-import { BUILDINGS, UPGRADES } from '../data/buildings.js';
+import { BUILDINGS } from '../data/buildings.js';
+import { UPGRADES } from '../data/upgrades.js';
 import { hyp } from '../core/math.js';
 import { dropOrders, setIdle } from './units.js';
 import { canPlace } from './place.js';

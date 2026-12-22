@@ -1,0 +1,285 @@
+/* Hlášení, popisky a dialogy ve hře */
+.groups {
+  position: absolute;
+  display: flex;
+  gap: calc(5px * var(--s));
+}
+.g {
+  position: relative;
+  width: calc(40px * var(--s));
+  height: calc(34px * var(--s));
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: 0.3em 0.3em 0 0;
+  overflow: hidden;
+}
+.g b {
+  position: absolute;
+  left: 0.25em;
+  top: 0;
+  font-size: 0.86em;
+  text-shadow:
+    0 0 3px #000,
+    0 0 3px #000;
+}
+.g span {
+  position: absolute;
+  right: 0.25em;
+  bottom: 0;
+  font-weight: 800;
+  font-size: 0.84em;
+  text-shadow:
+    0 0 3px #000,
+    0 0 3px #000;
+}
+.g:hover {
+  border-color: var(--ac);
+}
+.msgs {
+  position: absolute;
+  left: calc(262px * var(--s));
+  bottom: calc(224px * var(--s));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.22em;
+}
+.msg {
+  font-weight: 700;
+  font-size: 1.1em;
+  padding: 0.12em 0.7em 0.14em;
+  background: linear-gradient(90deg, rgba(5, 6, 12, 0.85), rgba(5, 6, 12, 0.5) 75%, transparent);
+  border-left: 3px solid var(--dim);
+  text-shadow: 0 1px 2px #000;
+  animation: min 0.22s;
+  transition: opacity 0.5s;
+}
+.msg.out {
+  opacity: 0;
+}
+.msg.ok {
+  border-color: var(--ok);
+}
+.msg.warn {
+  border-color: var(--amber);
+  color: #ffdf9e;
+}
+.msg.bad {
+  border-color: var(--ko);
+  color: #ffb9a6;
+}
+.msg.day {
+  border-color: #ffd06a;
+}
+.msg.night {
+  border-color: #7da2ff;
+  color: #cfdcff;
+}
+.msg.tip {
+  border-color: var(--ac);
+  color: var(--hi);
+  font-weight: 500;
+}
+@keyframes min {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+.subt {
+  position: absolute;
+  left: 50%;
+  bottom: calc(222px * var(--s));
+  transform: translateX(-50%);
+  max-width: 46%;
+  text-align: center;
+  font-size: 1.24em;
+  font-weight: 500;
+  line-height: 1.25;
+  padding: 0.3em 0.9em 0.36em;
+  background: rgba(4, 5, 10, 0.72);
+  border-radius: 0.4em;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.subt.on {
+  opacity: 1;
+}
+.subt b {
+  color: var(--ac);
+  font-weight: 800;
+  margin-right: 0.55em;
+}
+.subt b::after {
+  content: ':';
+}
+.hintl {
+  position: absolute;
+  left: 50%;
+  bottom: calc(178px * var(--s));
+  transform: translateX(-50%);
+  font-weight: 800;
+  font-size: 1.08em;
+  color: var(--hi);
+  text-shadow:
+    0 0 6px #000,
+    0 1px 3px #000;
+  opacity: 0;
+  white-space: nowrap;
+}
+.hintl.on {
+  opacity: 1;
+}
+.big {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 24%;
+  text-align: center;
+}
+.big b {
+  display: block;
+  font: 600 calc(76px * var(--s))/1 var(--disp);
+  color: var(--hi);
+  text-shadow:
+    0 0 30px #000,
+    0 3px 12px #000;
+  animation: bigin 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.big span {
+  font-size: 1.4em;
+  font-weight: 500;
+  text-shadow:
+    0 0 10px #000,
+    0 1px 3px #000;
+}
+@keyframes bigin {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+.tip {
+  position: fixed;
+  z-index: 30;
+  width: max-content;
+  max-width: calc(300px * var(--s));
+  padding: 0.55em 0.8em 0.62em;
+  background: rgba(8, 9, 15, 0.96);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--ac);
+  border-radius: 0.3em;
+  box-shadow: 0 8px 26px #000a;
+  font-size: 1em;
+  line-height: 1.28;
+}
+.tip .tn {
+  font-weight: 800;
+  font-size: 1.14em;
+  display: flex;
+  gap: 1em;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--hi);
+}
+.tip kbd {
+  font: 800 0.8em var(--txt);
+  border: 1px solid var(--line);
+  border-radius: 0.3em;
+  padding: 0 0.42em;
+  color: var(--bone);
+  background: #fff1;
+}
+.tip .tr {
+  color: var(--dim);
+  margin-top: -0.1em;
+}
+.tip .tc {
+  display: flex;
+  gap: 0.85em;
+  margin: 0.3em 0;
+  font-weight: 800;
+  align-items: center;
+}
+.tip .tc span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+}
+.tip .tc .ic {
+  width: 1.2em;
+  height: 1.2em;
+}
+.tip .bad {
+  color: var(--ko);
+}
+.tip .tm {
+  color: var(--dim);
+  font-weight: 700;
+}
+.tip .ens {
+  color: #cfa6ff;
+}
+.tip .ts {
+  margin-top: 0.4em;
+  color: var(--dim);
+  font-size: 0.92em;
+}
+.tip .tw {
+  margin-top: 0.4em;
+  color: var(--ko);
+  font-weight: 700;
+}
+.selbox {
+  position: fixed;
+  border: 1.5px solid #8dff7a;
+  background: rgba(120, 255, 110, 0.09);
+  box-shadow: 0 0 0 1px #0006;
+  z-index: 5;
+}
+.dlg {
+  position: absolute;
+  left: 50%;
+  bottom: calc(232px * var(--s));
+  transform: translateX(-50%);
+  width: min(calc(720px * var(--s)), 80vw);
+  display: flex;
+  gap: calc(14px * var(--s));
+  padding: calc(12px * var(--s)) calc(16px * var(--s));
+  background: rgba(7, 8, 14, 0.9);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ac);
+  border-radius: 0.35em;
+  pointer-events: auto;
+  animation: min 0.25s;
+}
+.dlg .dp {
+  flex: none;
+  width: calc(74px * var(--s));
+  height: calc(74px * var(--s));
+  border-radius: 0.3em;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.dlg .dp img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dlg b {
+  color: var(--ac);
+  font-weight: 800;
+  font-size: 1.05em;
+}
+.dlg p {
+  margin: 0.1em 0 0;
+  font-size: 1.16em;
+  line-height: 1.3;
+}
+.dlg .dn {
+  align-self: flex-end;
+  flex: none;
+  font-weight: 800;
+  font-size: 0.9em;
+  color: var(--dim);
+}

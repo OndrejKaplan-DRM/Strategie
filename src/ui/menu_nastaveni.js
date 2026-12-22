@@ -22,6 +22,7 @@ const KEYS = [
   ['H', 'další hlavní stavba'],
   ['F1', 'nečinný dělník'],
   ['F2', 'celé vojsko'],
+  ['Levý Alt', 'technický pohled: síť polí, siluety, dosahy (ťuknutí 3 s, podržení stále)'],
   ['F8', 'ukazatel výkonu'],
   ['Mezerník', 'poslední událost'],
   ['P', 'zastavit čas, rozkazy platí dál'],

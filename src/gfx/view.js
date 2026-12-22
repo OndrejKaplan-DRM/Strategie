@@ -7,6 +7,7 @@ import { Batch } from './batch.js';
 import { Terrain } from './terrain.js';
 import { Flora } from './flora.js';
 import { Particles, Beams } from './particles.js';
+import { Technika } from './technika.js';
 import { Overlay } from './overlay.js';
 import { FX } from './fx.js';
 import { TEAM_RGB } from './barvy.js';
@@ -41,7 +42,8 @@ export class View {
     this.terrain = new Terrain(E.r, W.map, E.gnd.get(W.map.biome));
     this.flora = new Flora(W.map, this.terrain.bio);
     this.models = models();
-    this.batch = new Batch(this.models, { rows: 96 });
+    this.batch = new Batch(this.models, { rows: 96, siluety: true });
+    this.tech = new Technika(this);
     this.ao = new Contact();
     this.P = new Particles(o.particles || 5000);
     this.B = new Beams();
@@ -161,6 +163,14 @@ export class View {
         })
       );
     return s;
+  }
+  /** Čí je jednotka nebo stavba: 1 moje, 2 spojenec, 3 nepřítel, 4 nikoho (strážci). */
+  strana(e) {
+    const p = this.W.players[e.owner];
+    return e.owner === this.me ? 1 : p.team === this.team ? 2 : p.neutral ? 4 : 3;
+  }
+  vidi(e) {
+    return this.all || this.W.players[e.owner].team === this.team || this.W.fog.sees(this.team, e);
   }
   near(x, z, m = 0) {
     const b = this.box;
@@ -377,6 +387,7 @@ export class View {
     this.extra?.(dt);
     this.motes(dt);
     if (this.place) this.drawPlace();
+    this.tech.snimek(dt);
     B.end();
     this.ao.end();
     this.B.update(dt);
@@ -391,6 +402,7 @@ export class View {
     const { E } = this,
       r = E.r;
     E.glow = 1 - 0.42 * sat(1 - this.night);
+    E.oko = 1 + 0.16 * sat(this.night);
     E.lm.draw(r);
     if (this.q.shadows) {
       E.sh.region(this.box, this.cam.gy || 0);
@@ -405,6 +417,7 @@ export class View {
     E.draw(this.O.scene);
     E.draw(this.fxScene);
     if (this.ghostB) E.draw(this.ghostB.scene);
+    if (this.tech.aktivni) this.tech.kresli(E);
     E.draw(this.O.top);
     this.stats = { calls: r.info.render.calls, tris: r.info.render.triangles };
     if (this.hook) this.hook(E);
@@ -523,6 +536,7 @@ export class View {
     }
     const t = this.terrain;
     return [
+      ...this.tech.scenes,
       this.batch.scene,
       t.scene,
       t.shadow,
@@ -547,6 +561,7 @@ export class View {
   }
   /** Sestavené shadery a sdílené modely zůstávají na kartě pro další partii, uvolní se jen data této mapy. */
   dispose() {
+    this.tech.dispose();
     this.terrain.dispose();
     this.flora.dispose();
     this.batch.dispose();

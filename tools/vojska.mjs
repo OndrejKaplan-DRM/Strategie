@@ -15,6 +15,7 @@ export const SLOZENI = {
     dělostřelba: { houfnice: 0.45, nytar: 0.3, beran: 0.25 },
     obři: { vyhen: 0.5, nytar: 0.25, beran: 0.15, magnet: 0.1 },
     vzduch: { vzducholod: 0.5, nytar: 0.5 },
+    protiletadlo: { magnet: 0.35, nytar: 0.35, topic: 0.3 },
     směs: { nytar: 0.3, topic: 0.12, beran: 0.2, houfnice: 0.18, magnet: 0.08, vyhen: 0.12 },
   },
   priliv: {

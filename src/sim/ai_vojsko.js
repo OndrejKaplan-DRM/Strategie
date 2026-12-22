@@ -1,7 +1,8 @@
 // Soupeř: vojsko. Kam táhnout, kdy ustoupit, nájezdy, obrana dělníků, ovládání jednotek v boji, schopnosti.
 import { ABILITIES } from '../data/units.js';
 import { hyp, clamp } from '../core/math.js';
-import { abilityReady, edgeDist } from './combat.js';
+import { edgeDist } from './combat.js';
+import { abilityReady } from './schopnosti.js';
 import { like, median, val, speedGuess } from './ai_odhad.js';
 
 /** Metody třídy AI (this = soupeř). */
@@ -56,6 +57,59 @@ export const AiVojsko = {
       .filter((b) => !this.bs.some((q) => hyp(q.x - b.x, q.z - b.z) < 10))
       .sort((a, b) => seen(a) - seen(b) || (a.start === undefined ? -1 : 1));
     return l[0] || null;
+  },
+  /** V cizí základně bez obránců jdou první na řadu dělníci: bez nich soupeř další vojsko nepostaví. */
+  lovTezare(us, cx, cz) {
+    const { W, p } = this,
+      kde = [],
+      // kdo střílí na jednotku nebo věž, toho nechá být; stavby počkají
+      volni = us.filter((u) => {
+        const t = u.tgt && W.get(u.tgt);
+        return (
+          u.def.w && u.order.t !== 'cast' && hyp(u.x - cx, u.z - cz) < 14 && !(t && (t.kind === 'u' || t.def.tower))
+        );
+      });
+    if (!volni.length) return false;
+    W.near(cx, cz, 19, (e) => {
+      if (e.kind === 'u' && e.def.worker && !e.dead && !W.ally(e.owner, p.id) && W.fog.sees(p.team, e)) kde.push(e);
+    });
+    if (kde.length < 2) {
+      // nikoho nevidí: k ložiskům u nejbližší známé základny
+      let h = null,
+        hd = 32;
+      for (const k of this.known.values()) {
+        const d = hyp(k.x - cx, k.z - cz);
+        if (k.hq && d < hd) {
+          hd = d;
+          h = k;
+        }
+      }
+      const l = h ? W.treesNear(h.x, h.z, 10) : [];
+      if (!l.length) return false;
+      const x = l.reduce((q, t) => q + t.x, 0) / l.length,
+        z = l.reduce((q, t) => q + t.z, 0) / l.length;
+      if (hyp(x - cx, z - cz) < 6) return false;
+      this.cmd(
+        volni.map((u) => u.id),
+        { t: 'move', x, z }
+      );
+      return true;
+    }
+    const komu = new Map();
+    for (const u of volni) {
+      let b = null,
+        bd = 1e9;
+      for (const e of kde) {
+        const d = hyp(e.x - u.x, e.z - u.z) + (komu.get(e)?.length || 0) * 1.5;
+        if (d < bd) {
+          bd = d;
+          b = e;
+        }
+      }
+      komu.set(b, [...(komu.get(b) || []), u.id]);
+    }
+    for (const [e, ids] of komu) this.cmd(ids, { t: 'attack', id: e.id });
+    return true;
   },
   /** Malá skupina prohlédne nejbližší zahalené místo. Co je uvnitř, soupeř neví. */
   pruzkum(us) {
@@ -186,7 +240,8 @@ export const AiVojsko = {
         { t: 'amove', x: r.x, z: r.z }
       );
     if (mode === 'home') {
-      const need = Math.min(D.wave + this.waveN * (D.id ? 7 : 3), p.cap * 0.55),
+      const rush = this.style === 'spech' && this.waveN < 2 ? 0.58 : 1, // spěch nečeká na plné vojsko
+        need = Math.min((D.wave + this.waveN * (D.id ? 7 : 3)) * this.chut * rush, p.cap * 0.55),
         full = p.supUsed > p.cap * 0.93;
       // bez dělníků už nic nepřibude a oslabeného soupeře je škoda nechat dýchat
       const last = W.t > 150 && !this.ws.length && !this.bs.some((b) => b.def.hq && b.queue.length),
@@ -194,7 +249,7 @@ export const AiVojsko = {
       const ready =
         ((last || easy) && us.length > 0) ||
         ((sup >= need || full) &&
-          (W.t > D.first * (this.style === 'spech' ? 0.7 : this.style === 'hospodar' ? 1.3 : 1) || full) &&
+          (W.t > D.first * this.chut * (this.style === 'spech' ? 0.7 : this.style === 'hospodar' ? 1.3 : 1) || full) &&
           (full || W.t > (this.atkAt ?? -1e9) + (D.gap || 0)));
       if (ready) {
         const t = this.target();
@@ -264,6 +319,7 @@ export const AiVojsko = {
         d = hyp(t.x - cx, t.z - cz);
       if (W.t > (this.ordT || 0)) {
         this.ordT = W.t + 2.5;
+        if (D.id > 1 && ev < near * 0.55 && this.lovTezare(us, cx, cz)) return;
         const free = us.filter((u) => !(u.tgt && W.get(u.tgt)) && u.order.t !== 'cast' && u.order.t !== 'move');
         if (D.id > 0 && far.length > us.length * 0.3 && d > 18 && !e.length && W.t > this.regT) {
           this.regT = W.t + 16;

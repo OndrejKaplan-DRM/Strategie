@@ -16,7 +16,11 @@ export class AI {
     p.bonus = this.D.bonus * (p.bonus || 1);
     this.R = rng((W.opt.seed ?? 7) * 131 + p.id * 977 + 13);
     const styles = ['vyrovnany', 'vyrovnany', 'spech', 'hospodar'];
-    this.style = W.opt.style || (diff === 0 ? 'vyrovnany' : this.R.pick(styles));
+    const st = W.opt.style, // měření zadává otevření všem, nebo každému zvlášť
+      losem = diff === 0 ? 'vyrovnany' : this.R.pick(styles);
+    this.style = (Array.isArray(st) ? st[p.id] : st) || losem;
+    // chuť k útoku: jednou vyrazí dřív s menším vojskem, podruhé později s větším (Rekrut vždy stejně)
+    this.chut = diff ? this.R.range(0.8, 1.25) : 1;
     this.plan = PLANS[p.faction][this.style];
     this.known = new Map();
     this.home = { ...W.map.starts[p.start] };

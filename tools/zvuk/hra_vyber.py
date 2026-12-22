@@ -85,6 +85,7 @@ ui_ne .35 -7 | chyba_07 | chyba_06
 ui_polozit .4 -7 | kov_tezky_03*1.1
 ui_poplach 1.1 -3 | poplach_02 | poplach_07
 ui_rozkaz .12 -12 | klik_12*.8 | klik_09 | klik_20*.8
+ui_sken .6 -12 | svist_12*.8+potvrzeni_13*.75>.06@-6
 ui_vyber .9 -7 | potvrzeni_04 | potvrzeni_07
 ui_zpet .3 -10 | klik_10*.8
 ui_zahada 3.4 0 | stoupani_06<3 | hloubka_02 | stoupani_07<4

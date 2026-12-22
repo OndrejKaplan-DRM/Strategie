@@ -47,6 +47,7 @@ export const KresliStavbu = {
     b.alt = s.alt2;
     const V = {
       type: b.type,
+      strana: this.strana(b),
       x: b.x,
       y: s.gy,
       z: b.z,
@@ -264,6 +265,7 @@ export const KresliStavbu = {
       (sel ||
         hv ||
         !b.ready ||
+        this.tech.k > 0.5 ||
         (hp < 0.999 && t - b.hurtT < 8) ||
         (b.leskMax && b.lesk < b.leskMax * 0.98 && t - b.hurtT < 8))
     )

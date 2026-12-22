@@ -88,7 +88,7 @@ const DOWN = /* glsl */ `in vec2 vUv; out vec4 o; uniform sampler2D tA; uniform 
 void main(){ vec3 c = texture(tA, vUv + uPx * vec2(-.5, -.5)).rgb + texture(tA, vUv + uPx * vec2(.5, -.5)).rgb + texture(tA, vUv + uPx * vec2(-.5, .5)).rgb + texture(tA, vUv + uPx * vec2(.5, .5)).rgb; c *= .25; if (uThr > 0.) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(uThr, uThr + 1.2, l); c = min(c, vec3(9.)); } o = vec4(c, 1.); }`;
 const UP = /* glsl */ `in vec2 vUv; out vec4 o; uniform sampler2D tA; uniform vec2 uPx; uniform float uK;
 void main(){ vec3 c = texture(tA, vUv).rgb * 4.; c += (texture(tA, vUv + uPx * vec2(-1., 0.)).rgb + texture(tA, vUv + uPx * vec2(1., 0.)).rgb + texture(tA, vUv + uPx * vec2(0., -1.)).rgb + texture(tA, vUv + uPx * vec2(0., 1.)).rgb) * 2.; c += texture(tA, vUv + uPx).rgb + texture(tA, vUv - uPx).rgb + texture(tA, vUv + uPx * vec2(1., -1.)).rgb + texture(tA, vUv + uPx * vec2(-1., 1.)).rgb; o = vec4(c / 16. * uK, 1.); }`;
-const FIN = /* glsl */ `in vec2 vUv; out vec4 o; uniform sampler2D tA, tB; uniform vec2 uPx; uniform float uBloom, uAA, uVig, uTime, uFade, uHurt, uSharp, uExp; uniform vec4 uBoure;
+const FIN = /* glsl */ `in vec2 vUv; out vec4 o; uniform sampler2D tA, tB; uniform vec2 uPx; uniform float uBloom, uAA, uVig, uTime, uFade, uHurt, uSharp, uExp, uJas; uniform vec4 uBoure;
 float hb(vec2 q){ return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); } float vb(vec2 q){ vec2 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f); return mix(mix(hb(i), hb(i + vec2(1., 0.)), f.x), mix(hb(i + vec2(0., 1.)), hb(i + 1.), f.x), f.y); }
 vec3 S(vec2 u){ return texture(tA, u).rgb; } float L(vec3 c){ c = c / (1. + max(c.r, max(c.g, c.b))); return dot(c, vec3(.3, .59, .11)); }
 ${AGX}void main(){
@@ -105,7 +105,7 @@ ${AGX}void main(){
   }
   if (uBoure.a > 0.) { float n = vb(vUv * vec2(4., 8.) + vec2(-uTime * 1.5, uTime * .22)) * .55 + vb(vUv * vec2(10., 24.) + vec2(-uTime * 3.2, uTime * .5)) * .3 + vb(vUv * vec2(22., 60.) - vec2(uTime * 6., 0.)) * .15; c = mix(c, uBoure.rgb * (.5 + .75 * n), uBoure.a * (.2 + .52 * n)); }
   c += texture(tB, vUv).rgb * uBloom; vec2 q = vUv - .5; c *= (1. - uVig * dot(q, q) * 1.25) * uExp;
-  c = tonuj(c); float l = dot(c, vec3(.3, .59, .11));
+  c = pow(tonuj(c), vec3(uJas)); float l = dot(c, vec3(.3, .59, .11));
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + uTime) * 43758.5453) - .5) * .014 * (1. - l);
   c = mix(c, vec3(.55, .045, .02), uHurt * smoothstep(.12, .5, dot(q, q))); o = vec4(c * uFade, 1.);
 }`;
@@ -134,6 +134,8 @@ export class Engine {
     this.cam.matrixWorldAutoUpdate = true;
     this.lm = new LightMap(o.lm || 192);
     this.exp = 0.78;
+    this.jas = 1; // z nastavení: 1 = beze změny, víc = světlejší tmavá místa
+    this.oko = 1; // přizpůsobení oka: v noci o kousek víc, aby jednotky zůstaly čitelné
     this.sh = new ShadowMap(r, o.shadow || 2048);
     this.bloom = 0.3;
     this.aa = 1;
@@ -157,6 +159,7 @@ export class Engine {
       uHurt: { value: 0 },
       uSharp: { value: 0.6 },
       uExp: { value: 1 },
+      uJas: { value: 1 },
       uBoure: { value: new T.Vector4() },
     });
     this.W = this.H = 0;
@@ -319,6 +322,7 @@ export class Engine {
     u.uSharp.value = this.sharp;
     u.uFade.value = this.fade;
     u.uExp.value = this.exp;
+    u.uJas.value = 1 / (this.jas * this.oko);
     u.uHurt.value = this.hurt;
     u.uBoure.value.fromArray(this.boure || [0, 0, 0, 0]);
     this.pFin.draw(r, null);

@@ -4,7 +4,8 @@ import { AI } from '../sim/ai.js';
 import { buildMap } from '../sim/mapgen.js';
 import { MAPS } from '../data/maps.js';
 import { UNITS } from '../data/units.js';
-import { BUILDINGS, UPGRADES } from '../data/buildings.js';
+import { BUILDINGS } from '../data/buildings.js';
+import { UPGRADES } from '../data/upgrades.js';
 import { command } from '../sim/commands.js';
 import { View } from '../gfx/view.js';
 import { Hud } from '../ui/hud.js';
@@ -145,6 +146,12 @@ export class Session {
     this.applyLog();
     W.events.length = 0;
     this.ff = false;
+  }
+
+  /** Technický pohled: true stisk, false puštění. */
+  technika(on) {
+    if (!on) this.V.tech.pust();
+    else if (this.V.tech.stisk()) this.app.audio?.ui('sken');
   }
 
   // ── hlasy a rady ──

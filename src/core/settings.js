@@ -16,6 +16,17 @@ export const SCHEMA = [
   },
   { id: 'stiny', name: 'Stíny', type: 'bool', def: true },
   { id: 'kvetena', name: 'Květena', type: 'bool', def: true },
+  {
+    id: 'jas',
+    name: 'Jas',
+    type: 'range',
+    min: 0.7,
+    max: 1.6,
+    step: 0.05,
+    def: 1,
+    pct: true,
+    tip: 'Zesvětlí hlavně noc a stíny, světlá místa nepřepálí.',
+  },
   { id: 'zare', name: 'Záře', type: 'range', min: 0, max: 1, step: 0.1, def: 0.6, pct: true },
   {
     id: 'ukazatel',

@@ -218,8 +218,12 @@ export const FxSvet = {
       b = v.box,
       w = b.x1 - b.x0,
       d = b.z1 - b.z0,
-      sv = 1 - v.night * 0.82;
-    v.E.boure = k ? [DUST[0] * 0.95 * sv, DUST[1] * 0.9 * sv, DUST[2] * 0.85 * sv, k] : null;
+      // v noci je závoj světlejší než okolí, ale řidší: jednotky musí zůstat vidět
+      sv = 1 - v.night * 0.72,
+      n = v.night;
+    v.E.boure = k
+      ? [DUST[0] * (0.95 - 0.25 * n) * sv, DUST[1] * 0.9 * sv, DUST[2] * (0.85 + 0.55 * n) * sv, k * (1 - 0.45 * n)]
+      : null;
     if (!k || !(w > 0)) return;
     for (let i = 0, n = dt * 26 * k; i < n || R() < n - i; i++) {
       const x = b.x0 - w * 0.25 + R() * w * 1.1,

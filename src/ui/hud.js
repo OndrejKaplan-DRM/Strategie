@@ -1,11 +1,13 @@
 // Ovládací deska ve hře: suroviny, výběr, příkazy, fronty, hlášení. Stav čte ze světa, píše jen přes command().
 import { UNITS, ABILITIES } from '../data/units.js';
-import { BUILDINGS, UPGRADES } from '../data/buildings.js';
+import { BUILDINGS } from '../data/buildings.js';
+import { UPGRADES } from '../data/upgrades.js';
 import { FACTIONS, COLORS } from '../data/factions.js';
 import { labItems } from '../sim/commands.js';
-import { weaponRange, abilityReady } from '../sim/combat.js';
+import { abilityReady } from '../sim/schopnosti.js';
 import { icon } from './icons.js';
 import { layout, drawConsole } from './console.js';
+import { popisVyberu, ovladejVyber, rank } from './hud_vyber.js';
 import { Minimap, Dial } from './minimap.js';
 
 export const el = (tag, cls, html) => {
@@ -20,19 +22,6 @@ export const keyLabel = (code, lay) => {
   const k = code.replace('Key', '');
   return lay === 'qwertz' && (k === 'Z' || k === 'Y') ? (k === 'Z' ? 'Y' : 'Z') : k;
 };
-const TAGS = {
-  lehky: 'lehký',
-  tezky: 'těžký',
-  stroj: 'stroj',
-  tvor: 'tvor',
-  sklo: 'sklo',
-  obr: 'kolos',
-  vzduch: 'letec',
-  stavba: 'stavba',
-};
-const BON = { lehky: 'lehkým', tezky: 'těžkým', stavba: 'stavbám', vzduch: 'letcům' };
-/** Pole podle počtu: 1 pole, 2 pole, 5 polí. */
-const num = (v) => (Math.round(v * 10) / 10).toString().replace('.', ',');
 
 export class Hud {
   constructor(S) {
@@ -54,8 +43,8 @@ export class Hud {
     r.innerHTML = `<canvas class="deck"></canvas>
       <div class="top"><div class="obj"></div><div class="dialw"><div class="dialt"><span class="dl"></span></div><canvas class="dial" width="400" height="30"></canvas></div>
         <div class="res"><div class="r" data-tip="ruda">${icon('ruda')}<b class="rj">0</b><i class="ij"></i></div><div class="r" data-tip="voda">${icon('voda')}<b class="rr">0</b><i class="ir"></i></div><div class="r rs" data-tip="zazemi">${icon('zazemi')}<b class="rz">0/0</b></div><div class="r rt"><b class="clock">0:00</b></div><button class="ib bmenu" data-tip="menu">${icon('menu')}</button></div></div>
-      <div class="side"><button class="ib idle" data-tip="necinny">${icon('necinny')}<b></b></button><button class="ib army" data-tip="vojsko">${icon('vojsko')}<b></b></button></div>
-      <div class="blk bl"></div><div class="blk bc"></div><div class="blk br"></div><canvas class="mini"></canvas><div class="porh"><span class="pn"></span></div><div class="info"></div><div class="card"></div><div class="groups"></div><div class="msgs" aria-live="polite"></div><div class="subt"></div><div class="say"></div><div class="dlg" hidden></div><div class="tip" hidden></div><div class="big" hidden></div>`;
+      <div class="side"><button class="ib idle" data-tip="necinny">${icon('necinny')}<b></b></button><button class="ib army" data-tip="vojsko">${icon('vojsko')}<b></b></button><button class="ib tech" data-tip="technika">${icon('technika')}</button></div>
+      <div class="blk bl"></div><div class="blk bc"></div><div class="blk br"></div><canvas class="mini"></canvas><div class="porh"><span class="pn"></span></div><div class="info"></div><div class="card"></div><div class="groups"></div><div class="msgs" aria-live="polite"></div><div class="subt"></div><div class="say"></div><div class="dlg" hidden></div><div class="legenda"><span class="lm">tvoje</span><span class="ln">nepřítel</span><i class="plna"></i>dostřel<i class="car"></i>dohled</div><div class="tip" hidden></div><div class="big" hidden></div>`;
     S.app.ui.append(r);
     const q = (s) => r.querySelector(s);
     Object.assign(this, {
@@ -79,6 +68,8 @@ export class Hud {
       dl: q('.dl'),
       idleB: q('.idle'),
       armyB: q('.army'),
+      techB: q('.tech'),
+      leg: q('.legenda'),
       obj: q('.obj'),
       big: q('.big'),
       sayE: q('.say'),
@@ -90,6 +81,13 @@ export class Hud {
     q('.bmenu').onclick = () => S.app.pause();
     this.idleB.onclick = () => S.input.nextIdle();
     this.armyB.onclick = () => S.input.selectArmy();
+    // technický pohled: ťuknutí i podržení myší a prstem jako klávesou
+    this.techB.onpointerdown = (e) => {
+      e.preventDefault();
+      this.techB.setPointerCapture(e.pointerId);
+      S.technika(true);
+    };
+    this.techB.onpointerup = this.techB.onpointercancel = () => S.technika(false);
     this.bt = [];
     for (let i = 0; i < 12; i++) {
       const b = el('button', 'cb');
@@ -113,7 +111,7 @@ export class Hud {
     r.addEventListener('mouseout', (e) => {
       if (e.target.closest('[data-tip]')) this.hideTip();
     });
-    this.bindInfo();
+    ovladejVyber(this);
     this.resize();
   }
   resize() {
@@ -318,7 +316,7 @@ export class Hud {
         out[1] = {
           ic: 'opravit',
           name: 'Opravit',
-          desc: 'Opraví stavbu nebo stroj. Nečinní Kováři opravují sami.',
+          desc: 'Opraví stavbu nebo stroj. Nečinné Karbidy opravují samy.',
           run: () => S.input.mode({ t: 'repair' }),
         };
       if (sel.some((u) => u.carry))
@@ -458,98 +456,11 @@ export class Hud {
     this.speaker();
   }
   info_() {
-    const { W, info } = this,
-      sel = this.sel;
-    let h = '';
-    if (!sel.length) {
-      const r = this.V.selRes && W.get(this.V.selRes);
-      if (r)
-        h =
-          r.kind === 't'
-            ? `<div class="nm">Ložisko rudy</div><div class="ds">Zbývá <b>${Math.floor(r.amt)}</b> rudy. Na slunci skála praská a odkrývá další, i když je ložisko skoro vytěžené.</div>`
-            : `<div class="nm">Parní průduch</div><div class="ds">Postav na něm ${BUILDINGS[this.p.F.well].name.toLowerCase()}. V chladu tmy sráží páru čtyřikrát rychleji než na světle.</div>`;
-      else h = `<div class="hintb">${this.p.F.motto}</div>`;
-    } else if (sel.length === 1) {
-      const e = sel[0],
-        d = e.def,
-        p = W.players[e.owner],
-        mine = e.owner === this.me;
-      const bar = (c, v, m, l) =>
-        `<div class="b ${c}"><i style="width:${Math.max(0, Math.min(100, (v / m) * 100))}%"></i><span>${Math.ceil(v)} / ${Math.round(m)}${l ? ' ' + l : ''}</span></div>`;
-      h = `<div class="l"><div class="nm">${e.title || d.name}${!e.title && d.kod ? ` <small class="kod">${d.kod}</small>` : ''}${mine ? '' : ` <small style="color:${COLORS[p.color].hex}">${p.name}</small>`}</div>${bar('hp', e.hp, e.hpMax)}${e.leskMax ? bar('ls', e.lesk, e.leskMax, 'štít') : ''}${e.enMax ? bar('en', e.en, e.enMax, 'síla') : ''}`;
-      if (e.kind === 'b' && !e.ready)
-        h += `<div class="ds">Staví se: <b>${Math.floor(e.prog * 100)} %</b>${d.f === 'hut' && !e.builders ? ' · čeká na Kováře' : ''}</div>`;
-      const st = [];
-      if (d.w) {
-        const w = d.w,
-          up = 1 + 0.12 * p.up.dmg,
-          n =
-            w.kind === 'canon'
-              ? `${Math.round(w.dmg * up)}–${Math.round((w.dmg + 2 * w.step) * up)}`
-              : w.kind === 'ramp'
-                ? `${Math.round(w.dmg * up)}–${Math.round(w.max * up)}`
-                : num(w.dmg * up) + (w.targets > 1 ? ` × ${w.targets}` : '');
-        st.push(`Útok <b>${n}</b>`);
-        for (const k in w.bonus || {}) st.push(`<b>+${Math.round(w.bonus[k] * up)}</b> proti ${BON[k]}`);
-        st.push(`Dostřel <b>${w.range < 1 ? 'zblízka' : num(weaponRange(W, e))}</b>`);
-        if (!w.air) st.push('jen na zem');
-      }
-      st.push(`Pancíř <b>${d.armor + (e.kind === 'u' ? p.up.armor : 0)}</b>`);
-      h += `<div class="st">${st.map((s) => `<span>${s}</span>`).join('')}</div>`;
-      h += '</div>';
-      if (e.kind === 'b' && e.ready && mine) {
-        if (e.queue.length)
-          h += `<div class="qu">${e.queue
-            .map((q, i) => {
-              const n = q.kind === 'u' ? UNITS[q.type].name : UPGRADES[q.type].name[p.faction];
-              return `<button class="q" data-q="${i}" title="Zrušit: ${n}">${q.kind === 'u' ? `<img src="${this.icons[q.type]}" alt="">` : icon(q.type)}${i === 0 ? `<i style="width:${(q.t / q.total) * 100}%"></i>` : ''}</button>`;
-            })
-            .join(
-              ''
-            )}<div class="qn">${e.block ? '<b class="warn">Chybí zázemí</b>' : e.queue[0].kind === 'u' ? UNITS[e.queue[0].type].name : UPGRADES[e.queue[0].type].name[p.faction]}${e.block ? '' : ` · ${Math.max(0, Math.ceil(e.queue[0].total - e.queue[0].t))} s`}</div></div>`;
-        else if (d.well)
-          h += `<div class="ds r2">Voda: <b>+${num((e.flow || 0) * 60)}</b> za minutu<br>${W.light.at(e.x, e.z) > 0.5 ? 'Svítí na ni, sbírá pomalu.' : 'Je tma, sbírá naplno.'}</div>`;
-        else h += `<div class="ds r2">${d.desc}</div>`;
-      } else if (e.kind === 'u')
-        h += `<div class="ds r2">${d.desc}<div class="tg">${d.tags.map((q) => TAGS[q]).join(' · ')}</div></div>`;
-    } else {
-      const act = this.active();
-      h = `<div class="mul">${[...sel]
-        .sort((a, b) => rank(b.type) - rank(a.type) || a.id - b.id)
-        .slice(0, 40)
-        .map((e) => {
-          const k = e.hp / e.hpMax;
-          return `<button class="m${e.type === act ? ' on' : ''}" data-e="${e.id}" title="${e.def.name}"><img src="${this.icons[e.type]}" alt=""><i style="width:${k * 100}%;background:${k > 0.6 ? '#58d65a' : k > 0.3 ? '#f2b733' : '#f0452c'}"></i></button>`;
-        })
-        .join('')}</div>`;
-    }
+    const h = popisVyberu(this);
     if (h !== this.ih) {
       this.ih = h;
-      info.innerHTML = h;
+      this.info.innerHTML = h;
     }
-  }
-  /** Kliknutí do panelu výběru. */
-  bindInfo() {
-    this.info.addEventListener('mousedown', (ev) => {
-      ev.preventDefault();
-      const q = ev.target.closest('[data-q]'),
-        m = ev.target.closest('[data-e]');
-      if (q) {
-        this.S.cmd({ t: 'cancel', i: +q.dataset.q });
-        this.sig = '';
-      }
-      if (m) {
-        const id = +m.dataset.e,
-          e = this.W.get(id);
-        if (!e) return;
-        if (ev.shiftKey) this.V.sel.delete(id);
-        else if (ev.ctrlKey || ev.detail > 1) {
-          const t = e.type;
-          this.S.input.select(this.sel.filter((u) => u.type === t).map((u) => u.id));
-        } else this.S.input.select([id]);
-        this.changed();
-      }
-    });
   }
 
   update(dt) {
@@ -561,6 +472,12 @@ export class Hud {
       this.mmT = 0;
     }
     this.dial.draw(this.V, dt);
+    const tk = this.V.tech.k > 0.5;
+    if (tk !== this.tk) {
+      this.tk = tk;
+      this.leg.classList.toggle('on', tk);
+      this.techB.classList.toggle('on', tk);
+    }
     if (this.J < 0) {
       this.J = p.J;
       this.R = p.R;
@@ -776,12 +693,6 @@ export class Hud {
     this.root.remove();
   }
 }
-const rank = (t) => {
-  const d = UNITS[t] || BUILDINGS[t];
-  return d.kind === 'b'
-    ? (d.hq ? 3 : d.train ? 2 : 1) - 10
-    : (d.support ? 60 : 0) + d.cost[0] + d.cost[1] * 1.2 - (d.worker ? 200 : 0);
-};
 const HINT = {
   ruda: '<div class="tn">Ruda</div><div class="td">Těží ji dělníci z ložisek. Na slunci skála praská a odkrývá další.</div>',
   voda: '<div class="tn">Voda</div><div class="td">Sráží se z páry v jímce na průduchu. Ve tmě čtyřikrát rychleji než na světle.</div>',
@@ -791,5 +702,7 @@ const HINT = {
   necinny:
     '<div class="tn">Nečinní dělníci<kbd>F1</kbd></div><div class="td">Vybere dalšího dělníka, který nic nedělá.</div>',
   vojsko: '<div class="tn">Celé vojsko<kbd>F2</kbd></div>',
+  technika:
+    '<div class="tn">Technický pohled<kbd>levý Alt</kbd></div><div class="td">Síť polí, siluety a dosahy. Krátce: zazáří na tři vteřiny. Podržet: svítí, dokud nepustíš. Plocha je tím sytější, čím víc zbraní na místo dostřelí.</div>',
 };
 export { FACTIONS };

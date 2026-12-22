@@ -1,0 +1,88 @@
+// Vyvážení bez štěstí na otevření: každá dvojice národů, každá dvojice otevření, obě strany, zadané mapy a semínka.
+// Měření: node tools/otevreni.mjs hraz,zebra 1,2 > out/otevreni_a.log   (108 partií na mapu a semínko… 54 × obě strany)
+// Součet: node tools/otevreni.mjs --souhrn out/otevreni_*.log
+import { readFileSync } from 'node:fs';
+import { play } from './match.mjs';
+
+const DVOJICE = [
+    ['hut', 'priliv'],
+    ['priliv', 'chor'],
+    ['chor', 'hut'],
+  ],
+  STYLY = ['vyrovnany', 'spech', 'hospodar'],
+  JMENO = { hut: 'Molot', priliv: 'Benthos', chor: 'Pluton' };
+const arg = process.argv.slice(2);
+
+if (arg[0] === '--souhrn') {
+  const P = arg
+      .slice(1)
+      .flatMap((f) => readFileSync(f, 'utf8').split('\n'))
+      .filter((l) => l.startsWith('{'))
+      .map((l) => JSON.parse(l)),
+    podil = (l, f) => {
+      const v = l.filter((p) => p.vitez === f).length,
+        n = l.filter((p) => p.vitez).length;
+      return `${v}/${n} ${n ? Math.round((100 * v) / n) : 0} %`;
+    };
+  for (const [a, b] of DVOJICE) {
+    const l = P.filter((p) => p.a === a && p.b === b);
+    console.log(
+      `\n${JMENO[a]} proti ${JMENO[b]}: ${podil(l, a)}   (řádek = otevření ${JMENO[a]}, sloupec = ${JMENO[b]})`
+    );
+    console.log(''.padEnd(12) + STYLY.map((s) => s.padStart(14)).join(''));
+    for (const s of STYLY)
+      console.log(
+        s.padEnd(12) +
+          STYLY.map((q) =>
+            podil(
+              l.filter((p) => p.sa === s && p.sb === q),
+              a
+            ).padStart(14)
+          ).join('')
+      );
+  }
+  console.log('\nOtevření (výhry proti jinému otevření):');
+  for (const f of ['hut', 'priliv', 'chor', null])
+    console.log(
+      (f ? JMENO[f] : 'všichni').padEnd(9),
+      STYLY.map((s) => {
+        let v = 0,
+          n = 0;
+        for (const p of P)
+          for (const [r, x, y] of [
+            [p.a, p.sa, p.sb],
+            [p.b, p.sb, p.sa],
+          ])
+            if (x === s && y !== s && p.vitez && (!f || f === r)) {
+              n++;
+              if (p.vitez === r) v++;
+            }
+        return `${s} ${v}/${n} ${n ? Math.round((100 * v) / n) : 0} %`;
+      }).join('   ')
+    );
+  const T = P.map((p) => p.t).sort((x, y) => x - y);
+  console.log(
+    `\nPartií ${P.length}, bez vítěze ${P.filter((p) => !p.vitez).length}, medián ${(T[T.length >> 1] / 60).toFixed(1)} min`
+  );
+} else {
+  const [mapy = 'hraz', sem = '1'] = arg;
+  for (const s of sem.split(',').map(Number))
+    for (const map of mapy.split(','))
+      for (const [a, b] of DVOJICE)
+        for (const sa of STYLY)
+          for (const sb of STYLY)
+            for (const obr of [0, 1]) {
+              const { W } = play({
+                fs: obr ? [b, a] : [a, b],
+                style: obr ? [sb, sa] : [sa, sb],
+                map,
+                diff: [2, 2],
+                seed: s * 7 + obr,
+                max: 40,
+                mista: true,
+                udalosti: true,
+              });
+              const vitez = W.over ? W.players.find((p) => p.team === W.over.team).faction : null;
+              console.log(JSON.stringify({ map, s, a, b, sa, sb, obr, vitez, t: Math.round(W.t) }));
+            }
+}

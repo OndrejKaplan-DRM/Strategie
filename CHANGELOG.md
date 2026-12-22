@@ -1,5 +1,30 @@
 # Změny
 
+## 2.1.0 (22. 12. 2026)
+
+Schopnosti národů dostaly smysl, mapy tajemství a hra zvuk. Pravidla se změnila, záznamy a uložené hry z verze 2.0 v ní nejdou otevřít.
+
+- **Schopnosti podle národa**, každý má tři větve výzkumu, které vyplývají z jeho příběhu:
+  - *Molot* – ráže, pancíř s opravami a průmysl. Rány mají větší sílu, ale asi pětina jde vedle. Nové: Tříštivá munice, Dálkoměr, Polní
+    dílna, Sériová výroba. Solenoid umí sundat letce.
+  - *Benthos* – jedy a enzymy, smysly, tělo. Nové: Conotoxin (jed homolice), Hydrolasis (enzymy rozloží padlého), Linea Lateralis
+    (postranní čára cítí pohyb v mlze), Anaerobiosis (život bez kyslíku). Velká těla odolají tlaku výbuchů.
+  - *Pluton* – hlubinná těžba, krystaly a světlo, tlak a pole. Nové: Mantle Bore (ruda přímo z pláště), Ringwoodite (víc vody), Seismic
+    Array (cítí kroky na dálku), Implosion Core (výbuch dovnitř, který stáhne jednotky k sobě).
+- **Zahalená místa.** Na každé mapě leží ostrůvky husté mlhy. Skrývají opuštěný sklad, spící stroj, hnízdo s Prastarým, starý vysílač,
+  úlomek zrcadla, nebo miny. Co kde je, se v každé partii losuje; soutěžní mapy to mají souměrné.
+- **Události:** pád meteoritu plného rudy, výpadek zrcadel, písečná bouře. V nastavení bitvy je volba *Neznámo* (vypnuto, jen místa, vše).
+- **Kronika** si zapisuje, co už jsi v terénu objevil.
+- **Zvuk od začátku:** databáze 1024 volně použitelných zvuků (68 skupin, česky popsaných), z ní 288 ve hře. Vzdálené rány znějí jinak než
+  blízké, krajina má ozvěnu, vítr a noc podle mapy, vojsko v záběru hučí.
+- **Hudba s přechody:** klid, blížící se nebezpečí, boj, záhada, pauza. Nová skladba nastoupí na začátku taktu. Zatím hrají skladby
+  z verze 1, místa pro nových šestnáct jsou připravená.
+- **Vyvážení na dlouhé bitvy** měřené dvěma způsoby, postup a čísla jsou v `docs/VYVAZENI.md`.
+- **Vylepšení jsou vidět:** stroje, krunýře a krystaly s každým stupněm víc září, po dokončení výzkumu projede vojskem vlna. V panelu
+  jednotky je seznam vylepšení, která jí pomáhají, počet zničených cílů a hodnost.
+- **Soupeř** zkoumá zahalená místa, vyhýbá se jejich strážcům a nové schopnosti používá.
+- **Opravy:** Mobula nezraňovala pozemní cíle (střela zmizela bez účinku, i ve verzi 2.0); dva popisky používaly staré jméno dělníka.
+
 ## 2.0.0 (22. 12. 2026)
 
 Reakce na hodnocení 2,5 z 5: nová grafika od základu, pravidla hry zůstala stejná a uložené hry platí dál.

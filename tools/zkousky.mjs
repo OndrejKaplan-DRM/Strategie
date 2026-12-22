@@ -12,6 +12,8 @@ const SADA = [
   ['zaznam', 1536, 864],
   ['divak', 1536, 864],
   ['vykon_ui', 1536, 864],
+  ['technika', 1536, 864],
+  ['hodnosti', 1536, 864],
   ['zvuk', 1280, 720],
   ['preklad', 1536, 864],
   ['velikosti', 1536, 864],

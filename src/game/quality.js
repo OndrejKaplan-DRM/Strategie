@@ -45,6 +45,7 @@ export class Quality {
     const E = a.E;
     E.aa = p.aa;
     E.bloom = g('zare') * 0.33;
+    E.jas = g('jas');
     E.maxGround = this.weak ? 1 : 2;
     E.sh.resize(soft > 0 || (this.weak && p === PRE.auto) ? Math.min(p.sh, 1536) : p.sh);
     this.size();

@@ -51,7 +51,23 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
 - **22. 12. 2026 (K)** – Každý národ mluví jinou řečí: Molot česky, Benthos latinsky (zápisky biologů), Pluton anglicky (palubní protokol),
   překlad je v titulku. Příběh a důležitá hlášení jsou česky u všech, protože na ně hráč musí reagovat hned.
 
+- **22. 12. 2026 (O)** – Schopnosti ladit do logických celků podle národa a dobře vyvážit, aby si v dlouhých bitvách byly všechny národy
+  rovné a žádný neměl univerzální výhodu.
+- **22. 12. 2026 (K)** – Vyvážení se měří dvěma nezávislými způsoby (`docs/VYVAZENI.md`): dlouhé bitvy složených vojsk a celé partie
+  počítačů. Souboje po dvou jednotkách nestačí: Aerostat v nich vypadal dobře a v bitvě prohrával všude.
+- **22. 12. 2026 (K)** – Zahalená místa jsou souměrná (oba hráči mají stejně blízko ke stejnému), obsah se losuje. Proč: překvapení ano, ale
+  nesmí rozhodnout partii. Kdo je nechce, vypne *Neznámo*.
+- **22. 12. 2026 (K)** – Hodnost jednotky je jen čest a sílu nemění. Proč: odměna za zabíjení by posilovala toho, kdo už vyhrává, a rozhodila
+  by vyvážení (nejvíc kolosy).
+
 ## Technika
+
+- **22. 12. 2026 (K)** – Zvuky jen CC0 (Freesound, OpenGameArt), vybrané měřením a neuronovou sítí, která porovná zvuk s popisem.
+  Zamítnuto: placené balíky (nesmí do veřejného repa), licence CC-BY (stovky autorů by musely být uvedené ve hře).
+- **22. 12. 2026 (K)** – Originály zvuků (217 MB) jsou ve vlastní větvi `zvuky`, ne v `main`. Klon hry tak zůstane malý. Zamítnuto: Git LFS
+  (kvóta), Releases (sešna je nesmí tvořit).
+- **22. 12. 2026 (K)** – Veřejné vydání spouští jen Ondřej (Actions → Run workflow). GitHub proxy sešně vydání zakazuje a obcházet to přes push
+  by bylo obcházení pravidla.
 
 - **22. 12. 2026 (K)** – `.bin` se podává jako base64 v `.txt`. Hostitel artefaktů na claude.ai `.bin` nepodá a jednotný formát zjednoduší
   i jednosouborovou verzi. Cena: o třetinu větší soubory modelů (jen geometrie, 8 MB).

@@ -1,0 +1,193 @@
+/* Malá okna, telefon a tablet */
+@media (max-width: 980px) {
+  .skir,
+  .miss,
+  .chron {
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+  .menu.vit::before {
+    background: rgba(5, 6, 11, 0.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scr,
+  .msg,
+  .big b,
+  .cb.hit {
+    animation: none;
+  }
+}
+
+.wbar {
+  flex: 1 1 0;
+  display: flex;
+  gap: 0.6em;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+.wbar i {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  margin-right: 0.4em;
+  vertical-align: -0.05em;
+}
+.say {
+  position: absolute;
+  max-width: calc(420px * var(--s));
+  padding: 0.24em 0.8em 0.3em;
+  font-style: italic;
+  font-size: 1.12em;
+  color: var(--hi);
+  background: rgba(5, 6, 12, 0.78);
+  border: 1px solid var(--line);
+  border-radius: 0.8em 0.8em 0.8em 0.1em;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.say.on {
+  opacity: 1;
+}
+.obj .o small {
+  display: block;
+  font-weight: 500;
+  font-size: 0.92em;
+  color: #e6d9c0;
+}
+.obj .o.ck {
+  color: #ffd98c;
+  font-variant-numeric: tabular-nums;
+}
+.obj .o.ck i {
+  border-radius: 50%;
+  transform: none;
+}
+.hud.nores .res .r:not(.rt) {
+  display: none;
+}
+.mrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em 1.6em;
+  align-items: flex-start;
+  margin-top: 0.4em;
+}
+.mrow > div {
+  flex: 1 1 13em;
+}
+.mrow h2 {
+  margin-top: 0;
+}
+.mprev {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 24em);
+  max-height: 33vh;
+  border: 1px solid var(--line);
+  border-radius: 0.3em;
+}
+.logo.lit {
+  --l: 0.5;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+}
+.rise {
+  animation: rise 1.4s both;
+}
+.unsel {
+  font-weight: 800;
+  font-size: 1.2em;
+  padding: 0;
+}
+.foot .tch {
+  color: var(--amber);
+}
+
+.vykon {
+  position: fixed;
+  left: 8px;
+  top: 64px;
+  z-index: 60;
+  padding: 6px 9px;
+  font:
+    12px/1.45 ui-monospace,
+    Consolas,
+    monospace;
+  white-space: pre;
+  color: #d7e2ea;
+  background: rgba(6, 9, 12, 0.72);
+  border-left: 2px solid #7d95a6;
+  pointer-events: none;
+}
+.mereni {
+  white-space: pre-line;
+  user-select: text;
+}
+.kod {
+  font-weight: 500;
+  font-size: 0.6em;
+  letter-spacing: 0.04em;
+  opacity: 0.62;
+  margin-left: 0.25em;
+  white-space: nowrap;
+}
+.say small {
+  display: block;
+  font-size: 0.8em;
+  font-style: normal;
+  color: var(--dim);
+  margin-top: 0.1em;
+}
+.chron .pri {
+  width: 100%;
+  aspect-ratio: auto;
+  padding: 0.5em 0.8em;
+  margin-bottom: 0.5em;
+  font: 600 1.1em/1.2 var(--disp);
+  color: var(--ac);
+  text-align: left;
+}
+.cd2 h4 {
+  margin: 0.9em 0 0.2em;
+  font: 600 1.12em/1.2 var(--disp);
+  color: var(--ac);
+}
+.chron .tab {
+  font-size: 1.12em;
+  padding: 0.42em 0.4em;
+  gap: 0.4em;
+}
+.vet {
+  list-style: none;
+  margin: -0.3em 0 0.9em;
+  padding: 0;
+}
+.vet li {
+  display: flex;
+  gap: 0.6em;
+  align-items: flex-start;
+  margin: 0.35em 0;
+  line-height: 1.3;
+}
+.vet .ic {
+  width: 1.7em;
+  height: 1.7em;
+  flex: none;
+  color: var(--hi);
+}
+.vet b {
+  color: var(--hi);
+}
+.vet .nic {
+  opacity: 0.55;
+}
+.zaz .ic {
+  color: #ffd27a;
+}

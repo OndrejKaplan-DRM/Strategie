@@ -1,6 +1,6 @@
 // Pohyb světla: zrcadla nad planetou táhnou přes mapu pás světla.
 // L = 1 plné světlo, 0 tma. Fáze závisí na poloze podél směru dir a na čase.
-import { smooth } from '../core/math.js';
+import { hyp, smooth } from '../core/math.js';
 
 export class Light {
   constructor(map, opt = {}) {
@@ -29,7 +29,7 @@ export class Light {
     let v = this.pas(x, z, t);
     if (this.vypadek) v += (this.vypadek.v - v) * this.vypadek.k;
     for (const b of this.body) {
-      const d = Math.hypot(x - b.x, z - b.z);
+      const d = hyp(x - b.x, z - b.z);
       if (d < b.r) v = Math.max(v, 1 - smooth(b.r * 0.8, b.r, d));
     }
     return v;
@@ -65,7 +65,7 @@ export class Light {
     out.z = -c * this.dz;
     out.x -= this.dz * 0.5;
     out.z += this.dx * 0.5;
-    const l = Math.hypot(out.x, out.y, out.z);
+    const l = Math.sqrt(out.x * out.x + out.y * out.y + out.z * out.z);
     out.x /= l;
     out.y /= l;
     out.z /= l;

@@ -90,6 +90,7 @@ export const KresliJednotku = {
       fl = Math.max(0, 1 - (t - u.hurtT) * 9),
       V = {
         type: u.type,
+        strana: this.strana(u),
         s: SC,
         x,
         y: s.gy + s.alt,
@@ -233,7 +234,7 @@ export const KresliJednotku = {
     }
     if (this.barsAll === 'none') return;
     const hurt = u.hp < u.hpMax - 0.5 || (u.leskMax && u.lesk < u.leskMax * 0.98 && t - u.hurtT < 8);
-    if (sel || hv || (this.barsAll && this.barsAll !== 'sel') || (hurt && t - u.hurtT < 6))
+    if (sel || hv || (this.barsAll && this.barsAll !== 'sel') || (hurt && t - u.hurtT < 6) || this.tech.k > 0.5)
       this.O.bar(
         x,
         s.gy + s.alt + s.H + (d.air ? 0.9 : 0.42),

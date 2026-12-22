@@ -1,6 +1,7 @@
 // Soupeř: hospodářství. Dělníci, stavby, výcvik, rozšiřování a výzkum.
 import { UNITS } from '../data/units.js';
-import { BUILDINGS, UPGRADES } from '../data/buildings.js';
+import { BUILDINGS } from '../data/buildings.js';
+import { UPGRADES } from '../data/upgrades.js';
 import { hyp } from '../core/math.js';
 import { labItems } from './commands.js';
 import { findSpot } from './place.js';

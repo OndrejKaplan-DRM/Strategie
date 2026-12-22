@@ -33,7 +33,7 @@ export class Menu {
   hlavni(s) {
     this.back = null; const a = this.app, sv = a.saves(), done = store.get('tazeni', {}), next = MISSIONS.findIndex((m) => !done[m.id]); s.append((this.logo = el('h1', 'logo', 'Světlolom')), el('p', 'tagl', 'Planeta Morana nemá slunce. Má pás světla od zrcadel na obloze a tři národy, které ho chtějí každý jinak.')); if (a.stage) a.stage.r = null;
     const it = []; if (sv[0]) it.push(['Pokračovat', `${sv[0].title}, ${mmss(sv[0].t)}`, () => a.load(sv[0])]); it.push(['Tažení', next < 0 ? 'Dokončeno' : next === 0 ? 'Příběh tří národů, začni tady' : `Další mise: ${MISSIONS[next].name}`, () => this.open('tazeni')], ['Bitva', 'Volná partie proti soupeřům', () => this.open('bitva')], ['Kronika', 'Jednotky, stavby a pravidla zblízka', () => this.open('kronika')]); if (sv.length) it.push(['Uložené hry', 'Pokračování i záznamy', () => this.open('ulozene')]); it.push(['Nastavení', '', () => this.open('nastaveni', () => this.open('hlavni'))], ['O hře', '', () => this.open('ohre')]);
-    const n = this.nav(it); n.firstChild.dataset.first = 1; s.append(n, el('div', 'foot', `Verze ${a.version}`));
+    const n = this.nav(it); n.firstChild.dataset.first = 1; s.append(n, el('div', 'foot', `Verze ${a.version}${matchMedia('(any-pointer: fine)').matches ? '' : '<br><span class="tch">Nejlíp se hraje s myší a klávesnicí. Dotykem: ťuknutí vybírá a rozkazuje, prst posouvá, podržení vybírá skupinu.</span>'}`));
   }
 
   // ── volná bitva ──

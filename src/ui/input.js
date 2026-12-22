@@ -4,13 +4,14 @@ import { ABILITIES } from '../data/units.js';
 import { canPlace } from '../sim/place.js';
 import { clamp, hyp } from '../core/math.js';
 import { el } from './hud.js';
+import { Touch } from './touch.js';
 
 export class Input {
   constructor(S) {
     this.S = S; this.V = S.V; this.W = S.W; this.groups = {}; this.keys = new Set(); this.m = null; this.mx = innerWidth / 2; this.my = innerHeight / 2; this.inside = true; this.lastG = [0, 0]; this.clickT = 0; this.box = el('div', 'selbox'); this.box.hidden = true; S.app.ui.append(this.box); this.idleI = 0; this.hqI = 0; this.off = []; const c = S.app.canvas;
     const on = (t, e, f, o) => { t.addEventListener(e, f, o); this.off.push(() => t.removeEventListener(e, f, o)); };
     on(c, 'mousedown', (e) => this.down(e)); on(window, 'mousemove', (e) => this.move(e)); on(window, 'mouseup', (e) => this.up(e)); on(c, 'wheel', (e) => { e.preventDefault(); this.wheel(e); }, { passive: false }); on(window, 'contextmenu', (e) => { if (S.active()) e.preventDefault(); }); on(window, 'keydown', (e) => this.keydown(e)); on(window, 'keyup', (e) => this.keys.delete(e.code)); on(window, 'blur', () => { this.keys.clear(); this.pan = null; this.drag = null; this.box.hidden = true; }); on(document, 'mouseleave', () => { this.inside = false; }); on(document, 'mouseenter', () => { this.inside = true; });
-    const mm = S.hud.mini; on(mm, 'mousedown', (e) => { e.preventDefault(); if (e.button === 0 && !this.m) { this.mmDrag = true; this.jump(S.hud.mm.toWorld(e)); } else { const p = S.hud.mm.toWorld(e); if (this.m) this.fire(p, null, e); else if (e.button === 2) this.smart(p, null, e); } }); on(window, 'mousemove', (e) => { if (this.mmDrag) this.jump(S.hud.mm.toWorld(e)); }); on(window, 'mouseup', () => { this.mmDrag = false; });
+    const mm = S.hud.mini; on(mm, 'mousedown', (e) => { e.preventDefault(); if (e.button === 0 && !this.m) { this.mmDrag = true; this.jump(S.hud.mm.toWorld(e)); } else { const p = S.hud.mm.toWorld(e); if (this.m) this.fire(p, null, e); else if (e.button === 2) this.smart(p, null, e); } }); on(window, 'mousemove', (e) => { if (this.mmDrag) this.jump(S.hud.mm.toWorld(e)); }); on(window, 'mouseup', () => { this.mmDrag = false; }); new Touch(this);
   }
   dispose() { for (const f of this.off) f(); this.box.remove(); }
   jump(p) { this.V.cam.x = clamp(p.x, 2, this.W.map.w - 2); this.V.cam.z = clamp(p.z, 2, this.W.map.h - 2); }
@@ -96,7 +97,7 @@ export class Input {
   wheel(e) { if (!this.S.active()) return; const c = this.V.cam, o = c.td, d = Math.sign(e.deltaY) * Math.min(6, Math.abs(e.deltaY) * 0.04 + 1.6); c.td = clamp(c.td + d, 15, 54); if (d < 0 && c.td !== o) { const g = this.ground(e), k = 1 - c.td / o; c.x += (g.x - c.x) * k * 0.9; c.z += (g.z - c.z) * k * 0.9; } }
   update(dt) {
     if (!this.S.active()) return; const c = this.V.cam, k = this.S.app.set.get('posun') * c.d * 0.95 * dt; let x = 0, z = 0; if (this.keys.has('ArrowLeft')) x--; if (this.keys.has('ArrowRight')) x++; if (this.keys.has('ArrowUp')) z--; if (this.keys.has('ArrowDown')) z++;
-    if (this.S.app.set.get('okraj') && this.inside && !this.drag && !this.pan && !this.mmDrag && document.hasFocus()) { const m = 5; if (this.mx <= m) x--; else if (this.mx >= innerWidth - m - 1) x++; if (this.my <= m) z--; else if (this.my >= innerHeight - m - 1) z++; } if (x || z) { const l = Math.hypot(x, z); c.x += (x / l) * k; c.z += (z / l) * k; }
-    if (this.placing) this.updatePlace(); this.hoverT = (this.hoverT || 0) + dt; if (this.hoverT > 0.07) { this.hoverT = 0; const over = document.elementFromPoint(this.mx, this.my) === this.S.app.canvas; const t = over && !this.drag?.on ? this.V.pickEnt(this.mx, this.my) : null; this.V.hover = t && t.owner !== undefined && t.kind !== 't' && t.kind !== 'w' ? t.id : 0; if (!this.m && !this.placing) { const own = [...this.V.sel].some((i) => { const u = this.W.get(i); return u && u.owner === this.S.me && u.kind === 'u'; }); document.body.dataset.cur = t && t.owner >= 0 && !this.W.ally(t.owner, this.S.me) && own ? 'attack' : t ? 'point' : ''; } }
+    if (this.S.app.set.get('okraj') && !this.touch && this.inside && !this.drag && !this.pan && !this.mmDrag && document.hasFocus()) { const m = 5; if (this.mx <= m) x--; else if (this.mx >= innerWidth - m - 1) x++; if (this.my <= m) z--; else if (this.my >= innerHeight - m - 1) z++; } if (x || z) { const l = Math.hypot(x, z); c.x += (x / l) * k; c.z += (z / l) * k; }
+    if (this.placing && !this.touch) this.updatePlace(); this.hoverT = (this.hoverT || 0) + dt; if (this.hoverT > 0.07 && !this.touch) { this.hoverT = 0; const over = document.elementFromPoint(this.mx, this.my) === this.S.app.canvas; const t = over && !this.drag?.on ? this.V.pickEnt(this.mx, this.my) : null; this.V.hover = t && t.owner !== undefined && t.kind !== 't' && t.kind !== 'w' ? t.id : 0; if (!this.m && !this.placing) { const own = [...this.V.sel].some((i) => { const u = this.W.get(i); return u && u.owner === this.S.me && u.kind === 'u'; }); document.body.dataset.cur = t && t.owner >= 0 && !this.W.ally(t.owner, this.S.me) && own ? 'attack' : t ? 'point' : ''; } }
   }
 }

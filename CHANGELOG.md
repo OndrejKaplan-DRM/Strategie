@@ -13,6 +13,8 @@ hráče. Pravidla se změnila, záznamy a uložené hry z verze 2.0 v ní nejdou
   *Nahrát*, *Začít znovu* a *Ovládání*; co nejde vzít zpátky, se nejdřív zeptá.
 - **Vlastní hra** místo volné bitvy: týmy (každý sám, dva na dva, jeden proti třem), čtyři druhy hry (*Zničení*, *Náhlá smrt*, *Závod
   o rudu*, *Jatka*), zásoby na začátku, velikost ložisek, strop vojska, známý nebo odkrytý terén, startovní místa.
+- **Tři nové mapy:** *Acheron* (lávová řeka se třemi brody), *Lethe* (zatopený kráter), *Relé Lambda* (čtyři hráči kolem náhorní plošiny).
+  Voda se vlní bez pravidelné mřížky.
 
 - **Schopnosti podle národa**, každý má tři větve výzkumu, které vyplývají z jeho příběhu:
   - *Molot* – ráže, pancíř s opravami a průmysl. Rány mají větší sílu, ale asi pětina jde vedle. Nové: Tříštivá munice, Dálkoměr, Polní

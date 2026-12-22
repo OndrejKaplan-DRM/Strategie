@@ -222,8 +222,8 @@ h2 {
 }
 .maps {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.7em;
+  grid-template-columns: repeat(auto-fill, minmax(8.4em, 1fr));
+  gap: 0.5em;
 }
 .map {
   text-align: left;
@@ -252,7 +252,7 @@ h2 {
 }
 .map b {
   display: block;
-  font: 600 1.32em/1.1 var(--disp);
+  font: 600 1.2em/1.1 var(--disp);
   margin-top: 0.25em;
 }
 .map span {

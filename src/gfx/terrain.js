@@ -55,8 +55,14 @@ const WVS = /* glsl */ `in vec3 position; uniform mat4 viewMatrix, projectionMat
 const WFS = /* glsl */ `
 in vec3 vW, vSc, vSh; in vec4 vS; out vec4 o; ${LIGHT}${FOGF}${SHK}${STIN}${PBR}
 uniform sampler2DArray uZA, uZD; uniform sampler2D uHgt; uniform vec4 uHgtR; uniform vec3 uWd, uWs; uniform float uGlow, uGloss;
-// vlnění: šest směrů s poloviční výškou v každém dalším, každá vlna trochu ohýbá tu další, aby nevznikl pravidelný vzor
-vec2 vlny(vec2 p, float t){ vec2 g = vec2(0.), d = vec2(.8, .6); float f = 1.35, a = .5; for (int i = 0; i < 6; i++) { float w = dot(p, d) * f + t * sqrt(f) * 1.25 + dot(g, d) * .9; g += d * cos(w) * a; d = vec2(d.x * -.737 - d.y * .676, d.x * .676 - d.y * .737); f *= 1.72; a *= .74; } return g; }
+// vlnění: šest směrů, každá vlna trochu ohýbá tu další a celou plochu předem zvlní pomalý ohyb, jinak je na jezeře vidět mřížka.
+// Vlnky, které by na obraz vyšly jen na pár bodů, se nekreslí a přejdou do drsnosti odlesku (třetí složka).
+vec3 vlny(vec2 p, float t, float px){
+  vec2 q = p + 1.1 * vec2(sin(p.y * .31 + 1.4 * sin(p.x * .19 + t * .03)), sin(p.x * .37 + 1.6 * sin(p.y * .16 - t * .02))), g = vec2(0.), d = vec2(.8, .6);
+  float f = 1.35, a = .5, s = 0.;
+  for (int i = 0; i < 6; i++) { float v = 1. - smoothstep(.35, 1.1, f * px), w = dot(q, d) * f + t * sqrt(f) * 1.25 + dot(g, d) * .9; g += d * cos(w) * a * v; s += a * a * (1. - v); d = vec2(d.x * -.737 - d.y * .676, d.x * .676 - d.y * .737); f *= 1.72; a *= .74; }
+  return vec3(g, s);
+}
 void main(){
   vec2 p = vW.xz; float d = vW.y - texture(uHgt, (p - uHgtR.xy) * uHgtR.zw).r; if (d < -.02) discard; vec3 V = normalize(uCam - vW), c; float k = smoothstep(0., 1.1, d), al;
   if (uGlow > .5) {
@@ -64,8 +70,8 @@ void main(){
     vec2 f = vec2(uTime * .006, uTime * .004); vec4 a = texture(uZA, vec3(p * .1 + f, 3.)), b = texture(uZA, vec3(p * .061 - f * .7 + .4, 0.)); float hot = smoothstep(.62, .22, a.a * .62 + b.a * .42) * smoothstep(-.02, .25, d); vec2 r = texture(uZD, vec3(p * .1 + f, 3.)).rg * 2. - 1.; vec3 N = normalize(vec3(r.x * 1.6, 1., -r.y * 1.6));
     c = svit(N, V, a.rgb * .8, .62, 0., .6, vS, vSc, stin(vSh), lmAt(p), vec3(0., 1., 0.)) + mix(vec3(.9, .05, .004), vec3(9., 2.7, .35), hot * hot) * hot * (.86 + .14 * sin(uTime * .9 + p.x * .4 + p.y * .3)); al = 1.;
   } else {
-    float mel = smoothstep(0., .5, d); vec2 a = vlny(p, uTime) * mix(.05, .11, mel); vec3 N = normalize(vec3(-a.x, 1., -a.y)); float nv = max(dot(N, V), .03), fr = .02 + .98 * pow(1. - nv, 5.);
-    vec3 lit = mix(uDarkSky, uDaySky + vSc * .32 * max(vS.y, 0.) * stin(vSh), vS.w) + lmAt(p); c = mix(uWs, uWd, k) * lit; vec3 R = reflect(-V, N); R.y = abs(R.y); c = mix(c, okoli(R, .2, vS.w), min(1., fr * 1.8 + .055) * uGloss); c += (uWs * .05 + vec3(.003, .006, .010)) * (1. - vS.w) * (.7 + a.x * 1.6); bool dn = vS.w > .5; vec3 L = dn ? vS.xyz : normalize(MOON), H = normalize(L + V); c += (dn ? vSc * vS.w : uMoon * 2.5 * (1. - vS.w)) * min(ggx(max(dot(N, H), 0.), .0025) * .02, 14.) * stin(vSh);
+    float mel = smoothstep(0., .5, d), vitr = .3 + 1.05 * smoothstep(.46, .78, textureLod(uZA, vec3(p * .021 + vec2(uTime * .0025, 0.), 0.), 5.).a); vec3 vl = vlny(p, uTime, max(length(dFdx(p)), length(dFdy(p)))); vec2 a = vl.xy * mix(.05, .11, mel) * vitr; vec3 N = normalize(vec3(-a.x, 1., -a.y)); float nv = max(dot(N, V), .03), fr = .02 + .98 * pow(1. - nv, 5.);
+    vec3 lit = mix(uDarkSky, uDaySky + vSc * .32 * max(vS.y, 0.) * stin(vSh), vS.w) + lmAt(p); c = mix(uWs, uWd, k) * lit; vec3 R = reflect(-V, N); R.y = abs(R.y); c = mix(c, okoli(R, .2, vS.w), min(1., fr * 1.8 + .055) * uGloss); c += (uWs * .05 + vec3(.003, .006, .010)) * (1. - vS.w) * (.7 + a.x * 1.6); bool dn = vS.w > .5; vec3 L = dn ? vS.xyz : normalize(MOON), H = normalize(L + V); c += (dn ? vSc * vS.w : uMoon * 2.5 * (1. - vS.w)) * min(ggx(max(dot(N, H), 0.), .0025 + vl.z * .012 * vitr) * .02, 14.) * stin(vSh);
     float fo = smoothstep(.17, .0, d + (a.x + a.y) * .5 + sin(uTime * .8 + p.x + p.y) * .02); c += fo * .1 * lit; al = mix(.5, .97, k);
   }
   vec2 fg = fogAt(clamp(p, vec2(1.), uMap - 1.)); c *= clamp(fg.g * .36 + fg.r * .7, 0., 1.); vec2 e = max(abs(p / uMap - .5) - .5, 0.) * uMap; c *= exp(-max(e.x, e.y) * .7); o = vec4(c, al);

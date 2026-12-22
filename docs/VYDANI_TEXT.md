@@ -12,6 +12,7 @@ Windows ukážou modré okno, protože program nemá placený podpis: *Další i
 
 - Technický pohled na levém Altu: síť polí, siluety stran, dostřel a dohled všech jednotek a staveb.
 - Uložené pozice se jménem a obrázkem, otevřou se hned. Rychlé uložení F5 a F9, začít misi znovu, záchrana partie po pádu.
+- Tři nové mapy: Acheron, Lethe a Relé Lambda.
 - Vlastní hra: týmy, čtyři druhy hry (Zničení, Náhlá smrt, Závod o rudu, Jatka), zásoby, ložiska, strop vojska, mapa.
 - Každý národ má tři větve schopností podle svého příběhu: Molot velké ráže a opravy, Benthos jedy, enzymy a smysly mořských tvorů,
   Pluton těžbu z pláště planety, krystaly a implozní pole.

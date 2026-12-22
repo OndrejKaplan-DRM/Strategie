@@ -27,7 +27,7 @@ export default async (p, T) => {
   };
   ok(await g(() => typeof window.app === 'undefined' || !window.app.begin), 'vývojové rozhraní není venku');
   await T.wait(1500);
-  await click('Bitva', '.menu button');
+  await click('Vlastní hra', '.menu button');
   await T.wait(900);
   await click('^Benthos$', '.menu button');
   await T.wait(300);

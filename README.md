@@ -12,7 +12,7 @@ zrcadel na oběžné dráze. Před šesti sty lety tu přistála jedna loď, dne
 Mapy skrývají zahalená místa (opuštěné sklady, spící stroje, hnízdo, miny) a partii občas změní pád meteoritu, výpadek zrcadel nebo
 písečná bouře.
 
-Obsah: 24 jednotek, 24 staveb, 27 vylepšení ve třech větvích pro každý národ, tažení o 4 misích, vlastní hra na 4 mapách (týmy, čtyři druhy
+Obsah: 24 jednotek, 24 staveb, 27 vylepšení ve třech větvích pro každý národ, tažení o 4 misích, vlastní hra na 7 mapách (týmy, čtyři druhy
 hry, zásoby a další pravidla), 4 úrovně soupeře, uložené pozice a záznamy partií, hudba, která se mění podle dění, a zvuky z vlastní
 databáze 1024 nahrávek.
 

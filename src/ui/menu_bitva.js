@@ -133,11 +133,7 @@ export const MenuBitva = {
     L.append(maps, mt);
     for (const id in MAPS) {
       const m = MAPS[id],
-        b = el(
-          'button',
-          'map',
-          `<canvas></canvas><b>${m.name}</b><span>${m.players === 2 ? '2 hráči' : m.players + ' hráči'}, ${m.size} mapa</span>`
-        );
+        b = el('button', 'map', `<canvas></canvas><b>${m.name}</b><span>${m.players} hráči, ${m.size}</span>`);
       b.onclick = () => {
         c.map = id;
         a.audio?.ui('klik');

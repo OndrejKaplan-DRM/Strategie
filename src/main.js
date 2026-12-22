@@ -1,0 +1,80 @@
+// Světlolom: vstup aplikace. Stavy: start → menu ⇄ hra ⇄ pauza → konec.
+import fonts from './ui/fonts.css';
+import css from './ui/style.css';
+import { Engine } from './gfx/engine.js';
+import { Portrait } from './gfx/portrait.js';
+import { models } from './gfx/view.js';
+import { MODELS } from './gfx/models/index.js';
+import { Settings, store } from './core/settings.js';
+import { Quality } from './game/quality.js';
+import { Session } from './game/session.js';
+import { MISSIONS } from './game/missions.js';
+import { Stage } from './ui/stage.js';
+import { Menu, LIGHT_OPT } from './ui/menu.js';
+import { el } from './ui/hud.js';
+import { ICON_DEFS } from './ui/icons.js';
+import { MAPS } from './data/maps.js';
+import { UNITS } from './data/units.js';
+import { BUILDINGS } from './data/buildings.js';
+import { COLORS, FACTIONS, FACTION_IDS } from './data/factions.js';
+import { DIFFS } from './sim/ai.js';
+
+const VERSION = '1.0.0', idle = (ms = 0) => new Promise((r) => setTimeout(r, ms)), frame = () => new Promise((r) => requestAnimationFrame(r));
+const NAMES = { hut: ['Mistr Kalina', 'Stará Výhřevka', 'Huť Děvín', 'Mistryně Škvára'], priliv: ['Hlubokohled', 'Matka Příboje', 'Studený proud', 'Lampář'], chor: ['Sbormistr Dur', 'Tichá fermata', 'Kantor Ut', 'Hlas z písku'] };
+const when = (d = new Date()) => d.toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+class App {
+  constructor() {
+    this.version = VERSION; this.state = 'start'; this.dev = __DEV__; this.last = 0; this.iconC = {}; const st = document.createElement('style'); st.textContent = fonts + css; document.head.append(st); document.body.insertAdjacentHTML('afterbegin', ICON_DEFS); this.canvas = document.getElementById('gl') || document.body.appendChild(Object.assign(document.createElement('canvas'), { id: 'gl' })); this.ui = document.getElementById('ui') || document.body.appendChild(el('div')); this.ui.id = 'ui'; this.fade_ = el('div', 'fadeb'); document.body.append(this.fade_); this.set = new Settings();
+  }
+  progress(k, t) { const b = document.querySelector('.load .bar i'), p = document.querySelector('.load p'); if (b) b.style.width = Math.round(k * 100) + '%'; if (p && t) p.textContent = t; }
+  async boot() {
+    try { this.E = new Engine(this.canvas, { keep: this.dev }); } catch (e) { return this.fatal('Tenhle prohlížeč neumí WebGL 2, bez kterého se hra nevykreslí. Zkus aktuální Chrome, Edge nebo Firefox a zapnuté grafické zrychlení.', e); }
+    this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.fatal('Grafická karta přerušila kreslení. Obnov stránku, uložená partie zůstala.'); });
+    this.quality = new Quality(this); this.progress(0.12, 'Rozžíhám pece'); await idle(20); const l = Object.keys(MODELS), M = models(); let t = performance.now(); for (let i = 0; i < l.length; i++) { M.get(l[i]); if (performance.now() - t > 40) { this.progress(0.12 + 0.5 * (i / l.length), i > l.length * 0.62 ? 'Ladím sklo' : i > l.length * 0.3 ? 'Zvedám hladinu' : undefined); await idle(); t = performance.now(); } }
+    this.por = new Portrait(this.E); this.progress(0.66, 'Natáčím zrcadla'); await Promise.all([document.fonts.load("600 40px 'Grenze Gotisch'", 'Světlolom'), document.fonts.load("500 16px 'Alegreya Sans'", 'ěščřž'), document.fonts.load("800 16px 'Alegreya Sans'", 'ěščřž')]).catch(() => 0); await idle(); this.stage = new Stage(this); this.progress(0.86); await idle(); this.menu = new Menu(this); this.stage.frame(0.016); this.progress(0.96); await idle(); this.stage.frame(0.016); this.set.on((id) => this.setting(id));
+    addEventListener('resize', () => this.resize()); document.addEventListener('visibilitychange', () => { if (document.hidden) { this.audio?.hidden(true); if (this.state === 'game' && !this.session.ended && !this.session.watch) this.pause(); if (this.session) this.autosave(); } else this.audio?.hidden(false); }); addEventListener('pagehide', () => this.autosave());
+    this.state = 'menu'; this.menu.open('hlavni'); this.audio?.music('menu'); requestAnimationFrame((n) => { this.last = n; this.loop(n); }); await frame(); await frame(); this.progress(1); document.querySelector('.load')?.classList.add('gone'); setTimeout(() => document.querySelector('.load')?.remove(), 900); window.READY = true;
+  }
+  fatal(text, e) { console.error(e || text); const p = document.querySelector('.load p') || document.body.appendChild(el('div', 'load', '<h1>Světlolom</h1><p></p>')).lastChild; p.textContent = text; document.querySelector('.load .bar')?.remove(); this.state = 'chyba'; }
+
+  // ── smyčka ──
+  loop(now) {
+    if (this.state === 'chyba') return; requestAnimationFrame((n) => this.loop(n)); if (this.hold) return; const ms = now - this.last; this.last = now; const dt = Math.min(0.1, Math.max(0, ms / 1000)), t0 = performance.now();
+    if (this.state === 'menu') this.stage?.frame(dt); else if (this.session?.opened) { if (this.state === 'pause') { this.pz = (this.pz || 0) + dt; if (this.pz < 0.25) return; this.pz = 0; } this.session.frame(this.state === 'pause' ? 0 : dt); } this.audio?.frame(dt, this); this.quality.tick(ms, performance.now() - t0, dt);
+  }
+  resize() { clearTimeout(this.rsT); this.rsT = setTimeout(() => { this.quality.size(); this.session?.resize(); if (this.stage) this.stage.r = null; }, 60); }
+  setting(id) { if (!this.quality) return; if (['*', 'kvalita', 'stiny', 'kvetena', 'zare'].includes(id)) { if (id === 'kvalita') { this.quality.drop = 0; this.quality.i = 0; } this.quality.apply(); if (this.stage) { this.stage.V.q.shadows = this.q.shadows; this.stage.V.q.flora = this.q.flora; } } this.session?.applySet(id); this.audio?.volumes(this.set); }
+  async fade(fn, text) { this.fade_.classList.add('on'); this.fade_.innerHTML = text ? `<div class="load" style="background:none"><h1>${text[0]}</h1><p>${text[1] || ''}</p><div class="bar"><i></i></div></div>` : ''; await idle(330); this.hold = true; try { await fn(); } finally { this.hold = false; this.last = performance.now(); } await frame(); await frame(); this.fade_.classList.remove('on'); setTimeout(() => { if (!this.fade_.classList.contains('on')) this.fade_.innerHTML = ''; }, 400); }
+  /** Ikony v barvě hráče, vykreslí se až při prvním použití. */
+  iconsFor(color) { const c = (this.iconC[color] ||= {}), P = this.por; return new Proxy(c, { get(o, k) { if (typeof k !== 'string' || !(UNITS[k] || BUILDINGS[k])) return ''; return (o[k] ||= P.snap(k, color, 112)); } }); }
+
+  // ── spouštění partií ──
+  startSkirmish(c, watch) {
+    const R = Math.random, M = MAPS[c.map], n = M.players, pf = (f) => (FACTIONS[f] ? f : FACTION_IDS[Math.floor(R() * 3)]), st = [...Array(n).keys()].sort(() => R() - 0.5), free = COLORS.map((_, i) => i).filter((i) => i !== c.color); const used = new Set(), nm = (f) => { const l = NAMES[f].filter((q) => !used.has(q)), q = l[Math.floor(R() * l.length)]; used.add(q); return q; };
+    const f0 = pf(c.f), players = [{ faction: f0, color: c.color, team: 0, start: st[0], human: !watch, name: watch ? nm(f0) : 'Ty', diff: 2 }]; c.ai.slice(0, n - 1).forEach((q, i) => { if (!q.on) return; const f = pf(q.f); players.push({ faction: f, color: free[i], team: q.on === 2 ? 0 : i + 1, start: st[i + 1], name: nm(f), diff: q.d }); }); const lo = LIGHT_OPT[c.light], light = lo?.k ? { period: M.light.period * lo.k } : lo;
+    this.begin({ map: c.map, players, light, seed: 1 + Math.floor(R() * 1e6), watch: !!watch, title: `${M.name}, ${players.slice(1).map((p) => p.name).join(' a ')}` });
+  }
+  startMission(id, diff) { this.begin({ mid: id, diff, seed: 1 + Math.floor(Math.random() * 1e6), title: MISSIONS.find((m) => m.id === id).name }); }
+  async begin(cfg, o = {}) {
+    if (this.busy) return; this.busy = true; this.hold = false; await this.fade(async () => {
+      this.menu.close(); this.audio?.music('ticho'); this.session?.dispose(); this.session = null; if (this.stage) { this.stage.dispose(); this.stage = null; } await idle(); const S = (this.session = new Session(this, cfg, o)); this.state = 'game'; if (o.to && !o.replay) await S.forward(o.to, (k) => { const b = this.fade_.querySelector('.bar i'); if (b) b.style.width = Math.round(k * 100) + '%'; }); S.open(); S.frame(0.016); await idle(); S.frame(0.016); S.begin();
+    }, [cfg.title.split(',')[0], o.replay ? 'Přehrávám záznam' : o.to ? 'Vracím se do bitvy' : cfg.mid ? '' : cfg.players.map((p) => `${p.name === 'Ty' ? FACTIONS[p.faction].name : p.name}`).join(' proti ')]); this.busy = false;
+  }
+  restart() { const s = this.session, c = s.cfg; this.begin({ ...c, seed: c.mid ? c.seed : c.seed + 1 }); }
+  pause() { if (this.state !== 'game' || this.session.ended) return; this.state = 'pause'; this.pz = 1; this.session.input.cancel(true); this.session.hud.hideTip(); this.menu.open('pauza'); this.audio?.pause(true); }
+  resume() { if (this.state !== 'pause') return; this.menu.close(); this.state = 'game'; this.last = performance.now(); this.audio?.pause(false); }
+  leave() { this.autosave(); this.toMenu(); }
+  finish(S, win, text) { if (S !== this.session) return; const id = S.watch ? null : this.save(true); this.state = 'end'; if (S.mission && win) { const d = store.get('tazeni', {}); d[S.mission.def.id] = 1; store.set('tazeni', d); } S.hud.root.classList.add('off'); this.menu.open('konec', { S, win, text, id, watch: S.replaying }); }
+  async toMenu(name = 'hlavni', arg) { await this.fade(async () => { this.audio?.pause(false); this.audio?.music('menu'); this.session?.dispose(); this.session = null; this.menu.close(); await idle(); this.stage = new Stage(this); this.state = 'menu'; this.menu.open(name, arg); this.stage.frame(0.016); }); }
+
+  // ── ukládání: záznam rozkazů, partie se z něj přesně zopakuje ──
+  saves() { const l = store.get('ulozene', []); return l.filter((s) => s.v === VERSION).sort((a, b) => b.at - a.at); }
+  save(over = false) {
+    const S = this.session; if (!S || S.watch || S.W.t < 5) return null; const s = { id: S.sid, v: VERSION, at: Date.now(), when: when(), title: S.title, f: S.p.faction, t: Math.round(S.W.t), tick: S.W.tick, over, cfg: { ...S.cfg }, log: S.log }; let l = store.get('ulozene', []).filter((q) => q.id !== s.id && q.v === VERSION); l.unshift(s); l = [...l.filter((q) => !q.over).slice(0, 5), ...l.filter((q) => q.over).slice(0, 5)]; while (l.length && !store.set('ulozene', l)) l.pop(); return l.some((q) => q.id === s.id) ? s.id : null;
+  }
+  autosave() { const S = this.session; if (S && !S.ended && !S.watch && this.state !== 'end') this.save(); }
+  drop(id) { store.set('ulozene', store.get('ulozene', []).filter((q) => q.id !== id)); }
+  load(s, replay) { this.audio?.ui('vyber'); this.begin({ ...s.cfg }, { log: s.log, to: s.tick, replay: !!replay, sid: s.id }); }
+}
+const app = new App(); if (__DEV__) window.app = app; else window.__svetlolom = app; app.boot().catch((e) => app.fatal('Hru se nepovedlo spustit. Obnov stránku, a když to nepomůže, dej mi vědět.', e));

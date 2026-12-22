@@ -127,7 +127,6 @@ export class World {
 
   // ── krok simulace ──
   step() {
-    if (this.over && !this.opt.endless) { this.events.length = 0; }
     this.tick++; this.t += DT; this.light.t = this.t; this.nav.recomputed = 0;
     if (this.navDirty) { this.nav.refresh(); this.navDirty = false; }
     this.rehash();

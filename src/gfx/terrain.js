@@ -48,7 +48,8 @@ void main(){
   vec2 out2 = max(abs(m - .5) - .5, 0.) * uMap; float od = max(out2.x, out2.y);
   vec2 fg = od > 0. ? fogAt(clamp(p, vec2(1.), uMap - 1.)) : fogAt(p); float k = clamp(fg.g * .4 + fg.r * .7, 0., 1.);
   c = mix(vec3(dot(c, vec3(.3, .55, .15))) * vec3(.8, .9, 1.15), c, .55 + .45 * fg.r);
-  c *= k; if (od > 0.) c *= exp(-od * .32);
+  float mist = texture(uTer, vec3(p * .021 + vec2(uTime * .0035, uTime * .002), 0.)).g * texture(uTer, vec3(p * .034 - vec2(uTime * .0028, 0.), 1.)).g; vec3 un = vec3(.0035, .005, .011) + vec3(.012, .02, .045) * mist * mist * 1.6;
+  c = c * k + un * (1. - fg.g); if (od > 0.) c *= exp(-od * .32);
   o = vec4(c, 1.);
 }`;
 const WVS = /* glsl */`in vec3 position; uniform mat4 viewMatrix, projectionMatrix; ${LIGHT} out vec3 vW; out vec4 vS; out vec3 vSc; void main(){ vW = position; vec3 d = sunDir(position.xz); vS = vec4(d, sunAt(position.xz)); vSc = sunCol(d.y); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
@@ -141,7 +142,14 @@ export class Terrain {
   // ── mlha války ──
   updateFog(fog, team, dt, snap) {
     const v = fog.vis[team], e = fog.exp[team], n = v.length, D = this.fogD, k = snap ? 1 : Math.min(1, dt * 5);
-    for (let i = 0; i < n; i++) { this.fogV[i] += (v[i] - this.fogV[i]) * k; this.fogE[i] += (e[i] - this.fogE[i]) * k; D[i * 2] = this.fogV[i] * 255; D[i * 2 + 1] = this.fogE[i] * 255; } this.fog.needsUpdate = true;
+    if (this.fogN !== fog.ver || this.fogK !== team) { this.fogN = fog.ver; this.fogK = team; this.tV = this.soft(v, this.tV, 0); this.tE = this.soft(e, this.tE, 1); this.fogDone = 0; } if (this.fogDone > 1.6 && !snap) return; this.fogDone += dt; const { tV, tE, fogV, fogE } = this;
+    for (let i = 0; i < n; i++) { fogV[i] += (tV[i] - fogV[i]) * k; fogE[i] += (tE[i] - fogE[i]) * k; D[i * 2] = fogV[i] * 255; D[i * 2 + 1] = fogE[i] * 255; } this.fog.needsUpdate = true;
+  }
+  /** Zaoblí okraj viditelnosti, aby mlha nebyla po čtvercích. */
+  soft(src, out) {
+    const { w, h } = this.map, n = w * h, A = (this.sA ||= new Float32Array(n)); out ||= new Float32Array(n); for (let i = 0; i < n; i++) out[i] = src[i];
+    for (let it = 0; it < 2; it++) { for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) { const i = z * w + x; A[i] = (out[x > 0 ? i - 1 : i] + 2 * out[i] + out[x < w - 1 ? i + 1 : i]) * 0.25; } for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) { const i = z * w + x; out[i] = (A[z > 0 ? i - w : i] + 2 * A[i] + A[z < h - 1 ? i + w : i]) * 0.25; } }
+    for (let i = 0; i < n; i++) { const q = Math.min(1, Math.max(0, (out[i] - 0.12) / 0.7)); out[i] = q * q * (3 - 2 * q); } return out;
   }
   revealAll() { this.fogD.fill(255); this.fog.needsUpdate = true; }
   // ── otisky ──
@@ -164,5 +172,5 @@ export class Terrain {
     while (this.decQ.length) { const l = this.decQ.splice(0, 64); l.forEach((q, i) => { this.decA.setXYZW(i, q[0], q[1], q[2], q[3]); this.decB.setXYZW(i, q[4], q[5], q[6], q[7]); if (q[7]) this.hotUntil = performance.now() + 15000; }); this.decA.needsUpdate = this.decB.needsUpdate = true; this.decMesh.geometry.instanceCount = l.length; this.r.setRenderTarget(this.decRT); this.r.render(this.decS, this.decC); }
     this.r.setRenderTarget(rt); this.r.autoClear = ac;
   }
-  dispose() { for (const c of this.chunks) c.geometry.dispose(); this.m.dispose(); this.hgt.dispose(); this.hor.dispose(); this.ctl.dispose(); this.fog.dispose(); this.decRT.dispose(); this.waterM?.dispose(); }
+  dispose() { for (const c of this.chunks) c.geometry.dispose(); this.hgt.dispose(); this.hor.dispose(); this.ctl.dispose(); this.fog.dispose(); this.decRT.dispose(); }
 }

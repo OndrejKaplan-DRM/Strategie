@@ -6,13 +6,14 @@ export const PAD = 18;               // okraj mimo herní pole (jen pro oko)
 
 export function buildMap(def) {
   const { w, h } = def, sym = def.sym, seed = def.seed || 1;
-  const imgs = sym === 4
-    ? [(x, z) => [x, z], (x, z) => [z, w - x], (x, z) => [w - x, h - z], (x, z) => [h - z, x]]
-    : [(x, z) => [x, z], (x, z) => [w - x, h - z]];
+  const same = (x, z) => [x, z];     // sym 1 = nesouměrná mapa pro tažení
+  const imgs = sym === 1 ? [same] : sym === 4
+    ? [same, (x, z) => [z, w - x], (x, z) => [w - x, h - z], (x, z) => [h - z, x]]
+    : [same, (x, z) => [w - x, h - z]];
   const rotOf = sym === 4 ? [0, 1, 2, 3].map((k) => k * Math.PI / 2) : [0, Math.PI];
-  const back = sym === 4
-    ? [(x, z) => [x, z], (x, z) => [w - z, x], (x, z) => [w - x, h - z], (x, z) => [z, h - x]]
-    : [(x, z) => [x, z], (x, z) => [w - x, h - z]];
+  const back = sym === 1 ? [same] : sym === 4
+    ? [same, (x, z) => [w - z, x], (x, z) => [w - x, h - z], (x, z) => [z, h - x]]
+    : [same, (x, z) => [w - x, h - z]];
   const FW = 2 * w + 1, FH = 2 * h + 1;
   const lvl = new Float32Array(FW * FH), ramp = new Uint8Array(FW * FH), hgt = new Float32Array(FW * FH);
 

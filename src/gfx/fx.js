@@ -29,7 +29,7 @@ export class FX {
 
   on(e) {
     const { v, B } = this, W = v.W, fn = this['e_' + e.e]; if (!fn) return;
-    if (e.x !== undefined && e.e !== 'death' && !W.fog.seesCell(v.team, clamp(e.x, 0, W.map.w - 1), clamp(e.z, 0, W.map.h - 1)) && !W.opt.reveal) return;
+    if (e.x !== undefined && e.e !== 'death' && !W.fog.seesCell(v.team, clamp(e.x, 0, W.map.w - 1), clamp(e.z, 0, W.map.h - 1)) && !v.all) return;
     fn.call(this, e, W, B);
   }
   ent(id) { return this.v.W.ents.get(id); }
@@ -104,7 +104,7 @@ export class FX {
     const { v, P } = this, W = v.W; let j = 0; for (const l of this.lights) { l.t += dt; if (l.t < l.life) this.lights[j++] = l; } this.lights.length = j;
     for (const l of this.lights) { const f = 1 - l.t / l.life, k = f * f * l.k; v.E.lm.add(l.x, l.z, l.r * (0.8 + 0.2 * f), l.c[0] * k * 0.5, l.c[1] * k * 0.5, l.c[2] * k * 0.5); }
     for (const z of W.zones) {
-      if (!v.near(z.x, z.z, z.r + 24)) continue; const y = this.h(z.x, z.z); if (!W.fog.seesCell(v.team, clamp(z.x, 0, W.map.w - 1), clamp(z.z, 0, W.map.h - 1))) continue;
+      if (!v.near(z.x, z.z, z.r + 24)) continue; const y = this.h(z.x, z.z); if (!v.all && !W.fog.seesCell(v.team, clamp(z.x, 0, W.map.w - 1), clamp(z.z, 0, W.map.h - 1))) continue;
       if (z.t === 'fire') { const n = z.r * z.r * dt * 11; for (let i = 0; i < n || R() < n - i; i++) { const a = R() * 6.28, r = Math.sqrt(R()) * z.r; this.flames(z.x + Math.sin(a) * r, y, z.z + Math.cos(a) * r, 1, 0.5); if (i > 6) break; } if (R() < dt * 3) this.smoke(z.x, y + 0.5, z.z, 1, 0.8, SMOKE, 1.8, 1.4, 0.3); v.E.lm.add(z.x, z.z, z.r * 2.4, 0.9 * Math.min(1, z.time) * (0.9 + 0.1 * Math.sin(v.time * 23 + z.id)), 0.34 * Math.min(1, z.time), 0.07); }
       else if (z.t === 'silence') { v.O.ring(z.x, z.z, z.r, 0.34, [0.8, 0.9, 1.9], 0.75, 1); v.O.ring(z.x, z.z, z.r * (0.25 + 0.75 * ((v.time * 0.7) % 1)), 0.16, [0.6, 0.6, 1.4], 0.4); if (R() < dt * 16) { const a = R() * 6.28, r = Math.sqrt(R()) * z.r; P.add(z.x + Math.sin(a) * r, y + 1.6, z.z + Math.cos(a) * r, 0, -1.2, 0, 1.1, 0.06, 0.03, VIOLET, 0.8, 0); } v.E.lm.add(z.x, z.z, z.r * 1.4, 0.16, 0.16, 0.42); }
       else if (z.t === 'finale') { const g = this.gun(z.src) || { x: z.x0, y: y + 4, z: z.z0 }; this.B.line(g.x, g.y, g.z, z.x, y, z.z, 0.5 + 0.12 * Math.sin(v.time * 60), [2.6, 2, 2.8], 1, 0); this.B.line(g.x, g.y, g.z, z.x, y, z.z, 1.3, [0.7, 0.3, 0.8], 0.6, 2); this.flash(z.x, y + 0.3, z.z, 1.5, WHITE, 0.09); this.sparks(z.x, y + 0.2, z.z, 3, 7, ROSE, 0.6); this.flames(z.x, y, z.z, 1, 0.9, [2.6, 1.4, 2.4]); v.E.lm.add(z.x, z.z, 7, 1.5, 1.1, 1.5); if (R() < dt * 14) v.terrain.decal(z.x, z.z, 1.2, [0.5, 0, 0, 0.6]); v.shakeAt(z.x, z.z, 0.02); }

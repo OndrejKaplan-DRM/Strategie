@@ -1,0 +1,32 @@
+// Živé jeviště za hlavní nabídkou: malá skutečná bitva tří národů pod putujícím světlem.
+import { World, DT } from '../sim/world.js';
+import { buildMap } from '../sim/mapgen.js';
+import { command } from '../sim/commands.js';
+import { View } from '../gfx/view.js';
+import { rng, hyp } from '../core/math.js';
+
+const DEF = {
+  id: 'jeviste', name: '', w: 88, h: 76, sym: 1, seed: 71, biome: 'jantar', ground: 1, light: { dir: 0.12, period: 46, phase: 0.62, wave: 1.15, share: 0.46, soft: 0.05 },
+  shapes: [{ k: 'line', pts: [[-4, 14], [22, 15], [36, 9], [58, 10], [92, 17]], w: 8, lv: 2, n: 2 }, { k: 'line', pts: [[56, 4], [80, 6]], w: 5, lv: 3, n: 1.4 }, { k: 'blob', x: 74, z: 58, rx: 10, rz: 6, lv: 0, rot: -0.3, n: 1.8 }, { k: 'blob', x: 20, z: 60, rx: 8, rz: 5, lv: 2, n: 1.2 }],
+  ramps: [], bases: [{ x: 60.5, z: 24.5, ang: -1.5, n: 7, w: 1 }], wells: [{ x: 39.5, z: 47.5 }], props: [{ t: 'skala', x: 47, z: 24, r: 1.5 }, { t: 'fulgurit', x: 70, z: 34, r: 1.2 }, { t: 'kost', x: 36, z: 30, r: 1.3, rot: 0.6 }, { t: 'fulgurit', x: 41, z: 21, r: 1 }], flora: 2600,
+};
+const SIDE = [
+  { f: 'hut', color: 0, gate: [30, 42], pool: ['nytar', 'nytar', 'nytar', 'topic', 'beran', 'houfnice'], big: 'vyhen', b: [['valcovna', 32, 24], ['kotelna', 38, 23], ['baterie', 42, 34], ['kovarna', 27, 30]] },
+  { f: 'priliv', color: 1, gate: [78, 47], pool: ['hejno', 'hejno', 'hejno', 'jezovka', 'jezovka', 'zelva', 'pistolnice', 'manta'], big: 'leviatan', b: [['utes', 74, 38], ['vir', 80, 30], ['sasanka', 69, 41], ['polyp', 68, 46]] },
+  { f: 'chor', color: 2, gate: [58, 21], pool: ['tenor', 'tenor', 'sopran', 'sopran', 'fuga', 'kanon', 'flazolet'], big: 'requiem', b: [['klenba', 58, 22], ['majak', 53, 27], ['kur', 65, 21], ['cocka', 63, 29]] },
+];
+export class Stage {
+  constructor(app) {
+    this.app = app; const W = (this.W = new World(buildMap(structuredClone(DEF)), SIDE.map((s) => ({ faction: s.f, color: s.color })), { empty: true, noEnd: true, reveal: true, seed: 5, cap: 400 })); this.R = rng(17); this.V = new View(app.E, W, { team: 0, me: -1, audio: null, particles: 5000, q: app.q }); this.V.P.k = app.q.partK; this.V.shakeK = 0.3; this.V.barsAll = 'none'; this.t = 0; this.acc = 0; this.next = [0, 0, 0]; this.bigT = 26;
+    SIDE.forEach((s, i) => { for (const [t, x, z] of s.b) { const b = W.addBuilding(t, i, x, z, 1); b.hpMax = b.hp = 1e7; b.face = 0; if (b.def.train) b.queue.push({ kind: 'u', type: b.def.train[0], t: 0, total: 1e9, go: true, cost: [0, 0] }); } }); for (const b of W.builds) this.V.ground(b, true); W.nav.refresh(); W.recount(); for (let i = 0; i < 3; i++) for (let k = 0; k < 7; k++) this.spawn(i, true); for (let i = 0; i < 90; i++) this.step(); W.events.length = 0; this.V.cam.p = 0.6; this.V.cam.td = this.V.cam.d = 27;
+  }
+  spawn(i, near) { const s = SIDE[i], W = this.W, R = this.R; let t = R.pick(s.pool); if (this.bigT < W.t) { t = s.big; this.bigT = W.t + 38; } const [gx, gz] = s.gate, x = near ? gx + (55 - gx) * 0.62 + R.range(-2.5, 2.5) : gx + R.range(-2, 2), z = near ? gz + (37 - gz) * 0.62 + R.range(-2.5, 2.5) : gz + R.range(-2, 2), u = W.addUnit(t, i, x, z); u.en = u.enMax; command(W, i, [u.id], { t: 'amove', x: 55 + R.range(-3, 3), z: 37 + R.range(-3, 3) }); }
+  step() { const W = this.W; W.step(); if (W.tick % 12 === 0) for (let i = 0; i < 3; i++) { let n = 0; for (const u of W.units) if (u.owner === i && !u.dead) { n++; if (u.order.t === 'idle' && hyp(u.x - 55, u.z - 37) > 4) command(W, i, [u.id], { t: 'amove', x: 55 + this.R.range(-3, 3), z: 37 + this.R.range(-3, 3) }); } if (n < 8 && W.t > this.next[i]) { this.spawn(i); this.next[i] = W.t + 1.1; } } }
+  frame(dt) {
+    this.t += dt; const vit = this.app.vit; if (vit) return this.vitrina(dt, vit); this.acc += Math.min(dt, 0.12); let n = 0; while (this.acc >= DT && n < 4) { this.step(); this.acc -= DT; n++; } if (n === 4) this.acc = 0; const c = this.V.cam, a = innerWidth / innerHeight, off = a > 1.2 ? 5.4 : 0; c.x = 55 - off + Math.sin(this.t * 0.07) * 1.6; c.z = 37 + Math.sin(this.t * 0.053) * 1; c.yaw = Math.sin(this.t * 0.045) * 0.16; this.V.frame(dt, this.acc / DT); this.W.events.length = 0; this.V.render(); this.title();
+  }
+  /** Poloha světla na nápisu odpovídá světlu ve scéně. */
+  title() { const el = this.app.menu?.logo; if (!el) return; const L = this.W.light, v = L.t / L.period + L.phase; let best = 9, bd = 1e9; for (let k = -2; k < 3; k++) { const s = (v - L.share / 2 + k) * L.wave - Math.floor(v) * L.wave, x = L.cx + L.dx * s, z = 40, p = this.V.project(x, 0, z), r = this.r || (this.r = el.getBoundingClientRect()), l = (p.x - r.left) / r.width; if (Math.abs(l - 0.5) < bd) { bd = Math.abs(l - 0.5); best = l; } } el.style.setProperty('--l', Math.max(-1, Math.min(2, best)).toFixed(3)); }
+  vitrina(dt, v) { const E = this.app.E, P = this.app.por, r = E.r; P.talk = 0; P.setup(v.type, v.color, this.t, 'full', E.W / E.H, { zoom: v.zoom || 1.7, anim: { v: v.walk ? 1 : 0, w: v.walk ? this.t * 7 : 0.6, k: v.hit ? (this.t * 0.7) % 1.6 > 1 ? -1 : (this.t * 0.7) % 1.6 : -1, prod: 1 } }); const c = P.cam; c.setViewOffset(E.W, E.H, innerWidth > 980 ? -E.W * 0.225 : 0, 0, E.W, E.H); c.updateProjectionMatrix(); r.setRenderTarget(E.main); r.info.reset(); r.setClearColor(0, 1); r.clear(true, true, true); P.studio(() => { r.render(P.scene, c); r.render(P.b.scene, c); }); c.clearViewOffset(); E.finish(); }
+  dispose() { this.V.dispose(); }
+}

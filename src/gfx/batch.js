@@ -34,7 +34,7 @@ void main(){
   vec2 ho = texture(uHor, g0 / uMap).rg; float ht = dot(sd.xz, uLA.xy) < 0. ? ho.r : ho.g;
   float sh = smoothstep(ht - .05, ht + .12, atan(sd.y, length(sd.xz)) / 1.5708 + (w.y - h0.y) * .035);
   vS = vec3(sun * sh, sun, w.y - h0.y); vL = lmAt(w.xz) * smoothstep(5., 0., w.y - h0.y - 1.);
-  vW = w; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.);
+  vW = w; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); if (fogAt(g0).g < .05) gl_Position = vec4(2., 2., 2., 1.);
 #endif
 }`;
 const FS = /* glsl */`
@@ -48,7 +48,7 @@ float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.yzx + 33.33); return frac
 void main(){
   vec3 N = normalize(vN), V = normalize(uCam - vW); if (dot(N, V) < -.25) N = -N;
 #ifdef GHOST
-  float f = pow(1. - abs(dot(N, V)), 1.5); float l = step(.5, fract(vW.y * 3. - uTime * .6)) * .12; o = vec4(uGhost * (.35 + f * 1.1 + l), .34 + f * .45); return;
+  float f = pow(1. - abs(dot(N, V)), 1.4), l = smoothstep(.42, .5, abs(fract(vW.y * 2.2 - uTime * .5) - .5)) * .22, q = max(dot(N, normalize(vec3(.4, .8, .3))), 0.); o = vec4(uGhost * (.16 + q * .55 + f * 1.3 + l) + dot(vC, vec3(.3, .5, .2)) * uGhost * .9, .62 + f * .3); return;
 #endif
 #ifdef CUT
   float cutGlow = 0.;
@@ -135,11 +135,12 @@ export class Batch {
     this.models = models; const h = o.rows || 64; this.data = new Float32Array(TW * h * 4); this.max = TW * h;
     this.tex = new T.DataTexture(this.data, TW, h, T.RGBAFormat, T.FloatType); this.tex.magFilter = this.tex.minFilter = T.NearestFilter; this.tex.needsUpdate = true; this.first = true;
     this.pose = new Pose(this.data); this.scene = new T.Scene(); this.shadow = new T.Scene(); this.scene.matrixWorldAutoUpdate = this.shadow.matrixWorldAutoUpdate = false;
-    this.lists = new Map(); this.ent = new Map(); this.uni = o.uniforms || {}; this.shadows = o.shadows !== false; this.used = 0; this.stats = { n: 0, tris: 0, calls: 0 };
+    this.lists = new Map(); this.ent = new Map(); this.uni = o.uniforms || {}; this.shadows = o.shadows !== false; this.ghost = o.ghost || null; this.used = 0; this.stats = { n: 0, tris: 0, calls: 0 };
   }
   meshes(type) {
     let e = this.ent.get(type); if (e) return e; const m = this.models.get(type), sh = { uBones: { value: this.tex }, uGain: { value: 1 }, uHgtR: U.uHgtR, ...this.uni };
-    const mk = (def, fs, o) => { const u = { ...sh, uBase: { value: 0 }, uStride: { value: 3 + m.bones * 3 } }, M = mat(def + VS, def + fs, u, o), q = new T.Mesh(m.geo.clone(), M); for (const k in m.geo.attributes) q.geometry.setAttribute(k, m.geo.attributes[k]); q.geometry.setIndex(m.geo.index); q.frustumCulled = false; q.matrixAutoUpdate = false; q.visible = false; return q; };
+    const mk = (def, fs, o) => { const u = { ...sh, ...(this.ghost ? { uGhost: this.ghost } : {}), uBase: { value: 0 }, uStride: { value: 3 + m.bones * 3 } }, M = mat(def + VS, def + fs, u, o), q = new T.Mesh(new T.InstancedBufferGeometry(), M); for (const k in m.geo.attributes) q.geometry.setAttribute(k, m.geo.attributes[k]); q.geometry.setIndex(m.geo.index); q.frustumCulled = false; q.matrixAutoUpdate = false; q.visible = false; return q; };
+    if (this.ghost) { const G = '#define GHOST\n'; e = { m, a: mk(G, FS, { transparent: true, depthWrite: false, depthFunc: T.LessEqualDepth }), c: mk(G, FS, {}), pre: mk(G, FS, { colorWrite: false }) }; this.scene.add(e.pre, e.a); this.ent.set(type, e); return e; }
     e = { m, a: mk('', FS, {}), c: mk('#define CUT\n', FS, {}) }; this.scene.add(e.a, e.c);
     if (this.shadows) { e.s = mk('#define SHADOW\n', FS_SHADOW, { transparent: true, depthWrite: false, stencilWrite: true, stencilFunc: T.EqualStencilFunc, stencilRef: 0, stencilZPass: T.IncrementStencilOp, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); e.s.geometry.instanceCount = 0; this.shadow.add(e.s); }
     this.ent.set(type, e); return e;
@@ -153,6 +154,7 @@ export class Batch {
       const e = this.meshes(type), n = l.n.length + l.c.length; e.a.visible = l.n.length > 0; e.c.visible = l.c.length > 0; if (e.s) e.s.visible = false; if (!n) continue;
       const st = 3 + e.m.bones * 3; if (o + st * n > this.max) { e.a.visible = e.c.visible = false; continue; }
       e.a.material.uniforms.uBase.value = o; e.a.geometry.instanceCount = l.n.length; e.c.material.uniforms.uBase.value = o + st * l.n.length; e.c.geometry.instanceCount = l.c.length;
+      if (e.pre) { e.pre.visible = e.a.visible; e.pre.material.uniforms.uBase.value = o; e.pre.geometry.instanceCount = l.n.length; e.pre.material.uniforms.uGhost = e.a.material.uniforms.uGhost = this.ghost; }
       if (e.s) { e.s.visible = true; e.s.material.uniforms.uBase.value = o; e.s.geometry.instanceCount = n; }
       for (const list of [l.n, l.c]) for (const v of list) {
         const k = o * 4; d[k] = v.x; d[k + 1] = v.gy ?? v.y; d[k + 2] = v.z; d[k + 3] = v.s || 1; d[k + 4] = v.team[0]; d[k + 5] = v.team[1]; d[k + 6] = v.team[2]; d[k + 7] = v.flash || 0;

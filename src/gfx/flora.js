@@ -26,7 +26,7 @@ void main(){ if (iP.w < .01) { gl_Position = vec4(9.); return; } vec3 q = positi
   if (aA.x >= 10.) { float a = mod(aA.x, 10.); vec2 d = vec2(sin(a), cos(a)); float r = dot(q.xz, d), base = aA.x < 20. ? mix(1.42, .12, op) : mix(.95, .1, op); vec2 lat = q.xz - d * r; float cs = cos(base), sn = sin(base); q.xz = lat * (aA.x < 20. ? mix(.55, 1., op) : 1.) + d * r * cs; q.y += r * sn; }
   float cr = cos(iR.x), sr = sin(iR.x); q.xz = mat2(cr, -sr, sr, cr) * q.xz; q *= iP.w; vec2 w = vec2(sin(uTime * 1.3 + iP.x * .6 + iP.z * .3), cos(uTime * 1.1 + iP.z * .5)) * .5 + .4 * vec2(sin(uTime * 3.1 + iP.x * 2.)); q.xz += w * aA.y * iP.w * (1. + smoothstep(.0, .5, sun) * smoothstep(1., .5, sun) * 1.6);
   vec3 W = iP.xyz + q; v = vec4(aA.z, aA.w, op, iR.y); vec3 sd = sunDir(iP.xz); vec2 ho = texture(uHor, iP.xz / uMap).rg; float ht = dot(sd.xz, uLA.xy) < 0. ? ho.r : ho.g; float sh = smoothstep(ht - .05, ht + .12, atan(sd.y, length(sd.xz)) / 1.5708 + .02);
-  li = mix(uDarkSky * 1.05 + uMoon * .3, uDaySky * .8 + sunCol(sd.y) * .72 * sh, sun) * (.45 + .55 * smoothstep(.0, .5, position.y)) + lmAt(iP.xz); vec2 fg = fogAt(iP.xz); sg = clamp(fg.g * .4 + fg.r * .7, 0., 1.); gl_Position = projectionMatrix * viewMatrix * vec4(W, 1.); }`;
+  li = mix(uDarkSky * 1.05 + uMoon * .3, uDaySky * .8 + sunCol(sd.y) * .72 * sh, sun) * (.45 + .55 * smoothstep(.0, .5, position.y)) + lmAt(iP.xz); vec2 fg = fogAt(iP.xz); sg = clamp(fg.g * .4 + fg.r * .7, 0., 1.); gl_Position = projectionMatrix * viewMatrix * vec4(W, 1.); if (fg.g < .1) gl_Position = vec4(2., 2., 2., 1.); }`;
 const FS = /* glsl */`in vec4 v; in vec3 li; in float sg; out vec4 o; uniform vec3 uA, uB, uP, uQ; void main(){ vec3 c = v.x < 1.5 ? mix(uA, uB, clamp(v.x, 0., 1.)) : v.x < 2.5 ? mix(uP * .55, uQ, v.y) : uQ; c *= .8 + .4 * v.w; vec3 r = c * li; if (v.x > 1.5) r += uP * (.1 + v.y * 2.4) * (1. - v.z) * .75; o = vec4(r * sg, 1.); }`;
 
 export class Flora {
@@ -42,5 +42,5 @@ export class Flora {
   }
   /** Odstraní rostliny pod stavbou. */
   clear(cx, cz, w, h) { const touch = new Set(); for (let z = cz; z < cz + h; z++) for (let x = cx; x < cx + w; x++) { const l = this.cells.get(z * this.w + x); if (!l) continue; for (const [k, i] of l) { this.scene.children[k].geometry.attributes.iP.setW(i, 0); touch.add(k); } this.cells.delete(z * this.w + x); } for (const k of touch) this.scene.children[k].geometry.attributes.iP.needsUpdate = true; }
-  dispose() { for (const m of this.scene.children) { m.geometry.dispose(); m.material.dispose(); } }
+  dispose() { for (const m of this.scene.children) m.geometry.dispose(); }
 }

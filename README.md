@@ -43,7 +43,15 @@ node tools/match.mjs hut chor zebra 2 5 # jedna partie soupeř proti soupeři
 node tools/serie.mjs hraz 1,2,3         # série pro vyvážení
 node tools/duely.mjs -v                 # souboje stejně drahých skupin, přepíše src/data/vs.js
 node tools/play.mjs test/scen/ovladani.mjs   # skutečná myš a klávesnice ve stránce
+node tools/play.mjs test/scen/pruchod.mjs    # celé tažení ve stránce: uložení, výhra, prohra, závěr
+node tools/play.mjs test/scen/ostra.mjs      # ostrá verze i se zvukem, adresa v proměnné URL
+node tools/diag.mjs                          # zaseknuté jednotky a pomalé kroky simulace
+node tools/sirka.mjs                         # nejužší průchody na mapách
+node tools/pochod.mjs                        # pochody skupin: kolik jednotek a kdy dojde
+node tools/obtiznosti.mjs                    # úrovně soupeře proti sobě
 ```
+
+Uloženou hru, záznam a dlouhé simulace zkoušejí ještě `test/scen/zaznam.mjs`, `divak.mjs` a `test/mise.mjs`. Snímky pro kontrolu vzhledu dělají `bitva.mjs`, `efekty.mjs`, `pozar.mjs`, `nabidka.mjs` a `shoda.mjs` (porovnání před a po úpravě kreslení).
 
 ## Zvuk
 

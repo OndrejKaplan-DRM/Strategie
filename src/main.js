@@ -20,7 +20,7 @@ import { BUILDINGS } from './data/buildings.js';
 import { COLORS, FACTIONS, FACTION_IDS } from './data/factions.js';
 import { DIFFS } from './sim/ai.js';
 
-const VERSION = '1.0.0', idle = (ms = 0) => new Promise((r) => setTimeout(r, ms)), frame = () => new Promise((r) => requestAnimationFrame(r));
+const VERSION = '1.0.1', idle = (ms = 0) => new Promise((r) => setTimeout(r, ms)), frame = () => new Promise((r) => requestAnimationFrame(r));
 const NAMES = { hut: ['Mistr Kalina', 'Stará Výhřevka', 'Parta z Rudné', 'Mistr Popel'], priliv: ['Hlubokohled', 'Matka Příboje', 'Studený proud', 'Lampář'], chor: ['Sbormistr Dur', 'Tichá fermata', 'Kantor Ré', 'Hlas z písku'] };
 const when = (d = new Date()) => d.toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 

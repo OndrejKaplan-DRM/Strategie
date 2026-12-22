@@ -1,5 +1,13 @@
 # Změny
 
+## 1.0.1 (22. 12. 2026)
+
+- Pohyb: velké jednotky projdou i úzkou uličkou mezi stavbami, skupiny se nemotají kolem cíle, dělníci se u stromu střídají ve frontě. Nájezdy na plošiny jsou širší, na Kotli je horní na lepším místě.
+- Soupeř: staví proti tomu, co u tebe viděl, rozšiřuje se až pod ochranou vojska, útočí ve světle nebo ve tmě podle toho, co komu svědčí, a utrácí přebytek. Bez dělníků vyrazí do posledního útoku.
+- Pravidla: kdo přijde o všechny hlavní stavby, tomu soupeř po 30 vteřinách uvidí i zbytek. Partie se tak nezasekne kvůli jedné schované stavbě. Maják brání Přílivu, aby se v jeho světle hojil.
+- Vyvážení podle změřených soubojů a 32 partií: Huť 10, Chór 12, Příliv 10 výher.
+- Obraz: nové výbuchy, plameny, kouř a ožehnutá zem. Kamera v hlavní nabídce sleduje boj. Neprozkoumaná krajina a voda stojí méně výkonu.
+
 ## 1.0.0 (22. 12. 2026)
 
 První hratelná verze.

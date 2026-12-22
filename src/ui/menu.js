@@ -5,12 +5,12 @@ import { icon } from './icons.js';
 import { el } from './hud.js';
 import { mmss } from './spolecne.js';
 import { MenuBitva } from './menu_bitva.js';
+import { MenuTazeni } from './menu_tazeni.js';
 import { MenuKronika } from './menu_kronika.js';
 import { MenuNastaveni } from './menu_nastaveni.js';
 import { MenuHra } from './menu_hra.js';
 import { MenuPozice } from './menu_pozice.js';
 
-export { LIGHT_OPT } from './menu_bitva.js';
 export class Menu {
   constructor(app) {
     this.app = app;
@@ -127,7 +127,7 @@ export class Menu {
         next < 0 ? 'Dokončeno' : next === 0 ? 'Příběh tří národů, začni tady' : `Další mise: ${MISSIONS[next].name}`,
         () => this.open('tazeni'),
       ],
-      ['Bitva', 'Volná partie proti soupeřům', () => this.open('bitva')],
+      ['Vlastní hra', 'Mapa, soupeři, druh hry a pravidla podle tebe', () => this.open('bitva')],
       ['Kronika', 'Jednotky, stavby a pravidla zblízka', () => this.open('kronika')]
     );
     if (sv.length || a.poz.seznam(true).length)
@@ -157,4 +157,4 @@ export class Menu {
     );
   }
 }
-Object.assign(Menu.prototype, MenuBitva, MenuKronika, MenuNastaveni, MenuHra, MenuPozice);
+Object.assign(Menu.prototype, MenuBitva, MenuTazeni, MenuKronika, MenuNastaveni, MenuHra, MenuPozice);

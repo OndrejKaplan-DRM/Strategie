@@ -11,6 +11,7 @@ import { stepCombat } from './combat.js';
 import { Fog } from './fog.js';
 import { stepMista, stepUdalosti, zalozMista } from './mista.js';
 import { HOSPODARSTVI } from './hospodarstvi.js';
+import { vitez } from './druhy.js';
 import { DT, TREE_MAX } from './konstanty.js';
 
 export { DT } from './konstanty.js';
@@ -44,7 +45,7 @@ export class World {
     // strážci zahalených míst patří nikomu: samostatný hráč, který nevyhrává, neprohrává a nikdo ho nevidí v přehledu
     const mista = opt.mista ? map.mista || [] : [];
     if (mista.length)
-      players = [...players, { name: 'Prastaří', faction: 'priliv', color: 5, team: 99, neutral: true }];
+      players = [...players, { name: 'Prastaří', faction: 'priliv', color: 5, team: 30, neutral: true }];
     this.players = players.map((p, i) => ({
       id: i,
       neutral: !!p.neutral,
@@ -59,7 +60,7 @@ export class World {
       R: p.R ?? 0,
       supUsed: 0,
       supMax: 0,
-      cap: opt.cap || (players.length > 2 ? 90 : 120),
+      cap: opt.cap || (players.filter((q) => !q.neutral).length > 2 ? 90 : 120),
       up: { dmg: 0, armor: 0, lesk: 0 },
       tech: new Set(),
       done: {},
@@ -71,7 +72,8 @@ export class World {
     }));
     this.teams = [...new Set(this.players.map((p) => p.team))];
     this.fog = new Fog(this);
-    for (const t of map.trees) this.addTree(t.x, t.z, t.amt);
+    if (opt.mlha === 'teren') for (const t of this.teams) this.fog.exp[t].fill(1);
+    for (const t of map.trees) this.addTree(t.x, t.z, t.amt * (opt.loziska || 1));
     for (const w of map.wells) this.addWell(w.x, w.z);
     if (!opt.empty) for (const p of this.players) if (!p.neutral) this.spawnStart(p);
     if (mista.length) zalozMista(this, mista);
@@ -549,10 +551,12 @@ export class World {
         this.emit({ e: 'shown', owner: p.id, x: mine[0].x, z: mine[0].z });
       }
       const hope =
-        hq ||
-        this.units.some((u) => u.owner === p.id && !u.dead) ||
-        mine.some((b) => b.def.train && p.J >= 50) ||
-        mine.some((b) => b.queue.length);
+        // v náhlé smrti drží hráče naživu jen hotová hlavní stavba
+        (this.opt.druh === 'srdce' ? mine.some((b) => b.def.hq && b.ready) : hq) ||
+        (this.opt.druh !== 'srdce' &&
+          (this.units.some((u) => u.owner === p.id && !u.dead) ||
+            mine.some((b) => b.def.train && p.J >= 50) ||
+            mine.some((b) => b.queue.length)));
       if (!mine.length || !hope) {
         for (const b of mine) this.kill(b, null);
         p.alive = false;
@@ -560,9 +564,10 @@ export class World {
         for (const u of this.units) if (u.owner === p.id) this.kill(u, null);
       }
     }
-    const teams = new Set(this.players.filter((p) => p.alive).map((p) => p.team));
-    if (teams.size <= 1) {
-      this.over = { team: [...teams][0] ?? -1, t: this.t };
+    const teams = new Set(this.players.filter((p) => p.alive).map((p) => p.team)),
+      cil = vitez(this);
+    if (teams.size <= 1 || cil !== null) {
+      this.over = { team: teams.size <= 1 ? ([...teams][0] ?? -1) : cil, t: this.t };
       this.emit({ e: 'over', team: this.over.team });
     }
   }

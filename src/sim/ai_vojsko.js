@@ -39,7 +39,10 @@ export const AiVojsko = {
       bs = 1e9;
     for (const k of this.known.values()) {
       const s =
-        hyp(k.x - c.x, k.z - c.z) + (k.hq ? -14 : 0) + (k.tower ? 6 : 0) + (this.known.size > 6 && !k.hq ? 8 : 0);
+        hyp(k.x - c.x, k.z - c.z) +
+        (k.hq ? (W.opt.druh === 'srdce' ? -60 : -14) : 0) +
+        (k.tower ? 6 : 0) +
+        (this.known.size > 6 && !k.hq ? 8 : 0);
       if (s < bs) {
         bs = s;
         best = k;

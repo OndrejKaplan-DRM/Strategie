@@ -12,12 +12,15 @@ export function edgeDist(a, b) {
   }
   return Math.max(0, hyp(a.x - b.x, a.z - b.z) - b.r - a.r);
 }
+/** Komu dálkoměr prodlouží dostřel. */
+const DALEKO = new Set(['houfnice', 'vyhen', 'baterie']);
 export function weaponRange(W, e) {
   const w = e.def.w;
   if (!w) return 0;
   let r = w.range;
   const t = W.players[e.owner].tech;
   if (e.type === 'nytar' && t.has('hlaven')) r += 1.5;
+  if (DALEKO.has(e.type) && t.has('dalkomer')) r += 1;
   if (e.type === 'sopran' && t.has('tah')) r += 1.5;
   if (e.type === 'kanon' && t.has('tah')) r += 2;
   return r;
@@ -169,11 +172,11 @@ export function engage(W, u, t, stay) {
 }
 
 export function dmgOf(W, a, t, base) {
-  const w = a.def.w;
-  let d = base * (1 + 0.12 * W.players[a.owner].up.dmg);
-  if (w && w.bonus)
-    for (const k in w.bonus) if (t.def.tags.includes(k)) d += w.bonus[k] * (1 + 0.12 * W.players[a.owner].up.dmg);
-  return d;
+  const w = a.def.w,
+    p = W.players[a.owner];
+  let d = base;
+  if (w && w.bonus) for (const k in w.bonus) if (t.def.tags.includes(k)) d += w.bonus[k];
+  return d * (1 + p.F.utok * p.up.dmg);
 }
 
 /** Zásah po náprahu. */
@@ -359,7 +362,11 @@ export function hurt(W, t, dmg, src, o = {}) {
         break;
       }
   }
-  if (!o.pure) d = Math.max(0.5, d - (t.def.armor || 0) - (t.kind === 'u' ? p.up.armor : 0));
+  if (!o.pure) {
+    const q = src && W.players[src.owner],
+      brneni = (t.def.armor || 0) + (t.kind === 'u' ? p.up.armor : 0);
+    d = Math.max(0.5, d - Math.max(0, brneni - (q ? q.F.prurazne * q.up.dmg : 0)));
+  }
   if (t.lesk > 0) {
     const a = Math.min(t.lesk, d);
     t.lesk -= a;

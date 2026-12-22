@@ -5,6 +5,7 @@ import hlaseni from './hlaseni.css';
 import nabidky from './nabidky.css';
 import kronika from './kronika.css';
 import pozice from './pozice.css';
+import bitva from './bitva.css';
 import zarizeni from './zarizeni.css';
 
-export default [zaklad, deska, hlaseni, nabidky, kronika, pozice, zarizeni].join('\n');
+export default [zaklad, deska, hlaseni, nabidky, kronika, pozice, bitva, zarizeni].join('\n');

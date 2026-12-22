@@ -1,7 +1,7 @@
 // Prostřední část ovládací desky: co je vybrané. Jedna jednotka s údaji, stavba s frontou, nebo mřížka vojska.
 import { UNITS } from '../data/units.js';
 import { BUILDINGS } from '../data/buildings.js';
-import { UPGRADES, prospiva } from '../data/upgrades.js';
+import { UPGRADES, prospiva, popisVyzkumu } from '../data/upgrades.js';
 import { COLORS } from '../data/factions.js';
 import { weaponRange } from '../sim/combat.js';
 import { icon } from './icons.js';
@@ -59,7 +59,7 @@ function vylepseni(e, p) {
   const l = [...p.tech].filter((id) => UPGRADES[id] && !p.tech.has(UPGRADES[id].next) && prospiva(id, e.def));
   return l.length
     ? `<div class="vyl">${l
-        .map((id) => `<span title="${UPGRADES[id].desc}">${icon(id)}${UPGRADES[id].name[p.faction]}</span>`)
+        .map((id) => `<span title="${popisVyzkumu(id, p.faction)}">${icon(id)}${UPGRADES[id].name[p.faction]}</span>`)
         .join('')}</div>`
     : '';
 }

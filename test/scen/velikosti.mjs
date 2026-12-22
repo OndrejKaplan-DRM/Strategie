@@ -9,7 +9,17 @@ export default async (p, T) => {
       [2560, 1300],
       [1100, 900],
     ],
-    SC = [['hlavni'], ['bitva'], ['tazeni'], ['kronika'], ['nastaveni'], ['ohre'], ['pozice'], ['zaver']];
+    SC = [
+      ['hlavni'],
+      ['bitva', 'hraci'],
+      ['bitva', 'pravidla'],
+      ['tazeni'],
+      ['kronika'],
+      ['nastaveni'],
+      ['ohre'],
+      ['pozice'],
+      ['zaver'],
+    ];
   let bad = 0;
   const check = (n) =>
     T.js((n) => {
@@ -41,6 +51,8 @@ export default async (p, T) => {
     }, n);
   await T.js(() => {
     app.hold = true;
+    app.menu.cfg = null;
+    localStorage.setItem('dinferno.bitva', JSON.stringify({ map: 'kotel', druh: 'jatka', zasoby: 'bohate' }));
     // plný seznam pozic, aby se zkoušelo i jeho posouvání
     app.poz.l = Array.from({ length: 14 }, (_, i) => ({
       id: 'z' + i,
@@ -68,10 +80,14 @@ export default async (p, T) => {
   for (const [w, h] of V) {
     await p.setViewportSize({ width: w, height: h });
     await T.wait(150);
-    for (const [s] of SC) {
-      await T.js((s) => {
-        app.menu.open(s, s === 'nastaveni' ? () => 0 : undefined);
-      }, s);
+    for (const [s, zalozka] of SC) {
+      await T.js(
+        ([s, z]) => {
+          if (z) app.menu.vhz = z;
+          app.menu.open(s, s === 'nastaveni' ? () => 0 : undefined);
+        },
+        [s, zalozka]
+      );
       await T.wait(120);
       const e = await check(`${w}×${h} ${s}:`);
       for (const q of e) {

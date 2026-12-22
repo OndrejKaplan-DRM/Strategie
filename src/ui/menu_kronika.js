@@ -5,7 +5,7 @@ import { models } from '../gfx/view.js';
 import { FACTIONS, FACTION_IDS } from '../data/factions.js';
 import { UNITS, ABILITIES } from '../data/units.js';
 import { BUILDINGS } from '../data/buildings.js';
-import { UPGRADES } from '../data/upgrades.js';
+import { UPGRADES, popisVyzkumu } from '../data/upgrades.js';
 import { VS } from '../data/vs.js';
 import { icon } from './icons.js';
 import { el } from './hud.js';
@@ -135,7 +135,7 @@ export const MenuKronika = {
     draw();
   },
   pribeh(F, q) {
-    return `<h3>${F.name}</h3><div class="rl">${F.motto}</div><p>${q.jmeno}</p><h4>Původ</h4><p>${q.puvod}</p><h4>Vývoj</h4><p>${q.vyvoj}</p><h4>Čím se liší</h4>${F.traits.map(([a, b]) => `<p><b style="color:var(--ac)">${a}.</b> ${b}</p>`).join('')}<h4>Větve schopností</h4>${q.vetve.map(([a, b, l]) => `<p><b style="color:var(--ac)">${a}.</b> ${b}</p><ul class="vet">${l.map((x) => `<li>${icon(x)}<span><b>${UPGRADES[x].name[F.id]}</b> ${UPGRADES[x].desc}</span></li>`).join('')}</ul>`).join('')}<h4>Slabina</h4><p>${q.slabina}</p>`;
+    return `<h3>${F.name}</h3><div class="rl">${F.motto}</div><p>${q.jmeno}</p><h4>Původ</h4><p>${q.puvod}</p><h4>Vývoj</h4><p>${q.vyvoj}</p><h4>Čím se liší</h4>${F.traits.map(([a, b]) => `<p><b style="color:var(--ac)">${a}.</b> ${b}</p>`).join('')}<h4>Větve schopností</h4>${q.vetve.map(([a, b, l]) => `<p><b style="color:var(--ac)">${a}.</b> ${b}</p><ul class="vet">${l.map((x) => `<li>${icon(x)}<span><b>${UPGRADES[x].name[F.id]}</b> ${popisVyzkumu(x, F.id)}</span></li>`).join('')}</ul>`).join('')}<h4>Slabina</h4><p>${q.slabina}</p>`;
   },
   detail(u) {
     const w = u.w,
@@ -167,6 +167,6 @@ export const MenuKronika = {
       .map((t) => TAGN[t])
       .join(
         ', '
-      )}</span></div><p>${u.desc}</p><div class="cst">${st.map(([k, q]) => `<i>${k}</i><b>${q}</b>`).join('')}</div>${(u.abil || []).map((x) => `<p style="margin-top:.6em"><b style="color:var(--ac)">${ABILITIES[x].name}.</b> ${ABILITIES[x].desc}</p>`).join('')}${v ? `<div class="vs">${v.g.length ? `<div><b>Silný proti:</b> ${v.g.map((t) => UNITS[t].name).join(', ')}</div>` : ''}${v.b.length ? `<div><b class="n">Pozor na:</b> ${v.b.map((t) => UNITS[t].name).join(', ')}</div>` : ''}</div>` : ''}${u.lab ? `<p style="margin-top:.6em">${u.lab.map((x) => `<b style="color:var(--ac)">${UPGRADES[x].name[u.f]}.</b> ${UPGRADES[x].desc}`).join('<br>')}</p>` : ''}`;
+      )}</span></div><p>${u.desc}</p><div class="cst">${st.map(([k, q]) => `<i>${k}</i><b>${q}</b>`).join('')}</div>${(u.abil || []).map((x) => `<p style="margin-top:.6em"><b style="color:var(--ac)">${ABILITIES[x].name}.</b> ${ABILITIES[x].desc}</p>`).join('')}${v ? `<div class="vs">${v.g.length ? `<div><b>Silný proti:</b> ${v.g.map((t) => UNITS[t].name).join(', ')}</div>` : ''}${v.b.length ? `<div><b class="n">Pozor na:</b> ${v.b.map((t) => UNITS[t].name).join(', ')}</div>` : ''}</div>` : ''}${u.lab ? `<p style="margin-top:.6em">${u.lab.map((x) => `<b style="color:var(--ac)">${UPGRADES[x].name[u.f]}.</b> ${popisVyzkumu(x, u.f)}`).join('<br>')}</p>` : ''}`;
   },
 };

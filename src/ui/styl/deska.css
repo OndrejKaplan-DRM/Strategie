@@ -70,6 +70,14 @@
   border: 2px solid var(--ac);
   transform: rotate(45deg) scale(0.86);
 }
+.obj .o.sk {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.obj .o.sk i {
+  border-color: var(--c);
+  background: var(--c);
+}
 .obj .o.ok {
   color: var(--ok);
   opacity: 0.8;

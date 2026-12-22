@@ -13,6 +13,7 @@ import { Input } from '../ui/input.js';
 import { MISSIONS, Mission } from './missions.js';
 import { zpravaSveta, strazSveta } from './zpravy_sveta.js';
 import { ozivni } from './snimek.js';
+import { Soutez } from './soutez.js';
 import { hyp } from '../core/math.js';
 
 export class Session {
@@ -57,9 +58,14 @@ export class Session {
       light: def ? def.light : cfg.light,
       noEnd: !!def,
       empty: !!def,
-      cap: def?.cap,
       mista: def ? !!def.map.mista : cfg.mista,
       udalosti: !def && cfg.udalosti,
+      druh: cfg.druh,
+      cil: cfg.cil,
+      cap: def?.cap || cfg.cap,
+      loziska: cfg.loziska,
+      mlha: cfg.mlha,
+      reveal: cfg.mlha === 'odkryta',
     }));
     this.p = W.players[this.me];
     W.ai = W.players
@@ -96,6 +102,7 @@ export class Session {
       this.mission.open();
       this.V.extra = (d) => this.mission.marks(d);
     }
+    this.soutez = Soutez.pro(this);
     if (def0(this)) this.hud.root.classList.add('nores');
     if (this.kde) {
       Object.assign(this.V.cam, this.kde.cam, { td: this.kde.cam.d, gy: undefined });
@@ -246,6 +253,7 @@ export class Session {
     this.hintE = null;
     this.hud = new Hud(this);
     this.input = new Input(this);
+    if (this.soutez) this.soutez.sig = '';
     this.applySet('*');
     const h = this.W.builds.find((b) => b.owner === i && !b.dead && b.def.hq);
     if (h) this.input.jump({ x: h.x, z: h.z + 3 });
@@ -280,6 +288,7 @@ export class Session {
     }
     this.input.update(dt);
     if (this.mission && st !== 'pause') this.mission.frame(dt);
+    else if (this.soutez && !this.ended) this.soutez.snimek(dt);
     this.V.frame(run ? dt * (this.watch ? Math.min(3, this.wspeed) : 1) : 0, Math.min(1, this.acc / DT), dt);
     this.drain();
     W.events.length = 0;
@@ -310,7 +319,7 @@ export class Session {
     A?.game(e, this);
     if (this.watch) {
       if (e.e === 'udalost' || e.e === 'dopad') zpravaSveta(this, e);
-      if (e.e === 'over') this.end(true);
+      if (e.e === 'over') this.end(true, this.soutez?.zaver(false));
       if (e.e === 'defeat') hud.msg(`${this.W.players[e.owner].name}: poražen.`, 'ok');
       return;
     }
@@ -381,7 +390,7 @@ export class Session {
         if (e.owner !== me) hud.msg(`${this.W.players[e.owner].name}: poražen.`, 'ok');
         break;
       case 'over':
-        if (!this.mission) this.end(e.team === this.p.team);
+        if (!this.mission) this.end(e.team === this.p.team, this.soutez?.zaver(e.team === this.p.team));
         break;
       default:
     }

@@ -1,7 +1,7 @@
 // Ovládací deska ve hře: suroviny, výběr, příkazy, fronty, hlášení. Stav čte ze světa, píše jen přes command().
 import { UNITS, ABILITIES } from '../data/units.js';
 import { BUILDINGS } from '../data/buildings.js';
-import { UPGRADES } from '../data/upgrades.js';
+import { UPGRADES, popisVyzkumu } from '../data/upgrades.js';
 import { FACTIONS, COLORS } from '../data/factions.js';
 import { labItems } from '../sim/commands.js';
 import { abilityReady } from '../sim/schopnosti.js';
@@ -250,11 +250,11 @@ export class Hud {
             have = p.tech.has(id),
             m = W.missing(p, q) || (q.req && !p.done[q.req] ? BUILDINGS[q.req].name : '');
           out[i] = have
-            ? { ic: id, name: q.name[p.faction], desc: q.desc + ' Hotovo.', dis: true, done: true }
+            ? { ic: id, name: q.name[p.faction], desc: popisVyzkumu(id, p.faction) + ' Hotovo.', dis: true, done: true }
             : {
                 ic: id,
                 name: q.name[p.faction],
-                desc: q.desc,
+                desc: popisVyzkumu(id, p.faction),
                 cost: q.cost,
                 time: q.time,
                 need: m,
@@ -661,7 +661,7 @@ export class Hud {
     this.obj.innerHTML = l
       .map((o) => {
         const t = o.tip && !o.done && !tip ? ((tip = true), `<small>${o.tip}</small>`) : '';
-        return `<div class="o${o.done ? ' ok' : ''}${o.clock ? ' ck' : ''}"><i></i><span>${o.text}${t}</span></div>`;
+        return `<div class="o${o.done ? ' ok' : ''}${o.clock ? ' ck' : ''}${o.c ? ' sk' : ''}"${o.c ? ` style="--c:${o.c}"` : ''}><i></i><span>${o.text}${t}</span></div>`;
       })
       .join('');
   }

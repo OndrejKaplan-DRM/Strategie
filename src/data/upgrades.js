@@ -13,7 +13,7 @@ export const UPGRADES = {
     pro: 'rozptyl',
     cost: [100, 100],
     time: 50,
-    desc: 'Rozptyl všech zbraní klesne na polovinu.',
+    desc: 'Rozptyl všech zbraní klesne na polovinu. Megaton, Tokamak a Bastion dostřelí o pole dál.',
   },
   dilna: {
     name: { hut: 'Polní dílna' },
@@ -95,7 +95,11 @@ export const UPGRADES = {
     cost: [100, 75],
     time: 55,
     next: 'utok2',
-    desc: 'Všechny jednotky a věže dávají o 12 % větší poškození.',
+    desc: {
+      hut: 'Střely s wolframovým jádrem: jednotky i věže dávají o 12 % větší poškození a proniknou jedním bodem pancíře.',
+      priliv: 'Zoubky z magnetitu, jaké má chroustnatka: všichni tvorové dávají o 10 % větší poškození.',
+      chor: 'Všechny emitory září ve stejné fázi: o 18 % větší poškození.',
+    },
   },
   utok2: {
     name: { hut: 'Wolframové jádro II', priliv: 'Radula II', chor: 'Phase Alignment II' },
@@ -103,7 +107,11 @@ export const UPGRADES = {
     cost: [175, 150],
     time: 80,
     prev: 'utok1',
-    desc: 'Dalších 12 % poškození.',
+    desc: {
+      hut: 'Dalších 12 % poškození a další bod proniknutého pancíře.',
+      priliv: 'Dalších 10 % poškození.',
+      chor: 'Dalších 18 % poškození.',
+    },
   },
   pancir1: {
     name: { hut: 'Kompozitní pancíř', priliv: 'Carapax' },
@@ -214,6 +222,12 @@ const SKUPINY = {
   tvor: (d) => !!d.tags?.includes('tvor'),
   rozptyl: (d) => !!(d.w?.mine || d.w?.rozptyl),
 };
+/** Vysvětlení výzkumu; některé mají národy každý po svém. */
+export const popisVyzkumu = (id, f) => {
+  const d = UPGRADES[id].desc;
+  return typeof d === 'string' ? d : d[f];
+};
+
 /** Mění vylepšení něco na téhle jednotce nebo stavbě? */
 export function prospiva(id, d) {
   const { pro } = UPGRADES[id];

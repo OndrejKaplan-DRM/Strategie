@@ -17,6 +17,8 @@ export const FACTIONS = {
     tower: 'baterie',
     build: ['pec', 'kotelna', 'jimka', 'kovarna', 'valcovna', 'dok', 'rysovna', 'baterie'],
     start: 6,
+    utok: 0.12, // o kolik zvedne poškození jeden stupeň výzkumu útoku
+    prurazne: 1, // a kolik bodů pancíře k tomu střely proniknou
     vytez: 1.03, // staví dělníci sami a těží při tom míň, tohle to srovná
     glow: '#ff7a1e',
     lead: 'Stavební divize, která zůstala na povrchu bez dodávek. Litina, pára a velké ráže: méně přesné, zato k neudolání.',
@@ -47,6 +49,8 @@ export const FACTIONS = {
     tower: 'sasanka',
     build: ['utes', 'polyp', 'vak', 'lihen', 'hlubina', 'vir', 'perlorodka', 'sasanka'],
     start: 6,
+    utok: 0.1,
+    prurazne: 0,
     glow: '#38f2cf',
     lead: 'Biologové z laboratoře pod ledem, kteří místo prostředí změnili sebe. Živá technologie: jedy, enzymy a smysly mořských tvorů.',
     traits: [
@@ -76,6 +80,8 @@ export const FACTIONS = {
     tower: 'cocka',
     build: ['klenba', 'majak', 'kalich', 'zkusebna', 'kur', 'rozeta', 'ladirna', 'cocka'],
     start: 6,
+    utok: 0.18,
+    prurazne: 0,
     glow: '#c3ccff',
     lead: 'Vrtná posádka uvězněná pod kůrou, která přenesla mysl do krystalu. Fyzika a chemie vysokých tlaků, suroviny z pláště planety.',
     traits: [

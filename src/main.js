@@ -13,7 +13,9 @@ import { Ukladani } from './game/ukladani.js';
 import { Stage } from './ui/stage.js';
 import { loadEnv } from './gfx/pbr.js';
 import { loadFx } from './gfx/particles.js';
-import { Menu, LIGHT_OPT } from './ui/menu.js';
+import { Menu } from './ui/menu.js';
+import { LIGHT_OPT, VYCHOZI, ZASOBY } from './ui/menu_bitva.js';
+import { buildMap } from './sim/mapgen.js';
 import { Audio_ } from './audio/audio.js';
 import { el } from './ui/hud.js';
 import { ICON_DEFS } from './ui/icons.js';
@@ -24,6 +26,8 @@ import { COLORS, FACTIONS, FACTION_IDS } from './data/factions.js';
 
 const idle = (ms = 0) => new Promise((r) => setTimeout(r, ms)),
   frame = () => new Promise((r) => requestAnimationFrame(r));
+/** „A, B a C“ */
+const vyjmenuj = (l) => l.join(', ').replace(/, ([^,]*)$/, ' a $1');
 const NAMES = {
   hut: ['Divize Kobalt', 'Závod Omega', 'Sbor Titan', 'Kolona Vanad'],
   priliv: ['Regina Profunda', 'Mare Nigrum', 'Vox Abyssi', 'Umbra Magna'],
@@ -234,14 +238,16 @@ class App {
   }
 
   // ── spouštění partií ──
-  startSkirmish(c, watch) {
+  /** Vlastní hra; c je nastavení z nabídky (viz VYCHOZI v ui/menu_bitva.js), co v něm chybí, je výchozí. */
+  startSkirmish(cfg, watch) {
     const R = Math.random,
+      c = { ...VYCHOZI, ...cfg },
       M = MAPS[c.map],
       n = M.players,
       pf = (f) => (FACTIONS[f] ? f : FACTION_IDS[Math.floor(R() * 3)]),
-      st = [...Array(n).keys()].sort(() => R() - 0.5),
-      free = COLORS.map((_, i) => i).filter((i) => i !== c.color);
-    const used = new Set(),
+      free = COLORS.map((_, i) => i).filter((i) => i !== c.color),
+      [J, voda] = ZASOBY[c.zasoby],
+      used = new Set(),
       nm = (f) => {
         const l = NAMES[f].filter((q) => !used.has(q)),
           q = l[Math.floor(R() * l.length)];
@@ -249,20 +255,30 @@ class App {
         return q;
       };
     const f0 = pf(c.f),
-      players = [
-        { faction: f0, color: c.color, team: 0, start: st[0], human: !watch, name: watch ? nm(f0) : 'Ty', diff: 2 },
-      ];
+      players = [{ faction: f0, color: c.color, team: c.tym, human: !watch, name: watch ? nm(f0) : 'Ty', diff: 2 }];
     c.ai.slice(0, n - 1).forEach((q, i) => {
-      if (!q.on) return;
+      if (!q.on && n > 2) return;
       const f = pf(q.f);
       players.push({
         faction: f,
         color: free[i],
-        team: q.on === 2 ? 0 : i + 1,
-        start: st[i + 1],
+        team: n > 2 ? (q.tym ?? i + 2) : c.tym + 1,
         name: nm(f),
         diff: q.d,
       });
+    });
+    // místa po obvodu mapy: spojenci vedle sebe, kde kdo začne, rozhodne los
+    const map = (this.maps ||= {})[c.map] || (this.maps[c.map] = buildMap(structuredClone(M))),
+      obvod = [...Array(n).keys()].sort((i, j) => {
+        const u = (k) => Math.atan2(map.starts[k].z - map.h / 2, map.starts[k].x - map.w / 2);
+        return u(i) - u(j);
+      }),
+      od = Math.floor(R() * n),
+      smer = R() < 0.5 ? 1 : n - 1,
+      rada = players.map((_, i) => i).sort((i, j) => players[i].team - players[j].team || i - j);
+    rada.forEach((i, k) => {
+      players[i].start = c.starty === 'pevne' ? i : obvod[(od + k * smer) % n];
+      Object.assign(players[i], { J, R: voda });
     });
     const lo = LIGHT_OPT[c.light],
       light = lo?.k ? { period: M.light.period * lo.k } : lo;
@@ -272,12 +288,14 @@ class App {
       light,
       seed: 1 + Math.floor(R() * 1e6),
       watch: !!watch,
-      mista: (c.neznamo ?? 2) > 0,
-      udalosti: (c.neznamo ?? 2) > 1,
-      title: `${M.name}, ${players
-        .slice(1)
-        .map((p) => p.name)
-        .join(' a ')}`,
+      mista: c.neznamo > 0,
+      udalosti: c.neznamo > 1,
+      druh: c.druh,
+      cil: c.cile[c.druh],
+      cap: c.strop,
+      loziska: c.loziska,
+      mlha: c.mlha,
+      title: `${M.name}, ${vyjmenuj(players.filter((p) => p.team !== players[0].team).map((p) => p.name))}`,
     });
   }
   startMission(id, diff) {

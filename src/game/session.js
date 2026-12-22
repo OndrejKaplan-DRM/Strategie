@@ -42,7 +42,7 @@ export class Session {
   voice(kind, ids) { const l = (ids || [...this.V.sel]).map((i) => this.W.get(i)).filter((e) => e && e.owner === this.me); if (!l.length) return; const t = this.hud.active() || l[0].type, e = l.find((q) => q.type === t) || l[0]; this.app.audio?.unit(e, kind, this); }
   lastEvent() { if (this.lastEv) this.input.jump({ x: this.lastEv.x, z: this.lastEv.z + 2 }); }
   togglePause() { this.paused = !this.paused; this.app.audio?.ui('klik'); if (this.paused) this.hud.banner('Čas stojí', this.watch ? 'Mezerník pokračuje.' : 'Rozkazy můžeš dávat dál. P pokračuje.', 1e6); else this.hud.unbanner(); }
-  follow(i) { this.me = i; this.p = this.W.players[i]; this.V.me = i; this.V.team = this.p.team; this.V.sel.clear(); this.app.icons = this.app.iconsFor(this.p.color); this.input.dispose(); this.hud.dispose(); this.hintE = null; this.hud = new Hud(this); this.input = new Input(this); this.applySet('*'); }
+  follow(i) { this.me = i; this.p = this.W.players[i]; this.V.me = i; this.V.team = this.p.team; this.V.sel.clear(); this.app.icons = this.app.iconsFor(this.p.color); this.input.dispose(); this.hud.dispose(); this.hintE = null; this.hud = new Hud(this); this.input = new Input(this); this.applySet('*'); const h = this.W.builds.find((b) => b.owner === i && !b.dead && b.def.hq); if (h) this.input.jump({ x: h.x, z: h.z + 3 }); }
 
   // ── smyčka ──
   frame(dt) {

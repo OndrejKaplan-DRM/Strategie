@@ -3,7 +3,7 @@ const P = Math.PI;
 export const MAPS = {
   hraz: {
     id: 'hraz',
-    name: 'Hráz',
+    name: 'Přehrada Sigma',
     players: 2,
     size: 'střední',
     w: 96,
@@ -12,7 +12,7 @@ export const MAPS = {
     seed: 11,
     biome: 'plane',
     ground: 1,
-    text: 'Dvě náhorní základny a mezi nimi stará hráz s bohatým průduchem. Kdo ji drží, vidí na obě strany.',
+    text: 'Dvě náhorní základny a mezi nimi vyschlá přehrada s bohatým průduchem. Kdo ji drží, vidí na obě strany.',
     light: { dir: 0.78, period: 210, phase: 0.02 },
     shapes: [
       { k: 'blob', x: 13, z: 13, rx: 17.5, rz: 17.5, lv: 2, p: 4, n: 1.4 },
@@ -134,7 +134,7 @@ export const MAPS = {
   },
   zebra: {
     id: 'zebra',
-    name: 'Žebra',
+    name: 'Ossarium',
     players: 2,
     size: 'malá',
     w: 76,
@@ -143,7 +143,7 @@ export const MAPS = {
     seed: 37,
     biome: 'kost',
     ground: 1,
-    text: 'Kaňon v kostře dávného tvora. Malá mapa na rychlé partie, soupeř je za rohem.',
+    text: 'Kaňon v kostrách dávných obrů. Malá mapa na rychlé partie, soupeř je za rohem.',
     light: { dir: 1.57, period: 190, phase: 0.0 },
     shapes: [
       { k: 'blob', x: 38, z: 12, rx: 21, rz: 13.5, lv: 2, p: 4 },
@@ -188,7 +188,7 @@ export const MAPS = {
   },
   kotel: {
     id: 'kotel',
-    name: 'Kotel',
+    name: 'Kaldera',
     players: 4,
     size: 'obří',
     w: 128,

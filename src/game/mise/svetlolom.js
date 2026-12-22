@@ -12,13 +12,13 @@ export const M4 = {
   ],
   f: 'hut',
   name: 'Světlolom',
-  sub: 'Všichni proti Brzdě',
+  sub: 'Tři národy proti Gyrostatu',
   needBase: true,
   brief: [
-    'V kráteru Kotel stojí Brzda, stroj, který chytil zrcadla za obruč a nepustí. Rez pod ním láme rudu, kterou věčné slunce drolí ze skály.',
-    'Huť, Příliv i Chór mají poprvé jeden plán: dobýt kráter, Brzdu rozbít a udržet to místo, dokud se zrcadla znovu neroztočí.',
+    'V Kaldeře stojí Gyrostat Omega, stroj, který drží zrcadla na místě. Voss pod ním láme rudu, kterou věčné slunce drolí ze skály.',
+    'Wolfram, Abyssalis i Axiom mají poprvé jeden plán: dobýt kráter, Gyrostat rozbít a udržet to místo, dokud se zrcadla znovu neroztočí.',
   ],
-  goals: ['Znič Brzdu v kráteru', 'Udrž kráter, než se zrcadla rozběhnou'],
+  goals: ['Znič Gyrostat Omega', 'Udrž kráter, než se zrcadla rozběhnou'],
   light: { period: 150, share: 0.46, wave: 1.9, dir: 0.785, phase: 0.02 },
   cap: 110,
   get map() {
@@ -30,11 +30,11 @@ export const M4 = {
     return m;
   },
   players: (d) => [
-    { faction: 'hut', color: 0, human: true, name: 'Děvínská huť', start: 2, J: 300, R: 100 },
+    { faction: 'hut', color: 0, human: true, name: 'Závod Delta', start: 2, J: 300, R: 100 },
     {
       faction: 'hut',
       color: 5,
-      name: 'Rez',
+      name: 'Vossova garda',
       start: 0,
       team: 1,
       diff: [0, 1, 2][d],
@@ -42,8 +42,8 @@ export const M4 = {
       R: 300,
       bonus: [1, 1.15, 1.35][d],
     },
-    { faction: 'priliv', color: 1, name: 'Příliv', start: 1, team: 0, diff: 1, J: 200, R: 50 },
-    { faction: 'chor', color: 4, name: 'Chór', start: 3, team: 0, diff: 1, J: 200, R: 50 },
+    { faction: 'priliv', color: 1, name: 'Abyssalis', start: 1, team: 0, diff: 1, J: 200, R: 50 },
+    { faction: 'chor', color: 4, name: 'Axiom', start: 3, team: 0, diff: 1, J: 200, R: 50 },
   ],
   setup(M, W) {
     const d = M.diff;
@@ -79,7 +79,7 @@ export const M4 = {
       M.unit(t, 1, x, z, Math.max(1, Math.round(n * k)), { t: 'hold' });
     M.guard = M.near(64, 64, 14, (u) => u.owner === 1).map((u) => u.id);
     M.say('m4a', 'm4b', 'm4c');
-    M.goal('brz', 'Znič Brzdu v kráteru');
+    M.goal('brz', 'Znič Gyrostat Omega');
     M.after(150, () => M.say('m4d', 'm4e'));
     M.ping(64, 64);
   },
@@ -92,7 +92,7 @@ export const M4 = {
     const b = W.get(M.bid);
     if (b) {
       const q = b.hp / b.hpMax;
-      M.text('brz', `Znič Brzdu v kráteru (${Math.ceil(q * 100)} %)`);
+      M.text('brz', `Znič Gyrostat Omega (${Math.ceil(q * 100)} %)`);
       if (q < 0.45 && M.once('pul')) M.say('m4f');
       return;
     }
@@ -144,7 +144,7 @@ export const M4 = {
           M.say('m4k');
         }
         if (M.lost > 6) M.rest = Math.min(M.hold, M.rest + 0.25);
-        if (M.lost > 75) return M.lose('Brzda se zase zakousla. Zrcadla stojí.');
+        if (M.lost > 75) return M.lose('Gyrostat znovu naskočil. Zrcadla stojí.');
       }
       const r = Math.max(0, Math.ceil(M.rest));
       M.text(

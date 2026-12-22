@@ -26,9 +26,9 @@ const RULES = '1.0.2',
   idle = (ms = 0) => new Promise((r) => setTimeout(r, ms)),
   frame = () => new Promise((r) => requestAnimationFrame(r));
 const NAMES = {
-  hut: ['Mistr Kalina', 'Stará Výhřevka', 'Parta z Rudné', 'Mistr Popel'],
-  priliv: ['Hlubokohled', 'Matka Příboje', 'Studený proud', 'Lampář'],
-  chor: ['Sbormistr Dur', 'Tichá fermata', 'Kantor Ré', 'Hlas z písku'],
+  hut: ['Divize Kobalt', 'Závod Omega', 'Sbor Titan', 'Kolona Vanad'],
+  priliv: ['Regina Profunda', 'Mare Nigrum', 'Vox Abyssi', 'Umbra Magna'],
+  chor: ['Meridian', 'Null Horizon', 'Prime Lattice', 'Silent Theorem'],
 };
 const when = (d = new Date()) =>
   d.toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -78,7 +78,7 @@ class App {
     });
     this.quality = new Quality(this);
     this.vykon = new Vykon(this);
-    this.progress(0.12, 'Rozžíhám pece');
+    this.progress(0.12, 'Zážeh reaktorů');
     await idle(20);
     const M = models();
     M.small = this.quality.weak;
@@ -87,11 +87,11 @@ class App {
       loadFx(),
       this.E.ground('plane'),
       M.load(Stage.need(), (k) =>
-        this.progress(0.12 + 0.5 * k, k > 0.62 ? 'Ladím sklo' : k > 0.3 ? 'Zvedám hladinu' : undefined)
+        this.progress(0.12 + 0.5 * k, k > 0.62 ? 'Kalibrace optiky' : k > 0.3 ? 'Vzorky z hlubin' : undefined)
       ),
     ]);
     this.por = new Portrait(this.E);
-    this.progress(0.66, 'Natáčím zrcadla');
+    this.progress(0.66, 'Natáčení zrcadel');
     await Promise.all([
       document.fonts.load("600 40px 'Grenze Gotisch'", 'Světlolom'),
       document.fonts.load("500 16px 'Alegreya Sans'", 'ěščřž'),
@@ -99,7 +99,7 @@ class App {
     ]).catch(() => 0);
     await idle();
     this.stage = new Stage(this);
-    this.progress(0.8, 'Brousím čočky');
+    this.progress(0.8, 'Zaostření');
     await idle();
     this.menu = new Menu(this);
     await this.E.warm([...this.E.passes, ...this.stage.V.scenes, ...this.por.scenes], (k) =>

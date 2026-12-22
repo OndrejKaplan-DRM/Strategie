@@ -1,4 +1,4 @@
-// ── 1. Zhasnutá pec ──
+// ── 1. Studený start ──
 import { P, wave, K } from './skript.js';
 
 export const M1 = {
@@ -8,20 +8,20 @@ export const M1 = {
     [66.5, 13.5, '#ff7a5c', '!'],
   ],
   f: 'hut',
-  name: 'Zhasnutá pec',
-  sub: 'Huť, výuka ovládání a stavění',
+  name: 'Studený start',
+  sub: 'Wolfram, výuka ovládání a stavění',
   needBase: true,
   cam: [17, 55],
   brief: [
-    'Světlo se opozdilo. V Děvínské huti kvůli tomu dohasíná pec a z tmy na východě se ozývá šplouchání, které tam nemá co dělat.',
-    'Mistryně Škvárová tě provede základy: těžbou, stavěním, obranou i prvním útokem.',
+    'Pás světla se opozdil. Závodu Delta kvůli tomu chladne Konvertor a senzory na východě hlásí ve vzduchu pohyb, který tam nemá co dělat.',
+    'Velitelka Halden tě provede základy: těžbou, stavěním, obranou i prvním útokem.',
   ],
-  goals: ['Oprav pec a rozjeď základnu', 'Ubraň se nočním nájezdům', 'Znič útes na severovýchodě'],
+  goals: ['Oprav Konvertor a rozjeď základnu', 'Ubraň se nočním nájezdům', 'Znič kolonii na severovýchodě'],
   light: { period: 520, share: 0.42, wave: 1.7, dir: 0.5, phase: 0.36 },
   cap: 80,
   map: {
     id: 'pec',
-    name: 'Zhasnutá pec',
+    name: 'Studený start',
     w: 80,
     h: 68,
     sym: 1,
@@ -70,8 +70,8 @@ export const M1 = {
     ],
   },
   players: (d) => [
-    { faction: 'hut', color: 0, human: true, name: 'Děvínská huť', J: 150, R: 0 },
-    { faction: 'priliv', color: 1, name: 'Divoký příliv', noAI: true },
+    { faction: 'hut', color: 0, human: true, name: 'Závod Delta', J: 150, R: 0 },
+    { faction: 'priliv', color: 1, name: 'Legio Vagans', noAI: true },
   ],
   setup(M, W) {
     const p = W.players[0];
@@ -91,24 +91,24 @@ export const M1 = {
     M.unit('hejno', 1, 60, 16, K(M.diff, 3, 5, 7));
     M.unit('jezovka', 1, 63, 18, K(M.diff, 1, 2, 4));
     M.say('m1a');
-    M.goal('opr', 'Oprav Vysokou pec', 'Tažením vyber kováře, pravým tlačítkem klikni na pec.');
+    M.goal('opr', 'Oprav Konvertor', 'Tažením vyber stroje Karbid, pravým tlačítkem klikni na Konvertor.');
   },
   tick(M, W) {
     const p = W.players[0],
       h = W.get(M.hq);
-    if (!h) return M.lose('Pec vyhasla navždy.');
+    if (!h) return M.lose('Konvertor je zničený.');
     const f = M.flags;
     if (h.hp > h.hpMax * 0.93 && M.done('opr')) {
       M.say('m1b');
-      M.goal('lid', 'Měj 8 kovářů', 'Klávesa H vybere pec, Q objedná kováře.');
+      M.goal('lid', 'Měj 8 Karbidů', 'Klávesa H vybere Konvertor, Q objedná Karbid.');
     }
     const k = p.count.kovar || 0;
     if (f.lid === undefined && M.goals.some((g) => g.id === 'lid' && !g.done)) {
-      M.text('lid', `Měj 8 kovářů (${Math.min(8, k)}/8)`);
+      M.text('lid', `Měj 8 Karbidů (${Math.min(8, k)}/8)`);
       if (k >= 8 && M.done('lid')) {
         M.say('m1c');
-        M.goal('kot', 'Postav Kotelnu', 'Vyber kováře, B a pak W. Klikni na volné místo.');
-        M.goal('kov', 'Postav Kovárnu', 'Vyber kováře, B a pak R.');
+        M.goal('kot', 'Postav Energoblok', 'Vyber Karbid, B a pak W. Klikni na volné místo.');
+        M.goal('kov', 'Postav Arzenál', 'Vyber Karbid, B a pak R.');
       }
     }
     if (M.has(0, 'kotelna')) M.done('kot');
@@ -127,8 +127,12 @@ export const M1 = {
     if (M.t1 && W.t > M.t1 + 12 && !f.obr && !M.near(20, 48, 22, (u) => u.owner === 1).length && M.once('obr')) {
       M.done('obr');
       M.say('m1e', 'm1f');
-      M.goal('jim', 'Postav Jímku na parním průduchu', 'B a pak E, potom klikni na průduch u ložiska.');
-      M.goal('voj', 'Shromáždi 10 Nýtařů a 2 Topiče', 'Vyber Kovárnu, Q a W. Pravým tlačítkem jim urči místo srazu.');
+      M.goal('jim', 'Postav Kondenzátor na parním průduchu', 'B a pak E, potom klikni na průduch u ložiska.');
+      M.goal(
+        'voj',
+        'Shromáždi 10 Korditů a 2 Thermity',
+        'Vyber Arzenál, Q a W. Pravým tlačítkem jim urči místo srazu.'
+      );
       let n = 0;
       M.nt = M.every(K(M.diff, 105, 85, 72), () => {
         n++;
@@ -149,7 +153,7 @@ export const M1 = {
     if (M.goals.some((g) => g.id === 'voj' && !g.done)) {
       const a = p.count.nytar || 0,
         b = p.count.topic || 0;
-      M.text('voj', `Shromáždi 10 Nýtařů a 2 Topiče (${Math.min(10, a)}/10, ${Math.min(2, b)}/2)`);
+      M.text('voj', `Shromáždi 10 Korditů a 2 Thermity (${Math.min(10, a)}/10, ${Math.min(2, b)}/2)`);
       if (a >= 10 && b >= 2) M.done('voj');
     }
     if (
@@ -159,13 +163,13 @@ export const M1 = {
       M.done('voj');
       M.say('m1h');
       M.ping(62, 15);
-      M.goal('utes', 'Znič útes na severovýchodě', 'F2 vybere vojsko, A a klik na cíl je útok s postupem.');
+      M.goal('utes', 'Znič kolonii na severovýchodě', 'F2 vybere vojsko, A a klik na cíl je útok s postupem.');
     }
     if (f.obr && M.goals.find((g) => g.id === 'voj')?.done && !f.den && M.once('cek')) M.say('m1g');
     const l = M.alive(M.E);
-    if (f.den) M.text('utes', `Znič útes na severovýchodě (zbývá ${l.length})`);
+    if (f.den) M.text('utes', `Znič kolonii na severovýchodě (zbývá ${l.length})`);
     if (!l.length && M.once('konec')) {
-      M.goal('utes', 'Znič útes na severovýchodě');
+      M.goal('utes', 'Znič kolonii na severovýchodě');
       M.done('utes');
       M.say('m1i');
       M.win();

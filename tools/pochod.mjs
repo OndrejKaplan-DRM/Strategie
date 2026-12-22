@@ -58,7 +58,7 @@ const run = (name, list, map, from, to, t = 'move') => {
 };
 run('40 nýtařů přes rampu', [['nytar', 40]], 'hraz', [16, 18], [48, 34]);
 run(
-  'smíšené vojsko Huti',
+  'smíšené vojsko Wolframu',
   [
     ['nytar', 20],
     ['topic', 6],
@@ -72,7 +72,7 @@ run(
 );
 run('60 hejn', [['hejno', 60]], 'zebra', [38, 24], [38, 76]);
 run(
-  'Chór s kolosy',
+  'Axiom s kolosy',
   [
     ['tenor', 14],
     ['sopran', 12],

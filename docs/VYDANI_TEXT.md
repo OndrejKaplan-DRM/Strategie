@@ -13,6 +13,7 @@ Windows ukážou modré okno, protože program nemá placený podpis: *Další i
 - Nová grafika od základu: modely ze skenovaných kovů, betonu, kamene a kůže, skutečné odrazy a stíny, temnější a kontrastnější obraz.
 - Těží se ruda z ložisek a voda sražená z páry průduchů, jantarové stromy zmizely.
 - Ohně, výbuchy a kouř ze simulace proudění, zničené stroje a stavby se rozpadají na trosky.
+- Nové názvy a texty: národy Wolfram, Abyssalis a Axiom, přejmenované jednotky, stavby, mapy i mise. Umělé hlasy jsou pryč.
 - Program pro Windows, ukazatel výkonu (F8).
 
 Celý seznam změn: [CHANGELOG.md](https://github.com/OndrejKaplan-DRM/Strategie/blob/main/CHANGELOG.md). Původ a licence cizích částí: [CREDITS.md](https://github.com/OndrejKaplan-DRM/Strategie/blob/main/CREDITS.md).

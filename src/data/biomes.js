@@ -30,7 +30,7 @@ export const BIOMES = {
     water: { deep: '#1a4a56', shallow: '#6fa39c', glow: 0, gloss: 1.6 },
   },
   kost: {
-    name: 'Žebra',
+    name: 'Ossarium',
     zem: ['koral', 'bahno', 'sterk', 'ruda', 'sut'],
     mer: [8, 6, 5.5, 8, 5],
     mossK: 0.85,
@@ -44,7 +44,7 @@ export const BIOMES = {
     water: { deep: '#1c0d1e', shallow: '#4a2446', glow: 0.15, gloss: 1 },
   },
   popel: {
-    name: 'Kotel',
+    name: 'Kaldera',
     zem: ['cedic', 'spalene', 'sterk', 'lava', 'sut'],
     mer: [7, 6, 5, 8, 5],
     mossK: 0.6,

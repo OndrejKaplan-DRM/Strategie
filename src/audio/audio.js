@@ -102,7 +102,7 @@ export class Audio_ {
     if (this.fac) this.load('hlas_' + this.fac);
   }
   async load(n) {
-    if (this.want[n] || !this.ctx) return this.want[n];
+    if (this.want[n] || !this.ctx || !TAB[n]) return this.want[n];
     return (this.want[n] = asset(n + '.mp3')
       .then((a) => this.ctx.decodeAudioData(a))
       .then((b) => {
@@ -293,7 +293,14 @@ export class Audio_ {
     if (l.length > 1 && i === this.lastV[id]) i = (i + 1) % l.length;
     this.lastV[id] = i;
     if (kind === 'rozkaz' || kind === 'utok') this.ui('rozkaz');
-    if (this.speak('hlas_' + f, `${e.type}_${k}${i}`)) S?.hud?.bubble?.(l[i]);
+    if (!this.speak('hlas_' + f, `${e.type}_${k}${i}`)) this.ozva(f, k);
+    S?.hud?.bubble?.(l[i]);
+  }
+  /** Zvuk místo hlasu, dokud jednotka nemá nahrané hlášky. */
+  ozva(f, k) {
+    if (!this.buf.zvuky || k === 'r' || k === 'u') return;
+    const s = this.pick({ hut: 'cvak', priliv: 'bublina', chor: 'cink' }[f]);
+    if (s) this.play('zvuky', s, { bus: this.uiG, vol: 0.4, rate: 0.92 + Math.random() * 0.16 });
   }
   /** Poradce čeká, až domluví ten před ním; na důležité věci skočí do řeči jednotkám. */
   adviser(f, id, S) {

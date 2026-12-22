@@ -355,7 +355,7 @@ export class Session {
         `Vyhrává ${this.W.players.find((p) => p.team === this.W.over?.team)?.name || 'nikdo'}.`,
         1e6
       );
-    else this.hud.banner(win ? 'Vítězství' : 'Porážka', text || (win ? 'Světlo je naše.' : 'Tma se zavřela.'), 1e6);
+    else this.hud.banner(win ? 'Vítězství' : 'Porážka', text || (win ? 'Pole je naše.' : 'Spojení ztraceno.'), 1e6);
     setTimeout(() => this.app.finish(this, win, text), 3200);
   }
   /** Přechody světla a tmy, rady začátečníkům. */
@@ -442,28 +442,28 @@ export class Session {
 const def0 = (S) => S.mission?.def.noBase;
 /** Čtvrtý pád názvů staveb do rad. */
 export const ACC = {
-  pec: 'Vysokou pec',
-  kotelna: 'Kotelnu',
-  jimka: 'Jímku',
-  kovarna: 'Kovárnu',
-  valcovna: 'Válcovnu',
-  dok: 'Dok',
-  rysovna: 'Rýsovnu',
-  baterie: 'Baterii',
-  utes: 'Mateřský útes',
-  polyp: 'Polyp',
-  vak: 'Vodní vak',
-  lihen: 'Líheň',
-  hlubina: 'Hlubinu',
-  vir: 'Vír',
-  perlorodka: 'Perlorodku',
-  sasanka: 'Sasanku',
-  klenba: 'Klenbu',
-  majak: 'Maják',
-  kalich: 'Kalich',
-  zkusebna: 'Zkušebnu',
-  kur: 'Kůr',
-  rozeta: 'Rozetu',
-  ladirna: 'Ladírnu',
-  cocka: 'Čočku',
+  pec: 'Konvertor',
+  kotelna: 'Energoblok',
+  jimka: 'Kondenzátor',
+  kovarna: 'Arzenál',
+  valcovna: 'Kombinát',
+  dok: 'Aerodok',
+  rysovna: 'Blok VX',
+  baterie: 'Bastion',
+  utes: 'Acroporu',
+  polyp: 'Tubularii',
+  vak: 'Physalii',
+  lihen: 'Nidus',
+  hlubina: 'Charybdis',
+  vir: 'Turritellu',
+  perlorodka: 'Tridacnu',
+  sasanka: 'Actinii',
+  klenba: 'Zenith',
+  majak: 'Daystar',
+  kalich: 'Cryowell',
+  zkusebna: 'Threshold',
+  kur: 'Resonance Core',
+  rozeta: 'Aperture',
+  ladirna: 'Calibrator',
+  cocka: 'Focal Array',
 };

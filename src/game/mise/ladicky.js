@@ -1,4 +1,4 @@
-// ── 3. Jdi se světlem ──
+// ── 3. Rezonance ──
 import { hyp } from '../../core/math.js';
 import { wave, K } from './skript.js';
 
@@ -11,19 +11,19 @@ export const M3 = {
     [121.5, 31.5, '#ffc2e2', '3'],
   ],
   f: 'chor',
-  name: 'Jdi se světlem',
-  sub: 'Chór, pochod bez základny',
+  name: 'Rezonance',
+  sub: 'Axiom, pochod bez základny',
   noBase: true,
   cam: [14, 33],
   brief: [
-    'Kantor Ut má v kapse tři tóny a před sebou celou Solnou pláň. Na ní stojí tři ladičky, staré jako zrcadla.',
-    'Světlo se plouží na východ a s ním jediné místo, kde sklo vydrží. Žádná základna, žádné posily na zavolání. Jen pochod.',
+    'Lumen Seven zná tři rezonanční klíče a má před sebou celé Solné zrcadlo. Stojí na něm tři monolity, staré jako zrcadla na oběžné dráze.',
+    'Pás světla se sune na východ a s ním jediné místo, kde štíty vydrží. Žádná základna, žádné posily na zavolání. Jen pochod.',
   ],
-  goals: ['Doveď Kantora ke třem ladičkám', 'Kantor nesmí zemřít', 'Drž se v pásu světla'],
+  goals: ['Doveď Lumen Seven ke třem monolitům', 'Lumen Seven nesmí padnout', 'Drž se v pásu světla'],
   light: { period: 780, share: 0.2, wave: 1.25, dir: 0, phase: 0.795 },
   map: {
     id: 'ladicky',
-    name: 'Jdi se světlem',
+    name: 'Rezonance',
     w: 136,
     h: 58,
     sym: 1,
@@ -103,9 +103,9 @@ export const M3 = {
     ],
   },
   players: (d) => [
-    { faction: 'chor', color: 4, human: true, name: 'Kantorův sbor' },
-    { faction: 'priliv', color: 3, name: 'Divoký příliv', noAI: true },
-    { faction: 'hut', color: 5, name: 'Rezovi lidé', noAI: true },
+    { faction: 'chor', color: 4, human: true, name: 'Skupina Seven' },
+    { faction: 'priliv', color: 3, name: 'Legio Vagans', noAI: true },
+    { faction: 'hut', color: 5, name: 'Vossova garda', noAI: true },
   ],
   setup(M, W) {
     const d = M.diff;
@@ -113,7 +113,7 @@ export const M3 = {
     const u = W.get(M.unit('kantor', 0, 13, 30)[0]);
     M.ut = u.id;
     u.hero = true;
-    u.title = 'Kantor Ut';
+    u.title = 'Lumen Seven';
     u.hpMax = u.hp = K(d, 260, 200, 150);
     u.leskMax = u.lesk = K(d, 240, 190, 150);
     u.en = u.enMax = 200;
@@ -204,8 +204,8 @@ export const M3 = {
       2
     );
     M.say('m3a', 'm3b');
-    M.goal('lad', 'Rozezni tři ladičky (0/3)');
-    M.goal('ut', 'Kantor Ut musí přežít');
+    M.goal('lad', 'Aktivuj tři monolity (0/3)');
+    M.goal('ut', 'Lumen Seven musí přežít');
     M.goal('sv', 'Zůstaň v pásu světla');
     M.ping(44, 27);
     let n = 0;
@@ -238,7 +238,7 @@ export const M3 = {
   },
   tick(M, W) {
     const u = W.get(M.ut);
-    if (!u) return M.lose('Kantor Ut umlkl a s ním i ladičky.');
+    if (!u) return M.lose('Lumen Seven zhasl a monolity s ním.');
     const [x, z] = M.K[Math.min(2, M.n)],
       dt = 0.25;
     M.spots = M.n < 3 ? [{ x, z, r: 4.2 }] : [];
@@ -248,13 +248,15 @@ export const M3 = {
       if (!foe) M.tune += dt;
       M.text(
         'lad',
-        foe ? `Vyčisti okolí ladičky (${M.n}/3)` : `Ladička zní: ${Math.min(15, Math.floor(M.tune))}/15 s (${M.n}/3)`
+        foe
+          ? `Vyčisti okolí monolitu (${M.n}/3)`
+          : `Monolit se ladí: ${Math.min(15, Math.floor(M.tune))}/15 s (${M.n}/3)`
       );
       W.get(M.F[M.n]).work = W.t;
       if (M.tune >= 15) {
         M.n++;
         M.tune = 0;
-        M.text('lad', `Rozezni tři ladičky (${M.n}/3)`);
+        M.text('lad', `Aktivuj tři monolity (${M.n}/3)`);
         W.emit({ e: 'cast', a: 'souzvuk', x, z, ux: x, uz: z, id: u.id });
         for (const q of W.units)
           if (q.owner === 0 && !q.dead && hyp(q.x - x, q.z - z) < 14) {
@@ -286,7 +288,7 @@ export const M3 = {
       }
     } else if (M.tune > 0) {
       M.tune = Math.max(0, M.tune - dt * 0.5);
-      M.text('lad', `Vrať se k ladičce (${M.n}/3)`);
-    } else M.text('lad', `Rozezni tři ladičky (${M.n}/3)`);
+      M.text('lad', `Vrať se k monolitu (${M.n}/3)`);
+    } else M.text('lad', `Aktivuj tři monolity (${M.n}/3)`);
   },
 };

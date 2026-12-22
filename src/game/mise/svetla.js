@@ -12,14 +12,14 @@ export const M2 = {
   ],
   f: 'priliv',
   name: 'Čtyři světla',
-  sub: 'Příliv, útok ve tmě proti času',
+  sub: 'Abyssalis, útok ve tmě proti času',
   needBase: true,
   cam: [17, 71],
   brief: [
-    'Zrcadla se zastavila a nad Žebry je noc bez konce. Pro Příliv dobrá zpráva, kdyby Chór v údolí nerozsvítil čtyři majáky.',
-    'Až se světlo pohne, přijde den a útes neuvidí další noc. Majáky musí zhasnout dřív.',
+    'Zrcadla se zastavila a nad Ossariem je noc bez konce. Pro Abyssalis dobrá zpráva, kdyby Axiom v údolí nerozsvítil čtyři Daystary.',
+    'Až se světlo pohne, přijde den a kolonie se další noci nedočká. Daystary musí zhasnout dřív.',
   ],
-  goals: ['Zhasni čtyři Majáky dřív, než se rozední', 'Neztrať Mateřský útes'],
+  goals: ['Zhasni čtyři Daystary dřív, než se rozední', 'Neztrať Acroporu'],
   light: { period: 700, share: 0.5, wave: 2.6, dir: -0.5, phase: 0, lock: 0 },
   cap: 100,
   map: {
@@ -92,8 +92,8 @@ export const M2 = {
     ],
   },
   players: (d) => [
-    { faction: 'priliv', color: 1, human: true, name: 'Příliv', J: 260, R: 60 },
-    { faction: 'chor', color: 4, name: 'Chór', noAI: true },
+    { faction: 'priliv', color: 1, human: true, name: 'Abyssalis', J: 260, R: 60 },
+    { faction: 'chor', color: 4, name: 'Axiom', noAI: true },
   ],
   setup(M, W) {
     M.hq = M.bld('utes', 0, 12.5, 69.5).id;
@@ -149,8 +149,8 @@ export const M2 = {
     M.day = K(M.diff, 960, 840, 720);
     M.clock = { name: 'Do rozednění', end: M.day };
     M.say('m2a', 'm2b');
-    M.goal('maj', 'Zhasni 4 Majáky (0/4)');
-    M.goal('uts', 'Ochraň Mateřský útes');
+    M.goal('maj', 'Zhasni 4 Daystary (0/4)');
+    M.goal('uts', 'Ochraň Acroporu');
     M.after(34, () => {
       M.say('m2c');
       M.ping(...at[0]);
@@ -173,10 +173,10 @@ export const M2 = {
     );
   },
   tick(M, W) {
-    if (!W.get(M.hq)) return M.lose('Mateřský útes se rozpadl.');
+    if (!W.get(M.hq)) return M.lose('Acropora se rozpadla.');
     const l = M.alive(M.L),
       z = 4 - l.length;
-    M.text('maj', `Zhasni 4 Majáky (${z}/4)`);
+    M.text('maj', `Zhasni 4 Daystary (${z}/4)`);
     if (z >= 1 && M.once('a')) M.say('m2e', 'm2f');
     if (z >= 2 && M.once('b')) M.say('m2g');
     if (z >= 3 && M.once('c')) {
@@ -193,6 +193,6 @@ export const M2 = {
       W.light.lock = null;
       W.light.phase = 0.96 - W.light.t / W.light.period;
     }
-    if (W.t > M.day && l.length) M.lose('Rozednilo se dřív, než majáky zhasly.');
+    if (W.t > M.day && l.length) M.lose('Rozednilo se dřív, než Daystary zhasly.');
   },
 };

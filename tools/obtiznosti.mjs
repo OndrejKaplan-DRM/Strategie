@@ -2,7 +2,7 @@
 import { play } from './match.mjs';
 const fmt = (t) => `${(t / 60) | 0}:${String((t | 0) % 60).padStart(2, '0')}`,
   F = ['hut', 'priliv', 'chor'],
-  N = ['Učeň', 'Tovaryš', 'Mistr', 'Velmistr'];
+  N = ['Rekrut', 'Důstojník', 'Velitel', 'Stratég'];
 for (const [a, b] of [
   [0, 1],
   [1, 2],

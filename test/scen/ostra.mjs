@@ -29,7 +29,7 @@ export default async (p, T) => {
   await T.wait(1500);
   await click('Bitva', '.menu button');
   await T.wait(900);
-  await click('^Příliv$', '.menu button');
+  await click('^Abyssalis$', '.menu button');
   await T.wait(300);
   await click('Do boje', '.menu button');
   await p.waitForFunction(
@@ -51,8 +51,8 @@ export default async (p, T) => {
   });
   ok(o.f === 'priliv', 'myší zvolený národ', o.f);
   ok(
-    o.zvuk === 'running' && o.bufs.includes('zvuky') && o.bufs.includes('hlas_priliv') && !o.err.length,
-    'zvuky a hlasy načtené',
+    o.zvuk === 'running' && o.bufs.includes('zvuky') && !o.err.length,
+    'zvuky načtené',
     o
   );
   ok(o.hudba && o.hudba[1] > 0 && !o.hudba[2], 'hudba hraje', o.hudba);

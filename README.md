@@ -3,12 +3,12 @@
 Původní strategie v reálném čase pro Windows a prohlížeč, celá v češtině. Planeta Morana nemá slunce, krajinou putuje pás světla od
 zrcadel na oběžné dráze. Tři národy z něj mají každý něco jiného:
 
-- **Huť** (železo a pára) světlo neřeší: stavby musí postavit a umí je opravovat,
-- **Příliv** (mořský lid) se ve tmě hojí a zrychluje, jeho Ježovky v ní mizí,
-- **Chór** (zpívající sklo) má na světle ochranný lesk, ve tmě mu ho vrátí jen Maják.
+- **Wolfram** (pancíř, tlak a reaktor) světlo neřeší: stavby musí postavit a umí je opravovat,
+- **Abyssalis** (dravci z oceánu pod ledem) se ve tmě hojí a zrychluje, jeho Diademy v ní mizí,
+- **Axiom** (umělé mysli v krystalu) si na světle nabíjí štíty, ve tmě mu je vrátí jen Daystar.
 
 Obsah: 24 jednotek, 24 staveb, 4 mapy pro volnou bitvu, tažení o 4 misích s mluvenými dialogy, 4 úrovně soupeře, záznamy partií,
-vlastní hudba, zvuky a hlasy.
+vlastní hudba a zvuky.
 
 ## Jak si zahrát
 

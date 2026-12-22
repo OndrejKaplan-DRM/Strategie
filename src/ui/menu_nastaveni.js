@@ -29,7 +29,7 @@ const KEYS = [
   ['Kolečko', 'přiblížení'],
   ['Šipky, okraj', 'posun, taky prostřední tlačítko'],
 ];
-const CREDITS = `<h2>Z čeho je postavená</h2><p>Kreslí ji three.js (MIT). Stroje, tvorové i krajina jsou vymodelované pro tuhle hru, jejich povrchy jsou zapečené ze skenů skutečného kovu, kamene a hlíny ze sbírek Poly Haven a ambientCG (CC0). Písmo Grenze Gotisch a Alegreya Sans (SIL OFL). Hudba je složená pro tuhle hru a hrají ji nahrané nástroje z volné sbírky VSCO 2 Community Edition (CC0), ze stejné sbírky je i část úderů a tónů v boji. Ostatní zvuky jsou vypočítané. Hlasy jsou syntetické, česká řeč je z modelu Piper (nahrávky CC0).</p>`;
+const CREDITS = `<h2>Z čeho je postavená</h2><p>Kreslí ji three.js (MIT). Stroje, tvorové i krajina jsou vymodelované pro tuhle hru, jejich povrchy jsou zapečené ze skenů skutečného kovu, kamene a hlíny ze sbírek Poly Haven a ambientCG (CC0). Písmo Grenze Gotisch a Alegreya Sans (SIL OFL). Hudba je složená pro tuhle hru a hrají ji nahrané nástroje z volné sbírky VSCO 2 Community Edition (CC0), ze stejné sbírky je i část úderů a tónů v boji. Ostatní zvuky jsou vypočítané.</p>`;
 
 /** Metody třídy Menu (this = nabídka). */
 export const MenuNastaveni = {
@@ -169,7 +169,7 @@ export const MenuNastaveni = {
       el(
         'div',
         'about scroll',
-        `<p>Světlolom je původní strategie v reálném čase. Svět, národy, jednotky, hudba, hlasy i mapy vznikly jen pro ni.</p><p class="dd">Verze ${this.app.version}, sestavení ${this.app.build}</p><h2>Ovládání</h2><div class="keys">${KEYS.map(([a, b]) => `<kbd>${k(a)}</kbd><span>${b}</span>`).join('')}</div>${CREDITS}`
+        `<p>Světlolom je původní strategie v reálném čase. Svět, národy, jednotky, hudba i mapy vznikly jen pro ni.</p><p class="dd">Verze ${this.app.version}, sestavení ${this.app.build}</p><h2>Ovládání</h2><div class="keys">${KEYS.map(([a, b]) => `<kbd>${k(a)}</kbd><span>${b}</span>`).join('')}</div>${CREDITS}`
       )
     );
   },

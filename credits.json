@@ -34,10 +34,10 @@
     },
     {
       "path": "assets/audio/",
-      "what": "hudba, zvuky, hlasy",
-      "author": "Claude pro Ondřeje Kaplana; nástroje VSCO 2 Community Edition; hlas Piper cs_CZ jirka",
-      "license": "autorské dílo projektu, licenci zatím neurčil autor; VSCO 2 CE CC0-1.0; nahrávky hlasu CC0-1.0, Piper MIT",
-      "source": "tools/audio, https://versilian-studios.com/vsco-community/ , https://github.com/rhasspy/piper"
+      "what": "hudba a zvuky",
+      "author": "Claude pro Ondřeje Kaplana; nástroje VSCO 2 Community Edition",
+      "license": "autorské dílo projektu, licenci zatím neurčil autor; VSCO 2 CE CC0-1.0",
+      "source": "tools/audio, https://versilian-studios.com/vsco-community/"
     },
     {
       "path": "src/ui/fonts.css",

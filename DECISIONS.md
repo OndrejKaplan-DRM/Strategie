@@ -18,8 +18,8 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
 - **22. 12. 2026 (O)** – Styl: temný, průmyslový, kovový, co nejrealističtější; blíž náladě původního StarCraftu. Verze 1 dostala 2,5 z 5:
   „některé věci jsou infantilní a odfláknuté – přesvětlené, chybí průmyslový a kovový vzhled, nepřátelé nejsou ani zajímaví, ani hezcí“.
   Rozložení ovládání a styl hry se mu líbí, neměnit.
-- **22. 12. 2026 (K)** – Nálada ano, kopie ne: žádné jednotky, názvy ani tvary ze StarCraftu. Huť je pára a litina, Příliv hlubokomořská
-  fauna, Chór zpívající sklo. Důvod: cizí značka a repo je veřejné.
+- **22. 12. 2026 (K)** – Nálada ano, kopie ne: žádné jednotky, názvy ani tvary ze StarCraftu. Wolfram je pancíř a tlak, Abyssalis hlubokomořská
+  fauna, Axiom myslící krystal. Důvod: cizí značka a repo je veřejné.
 - **22. 12. 2026 (K)** – Modely ze skriptů v Blenderu, povrch zapečený ze skenů skutečných materiálů (Poly Haven, ambientCG, CC0). Proč:
   procedurální shadery z verze 1 vypadaly jako hračka. Zamítnuto: generátory modelů (Ondřej je jinde odmítl), hotové balíky (styl nesedí).
   Stojí to asi 1 až 3 minuty zapékání na model a 38 MB dat.
@@ -40,6 +40,12 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
 - **21. 12. 2026 (K)** – Putující pás světla jako hlavní nápad: každý národ z něj má jinou výhodu, takže má smysl hlídat čas a místo boje.
 - **21. 12. 2026 (K)** – Uložená hra = semínko a seznam rozkazů. Zadarmo z toho jsou záznamy, divák a zkoušky na shodu. Cena: v simulaci
   nesmí být náhoda ani čas mimo svět a změna pravidel staré partie zneplatní.
+
+- **22. 12. 2026 (O + K)** – Nová jména místo původních (Huť, Příliv, Chór), Ondřejovi zněla infantilně. **Wolfram** má názvy technické,
+  **Abyssalis** latinské podle zvířat, **Axiom** anglické sci-fi. Vnitřní id (`hut`, `priliv`, `chor`, `kovar`…) zůstala: jsou v uložených
+  hrách, v modelech i v testech a hráč je nevidí. Nové věci pojmenovávej v tomhle klíči, názvy ze StarCraftu ne.
+- **22. 12. 2026 (K)** – Každý národ mluví jinou řečí: Wolfram česky, Abyssalis latinsky, Axiom anglicky, překlad je v titulku. Příběh
+  a důležitá hlášení jsou česky u všech, protože na ně hráč musí reagovat hned.
 
 ## Technika
 

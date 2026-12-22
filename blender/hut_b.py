@@ -32,7 +32,7 @@ def pec():
     for i in range(3): m.box(.2, .13, .3, mt.rez, (1.2 + i * .26, .15, 2.12), bev=.016); m.box(.13, .012, .22, mt.vyhen if i < 2 else mt.zar, (1.2 + i * .26, .218, 2.12), bev=0, lobev=0)
     # velín, haldy, světla
     m.box(.7, .46, .5, mt.pisek, (1.95, .55, -.25), bev=.03, lobev=.024); [m.box(.07, .4, .07, mt.tmavy, (1.95 + a * .28, .25, -.25 + b * .18), bev=.008) for a in (-1, 1) for b in (-1, 1)]; okna(m, mt, .56, .17, (1.95, .62, .008), nx=5); okna(m, mt, .36, .17, (1.592, .62, -.25), (0, -PI / 2, 0), nx=3); m.box(.78, .04, .58, mt.tym, (1.95, .8, -.25), bev=.012); m.scan('exterior_aircon_unit', .24, (2.05, .82, -.3), (0, .4, 0), lo=50, sat=.3, val=.6); zebrik(m, mt, (1.8, .09, .03), .4)
-    m.scan('barrel_03', .24, (2.0, .09, .9), (0, 0, 0), lo=60, sat=.5, val=.5); m.scan('barrel_03', .24, (2.14, .09, 1.06), (0, 1, 0), lo=60, sat=.5, val=.5); m.scan('old_military_compressor', .7, (2.02, .09, .45), (0, PI / 2, 0), lo=220, sat=.5, val=.55); stozar(m, mt, (2.15, .09, 1.6), 1.5, -2.3); stozar(m, mt, (-2.2, .09, .5), 1.4, 1.2)
+    m.scan('barrel_03', .24, (2.0, .09, .9), (0, 0, 0), lo=60, sat=.5, val=.5); m.scan('barrel_03', .24, (2.14, .09, 1.06), (0, 1, 0), lo=60, sat=.5, val=.5); m.scan('utility_box_01', .46, (2.08, .08, .42), (0, -PI / 2, 0), lo=70, sat=.4, val=.6); [m.cyl(.055, .055, .5, mt.cerv if i else mt.pisek, (1.72 + i * .13, .34, .62), lseg=8, seg=22) for i in range(2)]; stozar(m, mt, (2.15, .09, 1.6), 1.5, -2.3); stozar(m, mt, (-2.2, .09, .5), 1.4, 1.2)
     m.pec = dict(ext=.08, aod=1.1); return m
 
 

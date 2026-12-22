@@ -172,7 +172,7 @@ export const AiVojsko = {
         this.tgt = t;
         this.atkAt = W.t;
         let sq = us;
-        // Učeň posílá malé vlny a zbytek nechá doma, aby se hráč stihl učit
+        // Rekrut posílá malé vlny a zbytek nechá doma, aby se hráč stihl učit
         if (D.gap && !full && !last && !easy) {
           let q = 0;
           sq = [...us]

@@ -37,7 +37,8 @@ vec3 svit(vec3 N, vec3 V, vec3 alb, float ro, float me, float ao, vec4 S, vec3 s
   vec3 F0 = mix(vec3(.04), alb, me), df = alb * (1. - me); float nv = max(dot(N, V), .05), a = max(ro * ro, .012), a2 = a * a, day = S.w;
   bool dn = day > .5; vec3 L = dn ? S.xyz : normalize(MOON), Lc = dn ? sc * smoothstep(.5, 1., day) : uMoon * smoothstep(.5, 0., day);
   float nl = max(dot(N, L), 0.); vec3 H = normalize(L + V); float f = pow(1. - max(dot(V, H), 0.), 5.);
-  vec3 c = (df + (F0 + (1. - F0) * f) * min(ggx(max(dot(N, H), 0.), a2) * vid(nl, nv, a), 24.)) * Lc * nl * sh;
+  float od = ggx(max(dot(N, H), 0.), a2) * vid(nl, nv, a); od /= 1. + od * .16; // odlesk měkce shora omezený: plochý plech jinak ve slunci svítí jako bílý flek
+  vec3 c = (df + (F0 + (1. - F0) * f) * od) * Lc * nl * sh;
   float up = N.y * .5 + .5; c += df * mix(mix(uDarkGnd, uDarkSky, up), mix(uDayGnd, uDaySky, up), day) * ao;
   float so = clamp(pow(nv + ao, exp2(-16. * ro - 1.)) - 1. + ao, 0., 1.); c += okoli(reflect(-V, N), ro, day) * ebrdf(F0, ro, nv) * so;
   float nd = dot(N, ld); vec3 h2 = normalize(ld + V); c += lm * (df * (.32 + .68 * max(nd, 0.)) * mix(.5, 1., ao) + F0 * min(ggx(max(dot(N, h2), 0.), max(a2, .02)) * .25, 6.) * max(nd, 0.) * ao);

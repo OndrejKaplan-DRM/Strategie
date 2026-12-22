@@ -262,7 +262,7 @@ export class Hud {
         out[7] = {
           ic: 'stavet',
           name: 'Nechat růst',
-          desc: 'Vybere stavbu, která vyroste poblíž útesu.',
+          desc: 'Vybere stavbu, která vyroste poblíž kolonie.',
           run: () => {
             this.menu = 'build';
             this.sig = '';
@@ -301,7 +301,7 @@ export class Hud {
         name: 'Stavět',
         desc:
           p.faction === 'priliv'
-            ? 'Poustevník umí zasadit jen Mateřský útes. Ostatní stavby rostou z útesu samy.'
+            ? 'Pagurus umí zasadit jen Acroporu. Ostatní stavby rostou z kolonie samy.'
             : 'Otevře nabídku staveb.',
         run: () => {
           this.menu = 'build';
@@ -470,7 +470,7 @@ export class Hud {
         mine = e.owner === this.me;
       const bar = (c, v, m, l) =>
         `<div class="b ${c}"><i style="width:${Math.max(0, Math.min(100, (v / m) * 100))}%"></i><span>${Math.ceil(v)} / ${Math.round(m)}${l ? ' ' + l : ''}</span></div>`;
-      h = `<div class="l"><div class="nm">${e.title || d.name}${mine ? '' : ` <small style="color:${COLORS[p.color].hex}">${p.name}</small>`}</div>${bar('hp', e.hp, e.hpMax)}${e.leskMax ? bar('ls', e.lesk, e.leskMax, 'lesk') : ''}${e.enMax ? bar('en', e.en, e.enMax, 'síla') : ''}`;
+      h = `<div class="l"><div class="nm">${e.title || d.name}${!e.title && d.kod ? ` <small class="kod">${d.kod}</small>` : ''}${mine ? '' : ` <small style="color:${COLORS[p.color].hex}">${p.name}</small>`}</div>${bar('hp', e.hp, e.hpMax)}${e.leskMax ? bar('ls', e.lesk, e.leskMax, 'štít') : ''}${e.enMax ? bar('en', e.en, e.enMax, 'síla') : ''}`;
       if (e.kind === 'b' && !e.ready)
         h += `<div class="ds">Staví se: <b>${Math.floor(e.prog * 100)} %</b>${d.f === 'hut' && !e.builders ? ' · čeká na Kováře' : ''}</div>`;
       const st = [];
@@ -672,7 +672,7 @@ export class Hud {
     h += `<div class="td">${s.desc}</div>`;
     const u = s.unit;
     if (u)
-      h += `<div class="ts">${[`Zdraví ${u.hp}${u.lesk ? ` + lesk ${u.lesk}` : ''}`, u.w ? `Útok ${u.w.dmg}${u.w.targets ? ' × ' + u.w.targets : ''}` : '', u.w && !u.w.air ? 'Nestřílí na letce' : u.w ? 'Střílí i na letce' : ''].filter(Boolean).join(' · ')}</div>`;
+      h += `<div class="ts">${[`Zdraví ${u.hp}${u.lesk ? ` + štít ${u.lesk}` : ''}`, u.w ? `Útok ${u.w.dmg}${u.w.targets ? ' × ' + u.w.targets : ''}` : '', u.w && !u.w.air ? 'Nestřílí na letce' : u.w ? 'Střílí i na letce' : ''].filter(Boolean).join(' · ')}</div>`;
     if (s.need) h += `<div class="tw">Nejdřív: ${s.need}</div>`;
     else if (s.dis && s.why) h += `<div class="tw">${s.why}</div>`;
     if (keep && h === this.th) return;
@@ -724,12 +724,14 @@ export class Hud {
     this.big.dl = 0;
   }
   /** Krátká hláška jednotky nad portrétem. */
-  bubble(text) {
+  bubble(line) {
     if (!this.S.app.set.get('titulky')) return;
+    const [text, cz] = line.split('|');
     this.sayE.textContent = text;
+    if (cz) this.sayE.append(el('small', '', cz));
     this.sayE.classList.add('on');
     clearTimeout(this.syT);
-    this.syT = setTimeout(() => this.sayE.classList.remove('on'), 900 + text.length * 45);
+    this.syT = setTimeout(() => this.sayE.classList.remove('on'), 1100 + line.length * 45);
   }
   objectives(l) {
     let tip = false;

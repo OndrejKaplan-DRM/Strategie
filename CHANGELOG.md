@@ -5,16 +5,21 @@
 Reakce na hodnocení 2,5 z 5: nová grafika od základu, pravidla hry zůstala stejná a uložené hry platí dál.
 
 - **Modely:** všech 66 kusů (jednotky, stavby, krajina) postavených znovu v Blenderu, povrch zapečený ze skenů skutečných kovů, rzi,
-  betonu, kamene a kůže. Huť jsou parní stroje a litina, Příliv tvorové z hlubiny, Chór tmavé sklo a titan.
+  betonu, kamene a kůže. Wolfram jsou těžké stroje a ocel, Abyssalis tvorové z hlubiny, Axiom tmavé sklo a titan.
 - **Světlo:** fyzikální odlesky s odrazy oblohy, stínová mapa, filmové tónování. Obraz je tmavší a kontrastnější, ve dne nic nepřepaluje.
-- **Krajina:** skenované povrchy, skály a útesy, podél Hutě struska, kolem Přílivu porost útesu.
+- **Krajina:** skenované povrchy, skály a útesy, kolem Wolframu struska, kolem Abyssalis porost kolonie, voda s vlnami a odrazem oblohy,
+  prach hnaný větrem. Kde se hodně chodí, vznikají vyšlapané cesty.
+- **Pohyb:** stroje při rozjezdu zvednou příď, při brzdění ji skloní, zásah a zpětný ráz jimi cuknou.
 - **Efekty:** oheň, výbuchy a kouř ze simulace proudění, prach a hlína podle krajiny, trosky, padlé stroje zůstanou ležet, stavby se
   sesypou.
 - **Suroviny:** místo jantaru ze stromů ruda z ložisek (ve světle praská skála a odkrývá novou) a místo rosy voda sražená z páry průduchů.
+- **Jména a texty:** Wolfram (technické názvy), Abyssalis (latina podle zvířat) a Axiom (anglické sci-fi) místo Huti, Přílivu a Chóru.
+  Nové názvy mají i všechny jednotky, stavby, vylepšení, mapy, postavy a mise, dialogy jsou vážnější.
+- **Hlasy:** umělá čeština je pryč. Jednotky zatím odpovídají zvukem a titulkem, skutečné hlasy přijdou v další verzi.
 - **Program pro Windows** na stránce Releases.
 - Ukazatel výkonu (F8 nebo Nastavení) a údaje ke zkopírování; verze a sestavení v *O hře*.
 - Opravy: ovládací panel zakrýval nastavení otevřené z pauzy; uložení nové hry mazalo starší uložené hry; krajina za okrajem mapy
-  prosvítala z neprozkoumané tmy.
+  prosvítala z neprozkoumané tmy; po každé partii zůstával v paměti grafiky zbytek krajiny.
 
 ## 1.0.4 (22. 12. 2026)
 

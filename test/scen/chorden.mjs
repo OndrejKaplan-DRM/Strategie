@@ -1,4 +1,4 @@
-// Základna Chóru ve dne a v noci vedle sebe, rozestavěná stavba Huti.
+// Základna Axiomu ve dne a v noci vedle sebe, rozestavěná stavba Wolframu.
 export default async (p, T) => {
   for (const [n, f, l] of [
     ['chor_den', 'chor', 1],

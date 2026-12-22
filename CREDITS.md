@@ -19,7 +19,6 @@ druh hry (strategie v reálném čase, tři rozdílné strany).
 | Část | Kde | Licence |
 | --- | --- | --- |
 | VSCO 2 Community Edition | nástroje v hudbě, část zvuků | CC0 1.0, Versilian Studios |
-| Piper, hlas cs_CZ „jirka“ | hlášky a dialogy | nahrávky CC0 (Nabu Casa voice-datasets), model Rhasspy/Piper (MIT) |
 
 Ostatní zvuky a hudba jsou syntéza v `tools/audio`.
 

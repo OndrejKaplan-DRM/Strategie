@@ -43,7 +43,7 @@ export function canPlace(W, p, type, cx, cz, ignore = 0) {
       (b) => !b.dead && b.ready && b.owner === p.id && b.def.reef && hyp(b.x - x, b.z - z) < b.def.reef + s / 2 - 0.5
     )
   )
-    return 'Útes sem ještě nedorostl.';
+    return 'Kolonie sem ještě nedorostla.';
   for (const u of W.units) {
     if (u.dead || u.def.air || u.id === ignore || u.owner === p.id) continue;
     if (Math.abs(u.x - x) < s / 2 + u.r * 0.7 && Math.abs(u.z - z) < s / 2 + u.r * 0.7)

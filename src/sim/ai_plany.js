@@ -2,7 +2,7 @@
 export const DIFFS = [
   {
     id: 0,
-    name: 'Učeň',
+    name: 'Rekrut',
     text: 'Klidný soupeř na seznámení. Staví pomalu a posílá malé vlny.',
     every: 60,
     workers: 15,
@@ -17,7 +17,7 @@ export const DIFFS = [
   },
   {
     id: 1,
-    name: 'Tovaryš',
+    name: 'Důstojník',
     text: 'Rozumný soupeř. Rozšiřuje se, vylepšuje a útočí ve vlnách.',
     every: 24,
     workers: 32,
@@ -31,7 +31,7 @@ export const DIFFS = [
   },
   {
     id: 2,
-    name: 'Mistr',
+    name: 'Velitel',
     text: 'Plné hospodářství, přepady a načasování podle světla.',
     every: 10,
     workers: 46,
@@ -45,8 +45,8 @@ export const DIFFS = [
   },
   {
     id: 3,
-    name: 'Velmistr',
-    text: 'Jako Mistr, ale těží o 30 % víc. Přiznaná nefér výhoda.',
+    name: 'Stratég',
+    text: 'Jako Velitel, ale těží o 30 % víc. Přiznaná nefér výhoda.',
     every: 6,
     workers: 50,
     bases: 5,

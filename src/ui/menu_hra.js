@@ -55,10 +55,10 @@ function graph(cv, W) {
   }
 }
 const ENDING = [
-  'Brzda leží v kráteru na kusy a zrcadla se zase točí. Světlo přešlo Kotel, Děvín i Žebra a nikde se nezastavilo.',
-  'Rez zůstal sedět u své šachty. Škvárová mu nechala kladivo. Práce je dost a on pořád umí vést tavbu líp než kdokoli jiný.',
-  'Huť dál topí, protože topit umí. Příliv čeká na tmu, protože tma pokaždé přijde. A Chór dál ladí, protože svět nikdy nezní úplně čistě.',
-  'Světlo nepatří nikomu z nich. Jen kolem všech chodí.',
+  'Gyrostat leží v kráteru na kusy a zrcadla se zase točí. Světlo přešlo Kalderu, Závod Delta i Ossarium a nikde se nezastavilo.',
+  'Voss zůstal u své šachty. Halden ho nenechala zastřelit. Práce je dost a reaktorům pořád rozumí líp než kdokoli jiný.',
+  'Wolfram dál taví, protože ocel nikdy nestačí. Abyssalis čekají na tmu, protože tma pokaždé přijde. A Axiom dál počítá, protože svět mu zatím nevychází.',
+  'Světlo nepatří nikomu z nich. Jen kolem všech obchází.',
 ];
 
 /** Metody třídy Menu (this = nabídka). */

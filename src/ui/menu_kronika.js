@@ -18,7 +18,7 @@ const TAGN = {
   stavba: 'stavba',
 };
 
-const RULES = `<h3>Jak se tu žije</h3><p>Nad Moranou obíhá věnec zrcadel. Přes krajinu proto putuje pás světla a za ním tma. Nahoře uprostřed vidíš lištu: kde na mapě právě svítí a za jak dlouho se to u tebe změní.</p><p><b style="color:#ffd27a">Rudu</b> lámou dělníci v ložiskách. Na slunci skála praská a odkrývá další, i v těch skoro vytěžených.</p><p><b style="color:#7fe6f5">Voda</b> se sráží z páry v jímce na průduchu. Ve tmě čtyřikrát rychleji než na světle.</p><p><b style="color:#ffb27a">Zázemí</b> určuje, kolik vojska uživíš.</p><p><b>Huť</b> světlo neřeší. <b>Příliv</b> se ve tmě hojí a zrychluje. <b>Chór</b> má na světle ochranný lesk a ve tmě mu ho obnoví jen Maják.</p><p>Kdy zaútočit, je proto stejně důležité jako čím. Proti Chóru choď v noci, proti Přílivu ve dne.</p>`;
+const RULES = `<h3>Pravidla Morany</h3><p>Nad Moranou obíhá věnec zrcadel. Přes krajinu proto putuje pás světla a za ním tma. Nahoře uprostřed vidíš lištu: kde na mapě právě svítí a za jak dlouho se to u tebe změní.</p><p><b style="color:#ffd27a">Rudu</b> lámou dělníci v ložiskách. Na slunci skála praská a odkrývá další, i v těch skoro vytěžených.</p><p><b style="color:#7fe6f5">Voda</b> se sráží z páry na průduších. Ve tmě čtyřikrát rychleji než na světle.</p><p><b style="color:#ffb27a">Zázemí</b> určuje, kolik vojska uživíš.</p><p><b>Wolfram</b> světlo neřeší. <b>Abyssalis</b> se ve tmě hojí a zrychluje. <b>Axiom</b> si na světle nabíjí štíty a ve tmě mu je obnoví jen Daystar.</p><p>Kdy zaútočit, je proto stejně důležité jako čím. Proti Axiomu choď v noci, proti Abyssalis ve dne.</p>`;
 
 /** Metody třídy Menu (this = nabídka). */
 export const MenuKronika = {
@@ -109,7 +109,7 @@ export const MenuKronika = {
     const w = u.w,
       st = [
         ['Zdraví', u.hp],
-        u.lesk && ['Lesk', u.lesk],
+        u.lesk && ['Štít', u.lesk],
         ['Pancíř', u.armor],
         u.speed && ['Rychlost', String(u.speed).replace('.', ',')],
         w && [
@@ -128,7 +128,7 @@ export const MenuKronika = {
         u.sup && [u.kind === 'u' ? 'Zázemí' : 'Dává zázemí', u.sup],
       ].filter(Boolean);
     const v = VS[u.id];
-    return `<h3>${u.name}</h3><div class="rl">${u.role || (u.hq ? 'Hlavní stavba' : u.tower ? 'Obranná věž' : u.lab ? 'Výzkum' : u.train ? 'Výrobna' : u.well ? 'Sběr vody' : 'Zázemí')} <span style="color:var(--dim);font-weight:500">${(
+    return `<h3>${u.name}${u.kod ? ` <small class="kod">${u.kod}</small>` : ''}</h3><div class="rl">${u.role || (u.hq ? 'Hlavní stavba' : u.tower ? 'Obranná věž' : u.lab ? 'Výzkum' : u.train ? 'Výrobna' : u.well ? 'Sběr vody' : 'Zázemí')} <span style="color:var(--dim);font-weight:500">${(
       u.tags || []
     )
       .filter((t) => t !== 'stavba')

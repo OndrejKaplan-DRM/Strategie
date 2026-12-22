@@ -1,6 +1,6 @@
 // Zahalená místa a události partie. Co kde je a kdy co přijde, rozhoduje semínko, takže každá partie je jiná a záznam přesto sedí.
 import { hurt } from './combat.js';
-import { hyp } from '../core/math.js';
+import { TAU, hyp } from '../core/math.js';
 
 /** Co může mlha skrývat a jak často. */
 const SANCE = { sklad: 3, kolos: 2.4, hnizdo: 3.4, vysilac: 1.8, zrcadlo: 1.8, past: 2 };
@@ -194,7 +194,7 @@ function mistoDopadu(W) {
 function dopad(W, a) {
   vybuch(W, a.x, a.z, 3.4, 120);
   for (let i = 0; i < 5; i++) {
-    const g = (i / 5) * 6.283 + 0.4,
+    const g = (i / 5) * TAU + 0.4,
       r = i === 4 ? 0 : 1.9,
       x = Math.floor(a.x + Math.cos(g) * r),
       z = Math.floor(a.z + Math.sin(g) * r),

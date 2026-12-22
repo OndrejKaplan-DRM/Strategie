@@ -3,10 +3,11 @@ import { UNITS } from '../data/units.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { UPGRADES } from '../data/upgrades.js';
 import { FACTIONS } from '../data/factions.js';
-import { rng, clamp, hyp } from '../core/math.js';
+import { TAU, rng, clamp, hyp } from '../core/math.js';
 import { Nav } from './nav.js';
 import { Light } from './light.js';
-import { stepUnits, dropOrders } from './units.js';
+import { stepUnits } from './units.js';
+import { dropOrders } from './rozkazy.js';
 import { stepCombat } from './combat.js';
 import { Fog } from './fog.js';
 import { stepMista, stepUdalosti, zalozMista } from './mista.js';
@@ -174,7 +175,7 @@ export class World {
       px: x,
       pz: z,
       r: d.r,
-      face: this.rand() * 6.28,
+      face: this.rand() * TAU,
       pface: 0,
       vx: 0,
       vz: 0,

@@ -1,5 +1,5 @@
 // Z popisu mapy (tvary, rampy, základny, souměrnost) vyrobí výšky, průchodnost a rozmístění.
-import { fbm2, noise2, hyp, clamp, rng, smooth, wrapA } from '../core/math.js';
+import { TAU, fbm2, noise2, hyp, clamp, rng, smooth, wrapA } from '../core/math.js';
 
 export const STEP = 2.8; // výška jednoho patra
 export const PAD = 18; // okraj mimo herní pole (jen pro oko)
@@ -237,7 +237,7 @@ export function buildMap(def) {
     const den = fbm2(x * 0.09, z * 0.09, seed + 41, 3);
     if (den < 0.44 && R() < 0.85) continue;
     if (!clearOf(x, z, 4.4)) continue;
-    flora.push({ x, z, s: R.range(0.6, 1.25), r: R() * 6.28, k: R(), d: den });
+    flora.push({ x, z, s: R.range(0.6, 1.25), r: R() * TAU, k: R(), d: den });
   }
   const heightAt = (x, z) => {
     const fx = clamp(x * 2, 0, FW - 1.001),

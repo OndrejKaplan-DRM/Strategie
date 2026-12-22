@@ -1,7 +1,7 @@
 // Hospodářství světa: ložiska a průduchy, stavění, výroba, výzkum. Metody, které si bere World.
 import { UNITS } from '../data/units.js';
 import { hyp } from '../core/math.js';
-import { setIdle } from './units.js';
+import { setIdle } from './rozkazy.js';
 import { stepTower } from './combat.js';
 import { DT, WELL_DARK, WELL_LIGHT, TREE_GROW, VRT } from './konstanty.js';
 

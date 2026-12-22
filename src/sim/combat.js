@@ -1,5 +1,5 @@
 // Boj: výběr cílů, zbraně, střely, plošné efekty, schopnosti, poškození.
-import { clamp, hyp, turn, wrapA } from '../core/math.js';
+import { TAU, clamp, hyp, turn, wrapA } from '../core/math.js';
 import { moveTo } from './pohyb.js';
 
 /** Vzdálenost okrajů. Stavby se počítají jako čtverce. */
@@ -297,7 +297,7 @@ function shoot(W, u, t, w) {
     tz = t.z + (t.vz || 0) * lead;
   const vedle = !!w.mine && W.rand() < w.mine * kl;
   if (vedle || w.rozptyl) {
-    const a = W.rand() * 6.2832,
+    const a = W.rand() * TAU,
       r = vedle ? t.r + 0.5 + W.rand() * 0.9 : w.rozptyl * kl * Math.min(1, d / w.range) * Math.sqrt(W.rand());
     tx += Math.cos(a) * r;
     tz += Math.sin(a) * r;

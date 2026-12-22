@@ -1,7 +1,7 @@
 // Pravidla umístění staveb.
 import { BUILDINGS } from '../data/buildings.js';
 import { UNITS } from '../data/units.js';
-import { hyp } from '../core/math.js';
+import { TAU, hyp } from '../core/math.js';
 
 /** Vrací '' když se smí stavět, jinak důvod česky. */
 export function canPlace(W, p, type, cx, cz, ignore = 0) {
@@ -72,7 +72,7 @@ export function findSpot(W, p, type, x, z, rnd, opt = {}) {
   const max = opt.max || 16,
     min = opt.min || 0;
   for (let k = 0; k < (opt.tries || 220); k++) {
-    const a = rnd() * 6.2832,
+    const a = rnd() * TAU,
       r = min + (max - min) * Math.sqrt(rnd());
     const cx = Math.round(x + Math.cos(a) * r - s / 2),
       cz = Math.round(z + Math.sin(a) * r - s / 2);

@@ -54,6 +54,38 @@ def ikona():
     return Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8), 'RGBA')
 
 
+def pismo(cesta, vel, vaha=None):
+    """Písmo hry z balíčku fontsource (woff2 → ttf v paměti)."""
+    import io
+    from fontTools.ttLib import TTFont
+    from PIL import ImageFont
+    f = TTFont(os.path.join(HERE, 'node_modules', cesta)); f.flavor = None; b = io.BytesIO(); f.save(b); b.seek(0); t = ImageFont.truetype(b, vel)
+    if vaha: t.set_variation_by_axes([vaha])
+    return t
+
+
+def po_znacich(d, x, y, text, fonty, barva):
+    """Latin a latin-ext jsou dva soubory: každý znak vezme z toho, který ho má. Vrací šířku."""
+    x0 = x
+    for z in text:
+        f = fonty[0] if ord(z) < 256 else fonty[1]; d.text((x, y), z, font=f, fill=barva, anchor='ls'); x += f.getlength(z)
+    return x - x0
+
+
+def rozbaluji():
+    """Obrázek při rozbalování přenosného programu: záběr ze hry, název a co se děje. Windows chtějí BMP bez průhlednosti."""
+    from PIL import ImageDraw
+    w, h = 720, 405; src = os.path.join(HERE, 'docs', 'obr', 'uvod.jpg'); im = Image.new('RGB', (w, h), (7, 8, 12))
+    if os.path.exists(src): im = Image.open(src).convert('RGB').resize((w, h), Image.LANCZOS)
+    a = np.asarray(im).astype(np.float32); y = np.linspace(0, 1, h)[:, None, None]; a *= .92 - .72 * np.clip((y - .42) / .5, 0, 1); im = Image.fromarray(a.clip(0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+    g = '@fontsource-variable/grenze-gotisch/files/grenze-gotisch-%s-wght-normal.woff2'; s = '@fontsource/alegreya-sans/files/alegreya-sans-%s-500-normal.woff2'
+    N_ = [pismo(g % k, 84, 640) for k in ('latin', 'latin-ext')]; M_ = [pismo(s % k, 21) for k in ('latin', 'latin-ext')]
+    for text, fonty, yy, barva in (('Světlolom', N_, h - 78, (255, 217, 154)), ('Rozbaluji hru, chvilku to potrvá', M_, h - 38, (201, 188, 163))):
+        sir = po_znacich(ImageDraw.Draw(Image.new('RGB', (4, 4))), 0, 0, text, fonty, barva); po_znacich(d, (w - sir) / 2, yy, text, fonty, barva)
+    d.rectangle((0, 0, w - 1, h - 1), outline=(70, 62, 54)); return im
+
+
 if __name__ == '__main__':
     i = ikona(); d = os.path.join(HERE, 'desktop'); i.resize((512, 512), Image.LANCZOS).save(os.path.join(d, 'ikona.png'))
     i.save(os.path.join(d, 'ikona.ico'), sizes=[(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (24, 24), (16, 16)])
+    rozbaluji().save(os.path.join(d, 'rozbaluji.bmp'))

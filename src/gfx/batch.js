@@ -57,7 +57,7 @@ void main(){
 #ifdef GHOST
   float f = pow(1. - abs(dot(N, V)), 1.4), l = smoothstep(.42, .5, abs(fract(vW.y * 2.2 - uTime * .5) - .5)) * .22, q = max(dot(N, normalize(vec3(.4, .8, .3))), 0.); o = vec4(uGhost * (.12 + q * .42 + f * 1.1 + l) + dot(a.rgb, vec3(.3, .5, .2)) * uGhost * 1.2, .66);
 #else
-  vec3 alb = a.rgb, tc = mix(vec3(dot(vTeam, vec3(.3, .55, .15))), vTeam, .9); alb = mix(alb, alb * uTk * tc, e.g); float me = a.a, ro = b.b, ao = b.a; float uhel = max(-vX.x, 0.); alb *= 1. - uhel; ro = mix(ro, .92, uhel * .7);
+  vec3 alb = a.rgb, tc = mix(vec3(dot(vTeam, vec3(.3, .55, .15))), vTeam, .86); alb = mix(alb, alb * uTk * tc, e.g); float me = a.a, ro = b.b, ao = b.a; float uhel = max(-vX.x, 0.); alb *= 1. - uhel; ro = mix(ro, .92, uhel * .7);
 #ifdef CUT
   if (kos) { alb = vec3(.085, .08, .075); me = .85; ro = .5; ao = 1.; e.r = 0.; }
 #endif

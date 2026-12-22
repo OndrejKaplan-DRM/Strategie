@@ -78,9 +78,9 @@ export const FACTION_IDS = ['hut', 'priliv', 'chor'];
 // hex = barva v rozhraní, lak = tmavší odstín barvy na plechu a krunýřích
 export const COLORS = [
   { id: 'rumelka', name: 'Rumělka', hex: '#e8452c', lak: '#c2221b' },
-  { id: 'azur', name: 'Azur', hex: '#2f8dff', lak: '#0073fe' },
-  { id: 'safran', name: 'Šafrán', hex: '#f5b81f', lak: '#e6a501' },
-  { id: 'jed', name: 'Zeleň', hex: '#6fd13c', lak: '#59bc26' },
-  { id: 'fialka', name: 'Fialka', hex: '#a35cff', lak: '#8424ff' },
-  { id: 'kost', name: 'Kost', hex: '#e9e2d0', lak: '#d5c59e' },
+  { id: 'azur', name: 'Azur', hex: '#2f8dff', lak: '#1b62c0' },
+  { id: 'safran', name: 'Šafrán', hex: '#f5b81f', lak: '#cc920c' },
+  { id: 'jed', name: 'Zeleň', hex: '#6fd13c', lak: '#4c9527' },
+  { id: 'fialka', name: 'Fialka', hex: '#a35cff', lak: '#6b38bd' },
+  { id: 'kost', name: 'Kost', hex: '#e9e2d0', lak: '#bcad89' },
 ];

@@ -962,8 +962,48 @@ export class FX {
     this.v.die(e);
   }
 
-  /** Trvalé jevy: hořící zem, ticho, finále, mlha. */
+  /** Ovzduší: vítr žene nízko nad zemí závoje prachu, na sopečné krajině stoupají žhavé vločky popela. */
+  vitr(dt) {
+    const { v, P } = this,
+      b = v.box,
+      w = b.x1 - b.x0,
+      d = b.z1 - b.z0;
+    if (!(w > 0) || v.W.t < 1) return;
+    if (R() < dt * 2.2) {
+      const x = b.x0 - w * 0.12 + R() * w,
+        z = b.z0 + R() * d,
+        s = rr(1.6, 3.4);
+      P.add(x, this.h(x, z) + 0.35, z, rr(1.1, 2), 0.04, rr(0.1, 0.5), rr(4.5, 7.5), s, s * 1.9, DUST, 0.085, 9, {
+        d: 0.05,
+        spin: rr(-0.12, 0.12),
+      });
+    }
+    if (v.W.map.biome === 'popel' && R() < dt * 7) {
+      const x = b.x0 + R() * w,
+        z = b.z0 + R() * d;
+      P.add(
+        x,
+        this.h(x, z) + 0.2,
+        z,
+        rr(0.3, 1),
+        rr(0.4, 1.1),
+        rr(-0.2, 0.4),
+        rr(2, 4.5),
+        0.035,
+        0.012,
+        [3.2, 0.9, 0.16],
+        0.9,
+        0,
+        {
+          d: 0.1,
+          g: -0.05,
+        }
+      );
+    }
+  }
+  /** Trvalé jevy: ovzduší, hořící zem, ticho, finále, mlha. */
   update(dt) {
+    this.vitr(dt);
     const { v, P } = this,
       W = v.W,
       L = v.E.lm;

@@ -13,7 +13,7 @@ Tři podoby hry ze stejného sestavení `npm run build` (složka `dist/`):
 1. Zvedni verzi v `package.json`, napiš `CHANGELOG.md` a text vydání `docs/VYDANI_TEXT.md`.
 2. `npm test`, `npm run zkousky`, `npm run build`, `npm run offline`.
 3. Commit a push do `main`.
-4. Program pro Windows: přepiš `desktop/vydani.txt` (první řádek verze) a push. Tím se spustí workflow; ručně spustit ho jde jen z webu
+4. Program pro Windows: v `desktop/vydani.txt` dej na první řádek `vydat` (jinak se jen sestaví a vyzkouší), zvyš číslo pokusu a push. Tím se spustí workflow; ručně spustit ho jde jen z webu
    GitHubu, z cloudové sešny vrací proxy 403.
 5. Asi za 10 minut: `git fetch origin ci-results && git show origin/ci-results:souhrn.txt`. Větev obsahuje i `smoke.json` a snímky nabídky
    a bitvy z Windows. Když zkouška neprojde, vydání nevznikne.

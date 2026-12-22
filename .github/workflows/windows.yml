@@ -1,5 +1,6 @@
 # Sestaví program pro Windows, sám ho vyzkouší a vydá na stránce Releases.
-# Spouští ho změna souboru desktop/vydani.txt (první řádek je verze), nebo ručně z karty Actions.
+# Spouští ho změna souboru desktop/vydani.txt, nebo ručně z karty Actions. Začíná-li soubor slovem „vydat“, po úspěšné zkoušce vznikne
+# vydání; jinak se program jen sestaví a vyzkouší.
 name: Windows
 on:
   push:
@@ -23,6 +24,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+      - name: Co se má stát
+        id: co
+        run: head -1 desktop/vydani.txt | grep -q '^vydat' && echo 'vydat=ano' >> "$GITHUB_OUTPUT" || echo 'vydat=ne' >> "$GITHUB_OUTPUT"
       - name: Hra
         run: |
           npm ci --no-audit --no-fund
@@ -58,7 +62,7 @@ jobs:
           git commit -m "Výsledky zkoušky programu pro Windows"
           git push -f origin ci-results
       - name: Vydání
-        if: steps.zkouska.outcome == 'success'
+        if: steps.zkouska.outcome == 'success' && steps.co.outputs.vydat == 'ano'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

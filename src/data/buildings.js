@@ -25,7 +25,7 @@ export const BUILDINGS = {
     w: { kind: 'multi', dmg: 9, targets: 2, range: 6.6, cd: 0.85, wind: 0.12, air: true, tentacle: true }, desc: 'Obranná věž. Žahá dva cíle naráz a odhalí číhající.' },
   // CHÓR
   klenba: { f: 'chor', name: 'Klenba', hp: 850, lesk: 550, armor: 1, size: 5, sight: 10, cost: [400, 0], time: 70, sup: 12, hq: true, train: ['stripek'], h: 5.6, desc: 'Srdce sboru. Přijímá jantar a odlévá Střípky.' },
-  majak: { f: 'chor', name: 'Maják', hp: 200, lesk: 180, armor: 0, size: 2, sight: 9, cost: [100, 0], time: 20, sup: 8, light: 7.5, h: 4.2, desc: '+8 zázemí. Svítí i v noci: v kruhu světla se obnovuje lesk a číhající nepřítel se prozradí.' },
+  majak: { f: 'chor', name: 'Maják', hp: 200, lesk: 180, armor: 0, size: 2, sight: 9, cost: [100, 0], time: 20, sup: 8, light: 8.5, h: 4.2, desc: '+8 zázemí. Svítí i v noci. V jeho kruhu se obnovuje lesk, cizí Příliv se nehojí ani nezrychlí a kdo číhá, prozradí se.' },
   kalich: { f: 'chor', name: 'Kalich', hp: 260, lesk: 220, armor: 0, size: 3, sight: 7, cost: [75, 0], time: 21, well: true, h: 2.8, desc: 'Staví se na rosný pramen. Ve tmě jímá rosu čtyřikrát rychleji než na světle.' },
   zkusebna: { f: 'chor', name: 'Zkušebna', hp: 500, lesk: 420, armor: 1, size: 4, sight: 8, cost: [150, 0], time: 38, req: ['klenba'], train: ['tenor', 'sopran', 'fuga'], h: 3.6, desc: 'Ladí Tenory, Soprány a Fugy.' },
   kur: { f: 'chor', name: 'Kůr', hp: 520, lesk: 460, armor: 1, size: 4, sight: 8, cost: [200, 75], time: 46, req: ['zkusebna'], train: ['kanon', 'kantor'], h: 4.4, desc: 'Odtud zní Kánon a řídí Kantor.' },

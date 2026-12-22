@@ -171,7 +171,8 @@ export function stepCombat(W, dt) {
     if (u.dead) continue;
     if (u.cd > 0) u.cd -= dt;
     if (W.tick % 4 === u.id % 4) {
-      const f = u.def.f, l = W.light.at(u.x, u.z);
+      const f = u.def.f; let l = W.light.at(u.x, u.z);
+      if (f === 'priliv') { u.lit = l < 0.5 && W.litBy(u.x, u.z, W.players[u.owner].team); if (u.lit) l = 1; }
       if (f === 'priliv' && u.hp < u.hpMax && W.t - u.hurtT > 2.5) { const so = W.players[u.owner].tech.has('solna'), k = l < 0.4 ? (so ? 2 : 1) : so ? 0.5 : 0; if (k) u.hp = Math.min(u.hpMax, u.hp + k * dt * 4 * (1.6 + u.hpMax * 0.012)); }
       else if (f === 'chor' && u.lesk < u.leskMax) { const calm = W.t - u.hurtT; if (calm > 2.5 && (l > 0.5 || W.inBeacon(u))) u.lesk = Math.min(u.leskMax, u.lesk + dt * 4 * (6 + u.leskMax * 0.05)); }
       if (u.def.aura && W.tick % 20 === u.id % 20) {

@@ -35,7 +35,7 @@ export const FACTIONS = {
     lead: 'Sklo, které vzniklo z blesků v písku a naučilo se zpívat. Každý z nich je jeden hlas.',
     traits: [
       ['Lesk', 'Ve světle se obalí ochranným leskem. Ve tmě se neobnovuje.'],
-      ['Maják', 'Svítí i v noci: v jeho kruhu se lesk obnovuje kdykoli.'],
+      ['Maják', 'Svítí i v noci: lesk se v jeho kruhu obnovuje kdykoli a Příliv v něm přijde o výhodu tmy.'],
       ['Zhmotnění', 'Stavba se po založení dozpívá sama, ve světle o polovinu rychleji.'],
     ],
   },

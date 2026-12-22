@@ -20,7 +20,7 @@ function next(W, u) {
 }
 export function speedOf(W, u) {
   const p = W.players[u.owner], d = u.def; let s = d.speed;
-  if (d.f === 'priliv') { s *= 1 + 0.14 * (1 - W.light.at(u.x, u.z)); if (!d.air && p.tech.has('proud')) s *= 1.15; }
+  if (d.f === 'priliv') { s *= 1 + 0.14 * (u.lit ? 0 : 1 - W.light.at(u.x, u.z)); if (!d.air && p.tech.has('proud')) s *= 1.15; }
   if (u.type === 'beran' && p.tech.has('pist')) s *= 1.15;
   if ((u.type === 'tenor' || u.type === 'fuga') && p.tech.has('kvinta')) s *= 1.15;
   if (u.slow > 0) s *= 0.55;

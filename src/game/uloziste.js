@@ -10,6 +10,7 @@ const slib = (r) =>
 /** Seznam (malé údaje s obrázkem) a data (snímek světa a rozkazy) jsou zvlášť, aby se výpis nenačítal po megabajtech. */
 class Databaze {
   constructor(db) {
+    this.jmeno = 'databáze';
     this.db = db;
     db.onversionchange = () => db.close();
   }
@@ -45,6 +46,7 @@ class Databaze {
 }
 class Nahradni {
   constructor() {
+    this.jmeno = 'paměť';
     this.m = new Map(store.get('pozice', []).map((q) => [q.meta.id, q]));
   }
   async vse() {

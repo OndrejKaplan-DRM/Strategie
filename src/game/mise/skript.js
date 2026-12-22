@@ -180,6 +180,7 @@ export class Mission {
         S.hud.mm.ping(a[0], a[1], '#ffd060');
         this.mk = { x: a[0], z: a[1], t: 7 };
       } else if (k === 'end') {
+        if (!a[0]) this.q.length = 0; // po prohře už nikdo další nemluví
         this.endQ = { win: a[0], text: a[1], t: this.q.length || this.cur ? 0 : 0.5 };
       }
     }

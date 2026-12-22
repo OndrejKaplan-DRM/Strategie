@@ -7,7 +7,8 @@ hráče. Pravidla se změnila, záznamy a uložené hry z verze 2.0 v ní nejdou
 
 - **Technický pohled** (levý `Alt` nebo tlačítko s okem): síť polí 1×1, zelené siluety vlastních a červené cizích jednotek i staveb,
   dostřel plnou a dohled přerušovanou čarou. Kruhy jedné strany se slévají do jednoho obrysu a plocha je sytější tam, kam dostřelí víc
-  zbraní. Ťuknutí ho rozsvítí na tři vteřiny, podržení na celou dobu. Neprozradí nic, co hráč nevidí.
+  zbraní; vybrané jednotky (nejvýš dvanáct) mají navíc každá svůj kruh. Ťuknutí ho rozsvítí na tři vteřiny, podržení na celou dobu.
+  Neprozradí nic, co hráč nevidí.
 - **Uložené pozice:** vlastní jméno, obrázek bojiště, kolik jich chceš. Otevřou se hned a platí i pro mise. `F5` uloží rychle, `F9` se
   vrátí. Hra se sama uloží při pauze, odchodu i skrytí okna a po pádu prohlížeče z ní zůstane záchranný záznam. V pauze je *Uložit*,
   *Nahrát*, *Začít znovu* a *Ovládání*; co nejde vzít zpátky, se nejdřív zeptá.
@@ -37,7 +38,7 @@ hráče. Pravidla se změnila, záznamy a uložené hry z verze 2.0 v ní nejdou
 - **Vylepšení jsou vidět:** stroje, krunýře a krystaly s každým stupněm víc září, po dokončení výzkumu projede vojskem vlna. V panelu
   jednotky je seznam vylepšení, která jí pomáhají, počet zničených cílů a hodnost.
 - **Soupeř** zkoumá zahalená místa, vyhýbá se jejich strážcům, nové schopnosti používá a umí rychlý útok na těžaře. Každý velitel má trochu
-  jinou povahu, útoky nechodí na vteřinu stejně.
+  jinou povahu, útoky nechodí na vteřinu stejně. V závodě o rudu hospodaří, v jatkách podle skóre spěchá, nebo šetří vojsko.
 - **Opravy:** Mobula nezraňovala pozemní cíle (střela zmizela bez účinku, i ve verzi 2.0); strop vojska ve dvou hráčích byl omylem 90 místo
   120, když mapa měla zahalená místa; dva popisky používaly staré jméno dělníka.
 

@@ -8,6 +8,7 @@ import { sat, smooth } from '../core/math.js';
 
 const NEJVIC = 420, // tolik jednotek a staveb najednou má kreslený dosah
   ROZ = 512, // hrana pomocného obrazu dosahů
+  JEDNOTLIVE = 12, // nejvýš tolik vybraných jednotek má navíc každá svůj kruh
   DOSAH = 16, // o kolik polí za okraj obrazu ještě může někdo zasahovat
   TUK = 0.28, // kratší stisk než tolik vteřin je ťuknutí
   VYDRZ = 3.2; // a po ťuknutí pohled tolik vteřin vydrží
@@ -25,7 +26,7 @@ const FS_PALBA = `${DOSTREL} void main(){ float q = smoothstep(-.2, .2, dostrel(
 const VS_ZEM = /* glsl */ `in vec3 position; uniform mat4 viewMatrix, projectionMatrix; out vec3 vW; void main(){ vW = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
 const FS_ZEM = /* glsl */ `
 in vec3 vW; out vec4 o; ${LIGHT}${FOGF}
-uniform vec4 uOb; uniform sampler2D uPole, uPalba, uPruch; uniform float uK, uVlna, uBlesk; uniform vec2 uStr;
+uniform vec4 uOb, uVyb[${JEDNOTLIVE}]; uniform int uNv; uniform sampler2D uPole, uPalba, uPruch; uniform float uK, uVlna, uBlesk; uniform vec2 uStr;
 const vec3 MOJE = vec3(.2, 1.25, .42), CIZI = vec3(1.7, .15, .08), SIT = vec3(.34, .72, .82);
 float cara(float v, float w, float px){ return 1. - smoothstep(px - .5, px + .6, abs(v) / w); }
 void main(){
@@ -42,6 +43,9 @@ void main(){
   vec2 okraj = vec2(f.r > 0. ? exp(-f.r * 1.5) : 0., f.b > 0. ? exp(-f.b * 1.5) : 0.), plocha = (q * .1 + okraj * .11) * mix(.45, 1., sunAt(p));
   c += MOJE * (plna.x * .95 + car.x * .5 + plocha.x) + CIZI * (plna.y * .95 + car.y * .5 + plocha.y);
   a += (plocha.x + plocha.y) * .8 + max(plna.x, plna.y) * .7 + max(car.x, car.y) * .35;
+  float mp = max(w.x, w.y), kruh = 0.;
+  for (int i = 0; i < uNv; i++) { vec4 v = uVyb[i]; kruh = max(kruh, cara(length(max(abs(p - v.xy) - v.z, 0.)) - abs(v.w), mp, .8)); }
+  c += mix(uVyb[0].w < 0. ? CIZI : MOJE, vec3(1.), .4) * kruh * .5; a += kruh * .45;
   c += SIT * celo * (.1 + l1 * .7); a += celo * .1;
   float k = uK * max(je, celo) * smoothstep(.05, .4, fg); o = vec4(c * k, clamp(a, 0., .85) * k);
 }`;
@@ -134,6 +138,8 @@ export class Technika {
         uVlna: { value: 0 },
         uBlesk: { value: 0 },
         uStr: { value: new T.Vector2() },
+        uVyb: { value: Array.from({ length: JEDNOTLIVE }, () => new T.Vector4()) },
+        uNv: { value: 0 },
       },
       { ...MIX, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }
     );
@@ -179,8 +185,10 @@ export class Technika {
     const V = this.V,
       W = V.W,
       A = this.aA.array,
-      B = this.aB.array;
+      B = this.aB.array,
+      { uVyb, uNv } = this.zem.uniforms;
     let n = 0;
+    uNv.value = 0;
     const pridej = (e, x, z, moje) => {
       if (n >= NEJVIC || !V.near(x, z, DOSAH)) return;
       const w = e.def.w,
@@ -195,6 +203,8 @@ export class Technika {
       B[i + 1] = !b || e.ready ? W.fog.sight(e) : 0;
       B[i + 2] = w?.min || 0;
       B[i + 3] = (moje ? 1 : -1) * Math.max(sila, 0.001);
+      if (B[i] && V.sel.size <= JEDNOTLIVE && V.sel.has(e.id))
+        uVyb.value[uNv.value++].set(x, z, A[i + 2], (moje ? 1 : -1) * (B[i] + A[i + 3]));
     };
     for (const u of W.units) if (!u.dead && V.vidi(u)) pridej(u, u.x, u.z, V.strana(u) < 3);
     for (const b of W.builds) if (!b.dead && (V.vidi(b) || V.ghosts.has(b.id))) pridej(b, b.x, b.z, V.strana(b) < 3);

@@ -54,6 +54,25 @@ const hraj = (W, do_) => {
   );
   ok(pred < 1700, 'závod o rudu končí hned po dosažení cíle');
 }
+// soupeř se druhu hry přizpůsobí: v závodě o rudu hospodaří, v jatkách s vojskem neotálí a prohrávající vyrazí dřív
+{
+  const kdo = [
+      ['hut', 1],
+      ['priliv', 2],
+      ['chor', 3],
+      ['hut', 4],
+    ],
+    R = svet('kotel', kdo, { druh: 'ruda', cil: 8000 }),
+    J = svet('kotel', kdo, { druh: 'jatka', cil: 20 });
+  ok(
+    R.ai.every((a) => a.style === 'hospodar'),
+    'v závodě o rudu všichni hospodaří'
+  );
+  ok(!J.ai.some((a) => a.style === 'hospodar'), 'v jatkách nikdo nehospodaří');
+  J.players[0].stat.killVal = 3000;
+  ok(J.ai[0].naskok() === 1 && J.ai[1].naskok() === -1, 'soupeř ví, kdo vede');
+  ok(svet('kotel', kdo, {}).ai[0].naskok() === 0, 'v běžné bitvě skóre nerozhoduje');
+}
 // jatka: konec po uplynutí času, vyhrává vyšší cena zničeného; bez ztrát se hraje dál
 {
   const W = svet(

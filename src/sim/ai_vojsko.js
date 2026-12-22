@@ -4,6 +4,7 @@ import { hyp, clamp } from '../core/math.js';
 import { edgeDist } from './combat.js';
 import { abilityReady } from './schopnosti.js';
 import { like, median, val, speedGuess } from './ai_odhad.js';
+import { poradi } from './druhy.js';
 
 /** Metody třídy AI (this = soupeř). */
 export const AiVojsko = {
@@ -60,6 +61,14 @@ export const AiVojsko = {
       .filter((b) => !this.bs.some((q) => hyp(q.x - b.x, q.z - b.z) < 10))
       .sort((a, b) => seen(a) - seen(b) || (a.start === undefined ? -1 : 1));
     return l[0] || null;
+  },
+  /** Hra na skóre: +1 jeho tým jasně vede, −1 jasně prohrává. Skóre vidí na panelu úkolu i člověk. */
+  naskok() {
+    const l = this.D.id ? poradi(this.W) : [];
+    if (l.length < 2) return 0;
+    const my = l.find((q) => q.team === this.p.team).skore,
+      jini = l.find((q) => q.team !== this.p.team).skore;
+    return my > jini * 1.2 + 300 ? 1 : jini > my * 1.2 + 300 ? -1 : 0;
   },
   /** V cizí základně bez obránců jdou první na řadu dělníci: bez nich soupeř další vojsko nepostaví. */
   lovTezare(us, cx, cz) {
@@ -244,7 +253,8 @@ export const AiVojsko = {
       );
     if (mode === 'home') {
       const rush = this.style === 'spech' && this.waveN < 2 ? 0.58 : 1, // spěch nečeká na plné vojsko
-        need = Math.min((D.wave + this.waveN * (D.id ? 7 : 3)) * this.chut * rush, p.cap * 0.55),
+        naskok = this.naskok(), // kdo na skóre prohrává, vyrazí dřív a na světlo nečeká; kdo vede, šetří vojsko
+        need = Math.min((D.wave + this.waveN * (D.id ? 7 : 3)) * this.chut * rush * (1 + naskok * 0.3), p.cap * 0.55),
         full = p.supUsed > p.cap * 0.93;
       // bez dělníků už nic nepřibude a oslabeného soupeře je škoda nechat dýchat
       const last = W.t > 150 && !this.ws.length && !this.bs.some((b) => b.def.hq && b.queue.length),
@@ -257,7 +267,7 @@ export const AiVojsko = {
       if (ready) {
         const t = this.target();
         if (!t) return;
-        if (D.id > 0 && !full && !last && !easy) {
+        if (D.id > 0 && !full && !last && !easy && naskok >= 0) {
           // načasování podle světla
           const eta = hyp(t.x - cx, t.z - cz) / 2.6,
             L = W.light.at(t.x, t.z, W.t + eta),

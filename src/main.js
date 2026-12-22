@@ -448,6 +448,7 @@ class App {
       jednotek: W.units.length,
       staveb: W.builds.length,
       cas: Math.round(W.t),
+      ukladani: await this.poz.zkouska().catch((e) => 'chyba: ' + e.message),
       chyby: err,
     };
   }

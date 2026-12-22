@@ -57,6 +57,18 @@ export default async (p, T) => {
   await p.waitForFunction(() => app.session.V.tech.k >= 1 && app.session.V.tech.vlna > 120, null, { timeout: 60000 });
   await T.wait(500);
   await T.shot('tech_3');
+  // vybrané jednotky mají navíc svůj vlastní kruh
+  await T.js(() => {
+    const S = app.session;
+    S.W.light.lock = 0.85;
+    S.V.sel.clear();
+    for (const t of ['houfnice', 'topic', 'nytar'])
+      S.V.sel.add(S.W.units.find((u) => u.owner === 0 && u.type === t).id);
+    S.hud.changed();
+  });
+  await T.wait(700);
+  await T.shot('tech_4');
+  await T.js(() => app.session.V.sel.clear());
   // skrytá Diadema nesmí mít siluetu ani dosah
   const skryt = await T.js(() => {
     const S = app.session,

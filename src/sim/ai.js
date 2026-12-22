@@ -17,8 +17,10 @@ export class AI {
     this.R = rng((W.opt.seed ?? 7) * 131 + p.id * 977 + 13);
     const styles = ['vyrovnany', 'vyrovnany', 'spech', 'hospodar'];
     const st = W.opt.style, // měření zadává otevření všem, nebo každému zvlášť
-      losem = diff === 0 ? 'vyrovnany' : this.R.pick(styles);
-    this.style = (Array.isArray(st) ? st[p.id] : st) || losem;
+      losem = diff === 0 ? 'vyrovnany' : this.R.pick(styles),
+      // závod o rudu vyhrává hospodářství, v jatkách se s vojskem neotálí
+      cil = diff ? { ruda: 'hospodar', jatka: losem === 'hospodar' ? 'vyrovnany' : losem }[W.opt.druh] : null;
+    this.style = (Array.isArray(st) ? st[p.id] : st) || cil || losem;
     // chuť k útoku: jednou vyrazí dřív s menším vojskem, podruhé později s větším (Rekrut vždy stejně)
     this.chut = diff ? this.R.range(0.8, 1.25) : 1;
     this.plan = PLANS[p.faction][this.style];

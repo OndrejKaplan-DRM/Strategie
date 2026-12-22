@@ -28,6 +28,14 @@ export class Ukladani {
       await this.zapis(n.meta, { log: n.log, kam: n.kam });
     store.del('nouzova');
   }
+  /** Zapíše, přečte a smaže malý záznam; vrátí, kam se hry ukládají. */
+  async zkouska() {
+    const id = 'zkouska';
+    await this.u.uloz({ id, v: '' }, { log: [1] });
+    const d = await this.u.nacti(id);
+    await this.u.smaz([id]);
+    return d?.log[0] === 1 ? this.u.jmeno : 'nefunguje';
+  }
   async obnov() {
     try {
       this.l = (await this.u.vse()).filter((q) => q.v === RULES);

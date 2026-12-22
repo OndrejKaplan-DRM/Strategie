@@ -11,14 +11,55 @@ tři věci a musí vyjít všechny.
 | celé partie počítačů na všech mapách | `tools/otevreni.mjs` | hodina a víc |
 
 **Jak číst čísla v prvních dvou tabulkách.** Obě strany mají vojsko za stejné peníze. Číslo říká, o kolik lépe z bitvy vyšla strana v řádku:
-0 je rovnost, ±1 naprostá převaha. **Rovnováha** je výsledek, když si obě strany vybírají složení co nejlíp (řešení maticové hry); cíl je
-do ±0,15. Univerzální vojsko by poznal řádek bez jediného záporného čísla nebo sloupec bez kladného.
+0 je rovnost, ±1 naprostá převaha. **Rovnováha** je výsledek, když si obě strany vybírají složení co nejlíp (řešení maticové hry). Cíl
+v dlouhých bitvách je do ±0,15. Univerzální vojsko by poznal řádek bez jediného záporného čísla nebo sloupec bez kladného.
 
 ## 1. Rané střety
 
 Směsi prvních dvou jednotek každého národa, skupiny za 500, 1 000 a 1 600 rudy, světlo i tma.
 
+Na začátku tvoří národy kolečko: Molot má navrch proti Benthosu, Benthos proti Plutonu a Pluton proti Molotu. Nikdo tedy nemá výhodu proti
+oběma. Dotahovat ta čísla až k nule by celým partiím neprospělo: Molot staví dělníky, kteří mezitím netěží, a v páté minutě má vojsko
+o 10–15 % menší, takže za stejnou cenu musí být o něco silnější. O výsledku rozhoduje kapitola 3.
+
 <!-- tab:rane -->
+
+| Dvojice | Rovnováha | Průměr všech směsí |
+| --- | --- | --- |
+| Molot – Benthos | **+0,31** | +0,24 |
+| Benthos – Pluton | **+0,14** | −0,09 |
+| Pluton – Molot | **+0,23** | +0,30 |
+
+**Molot proti Benthos** (řádek: podíl jednotky Kordit, zbytek Thermit; sloupec: podíl Chauliodus, zbytek Diadema)
+
+|  | 0 % | 25 % | 50 % | 75 % | 100 % |
+| --- | --- | --- | --- | --- | --- |
+| 0 % | +0,32 | +0,27 | +0,35 | +0,33 | +0,39 |
+| 25 % | +0,46 | +0,34 | +0,38 | +0,30 | +0,32 |
+| 50 % | +0,34 | +0,20 | +0,25 | +0,05 | −0,10 |
+| 75 % | +0,36 | +0,31 | +0,28 | +0,06 | −0,16 |
+| 100 % | +0,46 | +0,44 | +0,38 | +0,05 | −0,31 |
+
+**Benthos proti Pluton** (řádek: podíl jednotky Chauliodus, zbytek Diadema; sloupec: podíl Paragon, zbytek Vector)
+
+|  | 0 % | 25 % | 50 % | 75 % | 100 % |
+| --- | --- | --- | --- | --- | --- |
+| 0 % | −0,08 | −0,27 | −0,51 | −0,48 | −0,27 |
+| 25 % | +0,05 | −0,25 | −0,52 | −0,50 | −0,28 |
+| 50 % | +0,18 | −0,15 | −0,47 | −0,45 | −0,15 |
+| 75 % | +0,46 | +0,17 | −0,21 | −0,20 | +0,19 |
+| 100 % | +0,50 | +0,40 | +0,14 | +0,16 | +0,40 |
+
+**Pluton proti Molot** (řádek: podíl jednotky Paragon, zbytek Vector; sloupec: podíl Kordit, zbytek Thermit)
+
+|  | 0 % | 25 % | 50 % | 75 % | 100 % |
+| --- | --- | --- | --- | --- | --- |
+| 0 % | +0,35 | +0,17 | +0,24 | +0,14 | −0,07 |
+| 25 % | +0,63 | +0,49 | +0,52 | +0,40 | +0,08 |
+| 50 % | +0,62 | +0,61 | +0,59 | +0,46 | +0,23 |
+| 75 % | +0,45 | +0,49 | +0,51 | +0,38 | +0,10 |
+| 100 % | +0,14 | +0,12 | +0,19 | +0,02 | −0,24 |
+
 <!-- /tab -->
 
 ## 2. Dlouhé bitvy
@@ -27,6 +68,47 @@ Dvě vojska, k tomu pět vln posil, světlo se střídá s tmou, tři stupně v�
 druhého v devíti podmínkách a se střídáním stran. Sloupce podle výzkumu jsou prosté průměry přes všechna složení.
 
 <!-- tab:vojska -->
+
+| Dvojice | Rovnováha | Bez výzkumu | Půlka výzkumů | Všechny výzkumy |
+| --- | --- | --- | --- | --- |
+| Molot – Benthos | **+0,14** | −0,12 | +0,24 | −0,02 |
+| Benthos – Pluton | **−0,02** | +0,01 | −0,18 | +0,08 |
+| Pluton – Molot | **−0,05** | +0,06 | −0,06 | +0,04 |
+
+**Molot proti Benthos**
+
+| Molot ↓ Benthos → | roj | krunýře | výstřely | obři | vzduch | směs |
+| --- | --- | --- | --- | --- | --- | --- |
+| pěchota | +0,60 | −0,04 | −0,31 | −0,08 | +0,65 | −0,20 |
+| obrněnci | −0,07 | −0,30 | +0,06 | +0,14 | +0,62 | 0,00 |
+| dělostřelba | +0,15 | +0,08 | −0,08 | −0,19 | +0,08 | −0,20 |
+| obři | +0,54 | +0,24 | +0,34 | +0,46 | −0,06 | +0,26 |
+| vzduch | −0,04 | −0,85 | +0,42 | −0,11 | +0,51 | −0,68 |
+| protiletadlo | −0,15 | −0,80 | −0,76 | +0,40 | +0,50 | −0,55 |
+| směs | +0,21 | −0,04 | +0,22 | +0,13 | +0,27 | +0,03 |
+
+**Benthos proti Pluton**
+
+| Benthos ↓ Pluton → | úder | paprsky | pulsary | obři | vzduch | směs |
+| --- | --- | --- | --- | --- | --- | --- |
+| roj | +0,01 | +0,62 | −0,66 | +0,07 | +0,69 | −0,07 |
+| krunýře | −0,30 | +0,18 | −0,38 | +0,26 | +0,43 | −0,20 |
+| výstřely | +0,71 | +0,68 | −0,08 | −0,42 | −0,54 | −0,14 |
+| obři | −0,23 | −0,42 | +0,09 | −0,12 | −0,53 | −0,04 |
+| vzduch | −0,72 | −0,76 | +0,27 | +0,18 | −0,12 | +0,38 |
+| směs | −0,09 | +0,02 | +0,01 | +0,09 | +0,14 | −0,11 |
+
+**Pluton proti Molot**
+
+| Pluton ↓ Molot → | pěchota | obrněnci | dělostřelba | obři | vzduch | protiletadlo | směs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| úder | −0,28 | −0,24 | +0,02 | −0,38 | +0,35 | +0,60 | 0,00 |
+| paprsky | −0,28 | −0,58 | −0,38 | −0,36 | +0,49 | +0,74 | −0,05 |
+| pulsary | +0,43 | 0,00 | −0,19 | −0,18 | +0,01 | +0,66 | +0,08 |
+| obři | +0,11 | −0,17 | +0,45 | +0,14 | +0,24 | −0,02 | +0,42 |
+| vzduch | −0,66 | −0,83 | +0,11 | +0,38 | −0,20 | −0,57 | +0,02 |
+| směs | +0,17 | +0,04 | +0,23 | −0,19 | +0,17 | +0,17 | +0,11 |
+
 <!-- /tab -->
 
 ## 3. Celé partie počítačů
@@ -34,6 +116,28 @@ druhého v devíti podmínkách a se střídáním stran. Sloupce podle výzkumu
 Obě strany hraje Velitel. Každá dvojice hraje každé otevření proti každému, z obou míst, se zahalenými místy a událostmi.
 
 <!-- tab:partie -->
+
+| Dvojice | Výhry | Podíl prvního | 95% interval |
+| --- | --- | --- | --- |
+| Molot – Benthos | 26 : 35 | 43 % | 31–55 % |
+| Benthos – Pluton | 27 : 27 | 50 % | 37–63 % |
+| Pluton – Molot | 18 : 20 | 47 % | 32–63 % |
+
+| Národ | Výhry | Podíl | otevření vyrovnané | otevření rychlý útok | otevření hospodářské |
+| --- | --- | --- | --- | --- | --- |
+| Molot | 46 z 99 | 46 % | 66 % | 25 % | 45 % |
+| Benthos | 62 z 115 | 54 % | 64 % | 42 % | 55 % |
+| Pluton | 45 z 92 | 49 % | 53 % | 47 % | 47 % |
+
+| Mapa | Molot | Benthos | Pluton |
+| --- | --- | --- | --- |
+| Přehrada Sigma | 11 | 22 | 20 |
+| Solné zrcadlo | 20 | 20 | 14 |
+| Ossarium | 10 | 18 | 11 |
+| Kaldera | 5 | 2 | 0 |
+
+Partií 154, z toho 1 bez vítěze do 40 minut. Obvyklá délka 11 minut.
+
 <!-- /tab -->
 
 **Co z partií plyne a co ne**

@@ -14,6 +14,7 @@ import { MISSIONS, Mission } from './missions.js';
 import { zpravaSveta, strazSveta } from './zpravy_sveta.js';
 import { ozivni } from './snimek.js';
 import { Soutez } from './soutez.js';
+import { store } from '../core/settings.js';
 import { hyp } from '../core/math.js';
 
 export class Session {
@@ -454,6 +455,18 @@ export class Session {
     else if (w >= 13 && !p.done[F.well])
       tip('r', `Vodu sráží ${BUILDINGS[F.well].name}. Postav ${ACC[F.well]} na parní průduch.`);
     else if (p.J > 600 && W.t > 200) tip('j', 'Leží ti ruda. Přidej výrobnu nebo druhou základnu.');
+    else
+      // tyhle dvě stačí jednou za život
+      for (const [k, od, t] of [
+        ['alt', 90, 'Levý Alt nebo tlačítko s okem na chvíli ukáže síť polí, dostřel a dohled všech jednotek.'],
+        ['ulozit', 200, 'Klávesa F5 hru rychle uloží, F9 se k ní vrátí. Pojmenované pozice jsou v nabídce pod Esc.'],
+      ]) {
+        const videl = store.get('rady', {});
+        if (W.t > od && !videl[k] && tip(k, t)) {
+          store.set('rady', { ...videl, [k]: 1 });
+          break;
+        }
+      }
   }
   // ── portrét ──
   preparePortrait() {

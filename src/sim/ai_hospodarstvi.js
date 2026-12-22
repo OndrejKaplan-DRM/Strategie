@@ -25,13 +25,14 @@ export const AiHospodarstvi = {
     }
     this.assign(rh);
     const sup = p.supUsed,
+      ruda = D.id > 0 && W.opt.druh === 'ruda',
       wq = this.queued(F.worker),
       aSup = (this.us || []).reduce((q, u) => q + u.def.sup, 0),
       due = Math.max(0, (W.t - 130) / 60) * 5.4,
       thin = D.id > 1 && aSup < Math.min(40, due);
     // zkušený soupeř rozšiřuje hospodářství jen pod ochranou vojska
     const want = Math.min(
-      D.workers,
+      D.workers + (ruda ? 10 : 0),
       rh.length * 16 + (hqs.length > rh.length ? 6 : 0) + 1,
       thin ? Math.max(21, this.ws.length) : 99
     );
@@ -64,7 +65,7 @@ export const AiHospodarstvi = {
     for (const [type, n, at] of this.plan) {
       if (done(type) >= n) continue;
       const d = BUILDINGS[type];
-      if (d.hq && (done(type) >= D.bases || (thin && done(type) >= 2))) continue;
+      if (d.hq && (done(type) >= D.bases + (ruda ? 1 : 0) || (thin && done(type) >= 2))) continue;
       if (d.well && !this.freeWell()) continue;
       if (sup < at && p.J < 700) break;
       if (W.missing(p, d)) {

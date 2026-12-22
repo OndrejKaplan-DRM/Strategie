@@ -75,7 +75,7 @@ def namluvit(krok, k, kam):
     strop, utrata, zprava = krok.get('strop', 3000), 0, []
     casy = {}
     for r in krok['repliky']:
-        if utrata + len(r['text']) > strop:
+        if utrata + len(r['text']) // 2 > strop:
             zprava.append({'id': r['id'], 'chyba': 'strop kreditů'})
             continue
         d = {'text': r['text'], 'model_id': r.get('model', krok.get('model', 'eleven_v4')),

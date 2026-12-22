@@ -1,51 +1,602 @@
 {
-  "id": "zkouska-1",
+  "id": "obsazeni-1",
   "kroky": [
     {
       "druh": "namluvit",
-      "jmeno": "zkouska",
-      "strop": 2500,
+      "jmeno": "obsazeni",
+      "strop": 9000,
       "repliky": [
         {
-          "id": "t_cs_jedna",
-          "hlas": "f225Nmo9MdjZXT8PTUL6",
-          "jazyk": "cs",
-          "text": "[calm, alert] Kordit, zbraň odjištěna.",
-          "semeno": 1
+          "id": "k_kovar_0",
+          "hlas": "1wQPdhjeIgkiT1YTFpF4",
+          "text": "[calm, workmanlike] Karbid připraven.\n\n[annoyed, dry] Norma se sama nesplní.\n\n[determined, loud] Bráním staveniště!",
+          "semeno": 7,
+          "jazyk": "cs"
         },
         {
-          "id": "t_cs_jedna2",
-          "hlas": "f225Nmo9MdjZXT8PTUL6",
-          "jazyk": "cs",
-          "text": "[shouting, aggressive] Zahajuji palbu!",
-          "semeno": 1
+          "id": "k_kovar_1",
+          "hlas": "uDacAqQFeaEgizFMEiSl",
+          "text": "[calm, workmanlike] Karbid připraven.\n\n[annoyed, dry] Norma se sama nesplní.\n\n[determined, loud] Bráním staveniště!",
+          "semeno": 7,
+          "jazyk": "cs"
         },
         {
-          "id": "t_cs_davka",
-          "hlas": "f225Nmo9MdjZXT8PTUL6",
-          "jazyk": "cs",
-          "text": "[calm, alert] Kordit, zbraň odjištěna.\n\n[calm, alert] Jednotka v pohotovosti.\n\n[calm, alert] Čekáme na rozkaz.\n\n[brisk] Rozumím.\n\n[brisk] Postupujeme.\n\n[brisk] Měníme postavení.\n\n[shouting, aggressive] Zahajuji palbu!\n\n[shouting, aggressive] Cíl potvrzen!\n\n[shouting, aggressive] Palba bez omezení!\n\n[firm] Kordit hlásí nástup.\n\n[tired, dry] Vzduch mám na šest hodin. Neplýtvejte jím.\n\n[tired, dry] Předchozí četa se taky pořád ptala.",
-          "semeno": 1
+          "id": "k_kovar_2",
+          "hlas": "9OYSTw2TCCg2wyE2GaOb",
+          "text": "[calm, workmanlike] Karbid připraven.\n\n[annoyed, dry] Norma se sama nesplní.\n\n[determined, loud] Bráním staveniště!",
+          "semeno": 7,
+          "jazyk": "cs"
         },
         {
-          "id": "t_la_bez",
+          "id": "k_nytar_0",
+          "hlas": "f225Nmo9MdjZXT8PTUL6",
+          "text": "[calm, alert] Kordit, zbraň odjištěna.\n\n[tired, dry] Předchozí četa se taky pořád ptala.\n\n[shouting, aggressive] Zahajuji palbu!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_nytar_1",
+          "hlas": "wNYzYiprejHCPi4voSeA",
+          "text": "[calm, alert] Kordit, zbraň odjištěna.\n\n[tired, dry] Předchozí četa se taky pořád ptala.\n\n[shouting, aggressive] Zahajuji palbu!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_nytar_2",
+          "hlas": "vJgbDlz9CHkac60MKS9e",
+          "text": "[calm, alert] Kordit, zbraň odjištěna.\n\n[tired, dry] Předchozí četa se taky pořád ptala.\n\n[shouting, aggressive] Zahajuji palbu!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_topic_0",
+          "hlas": "nCmK9bolkZa2wzrAjnEe",
+          "text": "[low, menacing] Kde má hořet?\n\n[dark, amused] Popel nemluví. To je na něm to dobré.\n\n[shouting, manic] Spalte je!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_topic_1",
+          "hlas": "A4QaWrc6j9wnj1l191pm",
+          "text": "[low, menacing] Kde má hořet?\n\n[dark, amused] Popel nemluví. To je na něm to dobré.\n\n[shouting, manic] Spalte je!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_topic_2",
+          "hlas": "2im21EYjqLQN0QCvr398",
+          "text": "[low, menacing] Kde má hořet?\n\n[dark, amused] Popel nemluví. To je na něm to dobré.\n\n[shouting, manic] Spalte je!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_beran_0",
+          "hlas": "vP4R9CqQI4q0HlVrXJWj",
+          "text": "[booming, confident] Setrvačník roztočen.\n\n[deadpan] Brzdy máme. Nepoužíváme je.\n\n[shouting, powerful] Plný náraz! Prorazit!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_beran_1",
+          "hlas": "W8tF78AOlKZXoQ5I4JAm",
+          "text": "[booming, confident] Setrvačník roztočen.\n\n[deadpan] Brzdy máme. Nepoužíváme je.\n\n[shouting, powerful] Plný náraz! Prorazit!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_beran_2",
+          "hlas": "c5wGNSgf2u7tCzp10h9T",
+          "text": "[booming, confident] Setrvačník roztočen.\n\n[deadpan] Brzdy máme. Nepoužíváme je.\n\n[shouting, powerful] Plný náraz! Prorazit!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_houfnice_0",
+          "hlas": "kOWmvbNszhdJeaeyEzJB",
+          "text": "[old, gruff] Posádka děla na místě.\n\n[loud, gruff] Mluvte nahlas. Po té poslední salvě skoro neslyším.\n\n[shouting] Nabito. Pal!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_houfnice_1",
+          "hlas": "74AN1miXRSagO1nasQXA",
+          "text": "[old, gruff] Posádka děla na místě.\n\n[loud, gruff] Mluvte nahlas. Po té poslední salvě skoro neslyším.\n\n[shouting] Nabito. Pal!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_houfnice_2",
+          "hlas": "th1tvW1UMSnasFH7w7ZW",
+          "text": "[old, gruff] Posádka děla na místě.\n\n[loud, gruff] Mluvte nahlas. Po té poslední salvě skoro neslyším.\n\n[shouting] Nabito. Pal!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_magnet_0",
+          "hlas": "SZXidiHhq5QYe3jRboSZ",
+          "text": "[cool, precise] Solenoid, pole stabilní.\n\n[dry, ironic] Kompas vám tu k ničemu nebude.\n\n[intense, loud] Přitahuji cíl. Neutečou!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_magnet_1",
+          "hlas": "mRIjyrAJVCSOEK5tjUFq",
+          "text": "[cool, precise] Solenoid, pole stabilní.\n\n[dry, ironic] Kompas vám tu k ničemu nebude.\n\n[intense, loud] Přitahuji cíl. Neutečou!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_magnet_2",
+          "hlas": "7JbZPqJGWUfXXBim0T8U",
+          "text": "[cool, precise] Solenoid, pole stabilní.\n\n[dry, ironic] Kompas vám tu k ničemu nebude.\n\n[intense, loud] Přitahuji cíl. Neutečou!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_vzducholod_0",
+          "hlas": "vW8wPdqNoAOj8LRVwoVb",
+          "text": "[noble, calm] Aerostat, výška stabilní.\n\n[weary, reflective] Z téhle výšky vypadají všechny války stejně.\n\n[commanding, loud] Otevřít pumovnici!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_vzducholod_1",
+          "hlas": "jkvvAerr12ZKAeEkKcVp",
+          "text": "[noble, calm] Aerostat, výška stabilní.\n\n[weary, reflective] Z téhle výšky vypadají všechny války stejně.\n\n[commanding, loud] Otevřít pumovnici!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_vzducholod_2",
+          "hlas": "4LBcBR6e10X5RU1Ehwbp",
+          "text": "[noble, calm] Aerostat, výška stabilní.\n\n[weary, reflective] Z téhle výšky vypadají všechny války stejně.\n\n[commanding, loud] Otevřít pumovnici!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_vyhen_0",
+          "hlas": "bfy52CN42mIGk4Q8TZV5",
+          "text": "[very deep, slow, calm] Tokamak. Plazma drží.\n\n[deep, warning] Nestůjte za mnou. Ani přede mnou.\n\n[powerful, slow] Otevírám komoru. Vypařit!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_vyhen_1",
+          "hlas": "NHv5TpkohJlOhwlTCzJk",
+          "text": "[very deep, slow, calm] Tokamak. Plazma drží.\n\n[deep, warning] Nestůjte za mnou. Ani přede mnou.\n\n[powerful, slow] Otevírám komoru. Vypařit!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_vyhen_2",
+          "hlas": "dVvEFB74vOggPTM3SGlY",
+          "text": "[very deep, slow, calm] Tokamak. Plazma drží.\n\n[deep, warning] Nestůjte za mnou. Ani přede mnou.\n\n[powerful, slow] Otevírám komoru. Vypařit!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_por_hut_0",
+          "hlas": "7JbZPqJGWUfXXBim0T8U",
+          "text": "[calm, professional] Výzkum dokončen.\n\n[serious] Nepřítel se blíží k základně.\n\n[urgent, loud] Základna pod útokem!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_por_hut_1",
+          "hlas": "Nr9bRiFsgPeaoVggMD2V",
+          "text": "[calm, professional] Výzkum dokončen.\n\n[serious] Nepřítel se blíží k základně.\n\n[urgent, loud] Základna pod útokem!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_por_hut_2",
+          "hlas": "kIlcjzuo6CyT7P5qkQYg",
+          "text": "[calm, professional] Výzkum dokončen.\n\n[serious] Nepřítel se blíží k základně.\n\n[urgent, loud] Základna pod útokem!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_berta_0",
+          "hlas": "iEDNGgJB5s5IueXbbhCS",
+          "text": "[commanding, tired] Tady Halden. Pás světla má hodinu zpoždění a náš Konvertor chladne.\n\n[urgent, loud] Všichni zpátky k závodu!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_berta_1",
+          "hlas": "euwLQkcrNloJcqW5i9Mz",
+          "text": "[commanding, tired] Tady Halden. Pás světla má hodinu zpoždění a náš Konvertor chladne.\n\n[urgent, loud] Všichni zpátky k závodu!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_berta_2",
+          "hlas": "cjDdmfVUe8VozmpZQVUC",
+          "text": "[commanding, tired] Tady Halden. Pás světla má hodinu zpoždění a náš Konvertor chladne.\n\n[urgent, loud] Všichni zpátky k závodu!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_rez_0",
+          "hlas": "Ds83HLxlalYdwK8IwqTu",
+          "text": "[arrogant, cold] Halden! Naučil jsem tě stavět. A ty mi přijdeš zbořit dílo?\n\n[contemptuous] Rozbijte mi ta zrcátka na prach.",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_rez_1",
+          "hlas": "eqq8WgtBRP5bj6X669PV",
+          "text": "[arrogant, cold] Halden! Naučil jsem tě stavět. A ty mi přijdeš zbořit dílo?\n\n[contemptuous] Rozbijte mi ta zrcátka na prach.",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_rez_2",
+          "hlas": "Q16Hf1Sk644IbyStCac3",
+          "text": "[arrogant, cold] Halden! Naučil jsem tě stavět. A ty mi přijdeš zbořit dílo?\n\n[contemptuous] Rozbijte mi ta zrcátka na prach.",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_poustevnik_0",
+          "hlas": "1zvnni6XluAvqQJWPf1M",
+          "text": "[shy, hoarse] Adsum.\n\n[offended, hoarse] Noli me tangere.\n\n[angry, growling] Ossa frangam!",
+          "semeno": 7
+        },
+        {
+          "id": "k_poustevnik_1",
+          "hlas": "S6IG86nD1tto3EaTNiJN",
+          "text": "[shy, hoarse] Adsum.\n\n[offended, hoarse] Noli me tangere.\n\n[angry, growling] Ossa frangam!",
+          "semeno": 7
+        },
+        {
+          "id": "k_poustevnik_2",
+          "hlas": "507tTFX0IPtqFzGd1CAL",
+          "text": "[shy, hoarse] Adsum.\n\n[offended, hoarse] Noli me tangere.\n\n[angry, growling] Ossa frangam!",
+          "semeno": 7
+        },
+        {
+          "id": "k_hejno_0",
+          "hlas": "xYWUvKNK6zWCgsdAK7Wi",
+          "text": "[hissing, hungry] Multi sumus.\n\n[sinister] Mox te quoque.\n\n[snarling, shouting] Sanguis! Lacerate!",
+          "semeno": 7
+        },
+        {
+          "id": "k_hejno_1",
+          "hlas": "QzD8JR9v8A4kqCDL8XD4",
+          "text": "[hissing, hungry] Multi sumus.\n\n[sinister] Mox te quoque.\n\n[snarling, shouting] Sanguis! Lacerate!",
+          "semeno": 7
+        },
+        {
+          "id": "k_hejno_2",
+          "hlas": "zauh4pbY6h1ZRErsRiAJ",
+          "text": "[hissing, hungry] Multi sumus.\n\n[sinister] Mox te quoque.\n\n[snarling, shouting] Sanguis! Lacerate!",
+          "semeno": 7
+        },
+        {
+          "id": "k_jezovka_0",
+          "hlas": "K6KRVs22TnYrWj88xYhe",
+          "text": "[whispering] Lateo. Exspecto.\n\n[whispering, cold] Umbra tua mea est.\n\n[sharp, sudden] Nunc! Spina!",
+          "semeno": 7
+        },
+        {
+          "id": "k_jezovka_1",
+          "hlas": "RO2BvjCY3XHTRsIYByXn",
+          "text": "[whispering] Lateo. Exspecto.\n\n[whispering, cold] Umbra tua mea est.\n\n[sharp, sudden] Nunc! Spina!",
+          "semeno": 7
+        },
+        {
+          "id": "k_jezovka_2",
+          "hlas": "aSErrNA1YEDI076ZwOX1",
+          "text": "[whispering] Lateo. Exspecto.\n\n[whispering, cold] Umbra tua mea est.\n\n[sharp, sudden] Nunc! Spina!",
+          "semeno": 7
+        },
+        {
+          "id": "k_zelva_0",
           "hlas": "G0q9AYE8QsarSbMtaIEu",
-          "text": "[ancient, slow, deep] Vetus sum.\n\nMontes vidi labentes.\n\nTempus me non tangit.\n\n[growling, heavy] Obtero!",
-          "semeno": 1
+          "text": "[ancient, slow, deep] Vetus sum.\n\n[ancient, slow] Montes vidi labentes.\n\n[growling, heavy] Obtero!",
+          "semeno": 7
         },
         {
-          "id": "t_la_it",
-          "hlas": "G0q9AYE8QsarSbMtaIEu",
-          "jazyk": "it",
-          "text": "[ancient, slow, deep] Vetus sum.\n\nMontes vidi labentes.\n\nTempus me non tangit.\n\n[growling, heavy] Obtero!",
-          "semeno": 1
+          "id": "k_zelva_1",
+          "hlas": "QQpLisLueobAksl21CaK",
+          "text": "[ancient, slow, deep] Vetus sum.\n\n[ancient, slow] Montes vidi labentes.\n\n[growling, heavy] Obtero!",
+          "semeno": 7
         },
         {
-          "id": "t_en",
-          "hlas": "nPijfmaNgvm5OSN4xM8H",
-          "jazyk": "en",
+          "id": "k_zelva_2",
+          "hlas": "WBx2xtRDpmU1asfKMKai",
+          "text": "[ancient, slow, deep] Vetus sum.\n\n[ancient, slow] Montes vidi labentes.\n\n[growling, heavy] Obtero!",
+          "semeno": 7
+        },
+        {
+          "id": "k_pistolnice_0",
+          "hlas": "ByVILX2H5wPAwDiNVKAR",
+          "text": "[tense, quiet] Aqua tacet.\n\n[menacing] Audisne silentium?\n\n[shouting, explosive] Tonitrus! Rumpe!",
+          "semeno": 7
+        },
+        {
+          "id": "k_pistolnice_1",
+          "hlas": "J098KweijcPPrlgo1irz",
+          "text": "[tense, quiet] Aqua tacet.\n\n[menacing] Audisne silentium?\n\n[shouting, explosive] Tonitrus! Rumpe!",
+          "semeno": 7
+        },
+        {
+          "id": "k_pistolnice_2",
+          "hlas": "ts9siqBZkKbGEMralWeB",
+          "text": "[tense, quiet] Aqua tacet.\n\n[menacing] Audisne silentium?\n\n[shouting, explosive] Tonitrus! Rumpe!",
+          "semeno": 7
+        },
+        {
+          "id": "k_sirena_0",
+          "hlas": "fNmw8sukfGuvWVOp33Ge",
+          "text": "[seductive, breathy] Veni ad me.\n\n[seductive, amused] Somnia tua vidi.\n\n[hypnotic, soft] Obliviscere. Noli resistere.",
+          "semeno": 7
+        },
+        {
+          "id": "k_sirena_1",
+          "hlas": "CiwzbDpaN3pQXjTgx3ML",
+          "text": "[seductive, breathy] Veni ad me.\n\n[seductive, amused] Somnia tua vidi.\n\n[hypnotic, soft] Obliviscere. Noli resistere.",
+          "semeno": 7
+        },
+        {
+          "id": "k_sirena_2",
+          "hlas": "BMLpHVZqLTDQfQalqMJJ",
+          "text": "[seductive, breathy] Veni ad me.\n\n[seductive, amused] Somnia tua vidi.\n\n[hypnotic, soft] Obliviscere. Noli resistere.",
+          "semeno": 7
+        },
+        {
+          "id": "k_manta_0",
+          "hlas": "M5mITjm8KFJFc03w0SfY",
+          "text": "[airy, calm] Supra vos. Cum vento.\n\n[dreamy] Caelum est mare.\n\n[fierce, loud] Ex alto! Cadent!",
+          "semeno": 7
+        },
+        {
+          "id": "k_manta_1",
+          "hlas": "XaXO3jDm0fAd9aCZy5yN",
+          "text": "[airy, calm] Supra vos. Cum vento.\n\n[dreamy] Caelum est mare.\n\n[fierce, loud] Ex alto! Cadent!",
+          "semeno": 7
+        },
+        {
+          "id": "k_manta_2",
+          "hlas": "JfjzwHPmCw6p6fdGVt4Y",
+          "text": "[airy, calm] Supra vos. Cum vento.\n\n[dreamy] Caelum est mare.\n\n[fierce, loud] Ex alto! Cadent!",
+          "semeno": 7
+        },
+        {
+          "id": "k_leviatan_0",
+          "hlas": "vfaqCOvlrKi4Zp7C2IAm",
+          "text": "[immense, very deep, slow] Quis vocat? Profundum audit.\n\n[deep, ominous] Cur me excitasti?\n\n[thunderous, slow] Mergite eos!",
+          "semeno": 7
+        },
+        {
+          "id": "k_leviatan_1",
+          "hlas": "wXvR48IpOq9HACltTmt7",
+          "text": "[immense, very deep, slow] Quis vocat? Profundum audit.\n\n[deep, ominous] Cur me excitasti?\n\n[thunderous, slow] Mergite eos!",
+          "semeno": 7
+        },
+        {
+          "id": "k_leviatan_2",
+          "hlas": "rgL0xVDlz05Kid06YUgx",
+          "text": "[immense, very deep, slow] Quis vocat? Profundum audit.\n\n[deep, ominous] Cur me excitasti?\n\n[thunderous, slow] Mergite eos!",
+          "semeno": 7
+        },
+        {
+          "id": "k_mater_0",
+          "hlas": "e6RzI8kmgjn6nh36K9J3",
+          "text": "[calm, deep, mystical] Dýcháme. Nechte kolonii růst.\n\n[ominous, quiet] Probudili jsme něco staršího než moře.\n\n[urgent, pained] Trhají naši kolonii!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_mater_1",
+          "hlas": "2qbJHyAaz7tHCfVZS6z3",
+          "text": "[calm, deep, mystical] Dýcháme. Nechte kolonii růst.\n\n[ominous, quiet] Probudili jsme něco staršího než moře.\n\n[urgent, pained] Trhají naši kolonii!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_mater_2",
+          "hlas": "5X9RNTolMyrt8ydmPsWe",
+          "text": "[calm, deep, mystical] Dýcháme. Nechte kolonii růst.\n\n[ominous, quiet] Probudili jsme něco staršího než moře.\n\n[urgent, pained] Trhají naši kolonii!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_stripek_0",
+          "hlas": "weA4Q36twV5kwSaTEL0Q",
+          "text": "[neutral, light] Online. Awaiting blueprint.\n\n[polite, cold] I have counted your hesitations.\n\n[alarmed] Defence protocol!",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_stripek_1",
+          "hlas": "ZEcx3Wdpj4EvM8PltzHY",
+          "text": "[neutral, light] Online. Awaiting blueprint.\n\n[polite, cold] I have counted your hesitations.\n\n[alarmed] Defence protocol!",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_stripek_2",
+          "hlas": "ee2pDOfqzj2pBerZvUCH",
+          "text": "[neutral, light] Online. Awaiting blueprint.\n\n[polite, cold] I have counted your hesitations.\n\n[alarmed] Defence protocol!",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_tenor_0",
+          "hlas": "OLapzOL4GdEnp4VnFKYr",
           "text": "[cold, precise] Paragon stands ready.\n\n[cold, distant] I was human once. It was slower.\n\n[commanding] No deviation.",
-          "semeno": 1
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_tenor_1",
+          "hlas": "h1K1TprdvtRaF85PAeFm",
+          "text": "[cold, precise] Paragon stands ready.\n\n[cold, distant] I was human once. It was slower.\n\n[commanding] No deviation.",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_tenor_2",
+          "hlas": "V33LkP9pVLdcjeB2y5Na",
+          "text": "[cold, precise] Paragon stands ready.\n\n[cold, distant] I was human once. It was slower.\n\n[commanding] No deviation.",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_sopran_0",
+          "hlas": "Qbw4VpyUrHEG7NigKzty",
+          "text": "[cold, elegant] Optics clear. I see them.\n\n[contemptuous] You blink too often.\n\n[commanding, sharp] Refract! Burn through!",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_sopran_1",
+          "hlas": "flHkNRp1BlvT73UL6gyz",
+          "text": "[cold, elegant] Optics clear. I see them.\n\n[contemptuous] You blink too often.\n\n[commanding, sharp] Refract! Burn through!",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_sopran_2",
+          "hlas": "LgUbwisMonprbdDRIOUm",
+          "text": "[cold, elegant] Optics clear. I see them.\n\n[contemptuous] You blink too often.\n\n[commanding, sharp] Refract! Burn through!",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_fuga_0",
+          "hlas": "jAUCvi11wHjVRQNQdT4W",
+          "text": "[fast, sharp] Name the vector. Already moving.\n\n[disdainful] You are a still image to me.\n\n[aggressive, fast] Through them! Slice the line!",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_fuga_1",
+          "hlas": "3JAKMU02E7A7EJ2c1wSw",
+          "text": "[fast, sharp] Name the vector. Already moving.\n\n[disdainful] You are a still image to me.\n\n[aggressive, fast] Through them! Slice the line!",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_kanon_0",
+          "hlas": "bAq8AI9QURijOtmeFFqT",
+          "text": "[monotone, deep] Pulsar charging. Range confirmed.\n\n[deadpan] The third one never misses.\n\n[powerful] First pulse. Erase the line.",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_kanon_1",
+          "hlas": "Nagtyt9MktF8AWSgjotJ",
+          "text": "[monotone, deep] Pulsar charging. Range confirmed.\n\n[deadpan] The third one never misses.\n\n[powerful] First pulse. Erase the line.",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_flazolet_0",
+          "hlas": "Qnp3tqhQHIbPOCt45v0T",
+          "text": "[composed] Vector airborne. Sky is clear.\n\n[dry wit] Gravity is an opinion.\n\n[focused, loud] Target locked. Falling star!",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_flazolet_1",
+          "hlas": "EaCGZNIZYoLgxVzmLOPI",
+          "text": "[composed] Vector airborne. Sky is clear.\n\n[dry wit] Gravity is an opinion.\n\n[focused, loud] Target locked. Falling star!",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_flazolet_2",
+          "hlas": "3Drdg7QWqr45nZmYpXRP",
+          "text": "[composed] Vector airborne. Sky is clear.\n\n[dry wit] Gravity is an opinion.\n\n[focused, loud] Target locked. Falling star!",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_kantor_0",
+          "hlas": "D2jw4N9m4xePLTQ3IHjU",
+          "text": "[ancient, calm, unsettling] Catalyst active. Speak precisely.\n\n[patient, eerie] Four centuries in the dark. We can wait.\n\n[commanding, dark] Be silent. Nullify.",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_kantor_1",
+          "hlas": "36vXZVpHB6kztsgZIQYZ",
+          "text": "[ancient, calm, unsettling] Catalyst active. Speak precisely.\n\n[patient, eerie] Four centuries in the dark. We can wait.\n\n[commanding, dark] Be silent. Nullify.",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_kantor_2",
+          "hlas": "8JCUMl9Ev0c6NwL19LvI",
+          "text": "[ancient, calm, unsettling] Catalyst active. Speak precisely.\n\n[patient, eerie] Four centuries in the dark. We can wait.\n\n[commanding, dark] Be silent. Nullify.",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_requiem_0",
+          "hlas": "ksryVoNAGZT8GxWCTiVm",
+          "text": "[majestic, solemn] Eclipse imminent. We are the last light.\n\n[ominous, soft] Do not look directly at us.\n\n[powerful, final] Totality. Extinguish.",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_requiem_1",
+          "hlas": "d3qrd1ge6zWDvUxIeXiH",
+          "text": "[majestic, solemn] Eclipse imminent. We are the last light.\n\n[ominous, soft] Do not look directly at us.\n\n[powerful, final] Totality. Extinguish.",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_requiem_2",
+          "hlas": "HNSF1CTQmub252yhXROX",
+          "text": "[majestic, solemn] Eclipse imminent. We are the last light.\n\n[ominous, soft] Do not look directly at us.\n\n[powerful, final] Totality. Extinguish.",
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "k_core_0",
+          "hlas": "nc9b7RT3BfcdfXYGv9uO",
+          "text": "[calm, neutral] Vrt je stabilní. Zadejte plán.\n\n[calm, uneasy] Spící systém je aktivní.\n\n[urgent, loud] Vrt je napadený!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_core_1",
+          "hlas": "6cRTgsxIM2vjQneUzTWb",
+          "text": "[calm, neutral] Vrt je stabilní. Zadejte plán.\n\n[calm, uneasy] Spící systém je aktivní.\n\n[urgent, loud] Vrt je napadený!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_core_2",
+          "hlas": "YGC6ZJiKMRyw4pLwsjIq",
+          "text": "[calm, neutral] Vrt je stabilní. Zadejte plán.\n\n[calm, uneasy] Spící systém je aktivní.\n\n[urgent, loud] Vrt je napadený!",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_ut_0",
+          "hlas": "Fpj3lp9mRnYq6RZpHq9D",
+          "text": "[calm, thoughtful] Světlo se nedá udržet, Vossi. Dá se jen lomit.\n\n[quiet, sad] Naposledy jsme stáli na jedné straně před šesti sty lety.",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_ut_1",
+          "hlas": "ldAghHa0sbrFzmtJkg4g",
+          "text": "[calm, thoughtful] Světlo se nedá udržet, Vossi. Dá se jen lomit.\n\n[quiet, sad] Naposledy jsme stáli na jedné straně před šesti sty lety.",
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "k_ut_2",
+          "hlas": "A4QaWrc6j9wnj1l191pm",
+          "text": "[calm, thoughtful] Světlo se nedá udržet, Vossi. Dá se jen lomit.\n\n[quiet, sad] Naposledy jsme stáli na jedné straně před šesti sty lety.",
+          "semeno": 7,
+          "jazyk": "cs"
         }
       ]
     }

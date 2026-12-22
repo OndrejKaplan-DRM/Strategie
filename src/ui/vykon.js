@@ -79,7 +79,7 @@ export class Vykon {
     const a = this.app,
       s = this.last,
       lines = [
-        `Světlolom ${a.version} (${a.build})`,
+        `Dinferno ${a.version} (${a.build})`,
         `Grafika: ${a.E.gpu.replace(/^ANGLE \(|\)$/g, '')}`,
         `Okno ${innerWidth} × ${innerHeight}, měřítko ${window.devicePixelRatio || 1}, kvalita ${a.set.get('kvalita')}, načtení ${cs(a.bootMs / 1000, 1)} s`,
         s

@@ -61,3 +61,6 @@ body[data-cur=point] #gl { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://
 .mereni { white-space: pre-line; user-select: text; }
 .kod { font-weight: 500; font-size: .6em; letter-spacing: .04em; opacity: .62; margin-left: .25em; white-space: nowrap; }
 .say small { display: block; font-size: .8em; font-style: normal; color: var(--dim); margin-top: .1em; }
+.chron .pri { width: 100%; aspect-ratio: auto; padding: .5em .8em; margin-bottom: .5em; font: 600 1.1em/1.2 var(--disp); color: var(--ac); text-align: left; }
+.cd2 h4 { margin: .9em 0 .2em; font: 600 1.12em/1.2 var(--disp); color: var(--ac); }
+.chron .tab { font-size: 1.12em; padding: .42em .4em; gap: .4em; }

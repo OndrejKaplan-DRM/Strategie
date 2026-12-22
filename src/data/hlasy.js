@@ -1,5 +1,5 @@
 // Hlášky. v výběr, r rozkaz, u útok, s stavba, z zrození, o když do jednotky pořád klikáš.
-// Wolfram mluví česky, Abyssalis latinsky, Axiom anglicky. Za svislítkem je překlad do titulku.
+// Molot mluví česky, Benthos latinsky (zápisky biologů), Pluton anglicky (palubní protokol). Za svislítkem je překlad do titulku.
 export const HLASKY = {
   kovar: {
     v: ['Karbid připraven.', 'Montážní četa poslouchá.', 'Zadejte úkol.'],
@@ -130,7 +130,7 @@ export const HLASKY = {
     z: ['Paragon online.|Paragon aktivní.'],
     o: [
       'Patience is a finite variable.|Trpělivost je konečná proměnná.',
-      'I am older than your language.|Jsem starší než tvůj jazyk.',
+      'I was human once. It was slower.|Býval jsem člověk. Bylo to pomalejší.',
     ],
   },
   sopran: {
@@ -162,11 +162,18 @@ export const HLASKY = {
     o: ['Gravity is an opinion.|Gravitace je jen názor.', 'I only look slow from below.|Pomalý vypadám jen zdola.'],
   },
   kantor: {
-    v: ['I illuminate.|Osvětluji.', 'The field is mine.|Pole je mé.', 'Speak precisely.|Mluv přesně.'],
-    r: ['We proceed.|Pokračujeme.', 'Order is preserved.|Řád zachován.', 'The proof continues.|Důkaz pokračuje.'],
-    u: ['Be silent.|Umlkni.', 'Nullify.|Vynulovat.', 'Your argument fails.|Tvůj argument selhal.'],
-    z: ['Luminary has arrived.|Luminary dorazil.'],
-    o: ['You ask without a question.|Ptáš se bez otázky.', 'Even light has limits.|I světlo má meze.'],
+    v: [
+      'Catalyst active.|Katalyzátor aktivní.',
+      'Pressure is nominal.|Tlak je v normě.',
+      'Speak precisely.|Mluv přesně.',
+    ],
+    r: ['We proceed.|Pokračujeme.', 'The lattice holds.|Mřížka drží.', 'Reaction continues.|Reakce pokračuje.'],
+    u: ['Be silent.|Umlkni.', 'Nullify.|Vynulovat.', 'Field collapse.|Zhroucení pole.'],
+    z: ['Catalyst has surfaced.|Catalyst se vynořil.'],
+    o: [
+      'You ask without a question.|Ptáš se bez otázky.',
+      'Four centuries in the dark. We can wait.|Čtyři století ve tmě. Počkáme.',
+    ],
   },
   requiem: {
     v: [
@@ -179,7 +186,7 @@ export const HLASKY = {
     z: ['Eclipse has begun.|Zatmění začalo.'],
     o: [
       'Do not look directly at us.|Nedívej se na nás přímo.',
-      'We remember every sunrise.|Pamatujeme si každé svítání.',
+      'We remember every second of the dark.|Pamatujeme si každou vteřinu té tmy.',
     ],
   },
 };
@@ -189,7 +196,7 @@ export const POSTAVY = {
   rez: { name: 'Konstruktér Voss', icon: 'topic', color: 5, f: 'hut' },
   matka: { name: 'Mater', icon: 'sirena', color: 1, f: 'priliv' },
   hejno: { name: 'Legio', icon: 'hejno', color: 1, f: 'priliv' },
-  ut: { name: 'Lumen Seven', icon: 'kantor', color: 4, f: 'chor' },
+  ut: { name: 'Seven', icon: 'kantor', color: 4, f: 'chor' },
 };
 export const TAZENI = {
   m1a: [
@@ -202,7 +209,7 @@ export const TAZENI = {
   ],
   m1c: ['berta', 'Energoblok uživí další posádky a z Arzenálu vyjdou první vojáci. Postavte obojí.'],
   m1d: ['berta', 'Kontakt. Něco se blíží vzduchem a nesvítí to. Všichni zpátky k závodu!'],
-  m1e: ['berta', 'Abyssalis. Takhle daleko od oceánu nikdy nebyli. Lovili jen v noci. Jenže noc teď nekončí.'],
+  m1e: ['berta', 'Benthos. Takhle daleko od oceánu nikdy nebyl. Lovil jen v noci. Jenže noc teď nekončí.'],
   m1f: [
     'berta',
     'Na průduchu postavte Kondenzátor. Ve tmě sráží páru čtyřikrát rychleji. Ať je nám ta tma aspoň k něčemu.',
@@ -210,7 +217,7 @@ export const TAZENI = {
   m1g: ['berta', 'Potřebuji deset Korditů a dva Thermity. Oheň na ně platí nejlíp.'],
   m1h: ['berta', 'Svítá. Na světle se jim rány nehojí. Kolonie je na severovýchodě. Teď, nebo nikdy.'],
   m1i: ['berta', 'Kolonie je zničená. Ale to světlo nad námi nejde, jak má. Někdo ovládl zrcadla.'],
-  m2a: ['matka', 'Cítíte to? Čtyři ohně v údolí. Axiom rozsvítil své věže a naše kolonie pod nimi umírá.'],
+  m2a: ['matka', 'Cítíte to? Čtyři ohně v údolí. Pluton rozsvítil své věže a naše kolonie pod nimi umírá.'],
   m2b: ['matka', 'Zrcadla stojí a noc je dlouhá. Až se pohnou, přijde den. Do té doby musí být údolí zase tmavé.'],
   m2c: ['hejno', 'První věž vidíme. Hlídají ji tři. Nás je víc.'],
   m2d: ['matka', 'Diadema, která ve tmě stojí, zmizí. V kruhu světla ji ale prozradí její stín.'],
@@ -218,9 +225,9 @@ export const TAZENI = {
   m2f: ['matka', 'Každý, kdo svítí, tvrdí, že musí.'],
   m2g: ['ut', 'V Kaldeře stojí stroj jménem Gyrostat Omega. Drží světlo nad jedinou šachtou.'],
   m2h: ['matka', 'Čí šachtou?'],
-  m2i: ['ut', 'Vossovou. Býval to nejlepší konstruktér celého Wolframu.'],
+  m2i: ['ut', 'Vossovou. Býval to nejlepší konstruktér celého Molotu.'],
   m2j: ['matka', 'Tma je zase naše. A ten krystal půjde s námi. Neporušený.'],
-  m3a: ['ut', 'Abyssalis mě propustili za slib. Když aktivuji tři staré monolity, zrcadla uslyší, kudy mají jít.'],
+  m3a: ['ut', 'Benthos mě propustil za slib. Když aktivuji tři staré monolity, zrcadla uslyší, kudy mají jít.'],
   m3b: ['ut', 'Pás světla se sune na východ. Držte se v něm. Ve tmě nám štíty nikdo neobnoví.'],
   m3c: ['ut', 'První monolit. Potřebuji u něj patnáct sekund klidu.'],
   m3d: ['ut', 'Rezonance potvrzena. Zrcadla odpověděla.'],
@@ -234,7 +241,7 @@ export const TAZENI = {
     'Tak tohle postavil Voss. Půl kontinentu má věčný den, druhá půlka mrzne. A všechno kvůli jedné šachtě.',
   ],
   m4b: ['matka', 'Naše tma je plná. Půjdeme s vámi. Jen dnes.'],
-  m4c: ['ut', 'Tři nepřátelé, jeden výpočet. Tohle spojenectví nemá precedens.'],
+  m4c: ['ut', 'Naposledy jsme stáli na jedné straně před šesti sty lety. Na jedné palubě.'],
   m4d: ['rez', 'Halden! Naučil jsem tě stavět. A ty mi přijdeš zbořit dílo?'],
   m4e: ['berta', 'Naučil jste mě, že vadný kus se vyřazuje.'],
   m4f: ['berta', 'Gyrostat praská! Nepolevovat!'],
@@ -291,10 +298,10 @@ export const PORADCI = {
     },
   },
   chor: {
-    name: 'Architect',
+    name: 'Core',
     l: {
-      start: 'Síť aktivní. Zadejte první axiom.',
-      zakladna: 'Jádro je napadeno!',
+      start: 'Vrt je stabilní. Zadejte plán.',
+      zakladna: 'Vrt je napadený!',
       delnici: 'Ztrácíme fragmenty!',
       boj: 'Střet potvrzen.',
       zazemi: 'Kapacita vyčerpána. Postavte Daystar.',
@@ -304,8 +311,8 @@ export const PORADCI = {
       vyzkum: 'Kalibrace dokončena.',
       svetlo: 'Světlo přichází. Štíty se nabíjejí.',
       tma: 'Světlo odchází. Držte se u Daystarů.',
-      vitezstvi: 'Důkaz je úplný.',
-      porazka: 'Výpočet přerušen.',
+      vitezstvi: 'Tlak se vyrovnal. Povrch je náš.',
+      porazka: 'Šachta se zavřela.',
       blizko: 'Nepřátelský vektor míří k jádru.',
       anomalie: 'Zjištěna odchylka od modelu.',
       nalez: 'Zdroj začleněn.',

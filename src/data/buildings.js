@@ -150,7 +150,7 @@ export const BUILDINGS = {
     time: 1,
     h: 5.4,
     story: true,
-    desc: 'Stará jako zrcadla sama. Když ji Luminary rozezní, zrcadla odpoví.',
+    desc: 'Stará jako zrcadla sama. Když ji Catalyst rozezní, zrcadla odpoví.',
   },
   // PŘÍLIV
   utes: {
@@ -230,7 +230,7 @@ export const BUILDINGS = {
     train: ['zelva', 'pistolnice', 'sirena'],
     reef: 7,
     h: 3.2,
-    desc: 'Vychází z ní Testudo, Alpheus a Chironex.',
+    desc: 'Vychází z ní Archelon, Alpheus a Chironex.',
   },
   vir: {
     f: 'priliv',
@@ -285,7 +285,7 @@ export const BUILDINGS = {
   // CHÓR
   klenba: {
     f: 'chor',
-    name: 'Zenith',
+    name: 'Deepcore',
     kod: 'Core 00',
     hp: 850,
     lesk: 550,
@@ -298,7 +298,7 @@ export const BUILDINGS = {
     hq: true,
     train: ['stripek'],
     h: 5.6,
-    desc: 'Srdce sítě. Přijímá rudu a odlévá dělníky Splinter.',
+    desc: 'Ústí hlubinného vrtu a srdce základny. Přijímá rudu a pěstuje dělníky Splinter.',
   },
   majak: {
     f: 'chor',
@@ -314,7 +314,7 @@ export const BUILDINGS = {
     sup: 8,
     light: 8.5,
     h: 4.2,
-    desc: '+8 zázemí. Svítí i v noci. V jeho kruhu se obnovují štíty, cizí Abyssalis se nehojí ani nezrychlí a kdo číhá, prozradí se.',
+    desc: '+8 zázemí. Svítí i v noci. V jeho kruhu se obnovují štíty, cizí Benthos se nehojí ani nezrychlí a kdo číhá, prozradí se.',
   },
   kalich: {
     f: 'chor',
@@ -361,7 +361,7 @@ export const BUILDINGS = {
     req: ['zkusebna'],
     train: ['kanon', 'kantor'],
     h: 4.4,
-    desc: 'Skládá Pulsar a Luminary.',
+    desc: 'Pěstuje krystaly pro stroje Pulsar a Catalyst.',
   },
   rozeta: {
     f: 'chor',
@@ -381,7 +381,7 @@ export const BUILDINGS = {
   },
   ladirna: {
     f: 'chor',
-    name: 'Calibrator',
+    name: 'Diamond Anvil',
     kod: 'Node 31',
     hp: 340,
     lesk: 300,
@@ -393,7 +393,7 @@ export const BUILDINGS = {
     req: ['zkusebna'],
     lab: ['utok1', 'lesk1', 'tah', 'kvinta', 'partitura'],
     h: 3.2,
-    desc: 'Zpřesňuje zbraně a brousí štíty.',
+    desc: 'Lis s diamantovými čelistmi. V tlaku pláště tu vznikají lepší zbraně a štíty.',
   },
   cocka: {
     f: 'chor',

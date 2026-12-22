@@ -1,4 +1,4 @@
-// Jeden soubor na flashku: node tools/offline.mjs → out/Svetlolom.html (stránka, program, grafika i zvuk uvnitř)
+// Jeden soubor na flashku: node tools/offline.mjs → out/Dinferno.html (stránka, program, grafika i zvuk uvnitř)
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 
@@ -20,5 +20,5 @@ h = h.replace(
   () => `<script>window.__ZVUK={};window.__DATA={}</script>\n${parts.join('\n')}\n<script>${js}</script>`
 );
 if (!/^<!doctype/i.test(h.trim())) h = '<!DOCTYPE html>\n' + h;
-writeFileSync('out/Svetlolom.html', h);
-console.log('out/Svetlolom.html', (statSync('out/Svetlolom.html').size / 1048576).toFixed(1), 'MB');
+writeFileSync('out/Dinferno.html', h);
+console.log('out/Dinferno.html', (statSync('out/Dinferno.html').size / 1048576).toFixed(1), 'MB');

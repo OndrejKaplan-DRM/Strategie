@@ -53,7 +53,7 @@ async function serve(request) {
 }
 
 async function smoke(win) {
-  const out = process.env.SMOKE_OUT || path.join(app.getPath('temp'), 'svetlolom-smoke');
+  const out = process.env.SMOKE_OUT || path.join(app.getPath('temp'), 'dinferno-smoke');
   fs.mkdirSync(out, { recursive: true });
   const report = { version: app.getVersion(), platform: process.platform, ok: false };
   try {
@@ -64,7 +64,7 @@ async function smoke(win) {
     await new Promise((r) => setTimeout(r, 3000)); // úvodní obrazovka se ještě rozplývá
     report.menu = true;
     fs.writeFileSync(path.join(out, 'nabidka.png'), (await win.webContents.capturePage()).toPNG());
-    report.battle = await run('window.__svetlolom.selftest()');
+    report.battle = await run('window.__dinferno.selftest()');
     fs.writeFileSync(path.join(out, 'bitva.png'), (await win.webContents.capturePage()).toPNG());
     report.ok = true;
   } catch (e) {
@@ -91,7 +91,7 @@ app.whenReady().then(() => {
     show: false,
     backgroundColor: '#07080c',
     fullscreen: !OKNO,
-    title: 'Světlolom',
+    title: 'Dinferno',
     icon: path.join(__dirname, 'ikona.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),

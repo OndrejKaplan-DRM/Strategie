@@ -53,7 +53,7 @@ export const UNITS = {
     sup: 2,
     tags: ['lehky', 'stroj'],
     w: { kind: 'cone', dmg: 11, bonus: { lehky: 4, tvor: 2 }, range: 2.3, len: 3.0, arc: 0.55, cd: 0.95, wind: 0.15 },
-    desc: 'Pálí všechno v kuželu před sebou. Zkáza pro houfy lehkých jednotek, na tvory Abyssalis nejvíc.',
+    desc: 'Pálí všechno v kuželu před sebou. Zkáza pro houfy lehkých jednotek, na tvory Benthosu nejvíc.',
   },
   beran: {
     f: 'hut',
@@ -250,8 +250,8 @@ export const UNITS = {
   },
   zelva: {
     f: 'priliv',
-    name: 'Testudo',
-    kod: 'Testudo murus',
+    name: 'Archelon',
+    kod: 'Archelon murus',
     role: 'Štít',
     hp: 390,
     armor: 3,
@@ -483,7 +483,7 @@ export const UNITS = {
   },
   kantor: {
     f: 'chor',
-    name: 'Luminary',
+    name: 'Catalyst',
     kod: 'Unit 56',
     role: 'Velitel pole',
     hp: 55,
@@ -587,7 +587,7 @@ export const ABILITIES = {
     r: 4.6,
     cast: 'self',
     key: 0,
-    desc: 'Okamžitě vrátí 70 štítu všem jednotkám Axiomu kolem.',
+    desc: 'Okamžitě vrátí 70 štítu všem jednotkám Plutonu kolem.',
   },
   ticho: {
     name: 'Null Field',

@@ -14,7 +14,7 @@ Vyrobeno z `tools/hudba/skladby.mjs`. Stránka s kopírováním: viz `docs/ZVUK.
 
 Slyší je nejdéle ze všech, proto žádné náhlé rány a nic, co by po deseti minutách otravovalo.
 
-### Morana – Morana [menu]
+### Inferno d – Inferno d [menu]
 
 Hlavní nabídka a úvod misí. Hlavní motiv celé hry. Délka 3:20. Při výběru: Zapamatuješ si po jednom poslechu ten sestupný motiv? Když ne, generuj znovu; stojí na něm všechno ostatní.
 
@@ -30,31 +30,31 @@ Pauza, nastavení, načítání, uložené hry. Délka 2:30. Při výběru: Mus�
 - **Exclude styles:** vocals, singing, choir, humming, spoken word, lyrics, drums, percussion, beat, risers, loud hits, bright lead
 - **Lyrics:** `[Instrumental]` `[Steady ambient texture, one continuous mood]` `[Middle: felt piano fragment]` `[End]`
 
-## Wolfram, stroje a ocel
+## Molot, litina a velké ráže
 
-Dosavadní Huť. Rytmus nedělají bubny, ale dílna: buchar, řetěz, ventil.
+Těžký průmysl, hrubá síla. Rytmus nedělají bubny, ale dílna: buchar, řetěz, ventil.
 
-### Noční směna – Night Shift [wolfram_klid]
+### Noční směna – Night Shift [molot_klid]
 
 Stavba základny a těžba. Délka 3:30. Při výběru: Kývá se ti hlava, ale nepřekřikuje to hru? Kov má znít jako stroj, ne jako bicí souprava.
 
-- **Styles:** Industrial noir blues score, instrumental, 96 BPM, D minor, heavy mid-tempo swing. A baritone electric guitar with spring reverb plays a sparse, weary riff over distorted bass, while the rhythm section is a working foundry: steam hammer on beat one, chain rattle and ratchet as the hi-hat, valve hiss on the off-beat. Low brass swells every eight bars. Gritty, confident, tired but unbreakable: a night shift in an iron city on a dead planet. Dry close percussion made of metal, tube saturation, thick low end, steady even energy.
+- **Styles:** Industrial noir score with the weight of an old Eastern Bloc steelworks, instrumental, 96 BPM, D minor, heavy mid-tempo march swing. A baritone electric guitar with spring reverb plays a sparse, weary riff over distorted bass, while the rhythm section is a working foundry: steam hammer on beat one, chain rattle and ratchet as the hi-hat, valve hiss on the off-beat. Low brass swells every eight bars. Gritty, confident, tired but unbreakable: a night shift in an iron city on a dead planet. Dry close percussion made of metal, tube saturation, thick low end, steady even energy.
 - **Exclude styles:** vocals, singing, choir, humming, spoken word, lyrics, guitar shredding, country, funk, EDM, bright synth lead, orchestral trailer
 - **Lyrics:** `[Instrumental]` `[Intro: foundry rhythm alone, two bars]` `[Main groove: baritone guitar riff]` `[Middle: guitar rests, hammer and bass continue]` `[Main groove returns with low brass]` `[End]`
 
-### Tavba – Meltdown [wolfram_boj]
+### Tavba – Meltdown [molot_boj]
 
-Vypukl boj, hraješ za Wolfram. Délka 3:00. Při výběru: Do dvou vteřin od začátku musí hrát naplno, jinak zaspí začátek bitvy.
+Vypukl boj, hraješ za Molot. Délka 3:00. Při výběru: Do dvou vteřin od začátku musí hrát naplno, jinak zaspí začátek bitvy.
 
 - **Styles:** Industrial metal battle score, instrumental, 144 BPM, D minor, full force from the first second. Down-tuned palm-muted guitars in a tight machine-gun rhythm, distorted bass synth, pounding kick with anvil and sheet-metal snare, hydraulic press hits on the bar lines, low brass stabs shouting a falling four-note motif. One short breakdown where only bass, steam hiss and the hammer remain, then the whole engine returns harder. Relentless, disciplined, armored. Punchy modern mix, tight low end, dry and close.
 - **Exclude styles:** vocals, singing, choir, humming, spoken word, lyrics, screaming, growls, guitar solo, slow intro, fade in, dubstep, EDM drop
 - **Lyrics:** `[Instrumental]` `[Full band from the first beat]` `[Main riff]` `[Breakdown: bass, steam and hammer only]` `[Main riff returns harder]` `[End]`
 
-## Abyssalis, tvorové z hlubiny
+## Benthos, živá technologie
 
-Dosavadní Příliv. Všechno zní jako pod vodou a jako živé, nic není elektronicky čisté.
+Kolonie z oceánu pod ledem. Všechno zní jako pod vodou a jako živé, nic není elektronicky čisté.
 
-### Pod hladinou – Below the Surface [abyssalis_klid]
+### Pod hladinou – Below the Surface [benthos_klid]
 
 Růst útesu a sběr surovin. Délka 3:30. Při výběru: Krásné, ale nesmí to uklidňovat jako hudba na masáž. Máš mít pocit, že se něco dívá.
 
@@ -62,29 +62,29 @@ Růst útesu a sběr surovin. Délka 3:30. Při výběru: Krásné, ale nesmí t
 - **Exclude styles:** vocals, singing, choir, humming, spoken word, lyrics, new age, spa, relaxing, piano ballad, bright bells, drum kit, EDM
 - **Lyrics:** `[Instrumental]` `[Intro: whale-like bass drones]` `[Motif: bass clarinet and kalimba]` `[Descent: darker, heartbeat drum closer]` `[Drift: drones and waterphone]` `[End]`
 
-### Hladový proud – Feeding Current [abyssalis_boj]
+### Hladový proud – Feeding Current [benthos_boj]
 
-Vypukl boj, hraješ za Abyssalis. Délka 3:00. Při výběru: Žádný „kmenový“ pokřik. Zvířata, ne lidé.
+Vypukl boj, hraješ za Benthos. Délka 3:00. Při výběru: Žádný „kmenový“ pokřik. Zvířata, ne lidé.
 
 - **Styles:** Savage organic battle score, instrumental, 144 BPM with a rolling 12/8 feel, D Phrygian, full intensity from the first second. Massive low taiko and frame drums like a heartbeat gone wild, bone and shell rattles, distorted contrabass slides, snarling bass clarinet and low brass growls, bowed-metal shrieks as accents, sub-bass surges breaking like waves. A falling four-note motif in barbaric unison. One short dive where everything sounds muffled underwater, then it bursts back. Primal, fast, swarming. Dark saturated mix, huge low drums.
 - **Exclude styles:** vocals, singing, choir, humming, spoken word, lyrics, chanting, tribal chant, electric guitar, EDM, synth lead, slow intro, epic trailer
 - **Lyrics:** `[Instrumental]` `[Full drums from the first beat]` `[Main surge]` `[Dive: muffled, underwater, eight bars]` `[Main surge returns]` `[End]`
 
-## Axiom, myslící sklo
+## Pluton, mysl v krystalu
 
-Dosavadní Chór. Přesnost, chlad, světlo. Sbor schválně zakazuju, zněl by jako kostel.
+Vrtná posádka z pláště planety. Přesnost, tlak a chladné světlo. Sbor schválně zakazuju, zněl by jako kostel.
 
-### Geometrie světla – Geometry of Light [axiom_klid]
+### Geometrie světla – Geometry of Light [pluton_klid]
 
 Stavba základny a výzkum. Délka 3:30. Při výběru: Má to být chytré, ne roztomilé. Když ti připomene hrací skříňku, zahoď.
 
-- **Styles:** Minimalist futuristic score, instrumental, 108 BPM, D minor, precise and cold. Interlocking glass marimba and bowed vibraphone arpeggios in shifting patterns, glass harmonica pads, a clean analog sequencer pulse, sparse pipe-organ pedal notes far below. A falling four-note motif hides inside the pattern and slowly comes forward. Crystalline, intelligent, calm but distant: architecture made of thought and glass. Pristine wide stereo, long clear reverb tails, delicate transients, one gradual evolution.
+- **Styles:** Minimalist futuristic score, instrumental, 108 BPM, D minor, precise and cold. Interlocking glass marimba and bowed vibraphone arpeggios in shifting patterns, glass harmonica pads, a clean analog sequencer pulse, slow seismic sub pulses and pipe-organ pedal notes rising from far below. A falling four-note motif hides inside the pattern and slowly comes forward. Crystalline, intelligent, calm but distant: minds of crystal grown under impossible pressure. Pristine wide stereo, long clear reverb tails, delicate transients, one gradual evolution.
 - **Exclude styles:** vocals, singing, choir, humming, spoken word, lyrics, acoustic drums, guitar, jazz, lounge, trance, house beat, vocoder
 - **Lyrics:** `[Instrumental]` `[Pattern begins immediately]` `[Second pattern interlocks]` `[Motif emerges from the pattern]` `[Pattern thins out]` `[End]`
 
-### Nulová odchylka – Zero Error [axiom_boj]
+### Nulová odchylka – Zero Error [pluton_boj]
 
-Vypukl boj, hraješ za Axiom. Délka 3:00. Při výběru: Chladné a neúprosné. Pozor na diskotéku: rovný taneční rytmus je chyba.
+Vypukl boj, hraješ za Pluton. Délka 3:00. Při výběru: Chladné a neúprosné. Pozor na diskotéku: rovný taneční rytmus je chyba.
 
 - **Styles:** Cold futuristic battle score, instrumental, 144 BPM, D minor, full intensity from the first second. Razor-sharp sequenced glass and metal arpeggios over a hard electronic drum machine with gated snares, distorted analog bass, staccato pipe-organ chords like a verdict, high tremolo strings. A falling four-note motif fires in canon between organ and glass. One brief moment where only a pure glass tone hangs in the air, then the machine resumes in perfect order. Merciless, elegant, mathematical. Crisp, tightly controlled mix with a deep clean sub.
 - **Exclude styles:** vocals, singing, choir, humming, spoken word, lyrics, electric guitar, rock drums, trance supersaw, dubstep, slow intro, vocoder, happy

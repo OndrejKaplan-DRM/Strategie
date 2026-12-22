@@ -16,11 +16,11 @@ Cycles pak zapeče jemnou do textur hrubé.
 | Soubor | Obsah |
 | --- | --- |
 | `dilna.py` | základ: třída `Model`, tvary (`box, cyl, lathe, tube, plate, ball, rivets, greeble, text, scan`), materiály ze skenů |
-| `sada.py` | stavebnice Wolframu (`hut`): laky, oceli, pásy, kola, písty, výfuky, zábradlí, nádrže, haly |
-| `hut.py`, `hut_b.py` | jednotky a stavby Wolframu |
+| `sada.py` | stavebnice Molotu (`hut`): laky, oceli, pásy, kola, písty, výfuky, zábradlí, nádrže, haly |
+| `hut.py`, `hut_b.py` | jednotky a stavby Molotu |
 | `organika.py` | tvorové: hmota z distančních polí (`Org`), krunýř, kůže, blána, kost |
-| `priliv.py`, `priliv_b.py` | jednotky a stavby Abyssalis |
-| `chor.py`, `chor_b.py` | jednotky a stavby Axiomu (tmavé sklo a leštěný kov) |
+| `priliv.py`, `priliv_b.py` | jednotky a stavby Benthosu |
+| `chor.py`, `chor_b.py` | jednotky a stavby Plutonu (tmavé sklo a leštěný kov) |
 | `svet.py` | ložisko rudy, průduch, skály, vraky, kosti |
 | `peceni.py` | ořez neviditelných ploch, UV (xatlas), zapékání, uložení |
 | `stavba.py` | příkaz: `python3 -I blender/stavba.py <jméno>…` |
@@ -46,7 +46,7 @@ stav animace (`w` krok, `v` rychlost, `k` průběh útoku, `T` čas, `work`, `ca
 ## 3. Krajina
 
 `python3 -I blender/zeme.py` → `assets/zem/<id>_{a,d}.webp`, 1024 px. Krajina (`src/data/biomes.js`) bere pět vrstev: základ, druhá, krusta, skála, suť;
-k tomu společné `ulita` (porost Abyssalis) a `struska` (dvory Wolframu). Shader je míchá podle výšky zrna, takže štěrk vystupuje z hlíny.
+k tomu společné `ulita` (porost Benthosu) a `struska` (dvory Molotu). Shader je míchá podle výšky zrna, takže štěrk vystupuje z hlíny.
 Základ se čte ve dvou měřítkách, aby nebylo vidět opakování.
 
 ## 4. Světlo

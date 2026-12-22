@@ -5,15 +5,17 @@
 Reakce na hodnocení 2,5 z 5: nová grafika od základu, pravidla hry zůstala stejná a uložené hry platí dál.
 
 - **Modely:** všech 66 kusů (jednotky, stavby, krajina) postavených znovu v Blenderu, povrch zapečený ze skenů skutečných kovů, rzi,
-  betonu, kamene a kůže. Wolfram jsou těžké stroje a ocel, Abyssalis tvorové z hlubiny, Axiom tmavé sklo a titan.
+  betonu, kamene a kůže. Molot jsou těžké stroje a ocel, Benthos tvorové z hlubiny, Pluton tmavé sklo a titan.
 - **Světlo:** fyzikální odlesky s odrazy oblohy, stínová mapa, filmové tónování. Obraz je tmavší a kontrastnější, ve dne nic nepřepaluje.
-- **Krajina:** skenované povrchy, skály a útesy, kolem Wolframu struska, kolem Abyssalis porost kolonie, voda s vlnami a odrazem oblohy,
+- **Krajina:** skenované povrchy, skály a útesy, kolem Molotu struska, kolem Benthosu porost kolonie, voda s vlnami a odrazem oblohy,
   prach hnaný větrem. Kde se hodně chodí, vznikají vyšlapané cesty.
 - **Pohyb:** stroje při rozjezdu zvednou příď, při brzdění ji skloní, zásah a zpětný ráz jimi cuknou.
 - **Efekty:** oheň, výbuchy a kouř ze simulace proudění, prach a hlína podle krajiny, trosky, padlé stroje zůstanou ležet, stavby se
   sesypou.
 - **Suroviny:** místo jantaru ze stromů ruda z ložisek (ve světle praská skála a odkrývá novou) a místo rosy voda sražená z páry průduchů.
-- **Jména a texty:** Wolfram (technické názvy), Abyssalis (latina podle zvířat) a Axiom (anglické sci-fi) místo Huti, Přílivu a Chóru.
+- **Nové jméno hry:** Dinferno (dřív Světlolom). Uložené hry a nastavení se převezmou.
+- **Jména a příběh:** Molot (technické názvy), Benthos (latina podle zvířat) a Pluton (anglické sci-fi) místo Huti, Přílivu a Chóru.
+  Všichni tři pocházejí z jedné lodi, jejich původ a vývoj je v Kronice.
   Nové názvy mají i všechny jednotky, stavby, vylepšení, mapy, postavy a mise, dialogy jsou vážnější.
 - **Hlasy:** umělá čeština je pryč. Jednotky zatím odpovídají zvukem a titulkem, skutečné hlasy přijdou v další verzi.
 - **Program pro Windows** na stránce Releases.

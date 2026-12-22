@@ -29,17 +29,17 @@ export default async (p, T) => {
   await T.wait(1500);
   await click('Bitva', '.menu button');
   await T.wait(900);
-  await click('^Abyssalis$', '.menu button');
+  await click('^Benthos$', '.menu button');
   await T.wait(300);
   await click('Do boje', '.menu button');
   await p.waitForFunction(
-    () => window.__svetlolom.state === 'game' && window.__svetlolom.session?.opened && !window.__svetlolom.busy,
+    () => window.__dinferno.state === 'game' && window.__dinferno.session?.opened && !window.__dinferno.busy,
     null,
     { timeout: 120000 }
   );
   await T.wait(5000);
   const o = await g(() => {
-    const a = window.__svetlolom,
+    const a = window.__dinferno,
       u = a.audio;
     return {
       f: a.session.p.faction,
@@ -50,17 +50,13 @@ export default async (p, T) => {
     };
   });
   ok(o.f === 'priliv', 'myší zvolený národ', o.f);
-  ok(
-    o.zvuk === 'running' && o.bufs.includes('zvuky') && !o.err.length,
-    'zvuky načtené',
-    o
-  );
+  ok(o.zvuk === 'running' && o.bufs.includes('zvuky') && !o.err.length, 'zvuky načtené', o);
   ok(o.hudba && o.hudba[1] > 0 && !o.hudba[2], 'hudba hraje', o.hudba);
   await p.keyboard.press('h');
   await p.keyboard.press('q');
   await T.wait(700);
   ok(
-    await g(() => window.__svetlolom.session.W.builds.find((b) => b.owner === 0).queue.length > 0),
+    await g(() => window.__dinferno.session.W.builds.find((b) => b.owner === 0).queue.length > 0),
     'H a Q vyrábí dělníka'
   );
   await p.screenshot({ path: 'out/ostra.png', timeout: 120000 });

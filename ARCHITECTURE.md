@@ -72,5 +72,5 @@ s polovičními texturami a menší stínovou mapu.
 | --- | --- |
 | `node tools/pack.mjs` | `dist/` ostrá verze (web, artefakt, Electron) |
 | `node tools/pack.mjs --dev` | `out/dev/` pro zkoušky, vystaví `window.app` |
-| `node tools/offline.mjs` | `out/Svetlolom.html`, všechno v jednom souboru |
-| `desktop/` + GitHub Actions | `Svetlolom.exe` pro Windows (viz `docs/VYDANI.md`) |
+| `node tools/offline.mjs` | `out/Dinferno.html`, všechno v jednom souboru |
+| `desktop/` + GitHub Actions | `Dinferno.exe` pro Windows (viz `docs/VYDANI.md`) |

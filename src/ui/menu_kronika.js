@@ -1,4 +1,5 @@
 // Nabídka: Kronika (encyklopedie jednotek, staveb a pravidel).
+import { PLANETA, PRIBEHY } from '../data/pribehy.js';
 import { models } from '../gfx/view.js';
 import { FACTIONS, FACTION_IDS } from '../data/factions.js';
 import { UNITS, ABILITIES } from '../data/units.js';
@@ -18,7 +19,7 @@ const TAGN = {
   stavba: 'stavba',
 };
 
-const RULES = `<h3>Pravidla Morany</h3><p>Nad Moranou obíhá věnec zrcadel. Přes krajinu proto putuje pás světla a za ním tma. Nahoře uprostřed vidíš lištu: kde na mapě právě svítí a za jak dlouho se to u tebe změní.</p><p><b style="color:#ffd27a">Rudu</b> lámou dělníci v ložiskách. Na slunci skála praská a odkrývá další, i v těch skoro vytěžených.</p><p><b style="color:#7fe6f5">Voda</b> se sráží z páry na průduších. Ve tmě čtyřikrát rychleji než na světle.</p><p><b style="color:#ffb27a">Zázemí</b> určuje, kolik vojska uživíš.</p><p><b>Wolfram</b> světlo neřeší. <b>Abyssalis</b> se ve tmě hojí a zrychluje. <b>Axiom</b> si na světle nabíjí štíty a ve tmě mu je obnoví jen Daystar.</p><p>Kdy zaútočit, je proto stejně důležité jako čím. Proti Axiomu choď v noci, proti Abyssalis ve dne.</p>`;
+const RULES = `<h3>Inferno d</h3>${PLANETA.map((t) => `<p>${t}</p>`).join('')}<h3>Pravidla noční strany</h3><p>Nad planetou obíhá věnec zrcadel. Přes krajinu proto putuje pás světla a za ním tma. Nahoře uprostřed vidíš lištu: kde na mapě právě svítí a za jak dlouho se to u tebe změní.</p><p><b style="color:#ffd27a">Rudu</b> lámou dělníci v ložiskách. Na slunci skála praská a odkrývá další, i v těch skoro vytěžených.</p><p><b style="color:#7fe6f5">Voda</b> se sráží z páry na průduších. Ve tmě čtyřikrát rychleji než na světle.</p><p><b style="color:#ffb27a">Zázemí</b> určuje, kolik vojska uživíš.</p><p><b>Molot</b> světlo neřeší. <b>Benthos</b> se ve tmě hojí a zrychluje. <b>Pluton</b> si na světle nabíjí štíty a ve tmě mu je obnoví jen Daystar.</p><p>Kdy zaútočit, je proto stejně důležité jako čím. Na Pluton choď v noci, na Benthos ve dne.</p>`;
 
 /** Metody třídy Menu (this = nabídka). */
 export const MenuKronika = {
@@ -42,7 +43,7 @@ export const MenuKronika = {
           (f) =>
             `<button class="tab f-${f}${f === K.f && !K.rules ? ' on' : ''}" data-f="${f}">${icon(f)}${FACTIONS[f].name}</button>`
         ).join('') +
-          `<button class="tab${K.rules ? ' on' : ''}" data-r="1" style="--ac:#ffd27a">${icon('slunce')}Pravidla</button>`
+          `<button class="tab${K.rules ? ' on' : ''}" data-r="1" style="--ac:#ffd27a">${icon('slunce')}Planeta</button>`
       );
       tb.onclick = (e) => {
         const b = e.target.closest('button');
@@ -52,7 +53,7 @@ export const MenuKronika = {
         else {
           K.rules = false;
           K.f = b.dataset.f;
-          K.t = FACTIONS[K.f].lead_unit || { hut: 'nytar', priliv: 'hejno', chor: 'tenor' }[K.f];
+          K.t = 'pribeh';
         }
         draw();
       };
@@ -63,7 +64,7 @@ export const MenuKronika = {
         need = K.rules ? ['majak'] : [...us, ...bs].map((u) => u.id);
       if (need.some((k) => !M.has(k))) {
         a.vit = null;
-        L.append(el('p', 'cd2 pan', 'Vytahuji modely ze skladu…'));
+        L.append(el('p', 'cd2 pan', 'Načítám modely…'));
         M.load(need).then(() => {
           if (this.name === 'kronika') draw();
         });
@@ -98,12 +99,27 @@ export const MenuKronika = {
         };
         return e;
       };
-      L.append(gr(us), gr(bs));
+      const pb = el('button', `ci pri${K.t === 'pribeh' ? ' on' : ''}`, 'Původ a vývoj');
+      pb.onclick = () => {
+        K.t = 'pribeh';
+        a.audio?.ui('klik');
+        draw();
+      };
+      L.append(pb, gr(us), gr(bs));
+      if (K.t === 'pribeh') {
+        const kolos = { hut: 'vyhen', priliv: 'leviatan', chor: 'requiem' }[K.f];
+        a.vit = { type: kolos, color: col, walk: K.f === 'hut', hit: false };
+        L.append(el('div', 'cd2 pan', this.pribeh(F, PRIBEHY[K.f])));
+        return;
+      }
       const u = UNITS[K.t] || BUILDINGS[K.t];
       a.vit = { type: u.id, color: col, walk: u.kind === 'u' && !u.air, hit: !!u.w };
       L.append(el('div', 'cd2 pan', this.detail(u, F)));
     };
     draw();
+  },
+  pribeh(F, q) {
+    return `<h3>${F.name}</h3><div class="rl">${F.motto}</div><p>${q.jmeno}</p><h4>Původ</h4><p>${q.puvod}</p><h4>Vývoj</h4><p>${q.vyvoj}</p><h4>Čím se liší</h4>${F.traits.map(([a, b]) => `<p><b style="color:var(--ac)">${a}.</b> ${b}</p>`).join('')}<h4>Slabina</h4><p>${q.slabina}</p>`;
   },
   detail(u) {
     const w = u.w,

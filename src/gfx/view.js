@@ -506,6 +506,15 @@ export class View {
   /** Všechno, co se může kreslit, pro překlad shaderů předem. */
   get scenes() {
     this.ghost().meshes('kovarna');
+    // shader modelu závisí na počtu kostí: od každé velikosti stačí jeden zástupce
+    const vel = new Set();
+    for (const [k, m] of this.models.cache) {
+      const v = (m.skin ? 'm' : 't') + (m.bones <= 12 ? 12 : m.bones <= 40 ? 40 : 90);
+      if (!vel.has(v)) {
+        vel.add(v);
+        this.batch.meshes(k);
+      }
+    }
     const t = this.terrain;
     return [
       this.batch.scene,

@@ -1,4 +1,4 @@
-// ── 4. Světlolom ──
+// ── 4. Zlom ── (id zůstalo z původního jména hry, je v uloženém postupu tažení)
 import { command } from '../../sim/commands.js';
 import { MAPS } from '../../data/maps.js';
 import { hyp } from '../../core/math.js';
@@ -11,12 +11,12 @@ export const M4 = {
     [64, 64, '#ff7a5c', '!'],
   ],
   f: 'hut',
-  name: 'Světlolom',
+  name: 'Zlom',
   sub: 'Tři národy proti Gyrostatu',
   needBase: true,
   brief: [
     'V Kaldeře stojí Gyrostat Omega, stroj, který drží zrcadla na místě. Voss pod ním láme rudu, kterou věčné slunce drolí ze skály.',
-    'Wolfram, Abyssalis i Axiom mají poprvé jeden plán: dobýt kráter, Gyrostat rozbít a udržet to místo, dokud se zrcadla znovu neroztočí.',
+    'Molot, Benthos i Pluton mají po šesti stech letech jeden plán: dobýt kráter, Gyrostat rozbít a udržet to místo, dokud se zrcadla znovu neroztočí.',
   ],
   goals: ['Znič Gyrostat Omega', 'Udrž kráter, než se zrcadla rozběhnou'],
   light: { period: 150, share: 0.46, wave: 1.9, dir: 0.785, phase: 0.02 },
@@ -42,8 +42,8 @@ export const M4 = {
       R: 300,
       bonus: [1, 1.15, 1.35][d],
     },
-    { faction: 'priliv', color: 1, name: 'Abyssalis', start: 1, team: 0, diff: 1, J: 200, R: 50 },
-    { faction: 'chor', color: 4, name: 'Axiom', start: 3, team: 0, diff: 1, J: 200, R: 50 },
+    { faction: 'priliv', color: 1, name: 'Benthos', start: 1, team: 0, diff: 1, J: 200, R: 50 },
+    { faction: 'chor', color: 4, name: 'Pluton', start: 3, team: 0, diff: 1, J: 200, R: 50 },
   ],
   setup(M, W) {
     const d = M.diff;

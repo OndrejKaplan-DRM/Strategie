@@ -1,4 +1,4 @@
-# Světlolom – pravidla pro každou sešnu
+# Dinferno – pravidla pro každou sešnu
 
 Původní strategie v reálném čase (druh hry jako StarCraft I, vlastní svět) pro prohlížeč a Windows. Zadal ji Ondřej Kaplan, dělá ji AI
 (Claude, vystupuje jako **Kristína**). Tenhle soubor je krátký schválně, podrobnosti jsou v odkazech.
@@ -26,7 +26,7 @@ Původní strategie v reálném čase (druh hry jako StarCraft I, vlastní svět
 npm install                    # three, esbuild, prettier
 npm run dev                    # out/dev (nezmenšené, vystaví window.app)
 npm run build                  # dist/ ostrá verze
-npm run offline                # out/Svetlolom.html, všechno v jednom souboru
+npm run offline                # out/Dinferno.html, všechno v jednom souboru
 npm test                       # rychlé zkoušky bez prohlížeče + kontrola kódu
 npm run zkousky                # zkoušky ve skutečné stránce (Playwright, asi 15 minut)
 npm run format                 # Prettier
@@ -68,5 +68,5 @@ Repo je napojené na [STANDARDS](https://github.com/OndrejKaplan-DRM/STANDARDS) 
 - Před commitem: `npm test` a `std check --ratchet` (nic se nesmí zhoršit).
 - Na konci: `std session end "shrnutí"`, lekce do `.std/lessons.md`, aktualizovat `TODO.md` a `CHANGELOG.md`, commit a push do `main`.
 - Deník přenést do STANDARDS spojením, ne přepsáním: `git pull --rebase` ve STANDARDS, pak
-  `awk '!s[$0]++' STANDARDS/denik/journal/svetlolom.jsonl .std/journal.jsonl > /tmp/j && mv /tmp/j STANDARDS/denik/journal/svetlolom.jsonl`,
+  `awk '!s[$0]++' STANDARDS/denik/journal/dinferno.jsonl .std/journal.jsonl > /tmp/j && mv /tmp/j STANDARDS/denik/journal/dinferno.jsonl`,
   `std digest --global STANDARDS/denik/journal --out STANDARDS/denik/global.md`, commit a push (jen složka `denik/`).

@@ -80,7 +80,7 @@ def rozbaluji():
     a = np.asarray(im).astype(np.float32); y = np.linspace(0, 1, h)[:, None, None]; a *= .92 - .72 * np.clip((y - .42) / .5, 0, 1); im = Image.fromarray(a.clip(0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
     g = '@fontsource-variable/grenze-gotisch/files/grenze-gotisch-%s-wght-normal.woff2'; s = '@fontsource/alegreya-sans/files/alegreya-sans-%s-500-normal.woff2'
     N_ = [pismo(g % k, 84, 640) for k in ('latin', 'latin-ext')]; M_ = [pismo(s % k, 21) for k in ('latin', 'latin-ext')]
-    for text, fonty, yy, barva in (('Světlolom', N_, h - 78, (255, 217, 154)), ('Rozbaluji hru, chvilku to potrvá', M_, h - 38, (201, 188, 163))):
+    for text, fonty, yy, barva in (('Dinferno', N_, h - 78, (255, 217, 154)), ('Rozbaluji hru, chvilku to potrvá', M_, h - 38, (201, 188, 163))):
         sir = po_znacich(ImageDraw.Draw(Image.new('RGB', (4, 4))), 0, 0, text, fonty, barva); po_znacich(d, (w - sir) / 2, yy, text, fonty, barva)
     d.rectangle((0, 0, w - 1, h - 1), outline=(70, 62, 54)); return im
 

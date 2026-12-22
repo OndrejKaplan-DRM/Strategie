@@ -12,11 +12,11 @@ export const M2 = {
   ],
   f: 'priliv',
   name: 'Čtyři světla',
-  sub: 'Abyssalis, útok ve tmě proti času',
+  sub: 'Benthos, útok ve tmě proti času',
   needBase: true,
   cam: [17, 71],
   brief: [
-    'Zrcadla se zastavila a nad Ossariem je noc bez konce. Pro Abyssalis dobrá zpráva, kdyby Axiom v údolí nerozsvítil čtyři Daystary.',
+    'Zrcadla se zastavila a nad Ossariem je noc bez konce. Pro Benthos dobrá zpráva, kdyby Pluton v údolí nerozsvítil čtyři Daystary.',
     'Až se světlo pohne, přijde den a kolonie se další noci nedočká. Daystary musí zhasnout dřív.',
   ],
   goals: ['Zhasni čtyři Daystary dřív, než se rozední', 'Neztrať Acroporu'],
@@ -92,8 +92,8 @@ export const M2 = {
     ],
   },
   players: (d) => [
-    { faction: 'priliv', color: 1, human: true, name: 'Abyssalis', J: 260, R: 60 },
-    { faction: 'chor', color: 4, name: 'Axiom', noAI: true },
+    { faction: 'priliv', color: 1, human: true, name: 'Benthos', J: 260, R: 60 },
+    { faction: 'chor', color: 4, name: 'Pluton', noAI: true },
   ],
   setup(M, W) {
     M.hq = M.bld('utes', 0, 12.5, 69.5).id;

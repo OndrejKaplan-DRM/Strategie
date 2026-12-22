@@ -1,4 +1,4 @@
-zkouska
+vydat
 První řádek: „vydat“ = po úspěšné zkoušce zveřejnit na Releases, cokoli jiného = jen sestavit a vyzkoušet.
 Každá změna tohoto souboru v main spustí .github/workflows/windows.yml.
-číslo pokusu: 1
+číslo pokusu: 2

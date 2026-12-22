@@ -27,7 +27,7 @@ export default async (p, T) => {
       });
   await p.mouse.click(5, 5);
   await T.js(() => {
-    for (const k of ['tazeni', 'ulozene']) localStorage.removeItem('svetlolom.' + k);
+    for (const k of ['tazeni', 'ulozene']) localStorage.removeItem('dinferno.' + k);
   });
   await T.js(() => app.toMenu('tazeni'));
   await T.wait(1200);
@@ -37,7 +37,7 @@ export default async (p, T) => {
   ok(await T.js(() => app.session?.mission?.def.id === 'pec'), 'Enter v nabídce spustí první misi');
   await p.waitForFunction(() => app.session.mission.cur, null, { timeout: 30000 });
   ok(
-    await T.js(() => !document.querySelector('.dlg').hidden && app.session.hud.pn.textContent === 'Mistryně Škvárová'),
+    await T.js(() => !document.querySelector('.dlg').hidden && app.session.hud.pn.textContent === 'Velitelka Halden'),
     'mluvčí je v dialogu i v portrétu'
   );
   await p.keyboard.press('Enter');
@@ -51,7 +51,7 @@ export default async (p, T) => {
   });
   await T.sim(28);
   await T.wait(900);
-  ok(await T.js(() => app.session.mission.goals.find((g) => g.id === 'opr').done), 'oprava pece splní první cíl');
+  ok(await T.js(() => app.session.mission.goals.find((g) => g.id === 'opr').done), 'oprava Konvertoru splní první cíl');
   await T.shot('pruchod_cil');
   await T.js(() => {
     const S = app.session;
@@ -116,8 +116,8 @@ export default async (p, T) => {
   await p.waitForFunction(() => app.state === 'end', null, { timeout: 90000 });
   await T.wait(600);
   ok(
-    await T.js(() => /umlkl/.test(document.querySelector('.mid p').textContent)),
-    'smrt Kantora je prohra s vysvětlením'
+    await T.js(() => /utichly/.test(document.querySelector('.mid p').textContent)),
+    'smrt Seven je prohra s vysvětlením'
   );
   await T.shot('pruchod_prohra');
   await T.js(() => app.startMission('svetlolom', 0));
@@ -134,7 +134,7 @@ export default async (p, T) => {
   await T.wait(1500);
   ok(
     await T.js(() => !app.session.W.light.stop && app.session.mission.goals.length === 2),
-    'po zničení Brzdy se hne světlo a přibude cíl'
+    'po zničení Gyrostatu se hne světlo a přibude cíl'
   );
   await T.js(() => {
     app.session.mission.q.length = 0;
@@ -147,6 +147,6 @@ export default async (p, T) => {
   );
   await T.wait(3000);
   await T.shot('pruchod_zaver');
-  ok(await T.js(() => /Jen kolem všech chodí/.test(document.querySelector('#ui').textContent)), 'závěr tažení');
+  ok(await T.js(() => /přistála jedna loď/.test(document.querySelector('#ui').textContent)), 'závěr tažení');
   T.log('nepovedlo se:', bad);
 };

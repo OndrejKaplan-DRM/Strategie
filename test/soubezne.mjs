@@ -16,7 +16,7 @@ await p.addInitScript(() => {
     lp = P.linkProgram,
     gs = P.getSupportedExtensions,
     born = new WeakMap();
-  window.DOTAZY = { cekal: 0, predcasne: 0, programu: 0 };
+  window.DOTAZY = { cekal: 0, predcasne: 0, programu: 0, kde: [] };
   P.getSupportedExtensions = function () {
     return [...gs.call(this), 'KHR_parallel_shader_compile'];
   };
@@ -34,7 +34,10 @@ await p.addInitScript(() => {
       if (!r) DOTAZY.cekal++;
       return r;
     }
-    if (k === this.LINK_STATUS && performance.now() < born.get(q)) DOTAZY.predcasne++;
+    if (k === this.LINK_STATUS && performance.now() < born.get(q)) {
+      DOTAZY.predcasne++;
+      DOTAZY.kde.push(q);
+    }
     return gp.call(this, q, k);
   };
 });
@@ -50,11 +53,23 @@ const it = setInterval(async () => {
 }, 250);
 await p.waitForFunction(() => window.READY, null, { timeout: 100000 });
 clearInterval(it);
-const q = await p.evaluate(() => window.DOTAZY);
+const q = await p.evaluate(() => {
+  const P = app.E.r.info.programs;
+  DOTAZY.kde = DOTAZY.kde.map((q) => {
+    const n = P.find((x) => x.program === q);
+    const gl = app.E.r.getContext(),
+      [, f] = gl.getAttachedShaders(q);
+    return (n ? n.type : '?') + ' … ' + gl.getShaderSource(f).replace(/\s+/g, ' ').slice(-230);
+  });
+  return window.DOTAZY;
+});
+const kde = q.kde;
+delete q.kde;
 console.log('načteno za', ((Date.now() - t0) / 1000).toFixed(1), 's', q, 'pruh:', [...new Set(bar)].join(' '));
 await p.screenshot({ path: 'out/soubezne.png', timeout: 100000 });
 const bad = errs.length || q.predcasne > 0 || !q.cekal;
 if (errs.length) console.log(errs.slice(0, 5));
+if (kde.length) console.log('bez čekání na překlad:\n  ' + kde.join('\n  '));
 console.log(bad ? 'CHYBA' : 'v pořádku');
 await b.close();
 process.exit(bad ? 1 : 0);

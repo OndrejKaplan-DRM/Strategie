@@ -17,7 +17,7 @@ export default async (p, T) => {
   const text = await T.js(() => app.vykon.text());
   ok('souhrn bitvy je k dispozici', /Poslední bitva: \d+ snímků/.test(text), text.split('\n')[3]);
   const n = await T.js(() => {
-    localStorage.removeItem('svetlolom.ulozene');
+    localStorage.removeItem('dinferno.ulozene');
     app.session.W.t = 30;
     app.save();
     app.session.sid = 'druha';

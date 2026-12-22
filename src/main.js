@@ -1,4 +1,4 @@
-// Světlolom: vstup aplikace. Stavy: start → menu ⇄ hra ⇄ pauza → konec.
+// Dinferno: vstup aplikace. Stavy: start → menu ⇄ hra ⇄ pauza → konec.
 import fonts from './ui/fonts.css';
 import css from './ui/style.css';
 import { Engine } from './gfx/engine.js';
@@ -93,7 +93,7 @@ class App {
     this.por = new Portrait(this.E);
     this.progress(0.66, 'Natáčení zrcadel');
     await Promise.all([
-      document.fonts.load("600 40px 'Grenze Gotisch'", 'Světlolom'),
+      document.fonts.load("600 40px 'Grenze Gotisch'", 'Dinferno'),
       document.fonts.load("500 16px 'Alegreya Sans'", 'ěščřž'),
       document.fonts.load("800 16px 'Alegreya Sans'", 'ěščřž'),
     ]).catch(() => 0);
@@ -143,7 +143,7 @@ class App {
     console.error(e || text);
     const p =
       document.querySelector('.load p') ||
-      document.body.appendChild(el('div', 'load', '<h1>Světlolom</h1><p></p>')).lastChild;
+      document.body.appendChild(el('div', 'load', '<h1>Dinferno</h1><p></p>')).lastChild;
     p.textContent = text;
     document.querySelector('.load .bar')?.remove();
     this.state = 'chyba';
@@ -475,5 +475,5 @@ if (__DEV__) {
   window.app = app;
   window.__B = BUILDINGS;
   app.UNITS = UNITS;
-} else window.__svetlolom = app;
+} else window.__dinferno = app;
 app.boot().catch((e) => app.fatal('Hru se nepovedlo spustit. Obnov stránku, a když to nepomůže, dej mi vědět.', e));

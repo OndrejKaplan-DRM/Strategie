@@ -12,7 +12,7 @@ export default async (p, T) => {
     p.waitForFunction(() => app.state === 'game' && app.session?.opened && !app.busy, null, { timeout: 120000 });
   await p.mouse.click(5, 5);
   await T.js(() => {
-    localStorage.removeItem('svetlolom.ulozene');
+    localStorage.removeItem('dinferno.ulozene');
     app.startSkirmish({ map: 'zebra', f: 'hut', color: 0, light: 0, ai: [{ on: 1, f: 'chor', d: 1 }] }, true);
   });
   await ready();
@@ -60,7 +60,7 @@ export default async (p, T) => {
   await p.waitForFunction(() => app.state === 'end', null, { timeout: 90000 });
   ok(await T.js(() => /záznamu/.test(document.querySelector('.mid h1').textContent)), 'záznam skončí obrazovkou konce');
   // mise: prohra → záznam nesmí odemknout další
-  await T.js(() => localStorage.removeItem('svetlolom.tazeni'));
+  await T.js(() => localStorage.removeItem('dinferno.tazeni'));
   await T.js(() => app.startMission('pec', 1));
   await ready();
   await T.js(() => {
@@ -81,7 +81,7 @@ export default async (p, T) => {
   });
   await p.waitForFunction(() => app.state === 'end', null, { timeout: 90000 });
   ok(
-    await T.js(() => !JSON.parse(localStorage.getItem('svetlolom.tazeni') || '{}').pec),
+    await T.js(() => !JSON.parse(localStorage.getItem('dinferno.tazeni') || '{}').pec),
     'záznam prohrané mise neodemkne další'
   );
   console.log('nepovedlo se:', bad);

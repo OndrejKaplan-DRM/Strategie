@@ -1,9 +1,9 @@
 {
-  "name": "svetlolom",
-  "productName": "Svetlolom",
+  "name": "dinferno",
+  "productName": "Dinferno",
   "version": "1.0.4",
   "private": true,
-  "description": "Světlolom – realtimová strategie",
+  "description": "Dinferno – realtimová strategie",
   "author": "Ondřej Kaplan",
   "main": "main.cjs",
   "scripts": {
@@ -16,8 +16,8 @@
     "electron-builder": "26.18.0"
   },
   "build": {
-    "appId": "cz.ondrejkaplan.svetlolom",
-    "productName": "Svetlolom",
+    "appId": "cz.ondrejkaplan.dinferno",
+    "productName": "Dinferno",
     "copyright": "Ondřej Kaplan",
     "directories": {
       "output": "../out/win"
@@ -55,9 +55,9 @@
       ]
     },
     "portable": {
-      "artifactName": "Svetlolom_${version}.exe",
+      "artifactName": "Dinferno_${version}.exe",
       "splashImage": "rozbaluji.bmp"
     },
-    "artifactName": "Svetlolom_${version}_slozka.${ext}"
+    "artifactName": "Dinferno_${version}_slozka.${ext}"
   }
 }

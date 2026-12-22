@@ -20,8 +20,8 @@ const LIGHTS = [
 const LT = {
   mapa: 'Pás světla obejde mapu zhruba za tři a půl minuty.',
   rychle: 'Světlo se střídá dvakrát rychleji, než je zvykem.',
-  svetlo: 'Axiom má stále nabité štíty, Abyssalis se nehojí. Pára se sráží pomalu.',
-  tma: 'Abyssalis je ve svém, Axiom závisí na Daystarech. Pára se sráží naplno.',
+  svetlo: 'Pluton má stále nabité štíty, Benthos se nehojí. Pára se sráží pomalu.',
+  tma: 'Benthos je ve svém, Pluton závisí na Daystarech. Pára se sráží naplno.',
 };
 export const LIGHT_OPT = { mapa: undefined, rychle: { k: 0.55 }, svetlo: { lock: 1 }, tma: { lock: 0 } };
 

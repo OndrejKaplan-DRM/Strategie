@@ -27,7 +27,7 @@ export class Menu {
       if (e.target.closest('button')) app.audio?.unlock();
     });
     window.addEventListener('keydown', (e) => this.key(e));
-    this.kro = { f: 'hut', t: 'nytar' };
+    this.kro = { f: 'hut', t: 'pribeh' };
   }
   open(name, arg) {
     this.name = name;
@@ -105,11 +105,11 @@ export class Menu {
       done = store.get('tazeni', {}),
       next = MISSIONS.findIndex((m) => !done[m.id]);
     s.append(
-      (this.logo = el('h1', 'logo', 'Světlolom')),
+      (this.logo = el('h1', 'logo', 'Dinferno')),
       el(
         'p',
         'tagl',
-        'Planeta Morana nemá slunce. Má pás světla od zrcadel na obloze a tři národy, které ho chtějí každý jinak.'
+        'Noční strana planety Dinferno zná jen pás světla od zrcadel na obloze. Před šesti sty lety tu přistála jedna loď. Dnes z ní jsou tři národy a každý chce to světlo jinak.'
       )
     );
     if (a.stage) a.stage.r = null;

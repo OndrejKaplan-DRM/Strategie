@@ -169,7 +169,7 @@ export const MenuNastaveni = {
       el(
         'div',
         'about scroll',
-        `<p>Světlolom je původní strategie v reálném čase. Svět, národy, jednotky, hudba i mapy vznikly jen pro ni.</p><p class="dd">Verze ${this.app.version}, sestavení ${this.app.build}</p><h2>Ovládání</h2><div class="keys">${KEYS.map(([a, b]) => `<kbd>${k(a)}</kbd><span>${b}</span>`).join('')}</div>${CREDITS}`
+        `<p>Dinferno je původní strategie v reálném čase. Svět, národy, jednotky, hudba i mapy vznikly jen pro ni.</p><p class="dd">Verze ${this.app.version}, sestavení ${this.app.build}</p><h2>Ovládání</h2><div class="keys">${KEYS.map(([a, b]) => `<kbd>${k(a)}</kbd><span>${b}</span>`).join('')}</div>${CREDITS}`
       )
     );
   },

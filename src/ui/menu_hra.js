@@ -57,8 +57,8 @@ function graph(cv, W) {
 const ENDING = [
   'Gyrostat leží v kráteru na kusy a zrcadla se zase točí. Světlo přešlo Kalderu, Závod Delta i Ossarium a nikde se nezastavilo.',
   'Voss zůstal u své šachty. Halden ho nenechala zastřelit. Práce je dost a reaktorům pořád rozumí líp než kdokoli jiný.',
-  'Wolfram dál taví, protože ocel nikdy nestačí. Abyssalis čekají na tmu, protože tma pokaždé přijde. A Axiom dál počítá, protože svět mu zatím nevychází.',
-  'Světlo nepatří nikomu z nich. Jen kolem všech obchází.',
+  'Molot dál taví, protože ocel nikdy nestačí. Benthos čeká na tmu, protože tma pokaždé přijde. A Pluton počítá, kolik světla ještě zbývá.',
+  'Před šesti sty lety tu přistála jedna loď. Na jednu noc to tak zase vypadalo.',
 ];
 
 /** Metody třídy Menu (this = nabídka). */
@@ -175,7 +175,7 @@ export const MenuHra = {
   zaver(s) {
     this.back = () => this.open('hlavni');
     s.append(
-      el('h1', 'logo lit', 'Světlolom'),
+      el('h1', 'logo lit', 'Dinferno'),
       el(
         'div',
         'about',

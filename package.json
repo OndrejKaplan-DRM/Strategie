@@ -1,9 +1,9 @@
 {
-  "name": "svetlolom",
+  "name": "dinferno",
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Světlolom – realtimová strategie v prohlížeči",
+  "description": "Dinferno – realtimová strategie v prohlížeči",
   "author": "Ondřej Kaplan",
   "repository": {
     "type": "git",

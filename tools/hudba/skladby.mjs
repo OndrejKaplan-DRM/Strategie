@@ -16,7 +16,7 @@ export const ODDILY = [
     text: 'Slyší je nejdéle ze všech, proto žádné náhlé rány a nic, co by po deseti minutách otravovalo.',
     s: [
       {
-        slot: 'menu', cz: 'Morana', en: 'Morana', kdy: 'Hlavní nabídka a úvod misí. Hlavní motiv celé hry.', t: '3:20',
+        slot: 'menu', cz: 'Inferno d', en: 'Inferno d', kdy: 'Hlavní nabídka a úvod misí. Hlavní motiv celé hry.', t: '3:20',
         style: 'Cinematic dark sci-fi score, 72 BPM, D minor, slow and monumental. A low bowed double-bass drone and a distant foundry pulse open together. A lonely cello states a falling four-note motif (D, A, F, E), answered by glass harmonica. Halfway, low brass and a cathedral-size pipe organ lift the same motif while slow steel-anvil hits mark the beat, then everything thins back to cello, glass and wind. Vast, cold and dignified: a planet without a sun, crossed by a single band of light. Analog warmth, deep sub bass, natural hall reverb, wide film-score dynamics, patient pacing.',
         ex: V + ', drum kit, pop, EDM, trailer booms, guitar solo, cheerful',
         ly: ['Instrumental', 'Intro: bass drone and distant foundry pulse', 'Theme: solo cello motif, glass harmonica answers', 'Build: low brass and pipe organ join', 'Peak: full orchestra, slow anvil hits', 'Return: cello and glass alone', 'End'],
@@ -32,19 +32,19 @@ export const ODDILY = [
     ],
   },
   {
-    id: 'wolfram',
-    name: 'Wolfram, stroje a ocel',
-    text: 'Dosavadní Huť. Rytmus nedělají bubny, ale dílna: buchar, řetěz, ventil.',
+    id: 'molot',
+    name: 'Molot, litina a velké ráže',
+    text: 'Těžký průmysl, hrubá síla. Rytmus nedělají bubny, ale dílna: buchar, řetěz, ventil.',
     s: [
       {
-        slot: 'wolfram_klid', cz: 'Noční směna', en: 'Night Shift', kdy: 'Stavba základny a těžba.', t: '3:30',
-        style: 'Industrial noir blues score, 96 BPM, D minor, heavy mid-tempo swing. A baritone electric guitar with spring reverb plays a sparse, weary riff over distorted bass, while the rhythm section is a working foundry: steam hammer on beat one, chain rattle and ratchet as the hi-hat, valve hiss on the off-beat. Low brass swells every eight bars. Gritty, confident, tired but unbreakable: a night shift in an iron city on a dead planet. Dry close percussion made of metal, tube saturation, thick low end, steady even energy.',
+        slot: 'molot_klid', cz: 'Noční směna', en: 'Night Shift', kdy: 'Stavba základny a těžba.', t: '3:30',
+        style: 'Industrial noir score with the weight of an old Eastern Bloc steelworks, 96 BPM, D minor, heavy mid-tempo march swing. A baritone electric guitar with spring reverb plays a sparse, weary riff over distorted bass, while the rhythm section is a working foundry: steam hammer on beat one, chain rattle and ratchet as the hi-hat, valve hiss on the off-beat. Low brass swells every eight bars. Gritty, confident, tired but unbreakable: a night shift in an iron city on a dead planet. Dry close percussion made of metal, tube saturation, thick low end, steady even energy.',
         ex: V + ', guitar shredding, country, funk, EDM, bright synth lead, orchestral trailer',
         ly: ['Instrumental', 'Intro: foundry rhythm alone, two bars', 'Main groove: baritone guitar riff', 'Middle: guitar rests, hammer and bass continue', 'Main groove returns with low brass', 'End'],
         ucho: 'Kývá se ti hlava, ale nepřekřikuje to hru? Kov má znít jako stroj, ne jako bicí souprava.',
       },
       {
-        slot: 'wolfram_boj', cz: 'Tavba', en: 'Meltdown', kdy: 'Vypukl boj, hraješ za Wolfram.', t: '3:00',
+        slot: 'molot_boj', cz: 'Tavba', en: 'Meltdown', kdy: 'Vypukl boj, hraješ za Molot.', t: '3:00',
         style: 'Industrial metal battle score, 144 BPM, D minor, full force from the first second. Down-tuned palm-muted guitars in a tight machine-gun rhythm, distorted bass synth, pounding kick with anvil and sheet-metal snare, hydraulic press hits on the bar lines, low brass stabs shouting a falling four-note motif. One short breakdown where only bass, steam hiss and the hammer remain, then the whole engine returns harder. Relentless, disciplined, armored. Punchy modern mix, tight low end, dry and close.',
         ex: V + ', screaming, growls, guitar solo, slow intro, fade in, dubstep, EDM drop',
         ly: ['Instrumental', 'Full band from the first beat', 'Main riff', 'Breakdown: bass, steam and hammer only', 'Main riff returns harder', 'End'],
@@ -53,19 +53,19 @@ export const ODDILY = [
     ],
   },
   {
-    id: 'abyssalis',
-    name: 'Abyssalis, tvorové z hlubiny',
-    text: 'Dosavadní Příliv. Všechno zní jako pod vodou a jako živé, nic není elektronicky čisté.',
+    id: 'benthos',
+    name: 'Benthos, živá technologie',
+    text: 'Kolonie z oceánu pod ledem. Všechno zní jako pod vodou a jako živé, nic není elektronicky čisté.',
     s: [
       {
-        slot: 'abyssalis_klid', cz: 'Pod hladinou', en: 'Below the Surface', kdy: 'Růst útesu a sběr surovin.', t: '3:30',
+        slot: 'benthos_klid', cz: 'Pod hladinou', en: 'Below the Surface', kdy: 'Růst útesu a sběr surovin.', t: '3:30',
         style: 'Deep-sea organic ambient score, 72 BPM, D Phrygian, weightless. Very low whale-like glissando drones from bowed contrabass and fretless bass, waterphone and bowed-cymbal shimmer, bubbling granular textures, a slow muffled heartbeat drum heard as if through water. A bass clarinet breathes a falling four-note motif, echoed by a detuned kalimba. Alien, alive, beautiful and predatory: an abyss that listens. Dark wet reverb, softly filtered highs, huge sub bass, slowly evolving layers.',
         ex: V + ', new age, spa, relaxing, piano ballad, bright bells, drum kit, EDM',
         ly: ['Instrumental', 'Intro: whale-like bass drones', 'Motif: bass clarinet and kalimba', 'Descent: darker, heartbeat drum closer', 'Drift: drones and waterphone', 'End'],
         ucho: 'Krásné, ale nesmí to uklidňovat jako hudba na masáž. Máš mít pocit, že se něco dívá.',
       },
       {
-        slot: 'abyssalis_boj', cz: 'Hladový proud', en: 'Feeding Current', kdy: 'Vypukl boj, hraješ za Abyssalis.', t: '3:00',
+        slot: 'benthos_boj', cz: 'Hladový proud', en: 'Feeding Current', kdy: 'Vypukl boj, hraješ za Benthos.', t: '3:00',
         style: 'Savage organic battle score, 144 BPM with a rolling 12/8 feel, D Phrygian, full intensity from the first second. Massive low taiko and frame drums like a heartbeat gone wild, bone and shell rattles, distorted contrabass slides, snarling bass clarinet and low brass growls, bowed-metal shrieks as accents, sub-bass surges breaking like waves. A falling four-note motif in barbaric unison. One short dive where everything sounds muffled underwater, then it bursts back. Primal, fast, swarming. Dark saturated mix, huge low drums.',
         ex: V + ', chanting, tribal chant, electric guitar, EDM, synth lead, slow intro, epic trailer',
         ly: ['Instrumental', 'Full drums from the first beat', 'Main surge', 'Dive: muffled, underwater, eight bars', 'Main surge returns', 'End'],
@@ -74,19 +74,19 @@ export const ODDILY = [
     ],
   },
   {
-    id: 'axiom',
-    name: 'Axiom, myslící sklo',
-    text: 'Dosavadní Chór. Přesnost, chlad, světlo. Sbor schválně zakazuju, zněl by jako kostel.',
+    id: 'pluton',
+    name: 'Pluton, mysl v krystalu',
+    text: 'Vrtná posádka z pláště planety. Přesnost, tlak a chladné světlo. Sbor schválně zakazuju, zněl by jako kostel.',
     s: [
       {
-        slot: 'axiom_klid', cz: 'Geometrie světla', en: 'Geometry of Light', kdy: 'Stavba základny a výzkum.', t: '3:30',
-        style: 'Minimalist futuristic score, 108 BPM, D minor, precise and cold. Interlocking glass marimba and bowed vibraphone arpeggios in shifting patterns, glass harmonica pads, a clean analog sequencer pulse, sparse pipe-organ pedal notes far below. A falling four-note motif hides inside the pattern and slowly comes forward. Crystalline, intelligent, calm but distant: architecture made of thought and glass. Pristine wide stereo, long clear reverb tails, delicate transients, one gradual evolution.',
+        slot: 'pluton_klid', cz: 'Geometrie světla', en: 'Geometry of Light', kdy: 'Stavba základny a výzkum.', t: '3:30',
+        style: 'Minimalist futuristic score, 108 BPM, D minor, precise and cold. Interlocking glass marimba and bowed vibraphone arpeggios in shifting patterns, glass harmonica pads, a clean analog sequencer pulse, slow seismic sub pulses and pipe-organ pedal notes rising from far below. A falling four-note motif hides inside the pattern and slowly comes forward. Crystalline, intelligent, calm but distant: minds of crystal grown under impossible pressure. Pristine wide stereo, long clear reverb tails, delicate transients, one gradual evolution.',
         ex: V + ', acoustic drums, guitar, jazz, lounge, trance, house beat, vocoder',
         ly: ['Instrumental', 'Pattern begins immediately', 'Second pattern interlocks', 'Motif emerges from the pattern', 'Pattern thins out', 'End'],
         ucho: 'Má to být chytré, ne roztomilé. Když ti připomene hrací skříňku, zahoď.',
       },
       {
-        slot: 'axiom_boj', cz: 'Nulová odchylka', en: 'Zero Error', kdy: 'Vypukl boj, hraješ za Axiom.', t: '3:00',
+        slot: 'pluton_boj', cz: 'Nulová odchylka', en: 'Zero Error', kdy: 'Vypukl boj, hraješ za Pluton.', t: '3:00',
         style: 'Cold futuristic battle score, 144 BPM, D minor, full intensity from the first second. Razor-sharp sequenced glass and metal arpeggios over a hard electronic drum machine with gated snares, distorted analog bass, staccato pipe-organ chords like a verdict, high tremolo strings. A falling four-note motif fires in canon between organ and glass. One brief moment where only a pure glass tone hangs in the air, then the machine resumes in perfect order. Merciless, elegant, mathematical. Crisp, tightly controlled mix with a deep clean sub.',
         ex: V + ', electric guitar, rock drums, trance supersaw, dubstep, slow intro, vocoder, happy',
         ly: ['Instrumental', 'Full machine from the first beat', 'Main sequence', 'Suspension: single glass tone, four bars', 'Main sequence returns with organ', 'End'],

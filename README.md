@@ -1,21 +1,23 @@
-# Světlolom
+# Dinferno
 
-Původní strategie v reálném čase pro Windows a prohlížeč, celá v češtině. Planeta Morana nemá slunce, krajinou putuje pás světla od
-zrcadel na oběžné dráze. Tři národy z něj mají každý něco jiného:
+![Bitva Molotu s Benthosem](docs/obr/uvod.jpg)
 
-- **Wolfram** (pancíř, tlak a reaktor) světlo neřeší: stavby musí postavit a umí je opravovat,
-- **Abyssalis** (dravci z oceánu pod ledem) se ve tmě hojí a zrychluje, jeho Diademy v ní mizí,
-- **Axiom** (umělé mysli v krystalu) si na světle nabíjí štíty, ve tmě mu je vrátí jen Daystar.
+Původní strategie v reálném čase pro Windows a prohlížeč, celá v češtině. Na noční stranu planety Dinferno svítí jen pás světla od
+zrcadel na oběžné dráze. Před šesti sty lety tu přistála jedna loď, dnes jsou z ní tři národy a každý chce to světlo jinak:
 
-Obsah: 24 jednotek, 24 staveb, 4 mapy pro volnou bitvu, tažení o 4 misích s mluvenými dialogy, 4 úrovně soupeře, záznamy partií,
+- **Molot** (těžký průmysl, litina, velké ráže) světlo neřeší: stavby musí postavit a umí je opravovat,
+- **Benthos** (živá technologie z oceánu pod ledem) se ve tmě hojí a zrychluje, jeho Diademy v ní mizí,
+- **Pluton** (mysli v krystalu z pláště planety) si na světle nabíjí štíty, ve tmě mu je vrátí jen Daystar.
+
+Obsah: 24 jednotek, 24 staveb, 4 mapy pro volnou bitvu, tažení o 4 misích, 4 úrovně soupeře, záznamy partií,
 vlastní hudba a zvuky.
 
 ## Jak si zahrát
 
 | Co chceš | Jak na to |
 | --- | --- |
-| **Program pro Windows** | Na stránce [Releases](https://github.com/OndrejKaplan-DRM/Strategie/releases) stáhni `Svetlolom_….exe` a poklepej. Nic se neinstaluje. Soubor je velký a při každém spuštění se chvíli rozbaluje; rychleji startuje složka ze `Svetlolom_…_slozka.zip` (rozbalit, spustit `Svetlolom.exe`). |
-| **Bez programu** | Tamtéž `Svetlolom_….html`: celá hra v jednom souboru, stačí ji otevřít v Chromu nebo Edgi, i bez internetu. |
+| **Program pro Windows** | Na stránce [Releases](https://github.com/OndrejKaplan-DRM/Strategie/releases) stáhni `Dinferno_….exe` a poklepej. Nic se neinstaluje. Soubor je velký a při každém spuštění se chvíli rozbaluje; rychleji startuje složka ze `Dinferno_…_slozka.zip` (rozbalit, spustit `Dinferno.exe`). |
+| **Bez programu** | Tamtéž `Dinferno_….html`: celá hra v jednom souboru, stačí ji otevřít v Chromu nebo Edgi, i bez internetu. |
 
 Windows u staženého programu ukážou modré okno „Systém Windows ochránil váš počítač“, protože program nemá placený podpis: *Další
 informace → Přesto spustit*. Nároky: Windows 10 nebo 11 (64 bitů) a grafika s WebGL 2, stačí i Intel HD 520.
@@ -42,7 +44,7 @@ Celý seznam je ve hře pod *O hře*.
 npm install
 npm run dev        # vývojová verze do out/dev
 npm run build      # ostrá verze do dist/, stačí nahrát na libovolný statický web
-npm run offline    # jeden soubor out/Svetlolom.html
+npm run offline    # jeden soubor out/Dinferno.html
 npm test           # kontrola modelů a kódu
 npm run zkousky    # zkoušky ve skutečné stránce (potřebují Chrome a Playwright)
 ```

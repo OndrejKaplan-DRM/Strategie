@@ -3,7 +3,7 @@
 Spuštění: python3 -I blender/stahni.py [cílová složka, výchozí ~/cc0/zdroj]"""
 import concurrent.futures as cf, io, json, os, sys, urllib.request, zipfile
 D = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '/home/claude/cc0/zdroj'); L = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seznam.json')))
-UA = {'User-Agent': 'Mozilla/5.0 (Svetlolom build)'}
+UA = {'User-Agent': 'Mozilla/5.0 (Dinferno build)'}
 def get(u, t=120): return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t).read()
 def save(p, u):
     if os.path.exists(p) and os.path.getsize(p): return os.path.getsize(p)

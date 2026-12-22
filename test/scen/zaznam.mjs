@@ -64,7 +64,7 @@ export default async (p, T) => {
         b: app.session.W.builds.length,
         t: app.session.W.t,
         id: app.save(),
-        kb: Math.round((localStorage.getItem('svetlolom.ulozene') || '').length / 1024),
+        kb: Math.round((localStorage.getItem('dinferno.ulozene') || '').length / 1024),
       }));
     T.log(fs.join('/'), n);
     await T.js(() => {

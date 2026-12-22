@@ -1,4 +1,4 @@
-// Základna Axiomu ve dne a v noci vedle sebe, rozestavěná stavba Wolframu.
+// Základna Plutonu ve dne a v noci vedle sebe, rozestavěná stavba Molotu.
 export default async (p, T) => {
   for (const [n, f, l] of [
     ['chor_den', 'chor', 1],

@@ -69,7 +69,18 @@ export const SCHEMA = [
   },
   { id: 'napoveda', name: 'Rady během hry', type: 'bool', def: true },
 ];
-const KEY = 'svetlolom.nastaveni.1';
+const KEY = 'dinferno.nastaveni.1';
+// Hra se do verze 2 jmenovala jinak: uložené partie, postup a nastavení převezmeme pod novým jménem.
+try {
+  for (const k of Object.keys(localStorage))
+    if (k.startsWith('svetlolom.')) {
+      const n = 'dinferno.' + k.slice(10);
+      if (localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k));
+      localStorage.removeItem(k);
+    }
+} catch {
+  /* úložiště nemusí být k dispozici */
+}
 export class Settings {
   constructor() {
     this.v = {};
@@ -105,7 +116,7 @@ export class Settings {
 export const store = {
   get(k, d) {
     try {
-      const v = localStorage.getItem('svetlolom.' + k);
+      const v = localStorage.getItem('dinferno.' + k);
       return v === null ? d : JSON.parse(v);
     } catch {
       return d;
@@ -113,7 +124,7 @@ export const store = {
   },
   set(k, v) {
     try {
-      localStorage.setItem('svetlolom.' + k, JSON.stringify(v));
+      localStorage.setItem('dinferno.' + k, JSON.stringify(v));
       return true;
     } catch {
       return false;
@@ -121,7 +132,7 @@ export const store = {
   },
   del(k) {
     try {
-      localStorage.removeItem('svetlolom.' + k);
+      localStorage.removeItem('dinferno.' + k);
     } catch {
       /* nic */
     }

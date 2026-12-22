@@ -9,7 +9,7 @@ export const M1 = {
   ],
   f: 'hut',
   name: 'Studený start',
-  sub: 'Wolfram, výuka ovládání a stavění',
+  sub: 'Molot, výuka ovládání a stavění',
   needBase: true,
   cam: [17, 55],
   brief: [

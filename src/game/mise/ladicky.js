@@ -12,14 +12,14 @@ export const M3 = {
   ],
   f: 'chor',
   name: 'Rezonance',
-  sub: 'Axiom, pochod bez základny',
+  sub: 'Pluton, pochod bez základny',
   noBase: true,
   cam: [14, 33],
   brief: [
-    'Lumen Seven zná tři rezonanční klíče a má před sebou celé Solné zrcadlo. Stojí na něm tři monolity, staré jako zrcadla na oběžné dráze.',
+    'Seven, sedmá mysl vrtné posádky, zná tři rezonanční klíče a má před sebou celé Solné zrcadlo. Stojí na něm tři monolity, staré jako zrcadla na oběžné dráze.',
     'Pás světla se sune na východ a s ním jediné místo, kde štíty vydrží. Žádná základna, žádné posily na zavolání. Jen pochod.',
   ],
-  goals: ['Doveď Lumen Seven ke třem monolitům', 'Lumen Seven nesmí padnout', 'Drž se v pásu světla'],
+  goals: ['Doveď Seven ke třem monolitům', 'Seven nesmí padnout', 'Drž se v pásu světla'],
   light: { period: 780, share: 0.2, wave: 1.25, dir: 0, phase: 0.795 },
   map: {
     id: 'ladicky',
@@ -113,7 +113,7 @@ export const M3 = {
     const u = W.get(M.unit('kantor', 0, 13, 30)[0]);
     M.ut = u.id;
     u.hero = true;
-    u.title = 'Lumen Seven';
+    u.title = 'Seven';
     u.hpMax = u.hp = K(d, 260, 200, 150);
     u.leskMax = u.lesk = K(d, 240, 190, 150);
     u.en = u.enMax = 200;
@@ -205,7 +205,7 @@ export const M3 = {
     );
     M.say('m3a', 'm3b');
     M.goal('lad', 'Aktivuj tři monolity (0/3)');
-    M.goal('ut', 'Lumen Seven musí přežít');
+    M.goal('ut', 'Seven musí přežít');
     M.goal('sv', 'Zůstaň v pásu světla');
     M.ping(44, 27);
     let n = 0;
@@ -238,7 +238,7 @@ export const M3 = {
   },
   tick(M, W) {
     const u = W.get(M.ut);
-    if (!u) return M.lose('Lumen Seven zhasl a monolity s ním.');
+    if (!u) return M.lose('Spojení se Seven se přerušilo a monolity utichly.');
     const [x, z] = M.K[Math.min(2, M.n)],
       dt = 0.25;
     M.spots = M.n < 3 ? [{ x, z, r: 4.2 }] : [];

@@ -5,7 +5,7 @@
 - [ ] **Rychlost na T460.** Zahrát bitvu, v *Nastavení → Údaje o výkonu* dát *Zkopírovat údaje* a poslat. Zatím je plynulost jen odhad:
       zkoušky běží bez grafické karty.
 - [ ] **Zvuk na reproduktorech.** Poměr hudby a boje je nastavený jen podle měření.
-- [ ] **Obtížnost proti člověku.** Vyvážení je změřené jen v zápasech počítače proti počítači (32 partií: Wolfram 10, Axiom 12, Abyssalis 10).
+- [ ] **Obtížnost proti člověku.** Vyvážení je změřené jen v zápasech počítače proti počítači (32 partií: Molot 10, Pluton 12, Benthos 10).
 - [ ] **Licence repa.** Repo je veřejné a licenci nemá; návrh MIT jako u Dinoše. Rozhodnout může jen autor.
 
 ## Rozdělané: verze 2.1 (Ondřejova zpráva z 22. 12. 2026, 15:57)
@@ -18,7 +18,7 @@
 ## Další kroky (podle přínosu)
 
 - [ ] Podle čísel z T460 doladit předvolby v `src/game/quality.js`.
-- [ ] Animace: přechody mezi postojem, chůzí a střelbou u Wolframu, otřesy podvozků na nerovnostech.
+- [ ] Animace: přechody mezi postojem, chůzí a střelbou u Molotu, otřesy podvozků na nerovnostech.
 - [ ] Interiér dílen za vraty (teď jen žár), pohyblivé jeřáby v Aerodoku.
 - [ ] Rozdělit `src/ui/hud.js` a `src/ui/input.js` (standard B1, meze 600 řádků).
 - [ ] Instalátor místo přenosného souboru, který se při každém spuštění rozbaluje.

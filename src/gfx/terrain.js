@@ -47,7 +47,7 @@ void main(){
   if (rf > .02) { vec4 a_ = texture(uZA, vec3(p * uMer2.y, 5.)), d_ = texture(uZD, vec3(p * uMer2.y, 5.)); float q = smoothstep(.3, .55, rf + (a_.a - h) * .45); alb = mix(alb, a_.rgb * vec3(.75, .95, .9), q); ro = mix(ro, .2 + d_.b * .3, q); vec2 r = d_.rg * 2. - 1.; N = normalize(mix(N, normalize(Ng + vec3(r.x, 0., -r.y) * 2.4), q)); ao *= mix(1., .55 + .45 * a_.a, q); em = vec3(.0, .3, .26) * q * smoothstep(.62, .95, a_.a) * (.55 + .45 * sin(uTime * 1.1 + p.x * .7 + p.y * .5)) * (1. - vS.w * .85); }
   alb = mix(alb, alb * .12 + .003, clamp(dec.r, 0., 1.) * .88); ro = mix(ro, .93, clamp(dec.r, 0., 1.) * .7);
   vec3 V = normalize(uCam - vW), c = svit(N, V, alb, ro, me, ao, vS, vSc, stin(vSh), vL, vLd) + em;
-  c += vec3(4.6, 1., .1) * dec.a * smoothstep(.35, .75, 1. - h) * (.8 + .2 * sin(uTime * 3. + p.x * 2.));
+  float zh = dec.a * smoothstep(.42, .85, 1. - h + (dec.a - .5) * .35); c += mix(vec3(2.6, .22, .02), vec3(6., 1.7, .22), zh) * zh * zh * (.85 + .15 * sin(uTime * 2.3 + p.x * 2. + p.y));
   float k = clamp(fg.g * .36 + fg.r * .7, 0., 1.); c = mix(vec3(dot(c, vec3(.3, .55, .15))) * vec3(.78, .9, 1.15), c, .45 + .55 * fg.r); c = c * k + un * (1. - fg.g); if (od > 0.) c *= exp(-od * .32);
   o = vec4(c, 1.);
 }`;

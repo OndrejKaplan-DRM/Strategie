@@ -37,6 +37,14 @@ export const FOGF = /* glsl */`
 vec2 fogAt(vec2 p){ return uFogOn > .5 ? texture(uFog, p / uMap).rg : vec2(1.); }
 vec3 lmAt(vec2 p){ return texture(uLm, (p - uLmR.xy) * uLmR.zw).rgb; }
 `;
+/** Převod jasu scény na obrazovku: filmová křivka, chladné stíny, teplá světla, sRGB. */
+export const AGX = /* glsl */`
+// AgX (Troy Sobotka; přepis podle three.js, MIT): filmová křivka, která jasné barvy nepřepaluje do křiklava
+const mat3 IN = mat3(.856627153, .137318973, .111898213, .095121241, .761241991, .076799419, .048251606, .101439036, .811302368), OUT = mat3(1.127100582, -.141329763, -.141329763, -.110606643, 1.157823702, -.110606643, -.016493939, -.016493939, 1.251936407);
+const mat3 TO = mat3(.6274, .0691, .0164, .3293, .9195, .088, .0433, .0113, .8956), FR = mat3(1.6605, -.1246, -.0182, -.5876, 1.1329, -.1006, -.0728, -.0083, 1.1187);
+vec3 agx(vec3 c){ c = IN * (TO * c); c = clamp((log2(max(c, 1e-10)) + 12.47393) / 16.5, 0., 1.); vec3 x2 = c * c, x4 = x2 * x2; c = 15.5 * x4 * x2 - 40.14 * x4 * c + 31.96 * x4 - 6.868 * x2 * c + .4298 * x2 + .1191 * c - .00232; float l = dot(c, vec3(.2126, .7152, .0722)); c = pow(max(c, 0.), vec3(1.32)); l = dot(c, vec3(.2126, .7152, .0722)); c = l + (c - l) * 1.22; c = OUT * c; c = pow(max(c, 0.), vec3(2.2)); return clamp(FR * c, 0., 1.); }
+vec3 tonuj(vec3 c){ c = agx(c); float l = dot(c, vec3(.3, .59, .11)); c *= mix(vec3(.93, .985, 1.075), vec3(1.035, 1., .955), smoothstep(.0, .35, l)); return pow(c, vec3(1. / 2.2)); }
+`;
 export const HEAD = 'precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray;\n';
 /** Materiál s explicitními atributy; sdílené uniformy se přidají podle jména. */
 export function mat(vs, fs, uniforms = {}, o = {}) {

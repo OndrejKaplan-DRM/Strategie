@@ -2,10 +2,10 @@
 import { store } from '../core/settings.js';
 const STEPS = [1, 0.92, 0.84, 0.76, 0.68, 0.6, 0.52];
 const PRE = {
-  usporna: { cap: 1, lo: 5, hi: 3, shadows: false, flora: false, partK: 0.4, aa: 0 },
-  vyvazena: { cap: 1.25, lo: 6, hi: 1, shadows: true, flora: true, partK: 0.8, aa: 1 },
-  plna: { cap: 2, lo: 0, hi: 0, shadows: true, flora: true, partK: 1, aa: 1 },
-  auto: { cap: 1.5, lo: 6, hi: 0, shadows: true, flora: true, partK: 1, aa: 1 },
+  usporna: { cap: 1, lo: 5, hi: 3, shadows: true, sh: 1024, flora: false, partK: 0.4, aa: 0 },
+  vyvazena: { cap: 1.25, lo: 6, hi: 1, shadows: true, sh: 2048, flora: true, partK: 0.8, aa: 1 },
+  plna: { cap: 2, lo: 0, hi: 0, shadows: true, sh: 3072, flora: true, partK: 1, aa: 1 },
+  auto: { cap: 1.5, lo: 6, hi: 0, shadows: true, sh: 2048, flora: true, partK: 1, aa: 1 },
 };
 export class Quality {
   constructor(app) { this.app = app; this.t = []; this.cpu = []; this.i = 0; this.hold = 3; this.fail = 0; this.goodT = 0; this.weak = /intel|hd graphics|uhd|iris|mali|adreno|swiftshader|llvmpipe|basic render/i.test(app.E.gpu); this.drop = 0; this.slow = 0; this.fps = 60; const s = store.get('vykon', null); if (s && s.gpu === app.E.gpu && s.i > 0) this.i = s.i; this.apply(); }
@@ -13,7 +13,7 @@ export class Quality {
   keep() { store.set('vykon', { gpu: this.app.E.gpu, i: this.i }); }
   apply() {
     const g = (k) => this.app.set.get(k), p = PRE[g('kvalita')] || PRE.auto, a = this.app, soft = this.drop; this.p = p; this.i = Math.max(p.hi, Math.min(p.lo, this.i || (g('kvalita') === 'auto' && this.weak ? 1 : p.hi))); this.cap = p === PRE.auto && this.weak ? 1.25 : p.cap;
-    a.q = { shadows: p.shadows && g('stiny') && soft < 1, flora: p.flora && g('kvetena') && soft < 2, partK: p.partK * (soft > 0 ? 0.6 : 1), particles: 5000 }; const E = a.E; E.aa = p.aa; E.bloom = g('zare') * 0.95; this.size();
+    a.q = { shadows: p.shadows && g('stiny') && soft < 2, flora: p.flora && g('kvetena') && soft < 2, partK: p.partK * (soft > 0 ? 0.6 : 1), particles: 5000 }; const E = a.E; E.aa = p.aa; E.bloom = g('zare') * 0.33; E.maxGround = this.weak ? 1 : 2; E.sh.resize(soft > 0 || (this.weak && p === PRE.auto) ? Math.min(p.sh, 1536) : p.sh); this.size();
   }
   size() { const E = this.app.E, d = Math.min(this.cap, window.devicePixelRatio || 1); E.scale = STEPS[this.i]; E.size(innerWidth, innerHeight, d); }
   /** O kolik by se změnil čas grafiky při jiném rozlišení (část práce na počtu bodů nezávisí). */

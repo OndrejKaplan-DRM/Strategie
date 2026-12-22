@@ -1,6 +1,6 @@
 // Vykreslovací jádro: cílový obraz s vysokým rozsahem, mapa světel, záře, tónování a vyhlazení.
 import * as T from 'three';
-import { mat, U, Pass } from './glsl.js';
+import { mat, U, Pass, AGX } from './glsl.js';
 import { ShadowMap } from './shadow.js';
 import { loadGround } from './terrain.js';
 import { BIOMES } from '../data/biomes.js';
@@ -27,11 +27,7 @@ const UP = /* glsl */`in vec2 vUv; out vec4 o; uniform sampler2D tA; uniform vec
 void main(){ vec3 c = texture(tA, vUv).rgb * 4.; c += (texture(tA, vUv + uPx * vec2(-1., 0.)).rgb + texture(tA, vUv + uPx * vec2(1., 0.)).rgb + texture(tA, vUv + uPx * vec2(0., -1.)).rgb + texture(tA, vUv + uPx * vec2(0., 1.)).rgb) * 2.; c += texture(tA, vUv + uPx).rgb + texture(tA, vUv - uPx).rgb + texture(tA, vUv + uPx * vec2(1., -1.)).rgb + texture(tA, vUv + uPx * vec2(-1., 1.)).rgb; o = vec4(c / 16. * uK, 1.); }`;
 const FIN = /* glsl */`in vec2 vUv; out vec4 o; uniform sampler2D tA, tB; uniform vec2 uPx; uniform float uBloom, uAA, uVig, uTime, uFade, uHurt, uSharp, uExp;
 vec3 S(vec2 u){ return texture(tA, u).rgb; } float L(vec3 c){ c = c / (1. + max(c.r, max(c.g, c.b))); return dot(c, vec3(.3, .59, .11)); }
-// AgX (Troy Sobotka; přepis podle three.js, MIT): filmová křivka, která jasné barvy nepřepaluje do křiklava
-const mat3 IN = mat3(.856627153, .137318973, .111898213, .095121241, .761241991, .076799419, .048251606, .101439036, .811302368), OUT = mat3(1.127100582, -.141329763, -.141329763, -.110606643, 1.157823702, -.110606643, -.016493939, -.016493939, 1.251936407);
-const mat3 TO = mat3(.6274, .0691, .0164, .3293, .9195, .088, .0433, .0113, .8956), FR = mat3(1.6605, -.1246, -.0182, -.5876, 1.1329, -.1006, -.0728, -.0083, 1.1187);
-vec3 agx(vec3 c){ c = IN * (TO * c); c = clamp((log2(max(c, 1e-10)) + 12.47393) / 16.5, 0., 1.); vec3 x2 = c * c, x4 = x2 * x2; c = 15.5 * x4 * x2 - 40.14 * x4 * c + 31.96 * x4 - 6.868 * x2 * c + .4298 * x2 + .1191 * c - .00232; float l = dot(c, vec3(.2126, .7152, .0722)); c = pow(max(c, 0.), vec3(1.32)); l = dot(c, vec3(.2126, .7152, .0722)); c = l + (c - l) * 1.22; c = OUT * c; c = pow(max(c, 0.), vec3(2.2)); return clamp(FR * c, 0., 1.); }
-void main(){
+${AGX}void main(){
   vec3 c = S(vUv);
   if (uAA > .5) {
     vec3 ca = S(vUv - uPx), cb = S(vUv + vec2(uPx.x, -uPx.y)), cd = S(vUv + vec2(-uPx.x, uPx.y)), ce = S(vUv + uPx); float m = L(c), a = L(ca), b = L(cb), d = L(cd), e = L(ce);
@@ -44,7 +40,7 @@ void main(){
     }
   }
   c += texture(tB, vUv).rgb * uBloom; vec2 q = vUv - .5; c *= (1. - uVig * dot(q, q) * 1.25) * uExp;
-  c = agx(c); float l = dot(c, vec3(.3, .59, .11)); c *= mix(vec3(.93, .985, 1.075), vec3(1.035, 1., .955), smoothstep(.0, .35, l)); c = pow(c, vec3(1. / 2.2));
+  c = tonuj(c); float l = dot(c, vec3(.3, .59, .11));
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + uTime) * 43758.5453) - .5) * .014 * (1. - l);
   c = mix(c, vec3(.55, .045, .02), uHurt * smoothstep(.12, .5, dot(q, q))); o = vec4(c * uFade, 1.);
 }`;
@@ -73,7 +69,7 @@ export class Engine {
   }
   toc() { if (this.tm?.on) { this.tm.on = false; this.r.getContext().endQuery(this.tq.TIME_ELAPSED_EXT); } }
   /** Povrchy krajiny jednoho druhu (drží se nejvýš dvě v paměti). */
-  async ground(b) { const G = (this.gnd ||= new Map()); if (!G.has(b)) { if (G.size > 1) { const [k, v] = G.entries().next().value; v.A.dispose(); v.D.dispose(); G.delete(k); } G.set(b, await loadGround(BIOMES[b], 1024, 4)); } return G.get(b); }
+  async ground(b) { const G = (this.gnd ||= new Map()); if (!G.has(b)) { while (G.size >= (this.maxGround || 2)) { const [k, v] = G.entries().next().value; v.A.dispose(); v.D.dispose(); G.delete(k); } G.set(b, await loadGround(BIOMES[b], 1024, 4)); } return G.get(b); }
   get passes() { return [this.lm.s, this.pDown.s, this.pUp.s, this.pFin.s]; }
   size(cssW, cssH, dpr = 1) {
     const W = Math.max(2, Math.round(cssW * dpr * this.scale)), H = Math.max(2, Math.round(cssH * dpr * this.scale)); this.cssW = cssW; this.cssH = cssH; this.sharp = 0.45 + 0.9 * Math.max(0, 1 - W / (cssW * (window.devicePixelRatio || 1))); if (W === this.W && H === this.H) return; this.W = W; this.H = H;

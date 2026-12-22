@@ -1,36 +1,77 @@
 // Částice počítané na grafice (procesor jen zapíše narození), paprsky a dráhy střel.
 import * as T from 'three';
-import { mat, LIGHT, FOGF, U } from './glsl.js';
+import { mat, LIGHT, FOGF } from './glsl.js';
+import { pixels } from '../core/data.js';
 
 const PREMUL = { transparent: true, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor };
 const quad = () => { const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), 2)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; };
-/** Druhy: 0 záře, 1 kouř, 2 jiskra, 3 vlna na zemi, 4 střep, 5 kapka, 6 plamen, 7 vlna v prostoru, 8 ohnivá koule, která chladne v kouř */
+/** Listy snímků ohně a prachu ze simulace (tools/fx): vrstvy 0 výbuch, 1 plamen, 2 prach; kanály světlo zboku, světlo shora, žár, krytí. */
+const uFlm = { value: null };
+export async function loadFx(aniso = 1) {
+  if (uFlm.value) return;
+  const p = await pixels('fx/ohen.webp'), t = new T.DataArrayTexture(new Uint8Array(p.d.buffer), p.w, p.w, p.h / p.w);
+  t.format = T.RGBAFormat; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; uFlm.value = t;
+}
+
+const PVS = /* glsl */`in vec2 position; in vec4 aP, aV, aS, aC, aK; uniform mat4 viewMatrix, projectionMatrix; ${LIGHT}${FOGF}
+out vec2 p; out vec4 c; out vec4 k; out vec3 li, ld;
+vec2 rot(vec2 q, float r){ float a = cos(r), b = sin(r); return mat2(a, b, -b, a) * q; }
+void main(){
+  float t = uTime - aP.w, a = t / aV.w; if (a < 0. || a > 1.) { gl_Position = vec4(9., 9., 9., 1.); return; }
+  float dr = aK.y, e = dr > .01 ? (1. - exp(-dr * t)) / dr : t; vec3 w = aP.xyz + aV.xyz * e + vec3(0., -.5 * aK.x * t * t, 0.);
+  float s = mix(aS.x, aS.y, 1. - pow(1. - a, 2.)); int ty = int(aK.z + .5); vec2 q = position; p = position; vec4 v;
+  float su = sunAt(w.xz); vec3 sd = sunDir(w.xz), sc = sunCol(sd.y); vec3 L = su > .5 ? sd : MOON; float sx = dot(L, vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0])) < 0. ? -1. : 1.;
+  if (ty == 3) v = viewMatrix * vec4(w + vec3(position.x, 0., position.y) * s, 1.);
+  else {
+    v = viewMatrix * vec4(w, 1.);
+    if (ty == 2 || ty == 5 || ty == 11) {                                 // jiskra, kapka a plamen z hlavně míří podél letu
+      vec3 vel = ty == 11 ? aV.xyz : aV.xyz * exp(-dr * t) + vec3(0., -aK.x * t, 0.); vec2 d = (viewMatrix * vec4(vel, 0.)).xy; float l = length(d) + 1e-4; d /= l;
+      float th = ty == 11 ? .5 : .2, ln = ty == 2 ? 1. + min(l * .2, 4.5) : ty == 5 ? 1. + min(l * .06, 1.) : 1.; vec2 o = position; if (ty == 11) o.y += .92;
+      q = vec2(d.x * o.y * ln + d.y * o.x * th, d.y * o.y * ln - d.x * o.x * th);
+      if (ty == 11) v.xyz = (viewMatrix * vec4(aP.xyz, 1.)).xyz;
+    } else if (ty == 6) { q = vec2(position.x * .92 * (fract(aS.z) > .5 ? 1. : -1.), position.y + .74); }
+    else if (ty == 1 || ty == 8 || ty == 9) { float r = (fract(aS.z * 1.7) - .5) * 1.1 + aS.w * t * .35; q = rot(position * vec2(sx * (.9 + .25 * fract(aS.z * 3.1)), 1.), r); if (ty != 9) q.y += .14; }
+    else if (ty != 0) q = p = rot(position, aS.z + aS.w * t);
+    v.xy += q * s; v.z += ty == 9 ? s * .35 : s * .5;
+  }
+  gl_Position = projectionMatrix * v; k = vec4(float(ty), a, aS.z, t); c = aC;
+  li = mix(uDarkSky * 1.15, uDaySky, su) + lmAt(w.xz) * .75; ld = mix(uMoon * .8, sc, su); c *= smoothstep(.15, .6, fogAt(w.xz).r);
+}`;
+const PFS = /* glsl */`in vec2 p; in vec4 c, k; in vec3 li, ld; out vec4 o; uniform sampler2DArray uDet, uFlm;
+vec4 snim(float l, vec2 q, float f){ vec2 u = vec2(q.x * .5 + .5, .5 - q.y * .5); float a = floor(f), b = min(a + 1., 63.); return mix(texture(uFlm, vec3((vec2(mod(a, 8.), floor(a / 8.)) + u) * .125, l)), texture(uFlm, vec3((vec2(mod(b, 8.), floor(b / 8.)) + u) * .125, l)), f - a); }
+// žár: od temně rudé přes sytou oranžovou k žlutému jádru (čísla podle toho, jak barvy projdou filmovou křivkou)
+vec3 zar(vec3 col, float h){ float m = max(col.r, max(col.g, col.b)); vec3 q = col / m; float h3 = h * h * h; return m * .28 * (pow(q, vec3(2.2)) * .9 * smoothstep(.04, .4, h) + pow(q, vec3(1.5)) * 4.5 * h3 + pow(q, vec3(.8)) * 15. * h3 * h3 * h); }
+void main(){
+  float r = length(p), a = k.y, f = 1. - a, v, al; int t = int(k.x + .5); vec3 col = c.rgb;
+  if (t == 0) { v = pow(max(0., 1. - r), 2.6) * f; o = vec4(col * v * c.a, 0.); return; }
+  if (t == 1) { vec4 n = snim(0., p, 15. + a * 48. + fract(k.z * 5.3) * (1. - a) * 7.); al = n.a * c.a * min(1., a * 6.) * min(1., f * 2.2); o = vec4(col * (n.r * ld * .62 + n.g * li * 1.15) * al, al); return; }
+  if (t == 9) { vec4 n = snim(2., p, a * 63.); al = n.a * c.a * min(1., a * 9.) * min(1., f * 1.8); o = vec4(col * (n.r * ld * .62 + n.g * li * 1.15) * al, al); return; }
+  if (t == 8) { vec4 n = snim(0., p, 63. * pow(a, .85)); float h = min(1., n.b * n.b * 1.28); al = n.a * c.a * min(1., f * 2.4); vec3 so = vec3(.075, .068, .064) * (n.r * ld * .62 + n.g * li * 1.15); o = vec4(so * al + zar(col, h) * c.a * n.a, al * (1. - h * .4)); return; }
+  if (t == 6) { float z = mod(k.z * 17. + k.w * 34., 46.) + 17.; vec4 n = snim(1., p, z); float h = min(1., n.b * n.b * 1.2), e = min(1., a * 7.) * min(1., f * 2.6); o = vec4(zar(col, h) * 1.25 * c.a * e, n.a * .3 * c.a * e); return; }
+  if (t == 2) { v = smoothstep(1., .1, abs(p.x)) * smoothstep(1., -.6, abs(p.y)) * (.55 + .45 * p.y); o = vec4(col * v * v * c.a * min(1., f * 2.) * 1.6, 0.); return; }
+  if (t == 11) { float y = p.y * .5 + .5, n = texture(uDet, vec3(vec2(y * .22, p.x * .1) + k.zz, 3.)).g; float w = mix(.1, .85, pow(y, .55)) * (1. - y * y) * (.6 + n) + .06 * (1. - y); v = smoothstep(w, w * .1, abs(p.x)) * smoothstep(0., .04, y) * (1. - y * .6); o = vec4((col * v + vec3(1., .85, .6) * v * v * v * max(col.r, col.g) * .8) * c.a * f, 0.); return; }
+  if (t == 3 || t == 7) { float w = .05 + .16 * f; v = smoothstep(w, 0., abs(r - (1. - w))) * f; v += (1. - smoothstep(0., 1., r)) * .1 * f * step(r, 1.); o = vec4(col * v * c.a, 0.); return; }
+  if (t == 4) {                                                           // střep skla nebo plechu: ostrý obrys, při rotaci se zaleskne
+    v = step(abs(p.x) * 1.7 + abs(p.y) * (p.y > 0. ? 1.1 : .8), .9); if (v < .5) discard; float g = pow(.5 + .5 * sin(k.z * 9. + k.w * 13. + p.x * 1.4), 7.); al = min(1., f * 4.); o = vec4((col * (li * .5 + ld * .22) + (ld * .75 + li) * g * 1.3) * c.a * al, al * mix(.45, .95, g)); return; }
+  if (t == 10) {                                                          // hrouda: hranatý obrys, stínovaná jako kámen
+    float an = atan(p.y, p.x), R = .72 + .16 * sin(an * 3. + k.z * 7.) + .12 * sin(an * 5. + k.z * 13.); if (r > R) discard; vec2 d = p / R; float nz = sqrt(max(0., 1. - dot(d, d) * .85)); float sh = clamp(dot(normalize(vec3(d + .25 * sin(an * 4. + k.z), nz)), vec3(.5, .62, .6)), 0., 1.); al = min(1., f * 5.); o = vec4(col * (ld * sh * .8 + li * (.6 + .4 * nz)) * al, al); return; }
+  if (t == 5) { float d = length(p * vec2(1., .9)); v = smoothstep(1., .6, d); al = v * c.a * min(1., f * 4.); float sp = smoothstep(.42, .1, length(p - vec2(.22, .34))); o = vec4((col * (li + ld * .5) + (ld * .5 + li * .8) * sp * .55) * al, al * .9); return; }
+  o = vec4(0.);
+}`;
+
+/** Druhy: 0 záře, 1 kouř, 2 jiskra, 3 vlna na zemi, 4 střep, 5 kapka, 6 plamen, 7 vlna v prostoru, 8 ohnivá koule, která chladne v kouř, 9 prach při zemi, 10 hrouda, 11 plamen z hlavně */
 export class Particles {
   constructor(max = 5000) {
     this.max = max; this.i = 0; this.lo = 1e9; this.hi = -1; this.time = 0; this.k = 1; const g = quad(); this.a = {};
-    for (const n of ['aP', 'aV', 'aS', 'aC', 'aK']) { const b = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4); b.setUsage(T.DynamicDrawUsage); g.setAttribute(n, b); this.a[n] = b; } this.a.aP.array.fill(-999); this.a.aV.array.fill(0.001);
-    const VS = `in vec2 position; in vec4 aP, aV, aS, aC, aK; uniform mat4 viewMatrix, projectionMatrix; ${LIGHT}${FOGF} out vec2 p, sp; out vec4 c; out vec3 k; out vec3 li;
-    void main(){ float t = uTime - aP.w, a = t / aV.w; if (a < 0. || a > 1.) { gl_Position = vec4(9., 9., 9., 1.); return; }
-      float dr = aK.y, e = dr > .01 ? (1. - exp(-dr * t)) / dr : t; vec3 w = aP.xyz + aV.xyz * e + vec3(0., -.5 * aK.x * t * t, 0.); float gy = aP.y - 30.; float s = mix(aS.x, aS.y, 1. - pow(1. - a, 2.)); int ty = int(aK.z + .5);
-      p = position; sp = position; vec4 v; if (ty == 3) { v = viewMatrix * vec4(w + vec3(position.x, 0., position.y) * s, 1.); }
-      else { v = viewMatrix * vec4(w, 1.); vec2 q = position; if (ty == 2 || ty == 5) { vec3 vel = aV.xyz * exp(-dr * t) + vec3(0., -aK.x * t, 0.); vec2 d = (viewMatrix * vec4(vel, 0.)).xy; float l = length(d) + 1e-4; d /= l; q = vec2(d.x * position.y + d.y * position.x * .22, d.y * position.y - d.x * position.x * .22) * (1. + (ty == 2 ? min(l * .16, 3.) : min(l * .05, .8)) * abs(position.y)); } else if (ty == 6) q = position * vec2(.8, 1.35); else { float r = aS.z + aS.w * t, cs = cos(r), sn = sin(r); q = sp = mat2(cs, sn, -sn, cs) * position; } v.xy += q * s; v.z += s * .5; }
-      gl_Position = projectionMatrix * v; k = vec3(float(ty), a, aS.z); c = aC; float su = sunAt(w.xz); li = mix(uDarkSky * 1.3 + uMoon * .35, uDaySky + sunCol(sunDir(w.xz).y) * .62, su) + lmAt(w.xz) * .9; vec2 fg = fogAt(w.xz); c *= smoothstep(.15, .6, fg.r); li *= 1.; }`;
-    const FS = `in vec2 p, sp; in vec4 c; in vec3 k, li; out vec4 o; uniform sampler2DArray uDet;
-    void main(){ float r = length(p), a = k.y; int t = int(k.x + .5); float f = 1. - a, v = 0., al = 0.; vec3 col = c.rgb;
-      if (t == 0) { v = pow(max(0., 1. - r), 2.2) * f; o = vec4(col * v * c.a, 0.); return; }
-      if (t == 1) { vec4 n = texture(uDet, vec3(p * .2 + vec2(k.z, k.z * 1.73), 3.)); v = smoothstep(.0, .6, 1. - r + (n.g - .5) * .85 - a * .1) * smoothstep(1.02, .8, r); al = v * c.a * min(1., a * 7.) * f; float sh = clamp(.5 + sp.y * .34 + (n.g - .5) * .85, 0., 1.); o = vec4(col * li * (.42 + .95 * sh) * al, al); return; }
-      if (t == 8) { vec4 n = texture(uDet, vec3(p * .2 + vec2(k.z, k.z * 1.73 - a * .05), 3.)); v = smoothstep(.0, .5, 1. - r + (n.g - .5) * 1.05 - a * .16) * smoothstep(1.02, .82, r); float he = clamp(1.25 - a * 2.5 + (n.g - .5) * 1.5 + (n.r - .5) * .7 - r * .35, 0., 1.), sh = clamp(.45 + sp.y * .34 + (n.g - .5) * .8, 0., 1.); al = v * c.a * min(1., .35 + a * 4.) * pow(f, 1.25);
-        vec3 h = mix(col * vec3(.5, .1, .03), mix(col * vec3(.92, .46, .2), col * vec3(1.05, 1.15, 1.5), smoothstep(.7, 1., he)), smoothstep(.1, .66, he)); o = vec4(vec3(.05, .045, .044) * (li + .16) * (.4 + 1.1 * sh) * al + h * he * he * v * min(1., f * 4.) * 1.12, al * (1. - he * .35)); return; }
-      if (t == 2) { v = smoothstep(1., .0, abs(p.x)) * smoothstep(1., .2, abs(p.y)); o = vec4(col * v * v * c.a * min(1., f * 2.5), 0.); return; }
-      if (t == 3 || t == 7) { float w = .1 + .22 * f; v = smoothstep(w, 0., abs(r - (1. - w))) * f; v += (1. - smoothstep(0., 1., r)) * .16 * f * step(r, 1.); o = vec4(col * v * c.a, v * .0); return; }
-      if (t == 4) { v = step(abs(p.x) * 1.6 + abs(p.y), .95); if (v < .5) discard; float g = .5 + .5 * sin(k.z * 9. + a * 22.); al = min(1., f * 3.); o = vec4(col * (li * .8 + g * g * 1.7) * c.a * al, al * .8); return; }
-      if (t == 5) { v = smoothstep(1., .3, length(p * vec2(1., .8))); al = v * c.a * min(1., f * 3.); o = vec4(col * (li + .35) * al, al * .7); return; }
-      float y = p.y * .5 + .5; vec4 n = texture(uDet, vec3(vec2(p.x * .2, p.y * .17 - a * .55) + vec2(k.z, k.z * 1.73), 3.)); float x = p.x + (n.r - .5) * 1.7 * y, w = mix(.78, .16, y * y) * (.75 + .5 * n.g); v = smoothstep(w, w * .12, abs(x)) * smoothstep(.0, .2, y) * smoothstep(1., .5, y + (.5 - n.g) * .8 + a * .3) * min(1., a * 8.) * min(1., f * 2.2); vec3 h = mix(col * vec3(.85, .22, .06), col * vec3(1.35, 1.2, .95), smoothstep(.25, .95, v)); o = vec4(h * v * c.a * 1.5, v * .3 * c.a); }`;
-    this.m = mat(VS, FS, {}, PREMUL); this.mesh = new T.Mesh(g, this.m); this.mesh.frustumCulled = false; this.live = 0;
+    for (const n of ['aP', 'aV', 'aS', 'aC', 'aK']) { const b = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4); b.setUsage(T.DynamicDrawUsage); g.setAttribute(n, b); this.a[n] = b; }
+    this.a.aP.array.fill(-999); this.a.aV.array.fill(0.001);
+    this.m = mat(PVS, PFS, { uFlm }, PREMUL); this.m.side = T.DoubleSide; // zrcadlené snímky mají obrácené vinutí
+    this.mesh = new T.Mesh(g, this.m); this.mesh.frustumCulled = false; this.live = 0;
   }
   /** x,y,z, rychlost, život, velikost od–do, barva, síla, druh, {g gravitace, d odpor, rot, spin, wait} */
   add(x, y, z, vx, vy, vz, life, s0, s1, col, a, type, o = {}) {
-    if (this.k < 1 && Math.random() > this.k) return; const i = this.i; this.i = (i + 1) % this.max; const A = this.a, t = this.time + (o.wait || 0);
+    if (this.k < 1 && Math.random() > this.k) return;
+    const i = this.i, A = this.a, t = this.time + (o.wait || 0); this.i = (i + 1) % this.max;
     A.aP.setXYZW(i, x, y, z, t); A.aV.setXYZW(i, vx, vy, vz, life); A.aS.setXYZW(i, s0, s1, o.rot ?? Math.random() * 6.28, o.spin || 0); A.aC.setXYZW(i, col[0], col[1], col[2], a); A.aK.setXYZW(i, o.g || 0, o.d || 0, type, 0);
     if (i < this.lo) this.lo = i; if (i > this.hi) this.hi = i; this.until = Math.max(this.until || 0, t + life);
   }

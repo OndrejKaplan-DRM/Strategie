@@ -1,12 +1,8 @@
-import { HUT } from './hut.js';
-import { HUT_B } from './hut_b.js';
-import { PRILIV } from './priliv.js';
-import { PRILIV_B } from './priliv_b.js';
-import { CHOR } from './chor.js';
-import { CHOR_B } from './chor_b.js';
-import { PROPS } from './props.js';
+// Všechny modely hry: pohyb, hlavně, komíny a světla (poses/*). Tvary a povrchy leží vypečené v assets/mod (dílna blender/).
 import { HUT_P } from '../poses/hut.js';
 import { PRILIV_P } from '../poses/priliv.js';
 import { CHOR_P } from '../poses/chor.js';
 import { SVET_P } from '../poses/svet.js';
-export const MODELS = { ...HUT, ...HUT_B, ...PRILIV, ...PRILIV_B, ...CHOR, ...CHOR_B, ...PROPS, ...HUT_P, ...PRILIV_P, ...CHOR_P, ...SVET_P };
+
+export const MODELS = { ...HUT_P, ...PRILIV_P, ...CHOR_P, ...SVET_P };
+for (const k in PRILIV_P) PRILIV_P[k].tk ??= 1.45;   // barva hráče na živé tkáni jen prosvítá

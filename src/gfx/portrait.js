@@ -1,13 +1,13 @@
 // Portréty a ikony: tentýž model, jiná kamera a pevné světlo.
 import * as T from 'three';
-import { U, Pass, mat, FSQ } from './glsl.js';
-import { Batch, TW } from './batch.js';
+import { U, Pass, mat, FSQ, AGX } from './glsl.js';
+import { Batch } from './batch.js';
 import { models, TEAM_RGB } from './view.js';
 import { UNITS } from '../data/units.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { FIT } from '../data/fit.js';
 
-const BG = { hut: [[0.42, 0.16, 0.05], [0.03, 0.02, 0.018]], priliv: [[0.03, 0.3, 0.3], [0.005, 0.02, 0.035]], chor: [[0.4, 0.28, 0.46], [0.03, 0.03, 0.07]] };
+const BG = { hut: [[0.2, 0.1, 0.05], [0.012, 0.01, 0.01]], priliv: [[0.03, 0.12, 0.13], [0.004, 0.01, 0.014]], chor: [[0.13, 0.12, 0.2], [0.01, 0.01, 0.02]] };
 const still = (T_, seed = 0.35, o = {}) => ({ w: 0.6, v: 0, k: -1, T: T_, s: seed, work: 0, carry: 0, aim: 0.5, set: 0.6, hp: 1, cast: 0, chg: 0, prod: 1, lock: 0, alt: 0, ...o });
 export class Portrait {
   constructor(E) {
@@ -25,11 +25,11 @@ export class Portrait {
   /** Prázdný rám bez výběru. */
   empty(f) { this.b.begin(); this.b.end(); const b = BG[f], u = this.bg.material.uniforms; u.uA.value.setRGB(b[0][0] * 0.4, b[0][1] * 0.4, b[0][2] * 0.4); u.uB.value.setRGB(...b[1]); u.uTalk.value = 0; }
   /** Přepne sdílené světlo na pevné studio, zavolá fn a vrátí ho. */
-  studio(fn, day = 0.86) { const L = U.uLB.value.w, A = U.uLA.value.clone(), f = U.uFogOn.value, lm = U.uLm.value, h = U.uHor.value, cam = U.uCam.value.clone(); U.uLB.value.w = day; U.uLA.value.set(0.55, -0.2, 1e-6, 0); U.uFogOn.value = 0; U.uLm.value = this.blank; U.uHor.value = this.hor; U.uCam.value.copy(this.cam.position); fn(); U.uLB.value.w = L; U.uLA.value.copy(A); U.uFogOn.value = f; U.uLm.value = lm; U.uHor.value = h; U.uCam.value.copy(cam); }
+  studio(fn, day = 0.86) { const L = U.uLB.value.w, A = U.uLA.value.clone(), f = U.uFogOn.value, lm = U.uLm.value, h = U.uHor.value, cam = U.uCam.value.clone(), sr = U.uShR.value.clone(); U.uShR.value.set(1e6, 1e6, 1, 1); U.uLB.value.w = day; U.uLA.value.set(0.55, -0.2, 1e-6, 0); U.uFogOn.value = 0; U.uLm.value = this.blank; U.uHor.value = this.hor; U.uCam.value.copy(this.cam.position); fn(); U.uLB.value.w = L; U.uLA.value.copy(A); U.uFogOn.value = f; U.uLm.value = lm; U.uHor.value = h; U.uCam.value.copy(cam); U.uShR.value.copy(sr); }
   /** Vykreslí do výřezu hlavního obrazu (px okna, y shora). */
   inset(x, y, w, h) { const E = this.E, r = E.r, t = E.main, k = E.W / E.cssW, X = Math.round(x * k), Y = Math.round(E.H - (y + h) * k), W = Math.round(w * k), H = Math.round(h * k); t.viewport.set(X, Y, W, H); t.scissor.set(X, Y, W, H); t.scissorTest = true; r.setRenderTarget(t); r.clear(true, true, true); this.studio(() => { r.render(this.scene, this.cam); r.render(this.b.scene, this.cam); }); t.viewport.set(0, 0, E.W, E.H); t.scissor.set(0, 0, E.W, E.H); t.scissorTest = false; r.setRenderTarget(t); }
   /** Cíle a závěrečný průchod pro ikony. */
-  prep(S = 112) { if (!this.rt) { this.rt = new T.WebGLRenderTarget(S * 2, S * 2, { type: T.HalfFloatType, depthBuffer: true, minFilter: T.LinearFilter, magFilter: T.LinearFilter }); this.out = new T.WebGLRenderTarget(S, S, { depthBuffer: false }); this.fin = new Pass('in vec2 vUv; out vec4 o; uniform sampler2D tA; uniform float uS; vec3 tm(vec3 x){ x *= 1.05; return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); } void main(){ vec2 e = vec2(.25 / uS); vec3 c = (tm(texture(tA, vUv + e).rgb) + tm(texture(tA, vUv - e).rgb) + tm(texture(tA, vUv + vec2(e.x, -e.y)).rgb) + tm(texture(tA, vUv + vec2(-e.x, e.y)).rgb)) * .25; vec3 b = vec3(0.); for (int i = 0; i < 12; i++) { float a = float(i) * .5236; b += max(texture(tA, vUv + vec2(cos(a), sin(a)) * .035).rgb - 1., 0.); } c += b * .03; o = vec4(pow(c, vec3(1. / 2.2)), 1.); }', { tA: { value: this.rt.texture }, uS: { value: S } }); this.cv = document.createElement('canvas'); this.cv.width = this.cv.height = S; this.cx = this.cv.getContext('2d'); } }
+  prep(S = 112) { if (!this.rt) { this.rt = new T.WebGLRenderTarget(S * 2, S * 2, { type: T.HalfFloatType, depthBuffer: true, minFilter: T.LinearFilter, magFilter: T.LinearFilter }); this.out = new T.WebGLRenderTarget(S, S, { depthBuffer: false }); this.fin = new Pass('in vec2 vUv; out vec4 o; uniform sampler2D tA; uniform float uS; ' + AGX + 'vec3 tm(vec3 x){ return tonuj(x * .95); } void main(){ vec2 e = vec2(.25 / uS); vec3 c = (tm(texture(tA, vUv + e).rgb) + tm(texture(tA, vUv - e).rgb) + tm(texture(tA, vUv + vec2(e.x, -e.y)).rgb) + tm(texture(tA, vUv + vec2(-e.x, e.y)).rgb)) * .25; vec3 b = vec3(0.); for (int i = 0; i < 12; i++) { float a = float(i) * .5236; b += clamp(texture(tA, vUv + vec2(cos(a), sin(a)) * .035).rgb - 1.6, 0., 4.); } c += b * .016; o = vec4(c, 1.); }', { tA: { value: this.rt.texture }, uS: { value: S } }); this.cv = document.createElement('canvas'); this.cv.width = this.cv.height = S; this.cx = this.cv.getContext('2d'); } }
   get scenes() { this.prep(); this.b.meshes('kovar'); return [this.scene, this.b.scene, this.fin.s]; }
   /** Obrázek typu jako data URL (ikony v tlačítkách). */
   snap(type, color, S = 112) {
@@ -37,4 +37,3 @@ export class Portrait {
     this.setup(type, color, 1.35, 'icon', 1); r.setRenderTarget(this.rt); r.setClearColor(0, 1); r.clear(true, true, true); this.studio(() => { r.render(this.scene, this.cam); r.render(this.b.scene, this.cam); }); this.fin.draw(r, this.out); const px = new Uint8Array(S * S * 4); r.readRenderTargetPixels(this.out, 0, 0, S, S, px); const im = this.cx.createImageData(S, S); for (let y = 0; y < S; y++) im.data.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4); this.cx.putImageData(im, 0, 0); r.setRenderTarget(null); return this.cv.toDataURL('image/webp', 0.86);
   }
 }
-void TW;

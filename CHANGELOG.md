@@ -2,7 +2,17 @@
 
 ## 2.1.0 (22. 12. 2026)
 
-Schopnosti národů dostaly smysl, mapy tajemství a hra zvuk. Pravidla se změnila, záznamy a uložené hry z verze 2.0 v ní nejdou otevřít.
+Schopnosti národů dostaly smysl, mapy tajemství a hra zvuk. Přibyl technický pohled, uložené pozice a vlastní hra s pravidly podle
+hráče. Pravidla se změnila, záznamy a uložené hry z verze 2.0 v ní nejdou otevřít.
+
+- **Technický pohled** (levý `Alt` nebo tlačítko s okem): síť polí 1×1, zelené siluety vlastních a červené cizích jednotek i staveb,
+  dostřel plnou a dohled přerušovanou čarou. Kruhy jedné strany se slévají do jednoho obrysu a plocha je sytější tam, kam dostřelí víc
+  zbraní. Ťuknutí ho rozsvítí na tři vteřiny, podržení na celou dobu. Neprozradí nic, co hráč nevidí.
+- **Uložené pozice:** vlastní jméno, obrázek bojiště, kolik jich chceš. Otevřou se hned a platí i pro mise. `F5` uloží rychle, `F9` se
+  vrátí. Hra se sama uloží při pauze, odchodu i skrytí okna a po pádu prohlížeče z ní zůstane záchranný záznam. V pauze je *Uložit*,
+  *Nahrát*, *Začít znovu* a *Ovládání*; co nejde vzít zpátky, se nejdřív zeptá.
+- **Vlastní hra** místo volné bitvy: týmy (každý sám, dva na dva, jeden proti třem), čtyři druhy hry (*Zničení*, *Náhlá smrt*, *Závod
+  o rudu*, *Jatka*), zásoby na začátku, velikost ložisek, strop vojska, známý nebo odkrytý terén, startovní místa.
 
 - **Schopnosti podle národa**, každý má tři větve výzkumu, které vyplývají z jeho příběhu:
   - *Molot* – ráže, pancíř s opravami a průmysl. Rány mají větší sílu, ale asi pětina jde vedle. Nové: Tříštivá munice, Dálkoměr, Polní
@@ -19,11 +29,15 @@ Schopnosti národů dostaly smysl, mapy tajemství a hra zvuk. Pravidla se změn
   blízké, krajina má ozvěnu, vítr a noc podle mapy, vojsko v záběru hučí.
 - **Hudba s přechody:** klid, blížící se nebezpečí, boj, záhada, pauza. Nová skladba nastoupí na začátku taktu. Zatím hrají skladby
   z verze 1, místa pro nových šestnáct jsou připravená.
-- **Vyvážení na dlouhé bitvy** měřené dvěma způsoby, postup a čísla jsou v `docs/VYVAZENI.md`.
+- **Vyvážení** raných střetů, dlouhých bitev a celých partií, postup a čísla jsou v `docs/VYVAZENI.md`. První jednotky všech národů mají
+  nová čísla, Thermit už nepálí celou řadu plnou silou. Výzkum útoku má každý národ jinak silný a Wolframové jádro proráží pancíř.
+- **Jas** v nastavení; noční bouře už obraz tolik nezatmí a oko si na tmu zvykne.
 - **Vylepšení jsou vidět:** stroje, krunýře a krystaly s každým stupněm víc září, po dokončení výzkumu projede vojskem vlna. V panelu
   jednotky je seznam vylepšení, která jí pomáhají, počet zničených cílů a hodnost.
-- **Soupeř** zkoumá zahalená místa, vyhýbá se jejich strážcům a nové schopnosti používá.
-- **Opravy:** Mobula nezraňovala pozemní cíle (střela zmizela bez účinku, i ve verzi 2.0); dva popisky používaly staré jméno dělníka.
+- **Soupeř** zkoumá zahalená místa, vyhýbá se jejich strážcům, nové schopnosti používá a umí rychlý útok na těžaře. Každý velitel má trochu
+  jinou povahu, útoky nechodí na vteřinu stejně.
+- **Opravy:** Mobula nezraňovala pozemní cíle (střela zmizela bez účinku, i ve verzi 2.0); strop vojska ve dvou hráčích byl omylem 90 místo
+  120, když mapa měla zahalená místa; dva popisky používaly staré jméno dělníka.
 
 ## 2.0.0 (22. 12. 2026)
 

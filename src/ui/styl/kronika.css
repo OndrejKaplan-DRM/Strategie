@@ -292,6 +292,7 @@ table.sc {
   padding: 0.04em 0.5em;
   background: #fff1;
   justify-self: start;
+  align-self: start;
   white-space: nowrap;
 }
 .load {

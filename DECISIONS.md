@@ -38,7 +38,7 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
   ve světle dorůstá) a **voda** sražená z páry horkých průduchů. Pravidla zůstala stejná, změnil se vzhled, texty a hlasy.
 - **22. 12. 2026 (K)** – `RULES` 1.0.2 se nezvyšuje, dokud se nezmění simulace. Uložené hry z verze 1 platí dál.
 - **21. 12. 2026 (K)** – Putující pás světla jako hlavní nápad: každý národ z něj má jinou výhodu, takže má smysl hlídat čas a místo boje.
-- **21. 12. 2026 (K)** – Uložená hra = semínko a seznam rozkazů. Zadarmo z toho jsou záznamy, divák a zkoušky na shodu. Cena: v simulaci
+- **21. 12. 2026 (K)** – Uložená hra = semínko a seznam rozkazů (od 22. 12. to platí pro záznamy, pozice mají i snímek). Zadarmo z toho jsou záznamy, divák a zkoušky na shodu. Cena: v simulaci
   nesmí být náhoda ani čas mimo svět a změna pravidel staré partie zneplatní.
 
 - **22. 12. 2026 (O)** – Hra se jmenuje **Dinferno**. Světlolom se Ondřejovi špatně vyslovoval. V příběhu je to přezdívka planety *Inferno d*.
@@ -57,11 +57,24 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
   počítačů. Souboje po dvou jednotkách nestačí: Aerostat v nich vypadal dobře a v bitvě prohrával všude.
 - **22. 12. 2026 (K)** – Zahalená místa jsou souměrná (oba hráči mají stejně blízko ke stejnému), obsah se losuje. Proč: překvapení ano, ale
   nesmí rozhodnout partii. Kdo je nechce, vypne *Neznámo*.
+- **22. 12. 2026 (O)** – Technický pohled na jednu klávesu, který zazáří a zase zmizí, aby nerušil přirozenost hry. **(K)** Klávesa levý `Alt`:
+  Ctrl patří skupinám, Shift řazení rozkazů, Enter dialogům. Překryv řeší splynutí křivek i barev: dosahy jedné strany mají společný obrys
+  a sytost plochy ukazuje, kolik zbraní tam dostřelí. Zavrženo: kruh kolem každé jednotky zvlášť (u třiceti jednotek nečitelná změť).
+- **22. 12. 2026 (O)** – Ukládání a nahrávání pozic, restart a vlastní hra jako v původním StarCraftu a jeho datadisku. **(K)** Druhy hry
+  odpovídají tomu, co tam hráči znali (zničení, náhlá smrt, závod o suroviny, počítání zničeného), jména a pravidla jsou vlastní.
+- **22. 12. 2026 (K)** – Pokračování samočinné pozice je tatáž partie, z ručně uložené se odvíjí nová. Proč: jinak by návrat o deset minut
+  zpět přepsal samočinné uložení pozdějšího postupu.
+- **22. 12. 2026 (K)** – Výzkum útoku nedává všem stejně: Molot +12 % a proráží pancíř, Benthos +10 %, Pluton +18 %. Proč: při stejném
+  výzkumu vyhrával Benthos dlouhé bitvy s Molotem o 40 %, protože pancíř víc ubírá zbraním s malými zásahy.
 - **22. 12. 2026 (K)** – Hodnost jednotky je jen čest a sílu nemění. Proč: odměna za zabíjení by posilovala toho, kdo už vyhrává, a rozhodila
   by vyvážení (nejvíc kolosy).
 
 ## Technika
 
+- **22. 12. 2026 (K)** – Uložená pozice je snímek celého světa v databázi prohlížeče, záznam zůstává seznamem rozkazů. Proč: přehrání dvaceti
+  minut trvá na slabém notebooku desítky vteřin a hráč čeká. Zavrženo: jen snímek (nešel by z něj záznam), průběžné ukládání snímků za hry
+  (cuká obraz; místo něj se každých 45 s zapíší jen rozkazy).
+- **22. 12. 2026 (K)** – Děj misí se plánuje jménem funkce, ne funkcí samotnou. Proč: funkce se nedá uložit.
 - **22. 12. 2026 (K)** – Zvuky jen CC0 (Freesound, OpenGameArt), vybrané měřením a neuronovou sítí, která porovná zvuk s popisem.
   Zamítnuto: placené balíky (nesmí do veřejného repa), licence CC-BY (stovky autorů by musely být uvedené ve hře).
 - **22. 12. 2026 (K)** – Originály zvuků (217 MB) jsou ve vlastní větvi `zvuky`, ne v `main`. Klon hry tak zůstane malý. Zamítnuto: Git LFS

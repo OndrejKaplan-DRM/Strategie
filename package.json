@@ -13,7 +13,7 @@
     "dev": "node tools/pack.mjs --dev",
     "build": "node tools/pack.mjs",
     "offline": "node tools/offline.mjs",
-    "test": "node test/models.mjs && node test/pravidla.mjs && node test/snimek.mjs && node test/zvuky.mjs && eslint src tools test",
+    "test": "node test/models.mjs && node test/pravidla.mjs && node test/snimek.mjs && node test/druhy.mjs && node test/zvuky.mjs && eslint src tools test",
     "zkousky": "node tools/zkousky.mjs",
     "format": "prettier --write \"{src,tools,test,desktop}/**/*.{js,mjs,cjs}\" --log-level warn"
   },

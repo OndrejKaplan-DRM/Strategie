@@ -9,8 +9,9 @@ Původní strategie v reálném čase (druh hry jako StarCraft I, vlastní svět
 2. `docs/PREDAVKA_2026-12-22.md` – paměť první dlouhé sešny: průběh, Ondřejova slova, slepé cesty, čísla.
 3. `DECISIONS.md` – proč je to takhle (a co už bylo zamítnuté).
 4. `.std/lessons.md` a sekce Varování v `.std/digest.md` – poučení z deníku.
-5. Podle úkolu: `ARCHITECTURE.md` (kód), `docs/GRAFIKA.md` (modely, povrchy, oheň), `docs/MAP.md` (seznam souborů), `docs/VYDANI.md`
-   (program pro Windows, web, jeden soubor).
+5. Podle úkolu: `ARCHITECTURE.md` (kód), `docs/GRAFIKA.md` (modely, povrchy, oheň), `docs/ZVUK.md` (databáze zvuků, hudba, hlasy),
+   `docs/VYVAZENI.md` (jak se měří a ladí síla národů), `docs/MAP.md` (seznam souborů), `docs/VYDANI.md` (program pro Windows, web, jeden
+   soubor; veřejné vydání spouští jen Ondřej).
 
 ## Kdo je Ondřej a jak s ním
 
@@ -28,7 +29,7 @@ npm run dev                    # out/dev (nezmenšené, vystaví window.app)
 npm run build                  # dist/ ostrá verze
 npm run offline                # out/Dinferno.html, všechno v jednom souboru
 npm test                       # rychlé zkoušky bez prohlížeče + kontrola kódu
-npm run zkousky                # zkoušky ve skutečné stránce (Playwright, asi 15 minut)
+npm run zkousky                # zkoušky ve skutečné stránce (Playwright, asi 25 minut)
 npm run format                 # Prettier
 ```
 
@@ -38,8 +39,9 @@ národa), `foto.mjs` (libovolná scéna), `bitva.mjs`, `efekty.mjs`, `titul.mjs`
 
 ## Tvrdá pravidla
 
-1. **`src/sim/` je svatá:** žádný DOM, `Math.random`, skutečný čas ani nic závislého na snímcích. Uložená hra je semínko a seznam rozkazů,
-   jediná neshoda ji rozbije. Změna pravidel = zvýšit `RULES` v `src/main.js` a pustit `test/scen/zaznam.mjs`.
+1. **`src/sim/` je svatá:** žádný DOM, `Math.random`, skutečný čas ani nic závislého na snímcích. Záznam je semínko a seznam rozkazů,
+   jediná neshoda ho rozbije. Ve stavu světa a mise smí být jen data (žádné funkce), jinak nejde uložit pozice. Změna pravidel = zvýšit
+   `RULES` v `src/game/ukladani.js` a pustit `test/snimek.mjs` a `test/scen/zaznam.mjs`.
 2. Do světa se zasahuje jen přes `command()` v `src/sim/commands.js`. `src/gfx/` svět jen čte.
 3. Zdroj je `src/`, `assets/`, `blender/`. Do `dist/` a `out/` se nesahá rukou.
 4. Modely se neupravují v souborech `assets/mod`, ale ve skriptech `blender/*.py`; pak `python3 -I blender/stavba.py <jméno>`,
@@ -47,7 +49,8 @@ národa), `foto.mjs` (libovolná scéna), `bitva.mjs`, `efekty.mjs`, `titul.mjs`
 5. Cizí obsah jen CC0 nebo s licencí, která veřejné repo dovolí, a hned do `credits.json` a `CREDITS.md` (`python3 tools/kredity.py`).
    Ze StarCraftu ani jiných her nic nepřebírat, ani názvy.
 6. Vzhled posuzuj **ze snímku hry, ne z Blenderu**, a kriticky: co by Ondřej označil za hračku, je chyba.
-7. Nové nastavení patří do `SCHEMA` v `src/core/settings.js`; nabídka, uložení i návrat k výchozímu vzniknou samy.
+7. Změna čísla jednotky nebo výzkumu = přeměřit (`docs/VYVAZENI.md`), přegenerovat `src/data/vs.js` a zapsat výsledek. Od oka nic.
+8. Nové nastavení patří do `SCHEMA` v `src/core/settings.js`; nabídka, uložení i návrat k výchozímu vzniknou samy.
 
 ## Pasti, na kterých už někdo stál
 

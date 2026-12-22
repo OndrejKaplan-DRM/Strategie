@@ -1,7 +1,7 @@
 export default async (p, T) => {
   await T.wait(1500);
   const o = await T.js(() => {
-    const b = [...document.querySelectorAll('.menu button')].find((q) => /Bitva/.test(q.textContent)),
+    const b = [...document.querySelectorAll('.menu button')].find((q) => /Vlastní hra/.test(q.textContent)),
       r = b.getBoundingClientRect(),
       x = r.left + 40,
       y = r.top + r.height / 2,
@@ -23,5 +23,5 @@ export default async (p, T) => {
   await T.wait(900);
   const t = await T.js(() => document.querySelector('.menu')?.innerText.slice(0, 60));
   T.log('po kliknutí', t);
-  if (!/Bitva/.test(t)) T.errs.push('NABÍDKA NEREAGUJE NA MYŠ');
+  if (!/Vlastní hra/.test(t)) T.errs.push('NABÍDKA NEREAGUJE NA MYŠ');
 };

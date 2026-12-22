@@ -10,11 +10,14 @@ Windows ukážou modré okno, protože program nemá placený podpis: *Další i
 
 **Co je nového ve verzi 2.1**
 
+- Technický pohled na levém Altu: síť polí, siluety stran, dostřel a dohled všech jednotek a staveb.
+- Uložené pozice se jménem a obrázkem, otevřou se hned. Rychlé uložení F5 a F9, začít misi znovu, záchrana partie po pádu.
+- Vlastní hra: týmy, čtyři druhy hry (Zničení, Náhlá smrt, Závod o rudu, Jatka), zásoby, ložiska, strop vojska, mapa.
 - Každý národ má tři větve schopností podle svého příběhu: Molot velké ráže a opravy, Benthos jedy, enzymy a smysly mořských tvorů,
   Pluton těžbu z pláště planety, krystaly a implozní pole.
 - Zahalená místa na mapách (sklady, spící stroje, hnízdo, vysílač, miny) a události: meteorit, výpadek zrcadel, písečná bouře.
 - Nové zvuky z databáze 1024 nahrávek, ozvěna krajiny, prostředí podle mapy, hudba, která se mění podle dění.
-- Vyvážení na dlouhé bitvy, výsledky měření v [docs/VYVAZENI.md](https://github.com/OndrejKaplan-DRM/Strategie/blob/main/docs/VYVAZENI.md).
+- Vyvážení raných střetů, dlouhých bitev i celých partií, výsledky měření v [docs/VYVAZENI.md](https://github.com/OndrejKaplan-DRM/Strategie/blob/main/docs/VYVAZENI.md).
 - Uložené hry a záznamy z verze 2.0 ve verzi 2.1 otevřít nejdou.
 
 **Verze 2** přinesla novou grafiku od základu, rudu a vodu místo jantaru a rosy, nové jméno, příběh a názvy a program pro Windows.

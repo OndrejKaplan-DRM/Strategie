@@ -12,8 +12,9 @@ zrcadel na oběžné dráze. Před šesti sty lety tu přistála jedna loď, dne
 Mapy skrývají zahalená místa (opuštěné sklady, spící stroje, hnízdo, miny) a partii občas změní pád meteoritu, výpadek zrcadel nebo
 písečná bouře.
 
-Obsah: 24 jednotek, 24 staveb, 27 vylepšení ve třech větvích pro každý národ, 4 mapy pro volnou bitvu, tažení o 4 misích, 4 úrovně
-soupeře, záznamy partií, hudba, která se mění podle dění, a zvuky z vlastní databáze 1024 nahrávek.
+Obsah: 24 jednotek, 24 staveb, 27 vylepšení ve třech větvích pro každý národ, tažení o 4 misích, vlastní hra na 4 mapách (týmy, čtyři druhy
+hry, zásoby a další pravidla), 4 úrovně soupeře, uložené pozice a záznamy partií, hudba, která se mění podle dění, a zvuky z vlastní
+databáze 1024 nahrávek.
 
 ## Jak si zahrát
 
@@ -38,6 +39,7 @@ informace → Přesto spustit_. Nároky: Windows 10 nebo 11 (64 bitů) a grafika
 | Kolečko, okraj obrazovky, šipky | přiblížení a posun                                                                        |
 | `Esc` / `P`                     | nabídka / zastavit čas                                                                    |
 | levý `Alt`                      | technický pohled: síť polí, siluety stran, dostřel a dohled (ťuknutí 3 s, podržení stále) |
+| `F5`, `F9`                      | rychlé uložení a návrat k němu; pojmenované pozice jsou v nabídce pod `Esc`               |
 | `F8`, `F11`                     | ukazatel výkonu, okno a celá obrazovka                                                    |
 
 Celý seznam je ve hře pod _O hře_.

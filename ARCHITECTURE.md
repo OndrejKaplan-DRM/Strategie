@@ -16,8 +16,10 @@ main.js stavy aplikace: start → menu ⇄ hra ⇄ pauza → konec; ukládání
 ```
 
 - **Jediná cesta do světa je `sim/commands.js` → `command(W, hráč, jednotky, rozkaz)`.** Používá ji člověk, soupeř (`sim/ai.js`) i mise.
-- **Uložená hra a záznam** = semínko + seznam rozkazů. Načtení partii rychle odehraje. Proto v `sim/` nesmí být `Math.random`, skutečný
-  čas ani nic závislého na snímcích. Změna pravidel zneplatní uložené hry → zvýšit `RULES` v `src/main.js`.
+- **Záznam** = semínko + seznam rozkazů, při přehrání se partie znovu odehraje. **Uložená pozice** má k tomu snímek celého světa
+  (`game/snimek.js`), otevře se proto hned. Obojí stojí na tom, že stejný svět pokračuje vždy stejně: v `sim/` nesmí být `Math.random`,
+  skutečný čas ani nic závislého na snímcích obrazu a ve světě nesmí být funkce ani odkazy ven. Změna pravidel zneplatní uložené hry →
+  zvýšit `RULES` v `src/game/ukladani.js`.
 - Svět hlásí dění polem `W.events` (výstřel, zásah, smrt…). `gfx/fx.js` a `audio/` z něj dělají efekty.
 - V simulaci se suroviny jmenují zkratkami `J` (ruda) a `R` (voda); `cost: [ruda, voda]`.
 
@@ -32,6 +34,21 @@ main.js stavy aplikace: start → menu ⇄ hra ⇄ pauza → konec; ukládání
 | `game/zpravy_sveta.js` | hlášení o místech a událostech, odemykání záznamů v Kronice, odhad hrozby pro hudbu |
 | `gfx/mlha.js`, `gfx/fx_svet.js` | vrstvy mlhy nad ostrůvkem a její rozplynutí; meteorit, bouře, hnízdo, zrcadlo |
 | `ui/hud_vyber.js` | popis vybrané jednotky: údaje, vylepšení, zničené cíle, hodnost, fronta |
+| `sim/druhy.js`, `game/soutez.js` | druhy vlastní hry: kdo a kdy vyhrál (v simulaci), úkol, stav a hlášení (na obrazovce) |
+| `sim/pohyb.js`, `sim/schopnosti.js`, `sim/hospodarstvi.js` | pohyb, schopnosti a těžba, stavba, výzkum vyčleněné z `units.js`, `combat.js`, `world.js` |
+| `gfx/technika.js` | technický pohled: pomocné obrazy dosahů, maska siluet, síť polí na zemi |
+
+## Uložené hry (od 2.1)
+
+| Soubor | Úkol |
+| --- | --- |
+| `game/snimek.js` | `sejmi(W)` udělá ze světa (i s rozepsanou misí) prostá data, `ozivni()` z nich zase svět; co je v datech hry, se jen odkáže |
+| `game/uloziste.js` | databáze prohlížeče (seznam a data zvlášť); když není, paměť a jen rozkazy v malém úložišti |
+| `game/ukladani.js` | pozice, rychlé, samočinné a záchranné uložení, záznamy dohraných her, nahrání |
+| `ui/menu_pozice.js` | stránky *Uložit hru* a *Nahrát hru* |
+
+Děj misí se plánuje jménem (`M.after(16, 'prvniNajezd')` → funkce v `deje` mise), ne funkcí: jinak by mise nešla uložit. Hlídá to
+`test/snimek.mjs` (oživený svět musí pokračovat krok po kroku stejně) a `test/scen/ukladani.mjs`.
 
 Zahalená místa a události zapíná `opt.mista` a `opt.udalosti` (volba *Neznámo*). Vzhled čte jen `W.mista` a události z `W.events`.
 
@@ -69,7 +86,7 @@ Velké třídy (`View`, `FX`, `Menu`, `AI`) mají metody v několika souborech, 
 Mise jsou po jedné v `game/mise/`, společné skriptování v `skript.js`.
 
 Pořadí snímku (`View.render`): mapa světel → stínová mapa (krajina, modely) → modely → krajina → kontaktní zastínění → tráva → voda →
-značky → částice → značky navrch → portrét → závěrečný průchod.
+značky → částice → technický pohled → značky navrch → portrét → závěrečný průchod.
 
 Jak vznikají modely a povrchy a jak vypadá jejich formát: `docs/GRAFIKA.md`.
 

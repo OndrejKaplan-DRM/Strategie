@@ -271,7 +271,7 @@ h2 {
 }
 .row {
   display: grid;
-  grid-template-columns: 2.6em minmax(5.2em, 1fr) minmax(0, max-content);
+  grid-template-columns: 2.6em max-content minmax(0, 1fr);
   gap: 0.8em;
   align-items: center;
   padding: 0.5em 0.7em;

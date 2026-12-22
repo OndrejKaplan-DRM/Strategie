@@ -119,26 +119,26 @@ Obě strany hraje Velitel. Každá dvojice hraje každé otevření proti každ�
 
 | Dvojice | Výhry | Podíl prvního | 95% interval |
 | --- | --- | --- | --- |
-| Molot – Benthos | 43 : 31 | 58 % | 47–69 % |
-| Benthos – Pluton | 47 : 26 | 64 % | 53–74 % |
-| Pluton – Molot | 33 : 38 | 46 % | 35–58 % |
+| Molot – Benthos | 111 : 105 | 51 % | 45–58 % |
+| Benthos – Pluton | 102 : 112 | 48 % | 41–54 % |
+| Pluton – Molot | 99 : 111 | 47 % | 41–54 % |
 
 | Národ | Výhry | Podíl | otevření vyrovnané | otevření rychlý útok | otevření hospodářské |
 | --- | --- | --- | --- | --- | --- |
-| Molot | 81 z 145 | 56 % | 61 % | 27 % | 68 % |
-| Benthos | 78 z 147 | 53 % | 61 % | 41 % | 35 % |
-| Pluton | 59 z 144 | 41 % | 45 % | 38 % | 26 % |
+| Molot | 222 z 426 | 52 % | 59 % | 35 % | 63 % |
+| Benthos | 207 z 430 | 48 % | 62 % | 36 % | 47 % |
+| Pluton | 211 z 424 | 50 % | 56 % | 48 % | 45 % |
 
 | Mapa | Molot | Benthos | Pluton |
 | --- | --- | --- | --- |
-| Přehrada Sigma | 15 | 13 | 11 |
-| Solné zrcadlo | 12 | 14 | 8 |
-| Ossarium | 12 | 16 | 11 |
-| Kaldera | 9 | 14 | 11 |
-| Acheron | 16 | 12 | 11 |
-| Lethe | 17 | 9 | 7 |
+| Přehrada Sigma | 35 | 31 | 41 |
+| Solné zrcadlo | 40 | 34 | 30 |
+| Ossarium | 31 | 39 | 37 |
+| Kaldera | 30 | 39 | 38 |
+| Acheron | 40 | 36 | 31 |
+| Lethe | 46 | 28 | 34 |
 
-Partií 221, z toho 3 bez vítěze do 40 minut. Obvyklá délka 12 minut.
+Partií 648, z toho 8 bez vítěze do 40 minut. Obvyklá délka 12 minut.
 
 <!-- /tab -->
 

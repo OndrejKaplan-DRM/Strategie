@@ -99,6 +99,11 @@ function rozbal(koren, mapa, sezeni) {
     };
   return z(koren);
 }
+/**
+ * Číslo tvaru snímku. Zvýšit, jen když starý snímek nejde oživit (svět má nové povinné pole, něco se přejmenovalo). Změna čísel
+ * jednotek ho nemění, takže pozice hráčů přežijí i ladění rovnováhy.
+ */
+export const TVAR = 1;
 /** Stav světa k uložení, i s rozepsaným dějem mise. */
 export const sejmi = (W) => sbal(W, W.map, W.mission?.S || null);
 /** Svět ze snímku; mapa a sezení jsou ty, které si nová partie právě postavila. */

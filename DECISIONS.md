@@ -74,6 +74,8 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
 - **22. 12. 2026 (K)** – Uložená pozice je snímek celého světa v databázi prohlížeče, záznam zůstává seznamem rozkazů. Proč: přehrání dvaceti
   minut trvá na slabém notebooku desítky vteřin a hráč čeká. Zavrženo: jen snímek (nešel by z něj záznam), průběžné ukládání snímků za hry
   (cuká obraz; místo něj se každých 45 s zapíší jen rozkazy).
+- **22. 12. 2026 (K)** – Uložená pozice přežije změnu čísel jednotek, záznam ne. Proč: ladění rovnováhy by jinak po každém vydání smazalo
+  rozehrané hry. Snímek má vlastní číslo tvaru (`TVAR`), číslo pravidel (`RULES`) platí jen pro přehrání z rozkazů.
 - **22. 12. 2026 (K)** – Děj misí se plánuje jménem funkce, ne funkcí samotnou. Proč: funkce se nedá uložit.
 - **22. 12. 2026 (K)** – Zvuky jen CC0 (Freesound, OpenGameArt), vybrané měřením a neuronovou sítí, která porovná zvuk s popisem.
   Zamítnuto: placené balíky (nesmí do veřejného repa), licence CC-BY (stovky autorů by musely být uvedené ve hře).

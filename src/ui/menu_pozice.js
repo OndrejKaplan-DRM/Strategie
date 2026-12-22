@@ -174,9 +174,12 @@ export const MenuPozice = {
         n.dataset.first = 1;
         n.onclick = () => nahraj(q, false);
       }
-      const r = tl(zal ? 'Přehrát' : 'Přehrát průběh', zal ? 'go' : 'go alt');
-      r.title = 'Celá partie od začátku s odkrytou mapou.';
-      r.onclick = () => nahraj(q, true);
+      if (P.prehratelna(q)) {
+        const r = tl(zal ? 'Přehrát' : 'Přehrát průběh', zal ? 'go' : 'go alt');
+        r.title = 'Celá partie od začátku s odkrytou mapou.';
+        r.onclick = () => nahraj(q, true);
+      } else
+        b.before(el('p', 'dd', 'Pozice je ze starší verze. Hrát dál jde, jen jednotky mohou mít trochu jiná čísla.'));
       const z = tl('Smazat');
       dvakrat(z, 'Opravdu smazat?', () => smaz(q));
     };

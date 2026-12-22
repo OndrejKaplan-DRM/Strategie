@@ -28,6 +28,8 @@ export class Session {
     this.li = 0;
     this.to = o.to || 0;
     this.nahrano = !!o.to && !o.replay;
+    // Pozice z verze s jinými čísly pokračuje dál, ale od začátku už ji z rozkazů přehrát nejde.
+    this.odRozkazu = o.odRozkazu !== false;
     this.kde = o.replay ? null : o.kam;
     this.replaying = !!o.replay;
     this.watch = !!cfg.watch || this.replaying;

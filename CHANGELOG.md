@@ -11,7 +11,7 @@ hráče. Pravidla se změnila, záznamy a uložené hry z verze 2.0 v ní nejdou
   vteřiny, podržení na celou dobu. Neprozradí nic, co hráč nevidí.
 - **Uložené pozice:** vlastní jméno, obrázek bojiště, kolik jich chceš. Otevřou se hned a platí i pro mise. `F5` uloží rychle, `F9` se
   vrátí. Hra se sama uloží při pauze, odchodu i skrytí okna a po pádu prohlížeče z ní zůstane záchranný záznam. V pauze je *Uložit*,
-  *Nahrát*, *Začít znovu* a *Ovládání*; co nejde vzít zpátky, se nejdřív zeptá.
+  *Nahrát*, *Začít znovu* a *Ovládání*; co nejde vzít zpátky, se nejdřív zeptá. Od téhle verze pozice přežijí i ladění čísel jednotek.
 - **Vlastní hra** místo volné bitvy: týmy (každý sám, dva na dva, jeden proti třem), čtyři druhy hry (*Zničení*, *Náhlá smrt*, *Závod
   o rudu*, *Jatka*), zásoby na začátku, velikost ložisek, strop vojska, známý nebo odkrytý terén, startovní místa.
 - **Tři nové mapy:** *Acheron* (lávová řeka se třemi brody), *Lethe* (zatopený kráter), *Relé Lambda* (čtyři hráči kolem náhorní plošiny).

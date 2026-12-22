@@ -398,7 +398,7 @@ class App {
       store.set('tazeni', d);
     }
     S.hud.root.classList.add('off');
-    this.menu.open('konec', { S, win, text, zaznam, watch: S.replaying });
+    this.menu.open('konec', { S, win, text, zaznam: S.odRozkazu && zaznam, watch: S.replaying });
   }
   async toMenu(name = 'hlavni', arg) {
     await this.fade(async () => {

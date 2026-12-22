@@ -41,7 +41,8 @@ národa), `foto.mjs` (libovolná scéna), `bitva.mjs`, `efekty.mjs`, `titul.mjs`
 
 1. **`src/sim/` je svatá:** žádný DOM, `Math.random`, skutečný čas ani nic závislého na snímcích. Záznam je semínko a seznam rozkazů,
    jediná neshoda ho rozbije. Ve stavu světa a mise smí být jen data (žádné funkce), jinak nejde uložit pozice. Změna pravidel = zvýšit
-   `RULES` v `src/game/ukladani.js` a pustit `test/snimek.mjs` a `test/scen/zaznam.mjs`.
+   `RULES` v `src/game/ukladani.js` a pustit `test/snimek.mjs` a `test/scen/zaznam.mjs`. Uložené pozice změnu čísel přežijí; když ale
+   starý snímek nejde oživit (nové povinné pole ve světě, přejmenování), zvýšit i `TVAR` v `src/game/snimek.js`.
 2. Do světa se zasahuje jen přes `command()` v `src/sim/commands.js`. `src/gfx/` svět jen čte.
 3. Zdroj je `src/`, `assets/`, `blender/`. Do `dist/` a `out/` se nesahá rukou.
 4. Modely se neupravují v souborech `assets/mod`, ale ve skriptech `blender/*.py`; pak `python3 -I blender/stavba.py <jméno>`,

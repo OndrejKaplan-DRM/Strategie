@@ -120,6 +120,44 @@ export default async (p, T) => {
   ok(m1 === m2, 'mise se vrátila i s úkoly');
   await T.wait(600);
   await T.shot('uloz_4');
+  // hra vyšla s jinými čísly jednotek: pozice platí dál, záznamy ne
+  const stare = await T.js(async () => {
+    const P = app.poz,
+      m = P.seznam().find((q) => q.nazev === 'Mise'),
+      d = await P.u.nacti(m.id);
+    await P.u.uloz({ ...m, id: 'stara', nazev: 'Ze starší verze', v: '1.9' }, d);
+    await P.u.uloz({ ...m, id: 'staryzaznam', typ: 'zaznam', v: '1.9' }, { log: d.log });
+    await P.u.uloz({ ...m, id: 'jinytvar', nazev: 'Jiný tvar', v: '1.9', tvar: -1 }, d);
+    await P.obnov();
+    const l = { pozice: !!P.get('stara'), zaznam: !!P.get('staryzaznam'), tvar: !!P.get('jinytvar') };
+    l.prehrat = await P.nahraj(P.get('stara'), true);
+    return l;
+  });
+  await T.js(() => app.poz.nahraj(app.poz.get('stara')));
+  await hra();
+  ok(
+    stare.pozice && !stare.zaznam && !stare.tvar && !stare.prehrat,
+    'pozice ze starší verze se nabízí, její záznam ani cizí tvar ne'
+  );
+  const dal = await T.js(async () => {
+    const S = app.session,
+      P = app.poz,
+      id = await P.uloz('pozice', 'Znovu uložená');
+    P.nouze();
+    return {
+      hraje: !S.odRozkazu && S.mission.goals.length > 0,
+      znovu: P.get(id)?.v !== P.get('stara').v && !P.prehratelna(P.get(id)),
+      zaznam: await P.uloz('zaznam'),
+      nouze: localStorage.getItem('dinferno.nouzova'),
+    };
+  });
+  ok(
+    dal.hraje && dal.znovu && dal.zaznam === null && !dal.nouze,
+    `hraje se dál a jde znovu uložit, jen bez záznamu ${JSON.stringify(dal).slice(0, 90)}`
+  );
+  await T.js(async () => {
+    await app.poz.u.smaz(['staryzaznam', 'jinytvar']);
+  });
   // pád prohlížeče: zůstane jen záchranný záznam rozkazů
   await T.start({ fs: ['chor', 'hut'], map: 'hraz' });
   await T.sim(70);

@@ -18,8 +18,8 @@ main.js stavy aplikace: start → menu ⇄ hra ⇄ pauza → konec; ukládání
 - **Jediná cesta do světa je `sim/commands.js` → `command(W, hráč, jednotky, rozkaz)`.** Používá ji člověk, soupeř (`sim/ai.js`) i mise.
 - **Záznam** = semínko + seznam rozkazů, při přehrání se partie znovu odehraje. **Uložená pozice** má k tomu snímek celého světa
   (`game/snimek.js`), otevře se proto hned. Obojí stojí na tom, že stejný svět pokračuje vždy stejně: v `sim/` nesmí být `Math.random`,
-  skutečný čas ani nic závislého na snímcích obrazu a ve světě nesmí být funkce ani odkazy ven. Změna pravidel zneplatní uložené hry →
-  zvýšit `RULES` v `src/game/ukladani.js`.
+  skutečný čas ani nic závislého na snímcích obrazu a ve světě nesmí být funkce ani odkazy ven. Změna pravidel zneplatní záznamy →
+  zvýšit `RULES` v `src/game/ukladani.js`; pozice platí dál, dokud se nezmění tvar snímku (`TVAR` v `game/snimek.js`).
 - Svět hlásí dění polem `W.events` (výstřel, zásah, smrt…). `gfx/fx.js` a `audio/` z něj dělají efekty.
 - V simulaci se suroviny jmenují zkratkami `J` (ruda) a `R` (voda); `cost: [ruda, voda]`.
 

@@ -2,11 +2,12 @@
 import { store } from '../core/settings.js';
 import { MAPS } from '../data/maps.js';
 import { MISSIONS } from './missions.js';
-import { sejmi } from './snimek.js';
+import { sejmi, TVAR } from './snimek.js';
 import { otevri } from './uloziste.js';
 
-/** Verze pravidel. Hry uložené za jiných pravidel se nenabízejí, protože by se odehrály jinak. */
+/** Verze pravidel. Záznam (jen rozkazy) by se za jiných pravidel odehrál jinak, proto se nenabízí; pozice se snímkem platí dál. */
 export const RULES = '2.1.0';
+const jde = (q) => q.v === RULES || (q.typ !== 'zaznam' && q.tvar === TVAR);
 /** Kolik her jednoho druhu zůstane; ručně uložené se samy nikdy nemažou. */
 const STROP = { rychla: 4, auto: 4, zaznam: 12 },
   NOUZE = 45; // po kolika vteřinách se zapíše záchranný záznam
@@ -38,7 +39,7 @@ export class Ukladani {
   }
   async obnov() {
     try {
-      this.l = (await this.u.vse()).filter((q) => q.v === RULES);
+      this.l = (await this.u.vse()).filter(jde);
     } catch {
       this.l = [];
     }
@@ -50,6 +51,10 @@ export class Ukladani {
   }
   get(id) {
     return this.l.find((q) => q.id === id);
+  }
+  /** Jde partie přehrát od začátku? Jen za stejných pravidel. */
+  prehratelna(q) {
+    return q.v === RULES;
   }
   /** Návrh jména pro novou pozici. */
   navrh() {
@@ -67,7 +72,7 @@ export class Ukladani {
       sid: S.sid,
       typ,
       nazev: nazev || S.title,
-      v: RULES,
+      v: S.odRozkazu ? RULES : 'jen snímek',
       at: Date.now(),
       title: S.title,
       f: S.p.faction,
@@ -95,12 +100,13 @@ export class Ukladani {
   /** Uloží rozehranou partii. Vrátí id, nebo null, když to nejde. */
   async uloz(typ = 'pozice', nazev = '', id = '') {
     const S = this.app.session;
-    if (!S?.opened || S.watch || S.W.t < 2) return null;
+    if (!S?.opened || S.watch || S.W.t < 2 || (typ === 'zaznam' && !S.odRozkazu)) return null;
     const m = this.meta(typ, nazev, id || (typ === 'pozice' ? 'p' + Date.now().toString(36) : `${typ}-${S.sid}`)),
       data = { log: S.log, kam: S.kam() };
     if (typ !== 'zaznam') {
       if (!document.hidden) m.obr = S.obrazek();
       data.stav = sejmi(S.W);
+      m.tvar = TVAR;
     }
     return this.zapis(m, data);
   }
@@ -129,14 +135,17 @@ export class Ukladani {
   nouze() {
     const a = this.app,
       S = a.session;
-    if (!S?.opened || S.ended || S.watch || S.W.t < 5 || a.state === 'end') return;
+    if (!S?.opened || S.ended || S.watch || S.W.t < 5 || a.state === 'end' || !S.odRozkazu) return;
     store.set('nouzova', { meta: this.meta('auto', '', `auto-${S.sid}`), log: S.log, kam: S.kam() });
   }
   tik(dt) {
+    const S = this.app.session,
+      snimkem = S && !S.odRozkazu; // z rozkazů by se partie znovu neodehrála, musí se uložit celá; to je dražší, proto řidčeji
     this.dalsi += dt;
-    if (this.dalsi < NOUZE) return;
+    if (this.dalsi < NOUZE * (snimkem ? 4 : 1)) return;
     this.dalsi = 0;
-    this.nouze();
+    if (snimkem) this.auto();
+    else this.nouze();
   }
   /** Partie skončila: zůstane po ní záznam, rozehrané samočinné uložení už není k čemu. */
   async dohrano() {
@@ -157,12 +166,14 @@ export class Ukladani {
   }
   /** Nahraje pozici, nebo přehraje záznam. Rozehraná partie se předtím sama uloží, takže omylem nejde o nic přijít. */
   async nahraj(m, zaznam = false) {
-    const a = this.app;
-    if (a.busy) return false;
+    const a = this.app,
+      odRozkazu = this.prehratelna(m);
+    if (a.busy || (zaznam && !odRozkazu)) return false;
     if (a.session && a.session.sid !== m.sid) await this.auto();
     const d = await this.u.nacti(m.id).catch(() => null);
     if (!d) return false;
     a.audio?.ui('vyber');
+    if (!odRozkazu) store.del('nouzova'); // patřil předchozí partii a ta je už uložená
     a.begin(
       { ...m.cfg },
       {
@@ -170,6 +181,7 @@ export class Ukladani {
         to: m.tick,
         stav: zaznam ? null : d.stav,
         kam: d.kam,
+        odRozkazu,
         replay: zaznam,
         // pokračování samočinné pozice je tatáž partie; z ručně uložené se odvíjí nová, aby si navzájem nepřepisovaly uložení
         sid: m.typ === 'auto' ? m.sid : '',

@@ -1,0 +1,1 @@
+{"name":"svetlolom","version":"0.1.0","private":true,"type":"module","description":"Světlolom – realtimová strategie v prohlížeči","dependencies":{"esbuild":"^0.28.2","three":"^0.188.0","three-mesh-bvh":"^0.10.1"}}

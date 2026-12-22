@@ -1,13 +1,17 @@
 // Klávesnice: zkratky, skupiny, skoky na vojsko a stavby. Metody třídy Input (this = vstup).
 
+import { SCHEMA } from '../core/settings.js';
+import { SLOT, akceKlavesy } from './ovladani.js';
+
 export const InputKlavesy = {
   // ── klávesnice ──
   keydown(e) {
     const S = this.S;
     if (!S.active() || e.target.tagName === 'INPUT') return;
     const c = e.code,
-      dig = /^(Digit|Numpad)(\d)$/.exec(c);
-    if (c === 'AltLeft') {
+      akce = akceKlavesy(c),
+      karta = SLOT.includes(c);
+    if (akce === 'technika') {
       e.preventDefault();
       if (!e.repeat) S.technika(true);
       return;
@@ -15,101 +19,93 @@ export const InputKlavesy = {
     const drzi = e.altKey && this.V.tech.dole; // s podrženým technickým pohledem fungují klávesy dál
     if (drzi) e.preventDefault();
     if (e.repeat && !c.startsWith('Arrow')) {
-      if (/^Key[QWERASDFZXCV]$/.test(c)) S.hud.key(c, e.shiftKey);
+      if (karta) S.hud.key(c, e.shiftKey);
       return;
     }
     this.keys.add(c);
     S.app.audio?.unlock();
-    if (dig && !e.metaKey) {
-      e.preventDefault();
-      const k = +dig[2];
-      if (e.altKey) this.V.tech.zrus();
-      if (e.ctrlKey || e.altKey) this.assign(k);
-      else if (e.shiftKey && c.startsWith('Digit') && !this.czech(e)) this.assign(k, true);
-      else this.recall(k);
-      return;
-    }
+    if (this.cislice(e)) return;
     if (e.ctrlKey || e.metaKey || (e.altKey && !drzi)) return;
-    switch (c) {
-      case 'Escape':
-        e.preventDefault();
-        if (this.cancel()) return;
-        if (S.hud.menu) {
-          S.hud.menu = '';
-          S.hud.sig = '';
-          S.hud.refresh();
-          return;
-        }
-        S.app.pause();
-        return;
-      case 'Tab':
-        e.preventDefault();
-        S.hud.cycle(e.shiftKey ? -1 : 1);
-        S.hud.refresh();
-        return;
-      case 'Space':
-        e.preventDefault();
-        S.lastEvent();
-        return;
-      case 'F5':
-        e.preventDefault();
-        if (!S.watch) S.app.poz.rychle();
-        return;
-      case 'F9':
-        e.preventDefault();
-        if (!S.watch) S.app.poz.rychleZpet();
-        return;
-      case 'F1':
-        e.preventDefault();
-        this.nextIdle();
-        return;
-      case 'F2':
-        e.preventDefault();
-        this.selectArmy();
-        return;
-      case 'KeyH':
-        this.nextHq();
-        return;
-      case 'KeyB':
-        if (!S.hud.menu) {
-          S.hud.menu = 'build';
-          S.hud.sig = '';
-          if (!S.hud.sel.some((u) => u.def.worker || (S.p.faction === 'priliv' && u.def.reef))) {
-            const w =
-              S.p.faction === 'priliv'
-                ? this.W.builds.find((b) => b.owner === S.me && b.def.hq && b.ready && !b.dead)
-                : this.freeWorker();
-            if (w) {
-              this.V.sel.clear();
-              this.V.sel.add(w.id);
-            }
-          }
-          S.hud.refresh();
-        }
-        return;
-      case 'KeyP':
-        S.togglePause();
-        return;
-      case 'KeyG':
-        S.hud.toggleBars?.();
-        return;
-      case 'Enter':
-      case 'NumpadEnter':
-        S.mission?.skip();
-        return;
-      case 'NumpadAdd':
-        this.V.cam.td = Math.max(15, this.V.cam.td - 4);
-        return;
-      case 'NumpadSubtract':
-        this.V.cam.td = Math.min(54, this.V.cam.td + 4);
-        return;
-      default:
-    }
-    if (/^Key[QWERASDFZXCV]$/.test(c)) {
+    if (karta) {
       if (S.hud.key(c, e.shiftKey)) e.preventDefault();
-    } else if (c === 'Backspace' || c === 'Delete') {
-      e.preventDefault();
+    } else if (this[akce]) {
+      if (!/^(Key|Numpad|Enter)/.test(c)) e.preventDefault(); // F5, Tab, mezerník a Esc by si vzal prohlížeč
+      this[akce](e);
+    } else if (c === 'Backspace' || c === 'Delete') e.preventDefault();
+  },
+  /** Skupiny na číslicích: Ctrl nebo Alt uloží, Shift přidá, samotná číslice vybere. */
+  cislice(e) {
+    const dig = /^(Digit|Numpad)(\d)$/.exec(e.code);
+    if (!dig || e.metaKey) return false;
+    e.preventDefault();
+    const k = +dig[2];
+    if (e.altKey) this.V.tech.zrus();
+    if (e.ctrlKey || e.altKey) this.assign(k);
+    else if (e.shiftKey && dig[1] === 'Digit' && !this.czech(e)) this.assign(k, true);
+    else this.recall(k);
+    return true;
+  },
+  // ── akce z registru (ovladani.js) ──
+  zpet() {
+    const { hud, app } = this.S;
+    if (this.cancel()) return;
+    if (hud.menu) {
+      hud.menu = '';
+      hud.sig = '';
+      hud.refresh();
+    } else app.pause();
+  },
+  dalsiTyp(e) {
+    this.S.hud.cycle(e.shiftKey ? -1 : 1);
+    this.S.hud.refresh();
+  },
+  udalost() {
+    this.S.lastEvent();
+  },
+  rychleUloz() {
+    if (!this.S.watch) this.S.app.poz.rychle();
+  },
+  rychleZpet() {
+    if (!this.S.watch) this.S.app.poz.rychleZpet();
+  },
+  /** Otevře nabídku staveb; kdo nemá vybraného dělníka, dostane nejbližšího volného. */
+  stavby() {
+    const { hud, p, me } = this.S,
+      kolonie = p.faction === 'priliv';
+    if (hud.menu) return;
+    hud.menu = 'build';
+    hud.sig = '';
+    if (!hud.sel.some((u) => u.def.worker || (kolonie && u.def.reef))) {
+      const w = kolonie
+        ? this.W.builds.find((b) => b.owner === me && b.def.hq && b.ready && !b.dead)
+        : this.freeWorker();
+      if (w) {
+        this.V.sel.clear();
+        this.V.sel.add(w.id);
+      }
     }
+    hud.refresh();
+  },
+  zastavCas() {
+    this.S.togglePause();
+  },
+  /** Přepíná stejné volby, jaké má nastavení: u zraněných, u všech, jen u vybraných. */
+  ukazateleZdravi() {
+    const { app, hud } = this.S,
+      volby = SCHEMA.find((q) => q.id === 'zdravi').opts,
+      i = volby.findIndex(([k]) => k === app.set.get('zdravi')),
+      [k, jmeno] = volby[(i + 1) % volby.length];
+    app.set.set('zdravi', k);
+    hud.msg(`Ukazatele zdraví: ${jmeno.toLowerCase()}`);
+  },
+  preskoc() {
+    this.S.mission?.skip();
+  },
+  priblizit() {
+    this.V.cam.td = Math.max(15, this.V.cam.td - 4);
+  },
+  oddalit() {
+    this.V.cam.td = Math.min(54, this.V.cam.td + 4);
   },
   /** Na české klávesnici vyžaduje číslice Shift, proto s ním skupinu jen vybíráme. */
   czech(e) {

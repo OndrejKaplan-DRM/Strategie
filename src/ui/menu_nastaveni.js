@@ -1,36 +1,9 @@
 // Nabídka: nastavení, údaje o výkonu, uložené hry a O hře.
 import { SCHEMA } from '../core/settings.js';
 import { el } from './hud.js';
+import { NAPOVEDA } from './ovladani.js';
 import { seg } from './spolecne.js';
 
-const KEYS = [
-  ['Levé tlačítko', 'výběr, tažením celá skupina'],
-  ['Dvojklik', 'všechny stejné jednotky na obrazovce'],
-  ['Pravé tlačítko', 'jít, útočit, těžit, opravit'],
-  ['Shift', 'přidat do výběru, řadit rozkazy'],
-  ['A', 'útok s postupem'],
-  ['S', 'zastavit'],
-  ['D', 'držet pozici'],
-  ['F', 'hlídka'],
-  ['Q W', 'schopnosti jednotky'],
-  ['B', 'nabídka staveb'],
-  ['Q až V', 'políčka příkazové karty'],
-  ['Ctrl + číslo', 'uložit skupinu (funguje i Alt)'],
-  ['Číslo', 'vybrat skupinu, dvakrát = ukázat'],
-  ['Tab', 'další druh ve výběru'],
-  ['H', 'další hlavní stavba'],
-  ['F1', 'nečinný dělník'],
-  ['F2', 'celé vojsko'],
-  ['Levý Alt', 'technický pohled: síť polí, siluety, dosahy (ťuknutí 3 s, podržení stále)'],
-  ['F5', 'rychlé uložení'],
-  ['F9', 'zpět na rychlé uložení'],
-  ['F8', 'ukazatel výkonu'],
-  ['Mezerník', 'poslední událost'],
-  ['P', 'zastavit čas, rozkazy platí dál'],
-  ['Esc', 'zrušit nebo nabídka'],
-  ['Kolečko', 'přiblížení'],
-  ['Šipky, okraj', 'posun, taky prostřední tlačítko'],
-];
 const CREDITS = `<h2>Z čeho je postavená</h2><p>Kreslí ji three.js (MIT). Stroje, tvorové i krajina jsou vymodelované pro tuhle hru, jejich povrchy jsou zapečené ze skenů skutečného kovu, kamene a hlíny ze sbírek Poly Haven a ambientCG (CC0). Písmo Grenze Gotisch a Alegreya Sans (SIL OFL). Hudba je složená pro tuhle hru a hrají ji nahrané nástroje z volné sbírky VSCO 2 Community Edition (CC0), ze stejné sbírky je i část úderů a tónů v boji. Zvuky natočily stovky lidí ze sbírek Freesound a OpenGameArt, kteří je dali k volnému použití (CC0); jejich seznam je v repozitáři hry.</p>`;
 
 /** Metody třídy Menu (this = nabídka). */
@@ -131,7 +104,7 @@ export const MenuNastaveni = {
       el(
         'div',
         'about scroll',
-        `<p>Dinferno je původní strategie v reálném čase. Svět, národy, jednotky, hudba i mapy vznikly jen pro ni.</p><p class="dd">Verze ${this.app.version}, sestavení ${this.app.build}</p><h2>Ovládání</h2><div class="keys">${KEYS.map(([a, b]) => `<kbd>${k(a)}</kbd><span>${b}</span>`).join('')}</div>${CREDITS}`
+        `<p>Dinferno je původní strategie v reálném čase. Svět, národy, jednotky, hudba i mapy vznikly jen pro ni.</p><p class="dd">Verze ${this.app.version}, sestavení ${this.app.build}</p><h2>Ovládání</h2><div class="keys">${NAPOVEDA.map(([a, b]) => `<kbd>${k(a)}</kbd><span>${b}</span>`).join('')}</div>${CREDITS}`
       )
     );
   },

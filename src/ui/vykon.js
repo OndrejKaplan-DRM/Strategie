@@ -1,5 +1,6 @@
 // Ukazatel výkonu (F8, #dev nebo Nastavení): co hra na tomhle počítači opravdu stihne, a souhrn ke zkopírování.
 import { el } from './hud.js';
+import { akceKlavesy } from './ovladani.js';
 
 const mid = (a, q = 0.5) => (a.length ? [...a].sort((x, y) => x - y)[Math.min(a.length - 1, (a.length * q) | 0)] : 0);
 const cs = (n, d = 0) => n.toLocaleString('cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -15,7 +16,7 @@ export class Vykon {
     /** Souhrn poslední bitvy, přežije návrat do nabídky. */
     this.last = null;
     addEventListener('keydown', (e) => {
-      if (e.code !== 'F8') return;
+      if (akceKlavesy(e.code) !== 'ukazatel') return;
       e.preventDefault();
       app.set.set('ukazatel', !app.set.get('ukazatel'));
     });

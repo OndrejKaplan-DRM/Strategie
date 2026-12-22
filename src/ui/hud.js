@@ -4,7 +4,8 @@ import { BUILDINGS } from '../data/buildings.js';
 import { FACTIONS, COLORS } from '../data/factions.js';
 import { icon } from './icons.js';
 import { layout, drawConsole } from './console.js';
-import { HudKarta, HINT, SLOT, keyLabel } from './hud_karta.js';
+import { HudKarta, HINT } from './hud_karta.js';
+import { SLOT, keyLabel } from './ovladani.js';
 import { popisVyberu, ovladejVyber, rank } from './hud_vyber.js';
 import { Minimap, Dial } from './minimap.js';
 

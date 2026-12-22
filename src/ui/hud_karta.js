@@ -5,12 +5,8 @@ import { UPGRADES, popisVyzkumu } from '../data/upgrades.js';
 import { labItems } from '../sim/commands.js';
 import { abilityReady } from '../sim/schopnosti.js';
 import { icon } from './icons.js';
+import { SLOT, keyLabel } from './ovladani.js';
 
-export const SLOT = ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyZ', 'KeyX', 'KeyC', 'KeyV'];
-export const keyLabel = (code, lay) => {
-  const k = code.replace('Key', '');
-  return lay === 'qwertz' && (k === 'Z' || k === 'Y') ? (k === 'Z' ? 'Y' : 'Z') : k;
-};
 export const HINT = {
   ruda: '<div class="tn">Ruda</div><div class="td">Těží ji dělníci z ložisek. Na slunci skála praská a odkrývá další.</div>',
   voda: '<div class="tn">Voda</div><div class="td">Sráží se z páry v jímce na průduchu. Ve tmě čtyřikrát rychleji než na světle.</div>',

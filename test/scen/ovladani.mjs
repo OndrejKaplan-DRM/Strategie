@@ -193,4 +193,32 @@ export default async (p, T) => {
   await p.mouse.wheel(0, -300);
   await T.wait(300);
   ok('kolečko přiblíží', await T.js(() => app.session.V.cam.td < 33));
+  // ostatní klávesy z registru (src/ui/ovladani.js)
+  await p.keyboard.press('KeyH');
+  ok('H vybere hlavní stavbu', (await sel()).join() === 'pec');
+  await T.js(() => app.session.V.sel.clear());
+  await p.keyboard.press('KeyB');
+  await T.wait(100);
+  ok(
+    'B otevře stavby a vezme volného dělníka',
+    (await T.js(() => app.session.hud.menu)) === 'build' && (await sel()).join() === 'kovar'
+  );
+  await p.keyboard.press('Escape');
+  await T.wait(100);
+  ok('Esc nabídku staveb zavře a hra běží', await T.js(() => !app.session.hud.menu && app.state === 'game'));
+  await p.keyboard.press('KeyG');
+  ok(
+    'G přepne ukazatele zdraví',
+    await T.js(() => app.set.get('zdravi') === 'vsechny' && app.session.V.barsAll === 'all')
+  );
+  await p.keyboard.press('KeyG');
+  await p.keyboard.press('KeyG');
+  ok('třetí G se vrátí na začátek', await T.js(() => app.set.get('zdravi') === 'zranene'));
+  const vykon = await T.js(() => app.set.get('ukazatel'));
+  await p.keyboard.press('F8');
+  ok('F8 přepne ukazatel výkonu', vykon !== (await T.js(() => app.set.get('ukazatel'))));
+  await p.keyboard.press('F8');
+  const vyska = await T.js(() => app.session.V.cam.td);
+  await p.keyboard.press('NumpadSubtract');
+  ok('mínus na numerické klávesnici oddálí', (await T.js(() => app.session.V.cam.td)) > vyska);
 };

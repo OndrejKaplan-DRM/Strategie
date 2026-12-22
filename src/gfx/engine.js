@@ -1,6 +1,9 @@
 // Vykreslovací jádro: cílový obraz s vysokým rozsahem, mapa světel, záře, tónování a vyhlazení.
 import * as T from 'three';
 import { mat, U, Pass } from './glsl.js';
+import { ShadowMap } from './shadow.js';
+import { loadGround } from './terrain.js';
+import { BIOMES } from '../data/biomes.js';
 
 const HDR = { type: T.UnsignedInt101111Type, format: T.RGBFormat };
 
@@ -22,25 +25,28 @@ const DOWN = /* glsl */`in vec2 vUv; out vec4 o; uniform sampler2D tA; uniform v
 void main(){ vec3 c = texture(tA, vUv + uPx * vec2(-.5, -.5)).rgb + texture(tA, vUv + uPx * vec2(.5, -.5)).rgb + texture(tA, vUv + uPx * vec2(-.5, .5)).rgb + texture(tA, vUv + uPx * vec2(.5, .5)).rgb; c *= .25; if (uThr > 0.) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(uThr, uThr + 1.2, l); c = min(c, vec3(9.)); } o = vec4(c, 1.); }`;
 const UP = /* glsl */`in vec2 vUv; out vec4 o; uniform sampler2D tA; uniform vec2 uPx; uniform float uK;
 void main(){ vec3 c = texture(tA, vUv).rgb * 4.; c += (texture(tA, vUv + uPx * vec2(-1., 0.)).rgb + texture(tA, vUv + uPx * vec2(1., 0.)).rgb + texture(tA, vUv + uPx * vec2(0., -1.)).rgb + texture(tA, vUv + uPx * vec2(0., 1.)).rgb) * 2.; c += texture(tA, vUv + uPx).rgb + texture(tA, vUv - uPx).rgb + texture(tA, vUv + uPx * vec2(1., -1.)).rgb + texture(tA, vUv + uPx * vec2(-1., 1.)).rgb; o = vec4(c / 16. * uK, 1.); }`;
-const FIN = /* glsl */`in vec2 vUv; out vec4 o; uniform sampler2D tA, tB; uniform vec2 uPx; uniform float uBloom, uAA, uVig, uTime, uFade, uHurt, uSharp;
-vec3 tm(vec3 x){ x *= .92; return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
+const FIN = /* glsl */`in vec2 vUv; out vec4 o; uniform sampler2D tA, tB; uniform vec2 uPx; uniform float uBloom, uAA, uVig, uTime, uFade, uHurt, uSharp, uExp;
 vec3 S(vec2 u){ return texture(tA, u).rgb; } float L(vec3 c){ c = c / (1. + max(c.r, max(c.g, c.b))); return dot(c, vec3(.3, .59, .11)); }
+// AgX (Troy Sobotka; přepis podle three.js, MIT): filmová křivka, která jasné barvy nepřepaluje do křiklava
+const mat3 IN = mat3(.856627153, .137318973, .111898213, .095121241, .761241991, .076799419, .048251606, .101439036, .811302368), OUT = mat3(1.127100582, -.141329763, -.141329763, -.110606643, 1.157823702, -.110606643, -.016493939, -.016493939, 1.251936407);
+const mat3 TO = mat3(.6274, .0691, .0164, .3293, .9195, .088, .0433, .0113, .8956), FR = mat3(1.6605, -.1246, -.0182, -.5876, 1.1329, -.1006, -.0728, -.0083, 1.1187);
+vec3 agx(vec3 c){ c = IN * (TO * c); c = clamp((log2(max(c, 1e-10)) + 12.47393) / 16.5, 0., 1.); vec3 x2 = c * c, x4 = x2 * x2; c = 15.5 * x4 * x2 - 40.14 * x4 * c + 31.96 * x4 - 6.868 * x2 * c + .4298 * x2 + .1191 * c - .00232; float l = dot(c, vec3(.2126, .7152, .0722)); c = pow(max(c, 0.), vec3(1.32)); l = dot(c, vec3(.2126, .7152, .0722)); c = l + (c - l) * 1.22; c = OUT * c; c = pow(max(c, 0.), vec3(2.2)); return clamp(FR * c, 0., 1.); }
 void main(){
   vec3 c = S(vUv);
   if (uAA > .5) {
     vec3 ca = S(vUv - uPx), cb = S(vUv + vec2(uPx.x, -uPx.y)), cd = S(vUv + vec2(-uPx.x, uPx.y)), ce = S(vUv + uPx); float m = L(c), a = L(ca), b = L(cb), d = L(cd), e = L(ce);
     float lo = min(m, min(min(a, b), min(d, e))), hi = max(m, max(max(a, b), max(d, e)));
-    if (hi - lo > max(.03, hi * .17)) {
+    if (hi - lo > max(.018, hi * .15)) {
       vec2 g = vec2(-((a + b) - (d + e)), (a + d) - (b + e)); float r = max((a + b + d + e) * .03125, .0078); g = clamp(g / (min(abs(g.x), abs(g.y)) + r), -8., 8.) * uPx;
       vec3 A = .5 * (S(vUv + g * (1. / 3. - .5)) + S(vUv + g * (2. / 3. - .5))), B = A * .5 + .25 * (S(vUv - g * .5) + S(vUv + g * .5)); float lb = L(B); c = lb < lo || lb > hi ? A : B;
     } else {                                                            // mimo hrany doostřit kresbu povrchu
       vec3 mn = min(c, min(min(ca, cb), min(cd, ce))), mx = max(c, max(max(ca, cb), max(cd, ce))), q = (mx - mn) * .3; c = clamp(c + (c - (ca + cb + cd + ce) * .25) * uSharp, max(mn - q, 0.), mx + q);
     }
   }
-  c += texture(tB, vUv).rgb * uBloom; vec2 q = vUv - .5; c *= 1. - uVig * dot(q, q) * 1.25;
-  c = tm(c); c = pow(c, vec3(1. / 2.2)); float l = dot(c, vec3(.3, .59, .11)); c = mix(vec3(l), c, 1.1);
-  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + uTime) * 43758.5453) - .5) / 200.;
-  c = mix(c, vec3(.7, .06, .03), uHurt * smoothstep(.12, .5, dot(q, q))); o = vec4(c * uFade, 1.);
+  c += texture(tB, vUv).rgb * uBloom; vec2 q = vUv - .5; c *= (1. - uVig * dot(q, q) * 1.25) * uExp;
+  c = agx(c); float l = dot(c, vec3(.3, .59, .11)); c *= mix(vec3(.93, .985, 1.075), vec3(1.035, 1., .955), smoothstep(.0, .35, l)); c = pow(c, vec3(1. / 2.2));
+  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + uTime) * 43758.5453) - .5) * .014 * (1. - l);
+  c = mix(c, vec3(.55, .045, .02), uHurt * smoothstep(.12, .5, dot(q, q))); o = vec4(c * uFade, 1.);
 }`;
 
 export class Engine {
@@ -48,9 +54,9 @@ export class Engine {
     this.canvas = canvas; this.r = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep });
     const r = this.r; r.autoClear = false; r.info.autoReset = false; r.sortObjects = false; r.outputColorSpace = T.LinearSRGBColorSpace; r.extensions.init(); r.extensions.get('EXT_color_buffer_float'); r.extensions.get('OES_texture_float_linear');
     this.cam = new T.PerspectiveCamera(32, 1, 3, 220); this.cam.matrixWorldAutoUpdate = true;
-    this.lm = new LightMap(o.lm || 192); this.ter = o.tex.ter; this.det = o.tex.det; U.uDet.value = this.det;
-    this.bloom = 0.55; this.aa = 1; this.fade = 1; this.hurt = 0; this.scale = o.scale || 1; this.pDown = new Pass(DOWN, { tA: { value: null }, uPx: { value: new T.Vector2() }, uThr: { value: 0 } }); this.pUp = new Pass(UP, { tA: { value: null }, uPx: { value: new T.Vector2() }, uK: { value: 1 } }, { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor });
-    this.pFin = new Pass(FIN, { tA: { value: null }, tB: { value: null }, uPx: { value: new T.Vector2() }, uBloom: { value: 0.5 }, uAA: { value: 1 }, uVig: { value: 0.55 }, uFade: { value: 1 }, uHurt: { value: 0 }, uSharp: { value: 0.6 } });
+    this.lm = new LightMap(o.lm || 192); this.det = o.tex?.det; U.uDet.value = this.det; this.exp = 0.78; this.sh = new ShadowMap(r, o.shadow || 2048);
+    this.bloom = 0.3; this.aa = 1; this.fade = 1; this.hurt = 0; this.scale = o.scale || 1; this.pDown = new Pass(DOWN, { tA: { value: null }, uPx: { value: new T.Vector2() }, uThr: { value: 0 } }); this.pUp = new Pass(UP, { tA: { value: null }, uPx: { value: new T.Vector2() }, uK: { value: 1 } }, { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor });
+    this.pFin = new Pass(FIN, { tA: { value: null }, tB: { value: null }, uPx: { value: new T.Vector2() }, uBloom: { value: 0.5 }, uAA: { value: 1 }, uVig: { value: 0.55 }, uFade: { value: 1 }, uHurt: { value: 0 }, uSharp: { value: 0.6 }, uExp: { value: 1 } });
     this.W = this.H = 0; this.gpuT = []; const gl = r.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); this.gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'neznámá';
   }
   /** Přeloží shadery scén souběžně a počká na ně, aby se nezasekl první snímek ani první stavba. step(podíl) hlásí průběh. */
@@ -66,6 +72,8 @@ export class Engine {
     if (T_.n++ % 8 === 0) { T_.q = gl.createQuery(); T_.t = 0; T_.on = true; gl.beginQuery(X.TIME_ELAPSED_EXT, T_.q); }
   }
   toc() { if (this.tm?.on) { this.tm.on = false; this.r.getContext().endQuery(this.tq.TIME_ELAPSED_EXT); } }
+  /** Povrchy krajiny jednoho druhu (drží se nejvýš dvě v paměti). */
+  async ground(b) { const G = (this.gnd ||= new Map()); if (!G.has(b)) { if (G.size > 1) { const [k, v] = G.entries().next().value; v.A.dispose(); v.D.dispose(); G.delete(k); } G.set(b, await loadGround(BIOMES[b], 1024, 4)); } return G.get(b); }
   get passes() { return [this.lm.s, this.pDown.s, this.pUp.s, this.pFin.s]; }
   size(cssW, cssH, dpr = 1) {
     const W = Math.max(2, Math.round(cssW * dpr * this.scale)), H = Math.max(2, Math.round(cssH * dpr * this.scale)); this.cssW = cssW; this.cssH = cssH; this.sharp = 0.45 + 0.9 * Math.max(0, 1 - W / (cssW * (window.devicePixelRatio || 1))); if (W === this.W && H === this.H) return; this.W = W; this.H = H;
@@ -79,10 +87,10 @@ export class Engine {
   finish() {
     const r = this.r; let src = this.main;
     if (this.bloom > 0) {
-      this.mips.forEach((m, i) => { const u = this.pDown.m.uniforms; u.tA.value = src.texture; u.uPx.value.set(1 / src.width, 1 / src.height); u.uThr.value = i === 0 ? 1.15 : 0; this.pDown.draw(r, m); src = m; });
+      this.mips.forEach((m, i) => { const u = this.pDown.m.uniforms; u.tA.value = src.texture; u.uPx.value.set(1 / src.width, 1 / src.height); u.uThr.value = i === 0 ? 1.9 : 0; this.pDown.draw(r, m); src = m; });
       for (let i = this.mips.length - 1; i > 0; i--) { const u = this.pUp.m.uniforms, s = this.mips[i]; u.tA.value = s.texture; u.uPx.value.set(1 / s.width, 1 / s.height); u.uK.value = 0.85; this.pUp.draw(r, this.mips[i - 1]); }
     }
-    const u = this.pFin.m.uniforms; u.tA.value = this.main.texture; u.tB.value = this.mips[0].texture; u.uPx.value.set(1 / this.W, 1 / this.H); u.uBloom.value = this.bloom * (this.glow ?? 1); u.uAA.value = this.aa; u.uSharp.value = this.sharp; u.uFade.value = this.fade; u.uHurt.value = this.hurt; this.pFin.draw(r, null);
+    const u = this.pFin.m.uniforms; u.tA.value = this.main.texture; u.tB.value = this.mips[0].texture; u.uPx.value.set(1 / this.W, 1 / this.H); u.uBloom.value = this.bloom * (this.glow ?? 1); u.uAA.value = this.aa; u.uSharp.value = this.sharp; u.uFade.value = this.fade; u.uExp.value = this.exp; u.uHurt.value = this.hurt; this.pFin.draw(r, null);
   }
 }
 /** Přenese stav světla ze simulace do uniform. */

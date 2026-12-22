@@ -1,6 +1,8 @@
 // Krajina: síť po kusech, povrchy, zastínění od obzoru, voda, otisky bitvy, mlha války a mapa světel.
 import * as T from 'three';
 import { mat, LIGHT, FOGF, U, Pass } from './glsl.js';
+import { PBR, STIN, SHK, LDIR } from './pbr.js';
+import { pixels } from '../core/data.js';
 import { BIOMES } from '../data/biomes.js';
 import { fbm2, noise2, clamp, smooth, hyp } from '../core/math.js';
 import { PAD } from '../sim/mapgen.js';
@@ -8,71 +10,71 @@ import { PAD } from '../sim/mapgen.js';
 const C = (h) => new T.Color(h);
 const VS = /* glsl */`
 in vec3 position; in vec3 aNor; uniform mat4 viewMatrix, projectionMatrix;
-${LIGHT}
-out vec3 vW, vN; out vec4 vS; out vec3 vSc; out float vEl;
-void main(){ vW = position; vN = aNor; vec3 d = sunDir(position.xz); float s = sunAt(position.xz); vS = vec4(d, s); vSc = sunCol(d.y); vEl = atan(d.y, length(d.xz)) / 1.5708; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
+${LIGHT}${FOGF}${SHK}${LDIR}
+#ifdef SHADOW
+void main(){ vec3 q = shPos(position, vec3(0.)); gl_Position = vec4(q.xy * 2. - 1., (q.z + .0022) * 2. - 1., 1.); }
+#else
+out vec3 vW, vN, vSc, vSh, vL, vLd; out vec4 vS;
+void main(){ vW = position; vN = aNor; vec3 d = sunDir(position.xz); vS = vec4(d, sunAt(position.xz)); vSc = sunCol(d.y); vSh = shPos(position, aNor); vLd = ldir(position.xz, vL); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }
+#endif
+`;
 const FS = /* glsl */`
-in vec3 vW, vN; in vec4 vS; in vec3 vSc; in float vEl; out vec4 o;
-${LIGHT}${FOGF}
-uniform sampler2DArray uTer; uniform sampler2D uCtl, uHor, uDec; uniform vec3 uC[8]; uniform float uWat;
+in vec3 vW, vN, vSc, vSh, vLd, vL; in vec4 vS; out vec4 o;
+${LIGHT}${FOGF}${SHK}${STIN}${PBR}
+uniform sampler2DArray uZA, uZD; uniform sampler2D uCtl, uDec; uniform vec4 uMer, uMer2; uniform float uWat;
+// vrstvy: 0 základ, 1 druhá, 2 krusta, 3 skála, 4 suť, 5 útes Přílivu, 6 struska Hutě
 void main(){
   vec2 p = vW.xz, m = p / uMap;
   // mlha nejdřív: neprozkoumané místo je jen tma a zbytek výpočtu se ušetří
   vec2 out2 = max(abs(m - .5) - .5, 0.) * uMap; float od = max(out2.x, out2.y); vec2 fg = od > 0. ? fogAt(clamp(p, vec2(1.), uMap - 1.)) : fogAt(p); vec3 un = vec3(0.);
-  if (fg.g < .995) { float mist = textureLod(uTer, vec3(p * .021 + vec2(uTime * .0035, uTime * .002), 0.), 0.).g * textureLod(uTer, vec3(p * .034 - vec2(uTime * .0028, 0.), 1.), 0.).g; un = vec3(.0035, .005, .011) + vec3(.012, .02, .045) * mist * mist * 1.6; }
+  if (fg.g < .995) { float mist = textureLod(uZA, vec3(p * .013 + vec2(uTime * .0025, uTime * .0015), 0.), 3.).a * textureLod(uZA, vec3(p * .021 - vec2(uTime * .002, 0.), 1.), 3.).a; un = vec3(.0028, .0036, .0052) + vec3(.011, .014, .02) * mist * mist * 2.2; }
   if (fg.g + fg.r < .004) { o = vec4(un * (od > 0. ? exp(-od * .32) : 1.), 1.); return; }
-  vec3 N = normalize(vN); float steep = smoothstep(.86, .62, N.y);
-  vec4 ctl = texture(uCtl, m); vec4 dec = texture(uDec, m);
-  vec2 uv = p * .125;
-  vec4 a = texture(uTer, vec3(uv, 0.)), b = texture(uTer, vec3(uv * 1.7 + .37, 1.));
-  vec3 ca = mix(uC[0], uC[1], a.r); float cw = 0.;
-  if (ctl.b > .22) { vec4 e = texture(uTer, vec3(uv * .8, 3.)); cw = smoothstep(.36, .64, ctl.b + (e.g - a.g) * .5); ca = mix(ca, mix(uC[6], uC[7], e.r), cw); a = mix(a, e, cw); }
-  float mk = smoothstep(.42, .62, ctl.r + (b.g - a.g) * .34);
-  vec3 alb = mix(ca, mix(uC[2], uC[3], b.r), mk); vec2 nn = mix(a.ba, b.ba, mk) - .5; float h = mix(a.g, b.g, mk);
+  vec3 Ng = normalize(vN); float steep = smoothstep(.84, .6, Ng.y); vec4 ctl = texture(uCtl, m), dec = texture(uDec, m);
+  // základ ve dvou měřítkách, aby nebylo vidět opakování
+  vec2 u0 = p * uMer.x, uf = vec2(u0.y * .8 - u0.x * .6, u0.x * .8 + u0.y * .6) * .34 + .31; float mk = smoothstep(.34, .66, ctl.a + (texture(uZA, vec3(p * .017, 3.)).a - .5) * .5);
+  vec4 A = mix(texture(uZA, vec3(u0, 0.)), texture(uZA, vec3(uf, 0.)), mk), D = mix(texture(uZD, vec3(u0, 0.)), texture(uZD, vec3(uf, 0.)), mk);
+  #define VRSTVA(l, uv, w, k) if (w > .015) { vec4 a_ = texture(uZA, vec3(uv, l)), d_ = texture(uZD, vec3(uv, l)); float q_ = smoothstep(-k, k, w * 2. - 1. + (a_.a - A.a) * .9); A = mix(A, a_, q_); D = mix(D, d_, q_); }
+  VRSTVA(1., p * uMer.y, ctl.r, .22) VRSTVA(2., p * uMer.z, ctl.b, .2) VRSTVA(4., p * uMer2.x, ctl.g, .3)
+  float sl = clamp(dec.b, 0., 1.), rf = clamp(dec.g, 0., 1.); VRSTVA(6., p * uMer2.z, sl, .25)
+  vec3 N; vec2 n2 = D.rg * 2. - 1.;
   if (steep > .01) {
-    vec2 t = normalize(vec2(-N.z, N.x) + 1e-4); vec4 r = texture(uTer, vec3(vec2(dot(p, abs(t.x) > abs(t.y) ? vec2(sign(t.x), 0.) : vec2(0., sign(t.y))), vW.y) * .19, 2.));
-    alb = mix(alb, mix(uC[4], uC[5], r.r), steep); nn = mix(nn, (r.ba - .5) * 1.5, steep); h = mix(h, r.g, steep);
-  }
-  alb *= .72 + .56 * ctl.a;                                           // velké skvrny a zastínění
-  float wet = smoothstep(-.35, -1.1, vW.y) * uWat; alb *= 1. - wet * .5;
-  // otisky: R saze, G útes, B struska, A žhavé
-  alb = mix(alb, alb * .13 + .004, dec.r * .84);
-  float rf = smoothstep(.28, .62, dec.g + (h - .5) * .5); alb = mix(alb, mix(vec3(.012, .06, .07), vec3(.1, .34, .32), h * h * 1.6), rf);
-  float sl = smoothstep(.3, .62, dec.b + (h - .5) * .45); alb = mix(alb, mix(vec3(.03, .027, .025), vec3(.2, .15, .11), h), sl * .85);
-  N = normalize(N + vec3(nn.x, 0., nn.y) * 1.5);
-  vec2 hz = texture(uHor, m).rg; float ht = dot(vS.xz, uLA.xy) < 0. ? hz.r : hz.g, el = vEl;
-  float sh = smoothstep(ht - .035, ht + .085, el) * vS.w;
-  float nl = max(dot(N, vS.xyz), 0.), nm = max(dot(N, normalize(MOON)), 0.); float up = N.y * .5 + .5; float ao = mix(.62, 1., h) * mix(1., .8, steep * .5);
-  vec3 amb = mix(mix(uDarkGnd, uDarkSky, up), mix(uDayGnd, uDaySky, up), vS.w) * ao;
-  float edge = vS.w * (1. - vS.w) * 4.;
-  vec3 lm = lmAt(p); vec3 lit = amb + vSc * nl * sh + uMoon * nm * (1. - vS.w * .85) * ao + lm * (.7 + .5 * h);
-  vec3 V = normalize(uCam - vW), H = normalize(vS.xyz + V); float sp = pow(max(dot(N, H), 0.), 22.) * (.05 + wet * .9 + cw * .12) * h;
-  vec3 c = alb * lit + vSc * sp * sh + vSc * edge * .035 * ao * alb * 6.;
-  c += vec3(.0, .5, .42) * rf * pow(max(h - .45, 0.), 1.5) * 1.1 * (1. - vS.w * .8);
-  c += vec3(3.2, .75, .08) * dec.a * smoothstep(.35, .75, 1. - h) * (.8 + .2 * sin(uTime * 3. + p.x * 2.));
-  float k = clamp(fg.g * .4 + fg.r * .7, 0., 1.);
-  c = mix(vec3(dot(c, vec3(.3, .55, .15))) * vec3(.8, .9, 1.15), c, .55 + .45 * fg.r);
-  c = c * k + un * (1. - fg.g); if (od > 0.) c *= exp(-od * .32);
+    vec2 t = abs(Ng.x) > abs(Ng.z) ? vec2(0., sign(Ng.x)) : vec2(-sign(Ng.z), 0.); vec2 uv = vec2(dot(p, t), -vW.y * 1.15) * uMer.w; vec4 a_ = texture(uZA, vec3(uv, 3.)), d_ = texture(uZD, vec3(uv, 3.)), a2 = texture(uZA, vec3(uv * .37 + .2, 3.)); a_.rgb *= .55 + a2.a * .9;
+    float q = smoothstep(-.2, .2, steep * 2. - 1. + (a_.a - A.a) * .5); A = mix(A, a_, q); vec2 r = d_.rg * 2. - 1.; D = mix(D, d_, q); vec3 nr = normalize(Ng + (vec3(t.x, 0., t.y) * r.x + vec3(0., 1., 0.) * r.y) * 1.5); N = normalize(mix(normalize(Ng + vec3(n2.x, 0., -n2.y) * 1.25), nr, q));
+  } else N = normalize(Ng + vec3(n2.x, 0., -n2.y) * 1.25);
+  vec3 alb = A.rgb * (.62 + .76 * ctl.a); float h = A.a, ro = D.b, ao = mix(.5, 1., smoothstep(0., .6, h)) * (.72 + .28 * smoothstep(.2, .55, ctl.a)), me = 0.;
+  float wet = smoothstep(-.42, -.95, vW.y) * uWat; alb *= 1. - wet * .55; ro = mix(ro, .22, wet * .8);
+  vec3 em = vec3(0.);
+  if (rf > .02) { vec4 a_ = texture(uZA, vec3(p * uMer2.y, 5.)), d_ = texture(uZD, vec3(p * uMer2.y, 5.)); float q = smoothstep(.3, .55, rf + (a_.a - h) * .45); alb = mix(alb, a_.rgb * vec3(.75, .95, .9), q); ro = mix(ro, .2 + d_.b * .3, q); vec2 r = d_.rg * 2. - 1.; N = normalize(mix(N, normalize(Ng + vec3(r.x, 0., -r.y) * 2.4), q)); ao *= mix(1., .55 + .45 * a_.a, q); em = vec3(.0, .3, .26) * q * smoothstep(.62, .95, a_.a) * (.55 + .45 * sin(uTime * 1.1 + p.x * .7 + p.y * .5)) * (1. - vS.w * .85); }
+  alb = mix(alb, alb * .12 + .003, clamp(dec.r, 0., 1.) * .88); ro = mix(ro, .93, clamp(dec.r, 0., 1.) * .7);
+  vec3 V = normalize(uCam - vW), c = svit(N, V, alb, ro, me, ao, vS, vSc, stin(vSh), vL, vLd) + em;
+  c += vec3(4.6, 1., .1) * dec.a * smoothstep(.35, .75, 1. - h) * (.8 + .2 * sin(uTime * 3. + p.x * 2.));
+  float k = clamp(fg.g * .36 + fg.r * .7, 0., 1.); c = mix(vec3(dot(c, vec3(.3, .55, .15))) * vec3(.78, .9, 1.15), c, .45 + .55 * fg.r); c = c * k + un * (1. - fg.g); if (od > 0.) c *= exp(-od * .32);
   o = vec4(c, 1.);
 }`;
-const WVS = /* glsl */`in vec3 position; uniform mat4 viewMatrix, projectionMatrix; ${LIGHT} out vec3 vW; out vec4 vS; out vec3 vSc; void main(){ vW = position; vec3 d = sunDir(position.xz); vS = vec4(d, sunAt(position.xz)); vSc = sunCol(d.y); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
+const WVS = /* glsl */`in vec3 position; uniform mat4 viewMatrix, projectionMatrix; ${LIGHT}${FOGF}${SHK} out vec3 vW, vSc, vSh; out vec4 vS; void main(){ vW = position; vec3 d = sunDir(position.xz); vS = vec4(d, sunAt(position.xz)); vSc = sunCol(d.y); vSh = shPos(position, vec3(0., 1., 0.)); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
 const WFS = /* glsl */`
-in vec3 vW; in vec4 vS; in vec3 vSc; out vec4 o; ${LIGHT}${FOGF}
-uniform sampler2DArray uTer; uniform sampler2D uHgt; uniform vec4 uHgtR; uniform vec3 uWd, uWs; uniform float uGlow, uGloss;
+in vec3 vW, vSc, vSh; in vec4 vS; out vec4 o; ${LIGHT}${FOGF}${SHK}${STIN}${PBR}
+uniform sampler2DArray uZA, uZD; uniform sampler2D uHgt; uniform vec4 uHgtR; uniform vec3 uWd, uWs; uniform float uGlow, uGloss;
 void main(){
-  vec2 p = vW.xz; float d = vW.y - texture(uHgt, (p - uHgtR.xy) * uHgtR.zw).r; if (d < -.02) discard;
-  float sp = uGlow > .5 ? .012 : .03; vec2 a = texture(uTer, vec3(p * .05 + uTime * sp, 1.)).ba - .5, b = texture(uTer, vec3(p * .083 - uTime * sp * .8 + .5, 0.)).ba - .5;
-  vec3 N = normalize(vec3((a.x + b.x) * .9, 1.6, (a.y + b.y) * .9)), V = normalize(uCam - vW); float fr = pow(1. - max(dot(N, V), 0.), 4.);
-  float k = smoothstep(.0, 1.1, d); vec3 base = mix(uWs, uWd, k); vec3 sky = mix(uDarkSky * 1.5, vec3(.95, .86, .75), vS.w);
-  vec3 lit = mix(uDarkSky * .9, uDaySky * 1.4 + vSc * .4, vS.w) + lmAt(p); vec3 c = base * lit;
-  if (uGlow > .5) { float cr = texture(uTer, vec3(p * .07 + vec2(uTime * .008, 0.), 0.)).g, c2 = texture(uTer, vec3(p * .11 - vec2(0., uTime * .013), 2.)).g; float hot = smoothstep(.62, .2, cr * .6 + c2 * .5); c = mix(vec3(.05, .015, .01) * (1. + lit), mix(vec3(1.6, .18, .02), vec3(5., 1.9, .35), hot * hot), hot); }
-  else {
-    c += sky * (.05 + fr * .8) * uGloss * .5; vec3 H = normalize(vS.xyz + V); c += vSc * pow(max(dot(N, H), 0.), 180.) * 3.5 * vS.w * uGloss; vec3 Hm = normalize(normalize(MOON) + V); c += uMoon * pow(max(dot(N, Hm), 0.), 90.) * 2.2 * (1. - vS.w);
-    float fo = smoothstep(.34, .0, d + (a.x + b.y) * .35 + sin(uTime * .8 + p.x + p.y) * .03); c += fo * .22 * lit; c += uWs * uGlow * 2.;
+  vec2 p = vW.xz; float d = vW.y - texture(uHgt, (p - uHgtR.xy) * uHgtR.zw).r; if (d < -.02) discard; vec3 V = normalize(uCam - vW), c; float k = smoothstep(0., 1.1, d), al;
+  if (uGlow > .5) {
+    // láva: chladnoucí strusková kůra s puklinami
+    vec2 f = vec2(uTime * .006, uTime * .004); vec4 a = texture(uZA, vec3(p * .1 + f, 3.)), b = texture(uZA, vec3(p * .061 - f * .7 + .4, 0.)); float hot = smoothstep(.62, .22, a.a * .62 + b.a * .42) * smoothstep(-.02, .25, d); vec2 r = texture(uZD, vec3(p * .1 + f, 3.)).rg * 2. - 1.; vec3 N = normalize(vec3(r.x * 1.6, 1., -r.y * 1.6));
+    c = svit(N, V, a.rgb * .8, .62, 0., .6, vS, vSc, stin(vSh), lmAt(p), vec3(0., 1., 0.)) + mix(vec3(.9, .05, .004), vec3(9., 2.7, .35), hot * hot) * hot * (.86 + .14 * sin(uTime * .9 + p.x * .4 + p.y * .3)); al = 1.;
+  } else {
+    vec2 a = texture(uZD, vec3(p * .062 + uTime * vec2(.011, .006), 0.)).rg - .5, b = texture(uZD, vec3(p.yx * .101 - uTime * vec2(.009, .013), 0.)).rg - .5; vec3 N = normalize(vec3((a.x + b.x) * .5, 1., (a.y + b.y) * .5)); float nv = max(dot(N, V), .03), fr = .02 + .98 * pow(1. - nv, 5.);
+    vec3 lit = mix(uDarkSky, uDaySky + vSc * .32 * max(vS.y, 0.) * stin(vSh), vS.w) + lmAt(p); c = mix(uWs, uWd, k) * lit; vec3 R = reflect(-V, N); R.y = abs(R.y); c = mix(c, okoli(R, .06, vS.w), min(1., fr * 1.6 + .05) * uGloss); bool dn = vS.w > .5; vec3 L = dn ? vS.xyz : normalize(MOON), H = normalize(L + V); c += (dn ? vSc * vS.w : uMoon * (1. - vS.w)) * min(ggx(max(dot(N, H), 0.), .0016) * .02, 14.) * stin(vSh);
+    float fo = smoothstep(.2, .0, d + (a.x + b.y) * .3 + sin(uTime * .8 + p.x + p.y) * .02); c += fo * .1 * lit; al = mix(.5, .97, k);
   }
-  vec2 fg = fogAt(clamp(p, vec2(1.), uMap - 1.)); c *= clamp(fg.g * .4 + fg.r * .7, 0., 1.); vec2 e = max(abs(p / uMap - .5) - .5, 0.) * uMap; c *= exp(-max(e.x, e.y) * .32);
-  o = vec4(c, uGlow > .5 ? 1. : mix(.55, .96, k));
+  vec2 fg = fogAt(clamp(p, vec2(1.), uMap - 1.)); c *= clamp(fg.g * .36 + fg.r * .7, 0., 1.); vec2 e = max(abs(p / uMap - .5) - .5, 0.) * uMap; c *= exp(-max(e.x, e.y) * .32); o = vec4(c, al);
 }`;
+
+/** Načte vrstvy země jedné krajiny do dvou polí textur. */
+export async function loadGround(bio, size = 1024, aniso = 4) {
+  const L = [...bio.zem, 'ulita', 'struska'], P = await Promise.all(L.flatMap((n) => [pixels(`zem/${n}_a.webp`), pixels(`zem/${n}_d.webp`)])), S = P[0].w, n = S * S * 4, A = new Uint8Array(n * L.length), D = new Uint8Array(n * L.length);
+  L.forEach((_, l) => { const a = P[l * 2].d, d = P[l * 2 + 1].d, W = S * 2; for (let y = 0; y < S; y++) for (let x = 0, i = y * S * 4, o = l * n + i, q = y * W * 4 + 1, r = (y + S) * W * 4 + 1; x < S; x++, i += 4, o += 4, q += 4, r += 4) { A[o] = a[i]; A[o + 1] = a[i + 1]; A[o + 2] = a[i + 2]; A[o + 3] = d[q]; D[o] = d[q + S * 4]; D[o + 1] = d[r]; D[o + 2] = d[r + S * 4]; D[o + 3] = 255; } });
+  const mk = (d, cs) => { const t = new T.DataArrayTexture(d, S, S, L.length); t.format = T.RGBAFormat; t.type = T.UnsignedByteType; t.colorSpace = cs; t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t; }; return { A: mk(A, T.SRGBColorSpace), D: mk(D, T.NoColorSpace) };
+}
 
 /** Hladina jen tam, kde země klesá pod ni. */
 function waterGeo(m, y) {
@@ -80,7 +82,7 @@ function waterGeo(m, y) {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos.length ? pos : [0, -50, 0, 0, -50, 0, 0, -50, 0], 3)); g.setIndex(idx.length ? idx : [0, 1, 2]); return g;
 }
 export class Terrain {
-  constructor(renderer, map, terTex) {
+  constructor(renderer, map, ground) {
     this.map = map; this.r = renderer; const { w, h } = map, bio = (this.bio = BIOMES[map.biome]);
     U.uMap.value.set(w, h);
     this.scene = new T.Scene(); this.scene.matrixWorldAutoUpdate = false; this.water = new T.Scene(); this.water.matrixWorldAutoUpdate = false;
@@ -93,11 +95,11 @@ export class Terrain {
     // otisky bitvy
     this.decRT = new T.WebGLRenderTarget(1024, 1024, { depthBuffer: false, type: T.UnsignedByteType, generateMipmaps: false }); renderer.setRenderTarget(this.decRT); renderer.setClearColor(0, 0); renderer.clear(); renderer.setRenderTarget(null);
     this.decQ = []; this.decPass();
-    const cols = [bio.soil, bio.moss, bio.rock, bio.crust].flat().map(C);
-    this.m = mat(VS, FS, { uTer: { value: terTex }, uCtl: { value: this.ctl }, uDec: { value: this.decRT.texture }, uC: { value: cols }, uWat: { value: 1 } });
+    const tx = { uZA: { value: ground.A }, uZD: { value: ground.D } }, k = bio.mer.map((v) => 1 / v);
+    this.m = mat(VS, FS, { ...tx, uCtl: { value: this.ctl }, uDec: { value: this.decRT.texture }, uMer: { value: new T.Vector4(k[0], k[1], k[2], k[3]) }, uMer2: { value: new T.Vector4(k[4], 1 / 5.5, 1 / 6, 0) }, uWat: { value: bio.water.glow > 0.5 ? 0 : 1 } }); this.shadow = new T.Scene(); this.shadow.matrixWorldAutoUpdate = false; this.ms = mat('#define SHADOW\n' + VS, 'out vec4 o; void main(){ o = vec4(1.); }', {}, { side: T.DoubleSide });
     this.build();
     if (map.lev.some((l) => l === 0)) {
-      const W = bio.water, wm = mat(WVS, WFS, { uTer: { value: terTex }, uWd: { value: C(W.deep) }, uWs: { value: C(W.shallow) }, uGlow: { value: W.glow }, uGloss: { value: W.gloss }, uHgtR: U.uHgtR }, { transparent: true, depthWrite: false });
+      const W = bio.water, wm = mat(WVS, WFS, { ...tx, uWd: { value: C(W.deep) }, uWs: { value: C(W.shallow) }, uGlow: { value: W.glow }, uGloss: { value: W.gloss }, uHgtR: U.uHgtR }, { transparent: true, depthWrite: false });
       const geo = waterGeo(map, W.glow > 0.5 ? -1.25 : -0.85); const q = new T.Mesh(geo, wm); q.frustumCulled = false; this.water.add(q); this.waterM = wm;
     }
   }
@@ -126,7 +128,7 @@ export class Terrain {
       // zastínění: průměrná výška okolí nad bodem
       let o = 0; for (const [a, b] of [[3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]]) { const v = map.hgt[clamp(fj + b, 0, map.FH - 1) * map.FW + clamp(fi + a, 0, map.FW - 1)] - y; o += clamp(v, -0.4, 2.4); }
       const big = fbm2(x * 0.045, z * 0.045, s + 60, 3);
-      d[k * 4] = clamp(mo, 0, 1) * 255; d[k * 4 + 1] = 0; d[k * 4 + 2] = cr * 255; d[k * 4 + 3] = clamp(0.55 + (big - 0.5) * 0.9 - o * 0.045, 0, 1) * 255;
+      d[k * 4] = clamp(mo, 0, 1) * 255; d[k * 4 + 1] = clamp(smooth(0.5, 3.6, o) * 1.15 + (fbm2(x * 0.5, z * 0.5, s + 5, 2) - 0.5) * 0.7 * smooth(0.1, 1.5, o), 0, 1) * 255; d[k * 4 + 2] = cr * 255; d[k * 4 + 3] = clamp(0.55 + (big - 0.5) * 0.9 - o * 0.045, 0, 1) * 255;
     }
     this.ctl = new T.DataTexture(d, W, H, T.RGBAFormat, T.UnsignedByteType); this.ctl.magFilter = this.ctl.minFilter = T.LinearFilter; this.ctl.needsUpdate = true;
   }
@@ -144,7 +146,7 @@ export class Terrain {
       }
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; if (Math.abs(P[a * 3 + 1] - P[d * 3 + 1]) < Math.abs(P[b * 3 + 1] - P[c * 3 + 1])) I.push(a, c, d, a, d, b); else I.push(a, c, b, b, c, d); }
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); const N8 = new Int8Array(Nn.length / 3 * 4); for (let i = 0; i < Nn.length / 3; i++) { N8[i * 4] = Nn[i * 3] * 127; N8[i * 4 + 1] = Nn[i * 3 + 1] * 127; N8[i * 4 + 2] = Nn[i * 3 + 2] * 127; } g.setAttribute('aNor', new T.BufferAttribute(N8, 4, true)); g.setIndex(I);
-      g.boundingSphere = new T.Sphere(new T.Vector3(cx + S / 2, (lo + hi) / 2, cz + S / 2), Math.hypot(S * 0.71 + 0.5, (hi - lo) / 2 + 0.5)); const q = new T.Mesh(g, this.m); q.matrixAutoUpdate = false; this.scene.add(q); this.chunks.push(q);
+      g.boundingSphere = new T.Sphere(new T.Vector3(cx + S / 2, (lo + hi) / 2, cz + S / 2), Math.hypot(S * 0.71 + 0.5, (hi - lo) / 2 + 0.5)); const q = new T.Mesh(g, this.m); q.matrixAutoUpdate = false; this.scene.add(q); this.chunks.push(q); const v = new T.Mesh(g, this.ms); v.matrixAutoUpdate = false; v.frustumCulled = false; this.shadow.add(v);
     }
   }
   // ── mlha války ──

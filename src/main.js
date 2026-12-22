@@ -3,7 +3,7 @@ import fonts from './ui/fonts.css';
 import css from './ui/style.css';
 import { Engine } from './gfx/engine.js';
 import { Portrait } from './gfx/portrait.js';
-import { models } from './gfx/view.js';
+import { models, prepare } from './gfx/view.js';
 import { MODELS } from './gfx/models/index.js';
 import { Settings, store } from './core/settings.js';
 import { Quality } from './game/quality.js';
@@ -11,6 +11,7 @@ import { Session } from './game/session.js';
 import { MISSIONS } from './game/missions.js';
 import { Stage } from './ui/stage.js';
 import { surfaces } from './gfx/textures.js';
+import { loadEnv } from './gfx/pbr.js';
 import { Menu, LIGHT_OPT } from './ui/menu.js';
 import { Audio_ } from './audio/audio.js';
 import { el } from './ui/hud.js';
@@ -34,7 +35,7 @@ class App {
     const tex = await surfaces().catch((e) => this.fatal('Nepodařilo se rozbalit povrchy krajiny. Obnov stránku.', e)); if (!tex) return;
     try { this.E = new Engine(this.canvas, { keep: this.dev, tex }); } catch (e) { return this.fatal('Tenhle prohlížeč neumí WebGL 2, bez kterého se hra nevykreslí. Zkus aktuální Chrome, Edge nebo Firefox a zapnuté grafické zrychlení.', e); }
     this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.fatal('Grafická karta přerušila kreslení. Obnov stránku, uložená partie zůstala.'); });
-    this.quality = new Quality(this); this.progress(0.12, 'Rozžíhám pece'); await idle(20); const l = Object.keys(MODELS), M = models(); let t = performance.now(); for (let i = 0; i < l.length; i++) { M.get(l[i]); if (performance.now() - t > 40) { this.progress(0.12 + 0.5 * (i / l.length), i > l.length * 0.62 ? 'Ladím sklo' : i > l.length * 0.3 ? 'Zvedám hladinu' : undefined); await idle(); t = performance.now(); } }
+    this.quality = new Quality(this); this.progress(0.12, 'Rozžíhám pece'); await idle(20); const M = models(), l = Object.keys(MODELS); await Promise.all([loadEnv(), this.E.ground('jantar'), M.load(l, (k) => this.progress(0.12 + 0.3 * k))]); let t = performance.now(); for (let i = 0; i < l.length; i++) { M.get(l[i]); if (performance.now() - t > 40) { this.progress(0.12 + 0.5 * (i / l.length), i > l.length * 0.62 ? 'Ladím sklo' : i > l.length * 0.3 ? 'Zvedám hladinu' : undefined); await idle(); t = performance.now(); } }
     this.por = new Portrait(this.E); this.progress(0.66, 'Natáčím zrcadla'); await Promise.all([document.fonts.load("600 40px 'Grenze Gotisch'", 'Světlolom'), document.fonts.load("500 16px 'Alegreya Sans'", 'ěščřž'), document.fonts.load("800 16px 'Alegreya Sans'", 'ěščřž')]).catch(() => 0); await idle(); this.stage = new Stage(this); this.progress(0.8, 'Brousím čočky'); await idle(); this.menu = new Menu(this); await this.E.warm([...this.E.passes, ...this.stage.V.scenes, ...this.por.scenes], (k) => this.progress(0.8 + 0.14 * k)); this.progress(0.94); await idle(); this.stage.frame(0.016); this.progress(0.97); await idle(); this.stage.frame(0.016); this.set.on((id) => this.setting(id));
     addEventListener('resize', () => this.resize()); document.addEventListener('fullscreenchange', () => { if (this.state === 'menu' && this.menu.logo?.isConnected && this.menu.name === 'hlavni') this.menu.open('hlavni'); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { this.audio?.hidden(true); if (this.state === 'game' && !this.session.ended && !this.session.watch) this.pause(); if (this.session) this.autosave(); } else this.audio?.hidden(false); }); addEventListener('pagehide', () => this.autosave());
     this.state = 'menu'; this.menu.open('hlavni'); this.audio?.music('menu'); requestAnimationFrame((n) => { this.last = n; this.loop(n); }); await frame(); await frame(); this.progress(1); document.querySelector('.load')?.classList.add('gone'); setTimeout(() => document.querySelector('.load')?.remove(), 900); window.READY = true;
@@ -61,7 +62,7 @@ class App {
   startMission(id, diff) { this.begin({ mid: id, diff, seed: 1 + Math.floor(Math.random() * 1e6), title: MISSIONS.find((m) => m.id === id).name }); }
   async begin(cfg, o = {}) {
     if (this.busy) return; this.busy = true; this.hold = false; await this.fade(async () => {
-      this.menu.close(); this.audio?.music('ticho'); this.session?.dispose(); this.session = null; if (this.stage) { this.stage.dispose(); this.stage = null; } await idle(); const S = (this.session = new Session(this, cfg, o)); this.state = 'game'; if (o.to && !o.replay) await S.forward(o.to, (k) => { const b = this.fade_.querySelector('.bar i'); if (b) b.style.width = Math.round(k * 100) + '%'; }); S.open(); S.frame(0.016); await idle(); S.frame(0.016); S.begin();
+      this.menu.close(); this.audio?.music('ticho'); this.session?.dispose(); this.session = null; if (this.stage) { this.stage.dispose(); this.stage = null; } await idle(); const S = (this.session = new Session(this, cfg, o)); this.state = 'game'; if (o.to && !o.replay) await S.forward(o.to, (k) => { const b = this.fade_.querySelector('.bar i'); if (b) b.style.width = Math.round(k * 100) + '%'; }); await prepare(this.E, S.W); S.open(); S.frame(0.016); await idle(); S.frame(0.016); S.begin();
     }, [cfg.title.split(',')[0], o.replay ? 'Přehrávám záznam' : o.to ? 'Vracím se do bitvy' : cfg.mid ? '' : cfg.players.map((p) => `${p.name === 'Ty' ? FACTIONS[p.faction].name : p.name}`).join(' proti ')]); this.busy = false;
   }
   restart() { const s = this.session, c = s.cfg; this.begin({ ...c, seed: c.mid ? c.seed : c.seed + 1 }); }
@@ -82,4 +83,4 @@ class App {
   drop(id) { store.set('ulozene', store.get('ulozene', []).filter((q) => q.id !== id)); }
   load(s, replay) { this.audio?.ui('vyber'); this.begin({ ...s.cfg }, { log: s.log, to: s.tick, replay: !!replay, sid: s.id }); }
 }
-const app = new App(); if (__DEV__) window.app = app; else window.__svetlolom = app; app.boot().catch((e) => app.fatal('Hru se nepovedlo spustit. Obnov stránku, a když to nepomůže, dej mi vědět.', e));
+const app = new App(); if (__DEV__) { window.app = app; window.__B = BUILDINGS; } else window.__svetlolom = app; app.boot().catch((e) => app.fatal('Hru se nepovedlo spustit. Obnov stránku, a když to nepomůže, dej mi vědět.', e));

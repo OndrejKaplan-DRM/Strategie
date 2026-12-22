@@ -7,10 +7,10 @@ export const U = {
   uMap: { value: new T.Vector2(96, 96) }, uFog: { value: null }, uFogOn: { value: 1 },
   uLm: { value: null }, uLmR: { value: new T.Vector4(0, 0, 1 / 64, 1 / 64) },
   uHgt: { value: null }, uHor: { value: null }, uHgtR: { value: new T.Vector4(0, 0, 1, 1) },
-  uSunA: { value: new T.Color(1.55, 0.62, 0.24) }, uSunB: { value: new T.Color(1.75, 1.58, 1.3) },
-  uDarkSky: { value: new T.Color().setRGB(0.25, 0.38, 0.62) }, uDarkGnd: { value: new T.Color().setRGB(0.14, 0.14, 0.25) },
-  uDaySky: { value: new T.Color(0.42, 0.46, 0.56) }, uDayGnd: { value: new T.Color(0.26, 0.2, 0.15) },
-  uMoon: { value: new T.Color().setRGB(0.42, 0.62, 0.98) }, uDet: { value: null },
+  uSunA: { value: new T.Color().setRGB(3.5, 1.5, 0.55) }, uSunB: { value: new T.Color().setRGB(3.7, 3.25, 2.65) },
+  uDarkSky: { value: new T.Color().setRGB(0.075, 0.1, 0.165) }, uDarkGnd: { value: new T.Color().setRGB(0.045, 0.045, 0.055) },
+  uDaySky: { value: new T.Color().setRGB(0.5, 0.56, 0.68) }, uDayGnd: { value: new T.Color().setRGB(0.24, 0.19, 0.14) },
+  uMoon: { value: new T.Color().setRGB(0.5, 0.68, 1.02) }, uDet: { value: null },
 };
 /** Světlo, tma, mlha války. Používá se ve vertexových i fragmentových shaderech. */
 export const LIGHT = /* glsl */`

@@ -1,6 +1,8 @@
 // Vykreslení jednotek a staveb: každý druh jedna síť, kosti všech kusů v jedné textuře.
 import * as T from 'three';
 import { mat, LIGHT, FOGF, U } from './glsl.js';
+import { PBR, STIN, SHK, LDIR } from './pbr.js';
+import { data, pixels } from '../core/data.js';
 
 export const TW = 1024;
 const VS = /* glsl */`
@@ -94,10 +96,77 @@ const FS_SHADOW = /* glsl */`
 in vec4 vX; in float vK; in vec3 vW; out vec4 o;
 void main(){ if (vX.z > 1.5 && vX.y < .5) discard; o = vec4(0.02, 0.015, 0.05, vK * .56); }`;
 
+const VS2 = /* glsl */`
+in vec4 aPos, aNor, aTan, aBon; in vec2 aUv;
+uniform sampler2D uBones; uniform int uBase, uStride; uniform mat4 viewMatrix, projectionMatrix; uniform float uSc; uniform vec3 uRest[NB];
+${LIGHT}${FOGF}${SHK}${LDIR}
+out vec3 vW, vN, vSc, vSh, vL, vLd; out vec4 vT, vS; out vec2 vUv; flat out vec3 vTeam; flat out vec4 vX; out float vH;
+vec4 tx(int i){ return texelFetch(uBones, ivec2(i & ${TW - 1}, i >> 10), 0); }
+void main(){
+  int b0 = uBase + gl_InstanceID * uStride; vec4 h0 = tx(b0), h1 = tx(b0 + 1), h2 = tx(b0 + 2); vec3 p0 = aPos.xyz * uSc; p0 += aNor.xyz * aPos.w * .16 * sin(h2.x + dot(p0, vec3(2.3, 1.1, 3.1)));
+  int bi = int(aBon.x + .5), k = b0 + 3 + bi * 3; vec4 r0 = tx(k), r1 = tx(k + 1), r2 = tx(k + 2), P = vec4(p0 - uRest[bi], 1.); vec3 w = vec3(dot(r0, P), dot(r1, P), dot(r2, P));
+#ifdef SKIN
+  float wk = aBon.z / 255.; vec4 s0, s1, s2; if (wk < .996) { int b2 = int(aBon.y + .5); k = b0 + 3 + b2 * 3; s0 = tx(k); s1 = tx(k + 1); s2 = tx(k + 2); vec4 Q = vec4(p0 - uRest[b2], 1.); w = mix(vec3(dot(s0, Q), dot(s1, Q), dot(s2, Q)), w, wk); r0 = mix(s0, r0, wk); r1 = mix(s1, r1, wk); r2 = mix(s2, r2, wk); }
+#endif
+#ifdef SHADOW
+  vX = vec4(h1.a, h2.yzw); vW = w; vH = w.y - h0.y; vec3 q = shPos(w, vec3(0.)); gl_Position = vec4(q.xy * 2. - 1., (q.z + .0022) * 2. - 1., 1.); if (fogAt(h0.xz).r < .05 && uFogOn > .5) gl_Position = vec4(2., 2., 2., 1.);
+#else
+  vN = vec3(dot(r0.xyz, aNor.xyz), dot(r1.xyz, aNor.xyz), dot(r2.xyz, aNor.xyz)); vT = vec4(dot(r0.xyz, aTan.xyz), dot(r1.xyz, aTan.xyz), dot(r2.xyz, aTan.xyz), aNor.w); vUv = aUv; vTeam = h1.rgb; vX = vec4(h1.a, h2.yzw); vW = w; vH = w.y - h0.y;
+  vec3 sd = sunDir(w.xz); vS = vec4(sd, sunAt(w.xz)); vSc = sunCol(sd.y); vSh = shPos(w, normalize(vN)); vLd = ldir(w.xz, vL); vL *= smoothstep(6., 0., vH - 1.);
+  gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); if (fogAt(h0.xz).g < .05) gl_Position = vec4(2., 2., 2., 1.);
+#endif
+}`;
+const CUTF = /* glsl */`
+float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+float rez(vec3 w, float h, vec4 x){ if (x.z < .5) return 0.; if (x.z < 1.5) { float e = x.y - h + (h31(floor(w * 7.)) - .5) * .35; if (e < 0.) discard; return smoothstep(.2, 0., e) * (.3 + .7 * smoothstep(.3, 1.5, x.y)); } float r = h31(floor(w * 5.)) * .75 + h31(floor(w * 17.)) * .25; if (r > x.y) discard; return smoothstep(.1, 0., x.y - r); }
+`;
+const FS2 = /* glsl */`
+in vec3 vW, vN, vSc, vSh, vL, vLd; in vec4 vT, vS; in vec2 vUv; flat in vec3 vTeam; flat in vec4 vX; in float vH; out vec4 o;
+${LIGHT}${FOGF}${SHK}${STIN}${PBR}${CUTF}
+uniform sampler2D uT0, uT1, uT2; uniform float uGain, uEmi;
+#ifdef GHOST
+uniform vec3 uGhost;
+#endif
+void main(){
+#ifdef CUT
+  float hot = rez(vW, vH, vX);
+#endif
+  vec4 a = texture(uT0, vUv), b = texture(uT1, vUv); vec2 e = texture(uT2, vUv).rg;
+  vec3 n = vec3(b.rg * 2. - 1., 0.); n.z = sqrt(max(0., 1. - dot(n.xy, n.xy))); vec3 Ng = normalize(vN), Tg = normalize(vT.xyz - Ng * dot(vT.xyz, Ng)), N = normalize(Tg * n.x + cross(Ng, Tg) * vT.w * n.y + Ng * n.z), V = normalize(uCam - vW); if (dot(Ng, V) < -.35) N = -N;
+#ifdef GHOST
+  float f = pow(1. - abs(dot(N, V)), 1.4), l = smoothstep(.42, .5, abs(fract(vW.y * 2.2 - uTime * .5) - .5)) * .22, q = max(dot(N, normalize(vec3(.4, .8, .3))), 0.); o = vec4(uGhost * (.12 + q * .42 + f * 1.1 + l) + dot(a.rgb, vec3(.3, .5, .2)) * uGhost * 1.2, .66);
+#else
+  vec3 alb = a.rgb; alb = mix(alb, alb * 2.75 * vTeam, e.g); float me = a.a, ro = b.b, ao = b.a;
+#ifdef ALIAS
+  float dv = dot(fwidth(N), vec3(1.)); ro = min(1., ro + dv * dv * .12);
+#endif
+  vec3 c = svit(N, V, alb, ro, me, ao, vS, vSc, stin(vSh), vL, vLd);
+  c += alb * e.r * e.r * uEmi * vX.w;
+#ifdef CUT
+  c += mix(vec3(6., 2.1, .5), mix(vec3(.2, 2.2, 1.9), vec3(1.4, 2.3, 3.2), step(2.5, vX.z)), step(1.5, vX.z)) * hot * hot * 1.6;
+#endif
+  c = mix(c, vec3(2.4, 2., 1.6), clamp(vX.x, 0., 1.) * .6); vec2 fg = fogAt(vW.xz); c *= clamp(fg.g * .42 + fg.r * .7, 0., 1.); o = vec4(c * uGain, 1.);
+#endif
+}`;
+const FS2S = /* glsl */`flat in vec4 vX; in vec3 vW; in float vH; out vec4 o; ${CUTF} void main(){ rez(vW, vH, vX); o = vec4(1.); }`;
+
+/** Rozbalí model z Blenderu: hlavička, vrcholy po 24 B, indexy, dvě textury a půlková maska svitu a barvy týmu. */
+async function loadOne(type, aniso) {
+  const [b, A, D] = await Promise.all([data(`mod/${type}.bin`), pixels(`mod/${type}_a.webp`), pixels(`mod/${type}_d.webp`)]), dv = new DataView(b), hl = dv.getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl))); let o = 4 + hl; const g = new T.InstancedBufferGeometry(), at = (n, C, k, norm) => { const a = new C(b, o, h.v * k); o += a.byteLength; g.setAttribute(n, new T.BufferAttribute(a, k, norm)); };
+  at('aPos', Int16Array, 4, true); at('aNor', Int8Array, 4, true); at('aTan', Int8Array, 4, true); at('aUv', Uint16Array, 2, true); at('aBon', Uint8Array, 4, false); g.setIndex(new T.BufferAttribute(h.v < 65536 ? new Uint16Array(b, o, h.i) : new Uint32Array(b, o, h.i), 1));
+  const R = A.w, n = R * R, a = A.d, d = D.d, W = D.w, t0 = new Uint8Array(n * 4), t1 = new Uint8Array(n * 4), H = R >> 1, t2 = new Uint8Array(H * H * 2);
+  for (let y = 0; y < R; y++) for (let x = 0, i = y * R * 4, p = y * W * 4 + 1, q = (y + R) * W * 4 + 1, s = (y + 2 * R) * W * 4 + 1; x < R; x++, i += 4, p += 4, q += 4, s += 4) { t0[i] = a[i]; t0[i + 1] = a[i + 1]; t0[i + 2] = a[i + 2]; t0[i + 3] = d[s]; t1[i] = d[p]; t1[i + 1] = d[p + R * 4]; t1[i + 2] = d[q]; const v = d[q + R * 4]; t1[i + 3] = (v * v) / 255; }
+  for (let y = 0; y < H; y++) for (let x = 0, i = y * H * 2, p = ((y + 2 * R) * W + R) * 4 + 1; x < H; x++, i += 2, p += 4) { t2[i] = d[p]; t2[i + 1] = d[p + H * 4]; }
+  const tx = (q, s, f, cs) => { const t = new T.DataTexture(q, s, s, f, T.UnsignedByteType); t.colorSpace = cs; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.unpackAlignment = 1; t.needsUpdate = true; return t; };
+  return { baked: true, type, geo: g, bones: h.bones.length, rest: h.bones, skin: h.skin, R: h.R, H: h.H, tris: h.i / 3, verts: h.v, sc: h.sc, tex: [tx(t0, R, T.RGBAFormat, T.SRGBColorSpace), tx(t1, R, T.RGBAFormat, T.NoColorSpace), tx(t2, H, T.RGFormat, T.NoColorSpace)], bi: Object.fromEntries(h.bones.map((q, i) => [q.n, i])), meta: h };
+}
+
 export class Models {
-  constructor(defs) { this.defs = defs; this.cache = new Map(); }
+  constructor(defs) { this.defs = defs; this.cache = new Map(); this.wait = new Map(); this.aniso = 4; }
+  /** Načte modely, které ještě nejsou v paměti. step(podíl) hlásí průběh. */
+  async load(list, step = () => 0) { const l = [...new Set(list)].filter((k) => this.defs[k]?.baked && !this.cache.has(k)); let n = 0; await Promise.all(l.map((k) => { let p = this.wait.get(k); if (!p) this.wait.set(k, (p = loadOne(k, this.aniso).then((m) => { m.def = this.defs[k]; m.pose = m.def.pose || null; m.def.init?.(m); this.cache.set(k, m); }))); return p.then(() => step(++n / l.length)); })); }
   get(type) {
-    let m = this.cache.get(type); if (m) return m; const d = this.defs[type]; if (!d) throw new Error('Chybí model ' + type);
+    let m = this.cache.get(type); if (m) return m; const d = this.defs[type]; if (!d) throw new Error('Chybí model ' + type); if (d.baked) throw new Error('Model není načtený: ' + type);
     const B = d.build(), a = B.bake ? B.bake(d.bakeOpt) : B, g = new T.InstancedBufferGeometry(); const A = (n, arr, k, norm) => g.setAttribute(n, new T.BufferAttribute(arr, k, norm));
     A('position', a.pos, 3); A('aNor', a.nor, 4, true); A('aCol', a.col, 4, true); A('aMat', a.mat, 4, true); A('aWav', a.wav, 4); A('aUv', a.uv, 2); A('aBone', a.bon, 1);
     g.setIndex(new T.BufferAttribute(a.idx, 1)); m = { geo: g, bones: a.rest.length, rest: a.rest, pose: d.pose || null, R: a.R, H: a.H, tris: a.tris, verts: a.verts, def: d, type }; this.cache.set(type, m); return m;
@@ -135,16 +204,23 @@ export class Batch {
   constructor(models, o = {}) {
     this.models = models; const h = o.rows || 64; this.data = new Float32Array(TW * h * 4); this.max = TW * h;
     this.tex = new T.DataTexture(this.data, TW, h, T.RGBAFormat, T.FloatType); this.tex.magFilter = this.tex.minFilter = T.NearestFilter; this.tex.needsUpdate = true; this.first = true;
-    this.pose = new Pose(this.data); this.scene = new T.Scene(); this.shadow = new T.Scene(); this.scene.matrixWorldAutoUpdate = this.shadow.matrixWorldAutoUpdate = false;
+    this.pose = new Pose(this.data); this.scene = new T.Scene(); this.shadow = new T.Scene(); this.shadow2 = new T.Scene(); this.scene.matrixWorldAutoUpdate = this.shadow.matrixWorldAutoUpdate = this.shadow2.matrixWorldAutoUpdate = false;
     this.lists = new Map(); this.ent = new Map(); this.uni = o.uniforms || {}; this.shadows = o.shadows !== false; this.ghost = o.ghost || null; this.used = 0; this.stats = { n: 0, tris: 0, calls: 0 };
   }
   meshes(type) {
-    let e = this.ent.get(type); if (e) return e; const m = this.models.get(type), sh = { uBones: { value: this.tex }, uGain: { value: 1 }, uHgtR: U.uHgtR, ...this.uni };
+    let e = this.ent.get(type); if (e) return e; const m = this.models.get(type); if (m.baked) return this.meshes2(type, m); const sh = { uBones: { value: this.tex }, uGain: { value: 1 }, uHgtR: U.uHgtR, ...this.uni };
     const mk = (def, fs, o) => { const u = { ...sh, ...(this.ghost ? { uGhost: this.ghost } : {}), uBase: { value: 0 }, uStride: { value: 3 + m.bones * 3 } }, M = mat(def + VS, def + fs, u, o), q = new T.Mesh(new T.InstancedBufferGeometry(), M); for (const k in m.geo.attributes) q.geometry.setAttribute(k, m.geo.attributes[k]); q.geometry.setIndex(m.geo.index); q.frustumCulled = false; q.matrixAutoUpdate = false; q.visible = false; return q; };
     if (this.ghost) { const G = '#define GHOST\n'; e = { m, a: mk(G, FS, { transparent: true, depthWrite: false, depthFunc: T.LessEqualDepth }), c: mk(G, FS, {}), pre: mk(G, FS, { colorWrite: false }) }; this.scene.add(e.pre, e.a); this.ent.set(type, e); return e; }
     e = { m, a: mk('', FS, {}), c: mk('#define CUT\n', FS, {}) }; this.scene.add(e.a, e.c);
     if (this.shadows) { e.s = mk('#define SHADOW\n', FS_SHADOW, { transparent: true, depthWrite: false, stencilWrite: true, stencilFunc: T.EqualStencilFunc, stencilRef: 0, stencilZPass: T.IncrementStencilOp, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); e.s.geometry.instanceCount = 0; this.shadow.add(e.s); }
     this.ent.set(type, e); return e;
+  }
+  /** Vypečený model: textury z Blenderu a fyzikální osvětlení. */
+  meshes2(type, m) {
+    const NB = m.bones <= 12 ? 12 : m.bones <= 40 ? 40 : 90, rest = new Float32Array(NB * 3); m.rest.forEach((b, i) => rest.set(b.a, i * 3)); const sh = { uBones: { value: this.tex }, uGain: { value: 1 }, uSc: { value: m.sc }, uRest: { value: rest }, uT0: { value: m.tex[0] }, uT1: { value: m.tex[1] }, uT2: { value: m.tex[2] }, uEmi: { value: m.def.emi ?? 7 }, ...this.uni }, pre = `#define NB ${NB}\n${m.skin ? '#define SKIN\n' : ''}`;
+    const mk = (def, fs, o) => { const M = mat(pre + def + VS2, pre + def + fs, { ...sh, ...(this.ghost ? { uGhost: this.ghost } : {}), uBase: { value: 0 }, uStride: { value: 3 + m.bones * 3 } }, o), q = new T.Mesh(new T.InstancedBufferGeometry(), M); for (const k in m.geo.attributes) q.geometry.setAttribute(k, m.geo.attributes[k]); q.geometry.setIndex(m.geo.index); q.frustumCulled = false; q.matrixAutoUpdate = false; q.visible = false; return q; };
+    let e; if (this.ghost) { const G = '#define GHOST\n'; e = { m, a: mk(G, FS2, { transparent: true, depthWrite: false, depthFunc: T.LessEqualDepth }), c: mk(G, FS2, {}), pre: mk(G, FS2, { colorWrite: false }) }; this.scene.add(e.pre, e.a); this.ent.set(type, e); return e; }
+    e = { m, a: mk('', FS2, {}), c: mk('#define CUT\n', FS2, { side: T.DoubleSide }) }; this.scene.add(e.a, e.c); if (this.shadows) { e.s = mk('#define SHADOW\n', FS2S, { side: T.DoubleSide }); this.shadow2.add(e.s); } this.ent.set(type, e); return e;
   }
   begin() { for (const l of this.lists.values()) { l.n.length = 0; l.c.length = 0; } }
   /** v: { type, x, y, z, yaw, pitch, roll, s, team:[r,g,b], flash, wave, cut (0/1/2/3), prog, glow, anim } */

@@ -4,3 +4,10 @@ out
 dist
 *.log
 __pycache__
+# std
+node_modules/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+__pycache__/

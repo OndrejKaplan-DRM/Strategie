@@ -6,7 +6,7 @@ Tři podoby hry ze stejného sestavení `npm run build` (složka `dist/`):
 | --- | --- | --- |
 | Program pro Windows | GitHub Actions, `.github/workflows/windows.yml` | stránka Releases: `Svetlolom_<verze>.exe` (jeden soubor) a `Svetlolom_<verze>_slozka.zip` |
 | Web | obsah `dist/` | artefakt na claude.ai (vlastní Ondřej), případně jakýkoli statický web |
-| Jeden soubor | `npm run offline` → `out/Svetlolom.html` | na flashku, do pošty; běží i bez internetu |
+| Jeden soubor | `npm run offline` → `out/Svetlolom.html` (dělá ho i workflow) | Releases: `Svetlolom_<verze>.html`; na flashku, běží i bez internetu |
 
 ## Postup
 

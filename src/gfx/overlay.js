@@ -94,6 +94,9 @@ export class Overlay {
     this.nr = this.nb = this.nc = 0;
   }
   /** style: 0 plný, 1 čárkovaný, 2 jemně tečkovaný */
+  dispose() {
+    for (const m of [this.rings, this.bars, this.cells]) m.geometry.dispose();
+  }
   ring(x, z, r, w, col, a, style = 0) {
     if (this.nr >= this.ra.max) return;
     const i = this.nr++;

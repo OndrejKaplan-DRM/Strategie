@@ -1,1 +1,17 @@
-{}
+{
+  "D2": {
+    "value": {
+      "cycle_growth_pct": 0.0
+    },
+    "date": "2026-12-22",
+    "note": "test/scen/cyklus.mjs, 3 cykly nabídka-bitva-nabídka, geometrie 191→191, textury 133→133, skript 133→133 MB, 2026-12-22"
+  },
+  "F3": {
+    "value": {
+      "draw_calls_low": 44.0,
+      "tris_low_k": 348.0
+    },
+    "date": "2026-12-22",
+    "note": "tatáž bitva"
+  }
+}

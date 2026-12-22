@@ -158,6 +158,18 @@ export class Batch {
     this.ent.set(type, e);
     return e;
   }
+  /** Uvolní obaly geometrie; vrcholy samotné patří modelu a slouží i dalším partiím. */
+  dispose() {
+    this.tex.dispose();
+    for (const e of this.ent.values())
+      for (const q of [e.a, e.c, e.s, e.pre]) {
+        if (!q) continue;
+        q.geometry.attributes = {};
+        q.geometry.index = null;
+        q.geometry.dispose();
+      }
+    this.ent.clear();
+  }
   begin() {
     for (const l of this.lists.values()) {
       l.n.length = 0;

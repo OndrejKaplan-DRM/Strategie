@@ -4,6 +4,7 @@ Světlolom je strategie v reálném čase: stavba základny, těžba, tři odli�
 
 - `Svetlolom_….exe` – jeden soubor, stačí poklepat. Při každém spuštění se chvíli rozbaluje.
 - `Svetlolom_…_slozka.zip` – rozbalit a spustit `Svetlolom.exe`. Startuje rychleji.
+- `Svetlolom_….html` – celá hra v jedné stránce, otevřít v Chromu nebo Edgi. Funguje i na jiných systémech a bez internetu.
 
 Windows ukážou modré okno, protože program nemá placený podpis: *Další informace → Přesto spustit*.
 

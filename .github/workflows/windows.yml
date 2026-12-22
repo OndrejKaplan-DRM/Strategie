@@ -32,6 +32,7 @@ jobs:
           npm ci --no-audit --no-fund
           node test/models.mjs
           node tools/pack.mjs
+          node tools/offline.mjs
       - name: Program
         working-directory: desktop
         run: |
@@ -69,7 +70,8 @@ jobs:
           git checkout -f "$GITHUB_SHA"
           V="v$(node -p "require('./package.json').version")"
           gh release delete "$V" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$V" out/win/*.exe out/win/*.zip --target "$GITHUB_SHA" --title "Světlolom ${V#v}" --notes-file docs/VYDANI_TEXT.md
+          cp out/Svetlolom.html "out/win/Svetlolom_${V#v}.html"
+          gh release create "$V" out/win/*.exe out/win/*.zip out/win/*.html --target "$GITHUB_SHA" --title "Světlolom ${V#v}" --notes-file docs/VYDANI_TEXT.md
       - name: Konec
         if: steps.zkouska.outcome != 'success'
         run: exit 1

@@ -15,7 +15,7 @@ vlastní hudba, zvuky a hlasy.
 | Co chceš | Jak na to |
 | --- | --- |
 | **Program pro Windows** | Na stránce [Releases](https://github.com/OndrejKaplan-DRM/Strategie/releases) stáhni `Svetlolom_….exe` a poklepej. Nic se neinstaluje. Soubor je velký a při každém spuštění se chvíli rozbaluje; rychleji startuje složka ze `Svetlolom_…_slozka.zip` (rozbalit, spustit `Svetlolom.exe`). |
-| **Bez programu** | Jeden soubor `Svetlolom.html` (vyrobí `npm run offline`) stačí otevřít v Chromu nebo Edgi, i bez internetu. |
+| **Bez programu** | Tamtéž `Svetlolom_….html`: celá hra v jednom souboru, stačí ji otevřít v Chromu nebo Edgi, i bez internetu. |
 
 Windows u staženého programu ukážou modré okno „Systém Windows ochránil váš počítač“, protože program nemá placený podpis: *Další
 informace → Přesto spustit*. Nároky: Windows 10 nebo 11 (64 bitů) a grafika s WebGL 2, stačí i Intel HD 520.

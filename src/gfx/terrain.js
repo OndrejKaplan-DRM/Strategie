@@ -529,6 +529,8 @@ export class Terrain {
   }
   dispose() {
     for (const c of this.chunks) c.geometry.dispose();
+    for (const m of this.water.children) m.geometry.dispose();
+    this.decMesh.geometry.dispose();
     this.hgt.dispose();
     this.ctl.dispose();
     this.fog.dispose();

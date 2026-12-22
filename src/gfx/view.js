@@ -534,10 +534,12 @@ export class View {
   dispose() {
     this.terrain.dispose();
     this.flora.dispose();
-    for (const b of [this.batch, this.ghostB]) if (b) b.tex.dispose();
+    this.batch.dispose();
+    this.ghostB?.dispose();
+    this.ao.m.geometry.dispose();
     this.P.mesh.geometry.dispose();
     this.B.mesh.geometry.dispose();
-    this.O.dispose?.();
+    this.O.dispose();
   }
 }
 Object.assign(View.prototype, KresliJednotku, KresliStavbu, KresliStrely, Rozmisteni);

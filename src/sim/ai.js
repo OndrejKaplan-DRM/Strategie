@@ -217,10 +217,12 @@ export class AI {
     const idle = (mode === 'home' ? us : rest).filter((u) => u.order.t === 'idle' && hyp(u.x - r.x, u.z - r.z) > 9 && u.def.speed); if (idle.length && W.tick % 40 < 10) this.cmd(idle.map((u) => u.id), { t: 'amove', x: r.x, z: r.z });
     if (mode === 'home') {
       const need = Math.min(D.wave + this.waveN * (D.id ? 7 : 3), p.cap * 0.55), full = p.supUsed > p.cap * 0.93;
-      const ready = (sup >= need || full) && (W.t > D.first * (this.style === 'spech' ? 0.7 : this.style === 'hospodar' ? 1.3 : 1) || full);
+      // bez dělníků už nic nepřibude a oslabeného soupeře je škoda nechat dýchat
+      const last = W.t > 150 && !this.ws.length && !this.bs.some((b) => b.def.hq && b.queue.length), easy = pow > 250 && W.players.some((o) => o.alive && o.shown && !W.ally(o.id, p.id));
+      const ready = ((last || easy) && us.length > 0) || (sup >= need || full) && (W.t > D.first * (this.style === 'spech' ? 0.7 : this.style === 'hospodar' ? 1.3 : 1) || full);
       if (ready) {
         const t = this.target(); if (!t) return;
-        if (D.id > 0 && !full) {                          // načasování podle světla
+        if (D.id > 0 && !full && !last && !easy) {        // načasování podle světla
           const eta = hyp(t.x - cx, t.z - cz) / 2.6, L = W.light.at(t.x, t.z, W.t + eta), good = p.faction === 'chor' ? L > 0.6 : p.faction === 'priliv' ? L < 0.4 : true;
           if (!good) { this.waitLight += 0.5; if (this.waitLight < (D.id > 1 ? 70 : 35)) return; }
         }
@@ -231,7 +233,7 @@ export class AI {
       if (!us.length || pow < this.startPow * 0.2) { this.squad.clear(); this.state = 'home'; return; }
       const e = this.enemiesNear(cx, cz, 13), ev = this.power(e.filter((q) => q.kind === 'u' && !q.def.worker)) + e.filter((q) => q.kind === 'b' && q.def.tower && q.ready).length * 140;
       const near = this.power(us.filter((u) => hyp(u.x - cx, u.z - cz) < 14)); this.startPow = Math.max(this.startPow, pow);
-      if (D.id > 0 && ev > near * (D.id > 1 ? 1.6 : 2.2) && W.t - this.stateT > 6) { this.retreat(us); return; }
+      if (D.id > 0 && this.ws.length && ev > near * (D.id > 1 ? 1.6 : 2.2) && W.t - this.stateT > 6) { this.retreat(us); return; }
       const t = this.target(); if (!t) { this.state = 'home'; this.squad.clear(); return; } this.tgt = t;
       const far = us.filter((u) => hyp(u.x - cx, u.z - cz) > 11), d = hyp(t.x - cx, t.z - cz);
       if (W.t > (this.ordT || 0)) {

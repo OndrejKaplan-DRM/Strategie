@@ -109,7 +109,7 @@ export class AI {
     }
     this.train(save, danger);
     // přebytek: další výrobny
-    if (D.id > 0 && p.J > 650 && sup > 40 && this.bs.filter((b) => !b.ready).length < 2) { const t = p.R > 250 ? F.tech : F.basic; if (this.bs.filter((b) => b.type === t).length < 5) this.construct(t); }
+    if (D.id > 0 && p.J > (D.id > 1 ? 380 + (save ? 60 : 0) : 650) && sup > (D.id > 1 ? 20 : 40) && this.bs.filter((b) => !b.ready && b.def.train && !b.def.hq).length < 2) { const t = p.R > 250 ? F.tech : F.basic; if (this.bs.filter((b) => b.type === t).length < 5) this.construct(t); }
   }
   queued(type) { let n = 0; for (const b of this.bs) for (const q of b.queue) if (q.type === type) n++; return n; }
   /** Stavby, na které už někdo jde, ale ještě nestojí. */

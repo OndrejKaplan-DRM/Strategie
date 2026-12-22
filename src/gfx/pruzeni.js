@@ -1,5 +1,5 @@
 // Setrvačnost těla: rozjezd zvedne příď, brzdění ji skloní, zatáčka nahne, zásah a výstřel cuknou. Tlumená pružina na jednotku.
-import { clamp } from '../core/math.js';
+import { TAU, clamp } from '../core/math.js';
 
 const K = 95, // tuhost
   C = 8.5; // tlumení, asi dva dokmity
@@ -16,7 +16,7 @@ export function pruzeni(s, u, sp, tr, shot, t, dt) {
   q.vp -= (dv * 0.2) / m;
   if (shot) q.vp -= (RAZ[u.type] || 0) / m;
   if (u.hurtT > q.hurt + 0.12) {
-    const a = (u.hurtT * 977.3 + u.seed * 31) % 6.283;
+    const a = (u.hurtT * 977.3 + u.seed * 31) % TAU;
     q.hurt = u.hurtT;
     q.vp += (Math.cos(a) * 0.55) / m;
     q.vr += (Math.sin(a) * 0.75) / m;

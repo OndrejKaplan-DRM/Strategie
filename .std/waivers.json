@@ -1,1 +1,32 @@
-{}
+{
+  "E1": {
+    "reason": "Falešný poplach: schéma má zvlášť hlasitost, hudbu, zvuky a hlasy (src/core/settings.js), kontrola hledá anglická nebo složená jména. Podnět v STANDARDS.",
+    "until": "2027-06-30",
+    "date": "2026-12-22"
+  },
+  "E2": {
+    "reason": "Registr je src/ui/ovladani.js a hlídá ho test/klavesy.mjs. F5 (rychlé uložení) a F11 jsou záměr, stránka volá preventDefault; mimo registr zůstává jen pohyb v nabídkách.",
+    "until": "2027-06-30",
+    "date": "2026-12-22"
+  },
+  "E4": {
+    "reason": "Falešný poplach: Settings.reset() vrací výchozí a volá ho tlačítko v nastavení. Podnět v STANDARDS.",
+    "until": "2027-06-30",
+    "date": "2026-12-22"
+  },
+  "F4": {
+    "reason": "Falešný poplach: audit počítá i složku out/ se zkušebním sestavením a snímky. Ostrá dist/ má 79 MB, jeden soubor na flashku schválně 102 MB. Podnět v STANDARDS.",
+    "until": "2027-06-30",
+    "date": "2026-12-22"
+  },
+  "F5": {
+    "reason": "Falešný poplach: src/game/quality.js mění rozlišení podle času karty v 7 stupních. Kontrola hledá anglická jména. Podnět v STANDARDS.",
+    "until": "2027-06-30",
+    "date": "2026-12-22"
+  },
+  "C2": {
+    "reason": "Vlastní konstanty pí jsou pryč. Zbylá shodná čísla (1,25 ve 14 souborech) spolu nesouvisejí, jsou to nezávislé míry modelů a barev.",
+    "until": "2027-06-30",
+    "date": "2026-12-22"
+  }
+}

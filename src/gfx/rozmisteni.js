@@ -1,5 +1,5 @@
 // Rozmístění skal, vraků a kamenů podle mapy. Kreslí se jen to, co je v záběru.
-import { clamp, hyp, rng } from '../core/math.js';
+import { TAU, clamp, hyp, rng } from '../core/math.js';
 
 /** Co na otevřeném zahaleném místě stojí: model a jeho velikost. */
 const NA_MISTE = {
@@ -19,7 +19,7 @@ export const Rozmisteni = {
       if (!m.open || !this.near(m.x, m.z, 6)) continue;
       if (!this.all && !W.fog.exp[this.team][Math.floor(m.z) * W.map.w + Math.floor(m.x)]) continue;
       const q = NA_MISTE[m.k],
-        yaw = m.seed * 6.28;
+        yaw = m.seed * TAU;
       if (q) {
         this.batch.add({
           type: q[0],
@@ -48,7 +48,7 @@ export const Rozmisteni = {
       H = (x, z) => m.heightAt(clamp(x, 0, m.w), clamp(z, 0, m.h)),
       tint = this.terrain.bio.skala.map((c) => c * 1.12),
       L = (this.rocks = []),
-      put = (type, x, z, dy, s, yaw = R() * 6.28, r = 1, tilt = 0) =>
+      put = (type, x, z, dy, s, yaw = R() * TAU, r = 1, tilt = 0) =>
         L.push({
           type,
           x,
@@ -84,7 +84,7 @@ export const Rozmisteni = {
       );
       if (p.t === 'skala')
         for (let i = 0; i < 4; i++) {
-          const a = R() * 6.28,
+          const a = R() * TAU,
             d = p.r * (0.9 + R() * 0.7);
           put(
             'kamen' + (1 + ((R() * 4) | 0)),
@@ -152,7 +152,7 @@ export const Rozmisteni = {
       }
     for (const w of W.wells)
       for (let i = 0; i < 5; i++) {
-        const a = R() * 6.28,
+        const a = R() * TAU,
           d = 1.9 + R() * 0.6;
         put(
           'kamen' + (1 + ((R() * 4) | 0)),

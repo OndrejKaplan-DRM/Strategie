@@ -50,7 +50,8 @@ národa), `foto.mjs` (libovolná scéna), `bitva.mjs`, `efekty.mjs`, `titul.mjs`
    Ze StarCraftu ani jiných her nic nepřebírat, ani názvy.
 6. Vzhled posuzuj **ze snímku hry, ne z Blenderu**, a kriticky: co by Ondřej označil za hračku, je chyba.
 7. Změna čísla jednotky nebo výzkumu = přeměřit (`docs/VYVAZENI.md`), přegenerovat `src/data/vs.js` a zapsat výsledek. Od oka nic.
-8. Nové nastavení patří do `SCHEMA` v `src/core/settings.js`; nabídka, uložení i návrat k výchozímu vzniknou samy.
+8. Nová klávesa patří do registru `src/ui/ovladani.js`; obsluha, nápověda i kontrola kolizí se z něj berou samy (`test/klavesy.mjs`).
+9. Nové nastavení patří do `SCHEMA` v `src/core/settings.js`; nabídka, uložení i návrat k výchozímu vzniknou samy.
 
 ## Pasti, na kterých už někdo stál
 
@@ -67,7 +68,8 @@ národa), `foto.mjs` (libovolná scéna), `bitva.mjs`, `efekty.mjs`, `titul.mjs`
 
 Repo je napojené na [STANDARDS](https://github.com/OndrejKaplan-DRM/STANDARDS) (etapa S2). `std` = `python3 <klon STANDARDS>/scripts/std.py`.
 
-- Na začátku: `std session start "co dnes"`. Průběžně hned při události: `std log exp|dec|bug|win …` (chyba vždy s `--ref` na zkoušku).
+- Na začátku: `std session start "co dnes"`. Průběžně **hned při události**, ne dávkou večer: `std log exp|dec|bug|win …` (chyba vždy
+  s `--ref` na zkoušku). `npm test` spadne, když se kód mění a deník mlčí přes 90 minut (`tools/denik.mjs`); neobcházet, zapsat.
 - Před commitem: `npm test` a `std check --ratchet` (nic se nesmí zhoršit).
 - Na konci: `std session end "shrnutí"`, lekce do `.std/lessons.md`, aktualizovat `TODO.md` a `CHANGELOG.md`, commit a push do `main`.
 - Deník přenést do STANDARDS spojením, ne přepsáním: `git pull --rebase` ve STANDARDS, pak

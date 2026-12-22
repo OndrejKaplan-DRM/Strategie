@@ -1,5 +1,6 @@
 // Sestaví hru do dist/ (ostrá verze) nebo out/dev (--dev, nezmenšená, vystaví window.app): node tools/pack.mjs [--dev]
 import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 
@@ -49,5 +50,19 @@ for (const d of ['mod', 'zem', 'env', 'fx']) {
     else cpSync(src, `${to}/${n}`);
   }
   for (const f of readdirSync(to)) if (!want.has(f)) rmSync(`${to}/${f}`);
+}
+// Otisky všech souborů: podle nich jde ověřit, že artefakt nebo stažená složka je opravdu tohle sestavení.
+if (!dev) {
+  const sha256 = {};
+  for (const f of readdirSync(out, { recursive: true }).map(String).sort()) {
+    if (f === 'BUILD.json' || !statSync(`${out}/${f}`).isFile()) continue;
+    sha256[f.replaceAll('\\', '/')] = createHash('sha256')
+      .update(readFileSync(`${out}/${f}`))
+      .digest('hex');
+  }
+  writeFileSync(
+    `${out}/BUILD.json`,
+    JSON.stringify({ name: 'Dinferno', version, build: stamp, sha256 }, null, 1) + '\n'
+  );
 }
 console.log(out, 'app.js', (statSync(`${out}/app.js`).size / 1024).toFixed(0), 'kB');

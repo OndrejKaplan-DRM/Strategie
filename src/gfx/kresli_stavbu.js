@@ -2,7 +2,7 @@
 import { MODELS } from './models/index.js';
 import { PAL } from './fx.js';
 import { TEAM_RGB } from './barvy.js';
-import { clamp, sat, smooth } from '../core/math.js';
+import { TAU, clamp, sat, smooth } from '../core/math.js';
 import { weaponRange } from '../sim/combat.js';
 
 /** Metody třídy View (this = pohled). */
@@ -88,7 +88,7 @@ export const KresliStavbu = {
       V.glow = 0.5 + p * 0.5;
     }
     if (jiskra) {
-      const q = Math.random() * 6.28,
+      const q = Math.random() * TAU,
         r = d.size * 0.42,
         y = s.gy + p * d.h;
       if (d.f === 'hut') {
@@ -170,7 +170,7 @@ export const KresliStavbu = {
     if (pr) this.vent(b.x + pr[0], s.gy + pr[1], b.z + pr[2], dt, 0.55);
     const vi = MODELS[b.type].vir;
     if (vi && Math.random() < dt * 9) {
-      const q = Math.random() * 6.28,
+      const q = Math.random() * TAU,
         r = 0.35 + Math.random() * 0.5;
       this.P.add(
         b.x + vi[0] + Math.sin(q) * r,

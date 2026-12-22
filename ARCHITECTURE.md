@@ -35,7 +35,10 @@ main.js stavy aplikace: start → menu ⇄ hra ⇄ pauza → konec; ukládání
 | `gfx/mlha.js`, `gfx/fx_svet.js` | vrstvy mlhy nad ostrůvkem a její rozplynutí; meteorit, bouře, hnízdo, zrcadlo |
 | `ui/hud_vyber.js` | popis vybrané jednotky: údaje, vylepšení, zničené cíle, hodnost, fronta |
 | `sim/druhy.js`, `game/soutez.js` | druhy vlastní hry: kdo a kdy vyhrál (v simulaci), úkol, stav a hlášení (na obrazovce) |
-| `sim/pohyb.js`, `sim/schopnosti.js`, `sim/hospodarstvi.js` | pohyb, schopnosti a těžba, stavba, výzkum vyčleněné z `units.js`, `combat.js`, `world.js` |
+| `sim/units.js` | krok všech jednotek: omráčení a náprah, pak funkce rozkazu z tabulky `ROZKAZY` |
+| `sim/rozkazy.js`, `sim/delnici.js`, `sim/telesa.js` | další v řadě a uváznutí; těžba, stavění a opravy; setrvačnost, vytlačování a zdi |
+| `sim/pohyb.js`, `sim/schopnosti.js`, `sim/hospodarstvi.js` | hledání cesty, schopnosti a běh staveb (fronty, výzkum, voda) |
+| `ui/ovladani.js` | registr kláves: čte ho vstup (`ui/input_klavesy.js`), nápověda i `test/klavesy.mjs` |
 | `gfx/technika.js` | technický pohled: pomocné obrazy dosahů, maska siluet, síť polí na zemi |
 
 ## Uložené hry (od 2.1)

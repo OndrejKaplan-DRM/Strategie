@@ -1,6 +1,6 @@
 // Zvuk prostředí: vítr a noc podle krajiny, bouře, hučení strojů a tvorů v záběru, občasné vzdálené zvuky a ozvěna krajiny.
 import TAB from '../../assets/audio/tabulka.json';
-import { hyp, sat } from '../core/math.js';
+import { TAU, hyp, sat } from '../core/math.js';
 
 /** Které smyčky patří ke krajině: [den, noc]. */
 const KRAJ = {
@@ -108,7 +108,7 @@ export class Prostredi {
     if (this.dalT <= 0) {
       this.dalT = 9 + Math.random() * 16;
       const l = n > 0.5 ? ['dal_tvor', 'dal_kov', 'dal_tvor'] : ['dal_kov', 'dal_dunit', 'dal_tvor'],
-        a = Math.random() * 6.28;
+        a = Math.random() * TAU;
       A.at(
         l[Math.floor(Math.random() * 3)],
         V.cam.x + Math.sin(a) * V.cam.d * 0.5,

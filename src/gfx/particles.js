@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { mat, LIGHT, FOGF } from './glsl.js';
 import { pixels } from '../core/data.js';
+import { TAU } from '../core/math.js';
 
 const PREMUL = {
   transparent: true,
@@ -116,7 +117,7 @@ export class Particles {
     this.i = (i + 1) % this.max;
     A.aP.setXYZW(i, x, y, z, t);
     A.aV.setXYZW(i, vx, vy, vz, life);
-    A.aS.setXYZW(i, s0, s1, o.rot ?? Math.random() * 6.28, o.spin || 0);
+    A.aS.setXYZW(i, s0, s1, o.rot ?? Math.random() * TAU, o.spin || 0);
     A.aC.setXYZW(i, col[0], col[1], col[2], a);
     A.aK.setXYZW(i, o.g || 0, o.d || 0, type, o.vzdy || 0);
     if (i < this.lo) this.lo = i;
@@ -160,8 +161,8 @@ export class Beams {
     this.m = mat(
       `in vec2 position; in vec4 aA, aB, aC; uniform mat4 viewMatrix, projectionMatrix; uniform vec3 uCam; uniform float uTime; out vec2 p; out vec4 c; out float ty; float h(float x){ return fract(sin(x * 91.7) * 4371.3); }
       void main(){ float u = position.x; ty = floor(aB.w); float ph = fract(aB.w) * 100.; vec3 d = aB.xyz - aA.xyz; float L = length(d); vec3 q = aA.xyz + d * u, V = normalize(uCam - q), s = normalize(cross(d, V)); float w = aA.w;
-        if (ty == 1.) { float n = h(floor(u * 10. + .5) + floor(uTime * 26.) * 3.1 + ph) - .5; float e = sin(u * 3.1416); q += s * n * e * min(L * .22, .7) + V * (h(floor(u * 10. + .5) * 7. + ph) - .5) * e * .2; }
-        if (ty == 3.) { q.y += sin(u * 3.1416) * L * .28; q += s * sin(u * 7. - uTime * 16. + ph) * .14 * sin(u * 3.1416); w *= 1.3 - u; }
+        if (ty == 1.) { float n = h(floor(u * 10. + .5) + floor(uTime * 26.) * 3.1 + ph) - .5; float e = sin(u * ${Math.PI}); q += s * n * e * min(L * .22, .7) + V * (h(floor(u * 10. + .5) * 7. + ph) - .5) * e * .2; }
+        if (ty == 3.) { q.y += sin(u * ${Math.PI}) * L * .28; q += s * sin(u * 7. - uTime * 16. + ph) * .14 * sin(u * ${Math.PI}); w *= 1.3 - u; }
         if (ty == 2.) w *= .45 + .75 * u;
         q += s * position.y * w; p = vec2(u, position.y); c = aC; gl_Position = projectionMatrix * viewMatrix * vec4(q, 1.); if (ty == 2.) p.x = u * L * .9; }`,
       `in vec2 p; in vec4 c; in float ty; uniform float uTime; out vec4 o; void main(){ float a = abs(p.y), k; if (ty == 2.) { float s = fract(p.x - uTime * 5.); k = smoothstep(.0, .5, s) * smoothstep(1., .55, s) * (1. - a * a); o = vec4(c.rgb * k * c.a, 0.); return; } if (ty == 3.) { k = smoothstep(1., .55, a); o = vec4(c.rgb * k * c.a * (.5 + .5 * (1. - a)), k * c.a * .8); return; } if (ty == 4.) { k = (1. - a) * smoothstep(.0, .7, p.x); o = vec4(c.rgb * k * k * c.a, 0.); return; } k = pow(1. - a, 2.2); float core = smoothstep(.34, .05, a); o = vec4((c.rgb * k + vec3(1.) * core * .9 * max(c.r, max(c.g, c.b))) * c.a, 0.); }`,

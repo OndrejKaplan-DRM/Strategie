@@ -22,7 +22,8 @@
 - [ ] Interiér dílen za vraty (teď jen žár), pohyblivé jeřáby v Aerodoku.
 - [ ] Soupeř ve vlastní hře: v *Závodě o rudu* hospodaří a v *Jatkách* podle skóre útočí dřív, nebo šetří vojsko. Neumí ale v závodě
       cíleně ničit cizí těžbu ani v posledních minutách jatek ubránit náskok ústupem.
-- [ ] Rozdělit `src/sim/units.js` a `src/sim/combat.js` (standard B1, mez 600 řádků) a dlouhé funkce v `src/gfx/kresli_jednotku.js` (B2).
+- [ ] Standard B2, dlouhé funkce: `buildMap` (269 řádků), `drawUnit` (230), `bitva` v `menu_bitva.js` (225), `drawConsole` (215), `army` soupeře
+      (202), `stepCombat` (143). Dělit, až se v nich bude něco měnit; simulaci hlídá shoda celých partií před a po (postup v lekcích).
 - [ ] Soupeř v čelní bitvě stejných národů na Ossariu vyhrává z jižní základny častěji (asi 62 : 38). Příčinou je rozestavění základny
       soupeřem, ne mapa ani světlo; pro hráče to nic neznamená, ale stálo by za to.
 - [ ] Instalátor místo přenosného souboru, který se při každém spuštění rozbaluje.

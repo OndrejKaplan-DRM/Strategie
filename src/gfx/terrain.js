@@ -4,7 +4,7 @@ import { mat, LIGHT, FOGF, U, Pass } from './glsl.js';
 import { PBR, STIN, SHK, LDIR } from './pbr.js';
 import { pixels } from '../core/data.js';
 import { BIOMES } from '../data/biomes.js';
-import { fbm2, noise2, clamp, smooth, hyp } from '../core/math.js';
+import { TAU, fbm2, noise2, clamp, smooth, hyp } from '../core/math.js';
 import { PAD } from '../sim/mapgen.js';
 
 const C = (h) => new T.Color(h);
@@ -491,11 +491,11 @@ export class Terrain {
   }
   /** Otisk: x, z, poloměr, [saze, útes, struska, žár]. */
   decal(x, z, r, v) {
-    this.decQ.push([x, z, r, Math.random() * 6.28, ...v]);
+    this.decQ.push([x, z, r, Math.random() * TAU, ...v]);
   }
   /** Našlápnutá zem: posílá se v dávkách, ať se kvůli ní nepřepíná cíl kreslení každý snímek. */
   stopa(x, z, r, k) {
-    if (this.trQ.length < 512) this.trQ.push([x, z, r, Math.random() * 6.28, 0.006 + k * 0.006, 0, 0, 0]);
+    if (this.trQ.length < 512) this.trQ.push([x, z, r, Math.random() * TAU, 0.006 + k * 0.006, 0, 0, 0]);
   }
   flush(dt) {
     this.trT = (this.trT || 0) + dt;

@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { mat, LIGHT, FOGF } from './glsl.js';
 import { SHK, STIN } from './pbr.js';
-import { rng } from '../core/math.js';
+import { TAU, rng } from '../core/math.js';
 
 class B {
   constructor() {
@@ -54,14 +54,14 @@ class B {
 const KIND = {
   trs(b, R) {
     for (let i = 0; i < 13; i++) {
-      const a = R() * 6.283,
+      const a = R() * TAU,
         r = R() * 0.09;
       b.blade(Math.sin(a) * r, Math.cos(a) * r, a + R() - 0.5, 0.05 + R() * 0.16, 0.011, 0.13 + R() * 0.2, R() * 0.25);
     }
   },
   chrasti(b, R) {
     for (let i = 0; i < 9; i++) {
-      const a = R() * 6.283,
+      const a = R() * TAU,
         L = 0.16 + R() * 0.2;
       b.blade(0, 0, a, L * 0.9, 0.009, L, 0.05);
       const s = Math.sin(a),

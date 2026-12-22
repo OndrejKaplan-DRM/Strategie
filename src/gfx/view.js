@@ -20,7 +20,7 @@ import { Trosky } from './trosky.js';
 import { MODELS } from './models/index.js';
 import { Contact } from './ao.js';
 import { BUILDINGS } from '../data/buildings.js';
-import { clamp, lerp, sat, smooth, hyp } from '../core/math.js';
+import { TAU, clamp, lerp, sat, smooth, hyp } from '../core/math.js';
 import { DT } from '../sim/world.js';
 import { VRAKY } from '../sim/mista.js';
 
@@ -354,7 +354,7 @@ export class View {
         x: r.x,
         y: y - 0.04,
         z: r.z,
-        yaw: r.seed * 6.28,
+        yaw: r.seed * TAU,
         s: 0.98 + r.seed * 0.24,
         team: [1, 1, 1],
         anim: { hp: k },

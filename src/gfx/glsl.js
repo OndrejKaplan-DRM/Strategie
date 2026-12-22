@@ -41,7 +41,7 @@ float sunAt(vec2 p){
 vec3 sunDir(vec2 p){
   float q = uLB.w >= 0. ? uLB.y * .3 : lphase(p);
   float u = clamp(q < .5 * (1. + uLB.y) ? q / uLB.y : (q - 1.) / uLB.y, -.1, 1.1);
-  float a = (.12 + .76 * u) * 3.14159265;
+  float a = (.12 + .76 * u) * ${Math.PI};
   vec3 d = vec3(-cos(a) * uLA.x - uLA.y * .5, max(.16, sin(a)), -cos(a) * uLA.y + uLA.x * .5);
   return normalize(d);
 }

@@ -441,7 +441,7 @@ export const UPGRADES = {
     name: { hut: 'Polní dílna' },
     cost: [100, 75],
     time: 45,
-    desc: 'Stroje, do kterých pět vteřin nikdo nestřílí, se samy opravují.',
+    desc: 'Stroje, do kterých tři vteřiny nikdo nestřílí, se samy opravují.',
   },
   serie: {
     name: { hut: 'Sériová výroba' },
@@ -473,7 +473,7 @@ export const UPGRADES = {
     cost: [175, 150],
     time: 70,
     req: 'hlubina',
-    desc: 'Tělo vydrží bez kyslíku: pozemní tvorové bojují ještě dvě vteřiny po smrtelném zásahu.',
+    desc: 'Tělo vydrží bez kyslíku: pozemní tvorové bojují po smrtelném zásahu ještě přes vteřinu.',
   },
   // Pluton
   vrt: {
@@ -534,14 +534,14 @@ export const UPGRADES = {
     cost: [100, 75],
     time: 55,
     next: 'lesk2',
-    desc: 'Štíty všech jednotek jsou o 25 % silnější.',
+    desc: 'Štíty všech jednotek jsou o 30 % silnější.',
   },
   lesk2: {
     name: { chor: 'Perovskite Shell II' },
     cost: [175, 150],
     time: 80,
     prev: 'lesk1',
-    desc: 'Dalších 25 % štítu.',
+    desc: 'Dalších 30 % štítu.',
   },
   hlaven: { name: { hut: 'Hlaveň L/60' }, cost: [100, 50], time: 45, desc: 'Kordit dostřelí o 1,5 pole dál.' },
   pist: {
@@ -567,7 +567,7 @@ export const UPGRADES = {
     name: { priliv: 'Haemocyanin' },
     cost: [125, 75],
     time: 50,
-    desc: 'Hojení ve tmě je dvakrát rychlejší a napůl funguje i na světle.',
+    desc: 'Hojení ve tmě je dvakrát rychlejší, začne dřív po boji a napůl funguje i na světle.',
   },
   hlas: {
     name: { priliv: 'Vox Ceti' },
@@ -580,13 +580,13 @@ export const UPGRADES = {
     name: { chor: 'Diamond Optics' },
     cost: [125, 75],
     time: 50,
-    desc: 'Refractor dostřelí o 1,3 pole dál, Pulsar o 1.',
+    desc: 'Refractor dostřelí o 1,5 pole dál, Pulsar o 2.',
   },
   kvinta: {
     name: { chor: 'Superconductor' },
     cost: [100, 75],
     time: 50,
-    desc: 'Paragon a Slipstream jsou o 15 % rychlejší a za každý sražený cíl získají 20 štítu.',
+    desc: 'Paragon a Slipstream jsou o 15 % rychlejší a za každý sražený cíl získají 30 štítu.',
   },
   partitura: {
     name: { chor: 'Project Eclipse' },

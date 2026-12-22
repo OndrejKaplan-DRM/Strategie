@@ -4,6 +4,7 @@ import { BIOMES } from '../data/biomes.js';
 import { R, rr, TAU, FIRE, HOT, WHITE, VIOLET, SMOKE, HEMO, SKLO, PLECH, DUST, dim } from './fx_barvy.js';
 import { FxBoj } from './fx_boj.js';
 import { FxDilo } from './fx_dilo.js';
+import { FxSvet } from './fx_svet.js';
 
 export { PAL } from './fx_barvy.js';
 export class FX {
@@ -404,6 +405,7 @@ export class FX {
   /** Trvalé jevy: ovzduší, hořící zem, ticho, finále, mlha. */
   update(dt) {
     this.vitr(dt);
+    this.svet(dt);
     const { v, P } = this,
       W = v.W,
       L = v.E.lm;
@@ -460,4 +462,4 @@ export class FX {
     }
   }
 }
-Object.assign(FX.prototype, FxBoj, FxDilo);
+Object.assign(FX.prototype, FxBoj, FxDilo, FxSvet);

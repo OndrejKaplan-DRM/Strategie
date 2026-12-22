@@ -224,7 +224,7 @@ export class World {
     };
     u.pface = u.face;
     if (d.lesk) {
-      u.leskMax = d.lesk * (1 + 0.25 * p.up.lesk);
+      u.leskMax = d.lesk * (1 + 0.3 * p.up.lesk);
       u.lesk = u.leskMax * (this.t < 1 ? 1 : 0.5);
     }
     this.units.push(u);
@@ -602,7 +602,7 @@ export class World {
     else if (id.startsWith('pancir')) p.up.armor++;
     else if (id.startsWith('lesk')) {
       p.up.lesk++;
-      for (const u of this.units) if (u.owner === p.id && u.def.lesk) u.leskMax = u.def.lesk * (1 + 0.25 * p.up.lesk);
+      for (const u of this.units) if (u.owner === p.id && u.def.lesk) u.leskMax = u.def.lesk * (1 + 0.3 * p.up.lesk);
     }
     this.emit({ e: 'research', owner: p.id, id, x: b.x, z: b.z });
   }
@@ -688,7 +688,7 @@ export class World {
               o.def.tags.includes('tvor')
             ) {
               n++;
-              o.hp = Math.min(o.hpMax, o.hp + 6 + 5 * e.def.sup);
+              o.hp = Math.min(o.hpMax, o.hp + 3 + 2.5 * e.def.sup);
             }
           });
           if (n) this.emit({ e: 'enzym', x: e.x, z: e.z });
@@ -719,7 +719,7 @@ export class World {
       (by.type === 'tenor' || by.type === 'fuga') &&
       this.players[by.owner].tech.has('kvinta')
     )
-      by.lesk = Math.min(by.leskMax, by.lesk + 20);
+      by.lesk = Math.min(by.leskMax, by.lesk + 30);
     if (e.def.tags.includes('stroj') || e.def.tags.includes('sklo') || e.kind === 'b')
       this.wrecks.push({ x: e.x, z: e.z, J: e.def.cost[0] * 0.25, t: 45, id: this.nextId++ });
     this.deadAny = true;

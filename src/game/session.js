@@ -10,6 +10,7 @@ import { View } from '../gfx/view.js';
 import { Hud } from '../ui/hud.js';
 import { Input } from '../ui/input.js';
 import { MISSIONS, Mission } from './missions.js';
+import { zpravaSveta, strazSveta } from './zpravy_sveta.js';
 import { hyp } from '../core/math.js';
 
 export class Session {
@@ -97,7 +98,7 @@ export class Session {
   }
   begin() {
     const a = this.app;
-    a.audio?.music('klid', this.p.faction);
+    a.audio?.music('klid', this.p.faction, this.cfg.map);
     if (this.mission) this.mission.intro();
     else if (this.watch) this.hud.banner(this.replaying ? 'Záznam' : 'Divák', this.title, 3);
     else {
@@ -266,10 +267,12 @@ export class Session {
       A = this.app.audio;
     A?.game(e, this);
     if (this.watch) {
+      if (e.e === 'udalost' || e.e === 'dopad') zpravaSveta(this, e);
       if (e.e === 'over') this.end(true);
       if (e.e === 'defeat') hud.msg(`${this.W.players[e.owner].name}: poražen.`, 'ok');
       return;
     }
+    if (zpravaSveta(this, e)) return;
     switch (e.e) {
       case 'msg':
         if (e.owner === me) {
@@ -363,6 +366,11 @@ export class Session {
   /** Přechody světla a tmy, rady začátečníkům. */
   ambient(dt) {
     if (this.watch) return;
+    this.strT = (this.strT || 0) + dt;
+    if (this.strT > 1) {
+      this.strT = 0;
+      strazSveta(this);
+    }
     const W = this.W,
       b = W.builds.find((q) => q.owner === this.me && q.def.hq && !q.dead);
     if (b && W.light.lock === null) {

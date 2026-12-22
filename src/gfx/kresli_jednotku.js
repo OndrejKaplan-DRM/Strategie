@@ -150,6 +150,7 @@ export const KresliJednotku = {
         1,
         0
       );
+    if (u.jed > 0 || u.posledni) this.fx.naJednotce(u, { x, y: s.gy + s.alt, z, h: s.H }, dt);
     if (u.stun > 0 && Math.random() < dt * 20) this.fx.sparks(x, s.gy + s.alt + s.H, z, 1, 2, [0.8, 1.6, 3], 0.3);
     if (a.work && d.worker && u.order.t !== 'gather' && Math.random() < dt * 5) {
       const f = u.face;

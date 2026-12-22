@@ -233,10 +233,28 @@ export const FxBoj = {
     this.light(e.x + s * 1.6, e.z + c * 1.6, 2.6, ARC, 0.16, 0.4);
     this.snd('fuga', e.x, e.z, 0.45, rr(0.92, 1.12));
   },
+  /** Solenoid: elektrický oblouk, který sráží letouny. */
+  oblouk(e, a, t) {
+    for (let i = 0; i < 3; i++)
+      this.B.add(
+        () => this.gun(e.id),
+        () => this.mid(e.tid),
+        0.05 + i * 0.02,
+        [0.8, 1.5, 3.4],
+        0.16 + i * 0.05,
+        1
+      );
+    this.flash(a.x, a.y, a.z, 0.7, [1, 1.9, 4], 0.12);
+    this.flash(t.x, t.y, t.z, 0.9, [1, 1.9, 4], 0.14);
+    this.sparks(t.x, t.y, t.z, 9, 4, [1.6, 2.6, 5], 0.4);
+    this.light(a.x, a.z, 4, [0.6, 1.2, 2.8], 0.2, 0.8);
+    this.snd('oblouk', a.x, a.z, 0.6, rr(0.9, 1.15));
+  },
   e_beam(e) {
     const a = this.gun(e.id),
       t = this.mid(e.tid);
     if (!a || !t) return;
+    if (e.type === 'magnet') return this.oblouk(e, a, t);
     const s = e.type === 'sopran',
       id = e.id,
       tid = e.tid;

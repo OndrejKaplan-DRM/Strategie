@@ -148,7 +148,9 @@ export class Portrait {
       lm = U.uLm.value,
       cam = U.uCam.value.clone(),
       sr = U.uShR.value.clone();
+    const lc = U.uLC.value.clone();
     U.uShR.value.set(1e6, 1e6, 1, 1);
+    U.uLC.value.set(0, 0, 0, 0);
     U.uLB.value.w = day;
     U.uLA.value.set(0.55, -0.2, 1e-6, 0);
     U.uFogOn.value = 0;
@@ -156,6 +158,7 @@ export class Portrait {
     U.uCam.value.copy(this.cam.position);
     fn();
     U.uLB.value.w = L;
+    U.uLC.value.copy(lc);
     U.uLA.value.copy(A);
     U.uFogOn.value = f;
     U.uLm.value = lm;

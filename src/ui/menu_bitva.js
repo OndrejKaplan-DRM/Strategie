@@ -23,6 +23,16 @@ const LT = {
   svetlo: 'Pluton má stále nabité štíty, Benthos se nehojí. Pára se sráží pomalu.',
   tma: 'Benthos je ve svém, Pluton závisí na Daystarech. Pára se sráží naplno.',
 };
+const NEZNAMO = [
+    [2, 'Místa a události'],
+    [1, 'Jen místa'],
+    [0, 'Nic'],
+  ],
+  NT = [
+    'Čistá bitva bez náhody: žádná zahalená místa ani události.',
+    'Na mapě leží místa zahalená mlhou. Co skrývají, se losuje pro každou partii.',
+    'Zahalená místa a k tomu občas meteorit, výpadek zrcadel nebo písečná bouře.',
+  ];
 export const LIGHT_OPT = { mapa: undefined, rychle: { k: 0.55 }, svetlo: { lock: 1 }, tma: { lock: 0 } };
 
 /** Metody třídy Menu (this = nabídka). */
@@ -169,7 +179,15 @@ export const MenuBitva = {
           draw();
         }
       };
-      R.append(o, el('p', 'dd', LT[c.light]));
+      const n = el('div', 'opt', `<span>Neznámo</span>${seg(NEZNAMO, c.neznamo ?? 2)}`);
+      n.querySelector('.seg').onclick = (e) => {
+        if (e.target.dataset.v) {
+          c.neznamo = +e.target.dataset.v;
+          a.audio?.ui('klik');
+          draw();
+        }
+      };
+      R.append(o, el('p', 'dd', LT[c.light]), n, el('p', 'dd', NT[c.neznamo ?? 2]));
       if (c.f !== 'nahodny') {
         const F = FACTIONS[c.f],
           d = el(

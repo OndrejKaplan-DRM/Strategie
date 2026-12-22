@@ -14,12 +14,14 @@ import { KresliJednotku, AIR_Y } from './kresli_jednotku.js';
 import { KresliStavbu } from './kresli_stavbu.js';
 import { KresliStrely } from './kresli_strely.js';
 import { Rozmisteni } from './rozmisteni.js';
+import { Mlhy } from './mlha.js';
 import { Trosky } from './trosky.js';
 import { MODELS } from './models/index.js';
 import { Contact } from './ao.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { clamp, lerp, sat, smooth, hyp } from '../core/math.js';
 import { DT } from '../sim/world.js';
+import { VRAKY } from '../sim/mista.js';
 
 let shared = null;
 export const models = () => (shared ||= new Models(MODELS));
@@ -45,6 +47,8 @@ export class View {
     this.B = new Beams();
     this.O = new Overlay();
     this.fxScene = new T.Scene();
+    this.mlhy = new Mlhy(W);
+    if (this.mlhy.n) this.fxScene.add(this.mlhy.mesh);
     this.fxScene.add(this.B.mesh, this.P.mesh);
     this.fx = new FX(this);
     this.trosky = new Trosky(this, TEAM_RGB);
@@ -97,6 +101,7 @@ export class View {
       l.push(...p.F.build.flatMap((b) => BUILDINGS[b].train || []));
     }
     for (const e of [...W.units, ...W.builds]) l.push(e.type);
+    if (W.mista.length) l.push('sklad', 'zrcadlo', 'hnizdo', 'strazce', ...Object.values(VRAKY).flat());
     return [...new Set(l)].filter((k) => MODELS[k]);
   }
   /** Otisk pod stavbou: struska, útes, skelný prach. */
@@ -364,6 +369,7 @@ export class View {
       E.lm.add(w.x, w.z, 1.6, 0.3, 0.1, 0.02);
       this.vent(w.x, y + 0.5, w.z, dt);
     }
+    this.mista(dt);
     this.drawShots(t);
     this.trosky.update(dt);
     this.fx.update(dt);

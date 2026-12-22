@@ -162,6 +162,7 @@ export class Minimap {
         c.fillStyle = col;
         c.fillRect(ox + x * k - r, oz + z * k - r, r * 2, r * 2);
       };
+    this.mista(V);
     for (const t of W.trees) if (E(t.cz * m.w + t.cx) && t.amt > 5) dot(t.x, t.z, Math.max(1, k * 0.55), '#ffa024');
     for (const w of W.wells) if (!w.taken && E(w.cz * m.w + w.cx)) dot(w.x, w.z, k * 1.1, '#45d8e8');
     for (const b of W.builds) {
@@ -199,6 +200,30 @@ export class Minimap {
       c.stroke();
       c.globalAlpha = 1;
     }
+  }
+  /** Zahalená místa: světlá skvrna mlhy s otazníkem, dokud do ní nikdo nevejde. */
+  mista(V) {
+    const { c, ox, oz, k } = this;
+    for (const q of V.mlhy?.m || []) {
+      if (!q.znam || q.open >= 1) continue;
+      const x = ox + q.m.x * k,
+        z = oz + q.m.z * k,
+        r = q.m.r * k * 1.05,
+        g = c.createRadialGradient(x, z, r * 0.2, x, z, r);
+      c.globalAlpha = (1 - q.open) * (0.82 + 0.12 * Math.sin(this.t * 1.7 + q.m.x));
+      g.addColorStop(0, '#aebccb');
+      g.addColorStop(0.7, '#7d8a9acc');
+      g.addColorStop(1, '#7d8a9a00');
+      c.fillStyle = g;
+      c.fillRect(x - r, z - r, r * 2, r * 2);
+      c.fillStyle = '#10161f';
+      c.font = `800 ${Math.max(9, r * 1.05)}px sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('?', x, z + 0.5);
+      c.globalAlpha = 1;
+    }
+    c.textBaseline = 'alphabetic';
   }
   /** Souřadnice myši v rámu → bod na mapě. */
   toWorld(ev) {

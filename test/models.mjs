@@ -5,7 +5,7 @@ import { UNITS } from '../src/data/units.js';
 import { MODELS } from '../src/gfx/models/index.js';
 import { overlap, pose, read, vertices } from '../tools/model_soubor.mjs';
 
-const BUDGET = { u: 4200, b: 6500, svet: 3500 }; // trojúhelníků na kus
+const BUDGET = { u: 4200, b: 6500, svet: 3500, strazce: 5300 }; // trojúhelníků na kus
 const STAVY = [
   {
     w: 1,
@@ -64,7 +64,7 @@ for (const k in MODELS) {
   top.push([k, n]);
   for (const f of files) kb += statSync(f).size / 1024;
   if (m.index.length !== h.i || Math.max(...m.index) >= h.v) e.push('indexy mimo rozsah');
-  if (n > BUDGET[BUILDINGS[k] ? 'b' : UNITS[k] ? 'u' : 'svet']) e.push(`${n} trojúhelníků`);
+  if (n > BUDGET[BUILDINGS[k] ? 'b' : BUDGET[k] ? k : UNITS[k] ? 'u' : 'svet']) e.push(`${n} trojúhelníků`);
   const ov = overlap(m);
   if (ov > 0.004) e.push(`v textuře se překrývá ${(ov * 100).toFixed(1)} % ostrovů`);
   if (BUILDINGS[k] && h.R > d.size * 0.78) e.push(`přesahuje půdorys: R ${h.R.toFixed(2)} při hraně ${d.size}`);

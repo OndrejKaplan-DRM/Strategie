@@ -2,36 +2,13 @@
 import TAB from '../../assets/audio/tabulka.json';
 import { HLASKY, PORADCI } from '../data/hlasy.js';
 import { clamp, hyp, sat } from '../core/math.js';
+import { asset } from './soubory.js';
+import { Hudba } from './hudba.js';
+import { Prostredi } from './prostredi.js';
+
+export { asset };
 
 const KIND = { vyber: 'v', rozkaz: 'r', utok: 'u', stavba: 's', zrozeni: 'z' };
-const b64 = (s) => {
-  const b = atob(s),
-    a = new Uint8Array(b.length);
-  for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
-  return a.buffer;
-};
-/** Soubor ze složky, nebo vložený přímo ve stránce (verze pro přenos). */
-export const asset = async (n) => {
-  const e = window.__ZVUK?.[n];
-  if (e) return b64(e);
-  const r = await fetch('audio/' + n);
-  if (!r.ok) throw new Error(n + ' ' + r.status);
-  return r.arrayBuffer();
-};
-/** Adresa hudby pro <audio>; u vložených dat dočasná, uvolní ji stop(). */
-const srcOf = (n) => {
-  const e = window.__ZVUK?.[n];
-  return e ? URL.createObjectURL(new Blob([b64(e)], { type: 'audio/mpeg' })) : 'audio/' + n;
-};
-/** Zastaví skladbu a vrátí paměť. */
-const stop = (a) => {
-  const u = a.src;
-  a.pause();
-  a.removeAttribute('src');
-  a.load();
-  if (u.startsWith('blob:')) URL.revokeObjectURL(u);
-};
-
 export class Audio_ {
   constructor(app) {
     this.app = app;
@@ -42,12 +19,9 @@ export class Audio_ {
     this.live = [];
     this.vol = { hlasitost: 0.8, hudba: 0.6, zvuky: 0.85, hlasy: 0.9 };
     this.talking = 0;
-    this.mus = null;
-    this.old = [];
-    this.state = '';
-    this.pos = {};
-    this.heat = 0;
     this.duck = 1;
+    this.H = new Hudba(this);
+    this.P = new Prostredi(this);
     this.lastV = {};
     this.say = null;
     this.queue = [];
@@ -86,18 +60,18 @@ export class Audio_ {
     this.sfx = G(1, this.master);
     this.uiG = G(1, this.master);
     this.voc = G(1, this.master);
-    this.amb = G(0, this.sfx);
+    this.amb = G(1, this.sfx);
     this.an = c.createAnalyser();
     this.an.fftSize = 512;
     this.voc.connect(this.an);
     this.anD = new Float32Array(512);
     this.volumes();
-    this.load('zvuky');
-    if (this.state) {
-      const s = this.state,
-        f = this.fac;
-      this.state = '';
-      this.music(s, f);
+    this.P.ozvena();
+    this.load('zvuky').then(() => this.load('smycky'));
+    if (this.H.state) {
+      const s = this.H.state;
+      this.H.state = '';
+      this.music(s);
     }
     if (this.fac) this.load('hlas_' + this.fac);
   }
@@ -107,7 +81,6 @@ export class Audio_ {
       .then((a) => this.ctx.decodeAudioData(a))
       .then((b) => {
         this.buf[n] = b;
-        if (n === 'zvuky') this.startAmb();
         return b;
       })
       .catch((e) => {
@@ -328,91 +301,26 @@ export class Audio_ {
   }
 
   // ── hudba ──
-  /** menu | klid | boj | ticho */
-  music(state, f) {
+  /** menu | klid | boj | ticho; f = národ, mapa = id mapy */
+  music(state, f, mapa) {
     if (f) {
       this.fac = f;
       if (this.ctx) this.load('hlas_' + f);
     }
-    if (state === this.state) return;
-    this.state = state;
-    this.calmT = 0;
-    if (!this.ctx) return;
-    if (state === 'ticho') return this.fadeOut(1.2);
-    if (state === 'menu') return this.track('menu', 1.5);
-    if (state === 'klid') {
-      this.nextT = 0;
-      return this.track(this.fac + '_klid', 2.5);
-    }
-    if (state === 'boj') return this.track(this.fac + '_boj', 1.1);
-  }
-  track(n, fade = 2) {
-    if (this.mus?.n === n && !this.mus.dead) return;
-    this.fadeOut(fade);
-    const a = new Audio();
-    a.preload = 'auto';
-    a.src = srcOf(`hudba_${n}.mp3`);
-    a.volume = 0;
-    const m = (this.mus = { a, n, v: 0, up: 1 / Math.max(0.2, fade * 0.7), t: 0 });
-    if (this.pos[n]) {
-      a.currentTime = this.pos[n];
-    }
-    a.addEventListener('ended', () => {
-      m.dead = true;
-      this.pos[n] = 0;
-      this.nextT = n.endsWith('_boj') ? 0.1 : 9 + Math.random() * 12;
-    });
-    a.addEventListener('error', () => {
-      m.dead = true;
-      this.nextT = 30;
-      this.stat.err.push('hudba ' + n);
-    });
-    a.play().catch((e) => {
-      m.dead = true;
-      this.nextT = 4;
-      this.stat.err.push('hudba ' + n + ': ' + e.name);
-    });
-  }
-  fadeOut(fade = 2) {
-    const m = this.mus;
-    if (!m) return;
-    m.down = 1 / Math.max(0.2, fade);
-    if (!m.dead && m.n.endsWith('_klid')) this.pos[m.n] = m.a.currentTime;
-    this.old.push(m);
-    this.mus = null;
+    this.H.stav(state, f, mapa);
   }
   finish(win) {
-    this.state = 'konec';
-    this.fadeOut(0.7);
-    setTimeout(() => {
-      if (this.state === 'konec' && this.ctx) {
-        this.track(win ? 'vitezstvi' : 'porazka', 0.2);
-        this.mus.once = true;
-      }
-    }, 500);
+    this.H.konec(win);
     if (this.app.session) this.adviser(this.fac, win ? 'vitezstvi' : 'porazka', this.app.session);
+  }
+  get heat() {
+    return this.H.heat;
+  }
+  get mus() {
+    return this.H.mus;
   }
 
   // ── běh ──
-  startAmb() {
-    if (this.ambS) return;
-    this.ambS = ['amb_den', 'amb_noc'].map((n) => {
-      const s = TAB.zvuky[n]?.[0];
-      if (!s) return null;
-      const src = this.ctx.createBufferSource(),
-        g = this.ctx.createGain();
-      src.buffer = this.buf.zvuky;
-      src.loop = true;
-      src.loopStart = s[0];
-      src.loopEnd = s[0] + s[1];
-      g.gain.value = 0;
-      src.connect(g);
-      g.connect(this.amb);
-      src.start(0, s[0]);
-      return g;
-    });
-    this.amb.gain.value = 1;
-  }
   frame(dt, app) {
     const c = this.ctx;
     if (!c) return;
@@ -427,64 +335,29 @@ export class Audio_ {
     const b = this.busy,
       dk = (b && b.pri >= 2 ? 0.5 : b ? 0.82 : 1) * (this.paused ? 0.4 : 1);
     this.duck += (dk - this.duck) * Math.min(1, dt * 5);
-    const mv = (this.vol.hlasitost * this.vol.hudba) ** 1.35 * 1.34;
-    if (this.mus) {
-      const m = this.mus;
-      m.v = Math.min(1, m.v + dt * m.up);
-      if (!m.dead) m.a.volume = clamp(m.v * mv * this.duck, 0, 1);
-    }
-    for (const m of this.old) {
-      m.v -= dt * m.down;
-      m.a.volume = clamp(m.v * mv * this.duck, 0, 1);
-      if (m.v <= 0) {
-        stop(m.a);
-        m.gone = true;
-      }
-    }
-    if (this.old.length) this.old = this.old.filter((m) => !m.gone);
-    if ((!this.mus || this.mus.dead) && !this.mus?.once && ['klid', 'boj', 'menu'].includes(this.state)) {
-      this.nextT = (this.nextT || 0) - dt;
-      if (this.nextT <= 0) {
-        if (this.mus) stop(this.mus.a);
-        this.mus = null;
-        this.turn = (this.turn || 0) + 1;
-        if (this.state === 'menu') this.track('menu', 2);
-        else if (this.state === 'boj') this.track(this.fac + '_boj', 0.5);
-        else this.track(this.turn % 2 ? 'menu' : this.fac + '_klid', 3);
-      }
-    }
-    if (this.ambS && S?.V) {
-      const n = S.V.night ?? 0,
-        on = play && !S.paused ? 1 : 0;
-      this.ambS[0]?.gain.setTargetAtTime((1 - n) * 0.5 * on, c.currentTime, 0.5);
-      this.ambS[1]?.gain.setTargetAtTime(n * 0.55 * on, c.currentTime, 0.5);
-    } else if (this.ambS) for (const g of this.ambS) g?.gain.setTargetAtTime(0, c.currentTime, 0.4);
+    this.H.frame(dt, (this.vol.hlasitost * this.vol.hudba) ** 1.35 * 1.34 * this.duck);
+    this.P.frame(dt, S, play);
     if (!play || S.ended) return;
     this.ht = (this.ht || 0) + dt;
     if (this.ht < 0.4) return;
-    const q = this.ht;
+    this.H.bojiste(S, this.ht);
     this.ht = 0;
-    const W = S.W;
-    let h = 0;
-    for (const u of W.units)
-      if (!u.dead && W.players[u.owner].team === S.p.team) {
-        if (W.t - u.hurtT < 1.6) h += u.def.worker ? 0.6 : 1 + u.def.sup * 0.4;
-        if (!u.def.worker && W.t - u.atkT < 1.6) h += 0.6 + u.def.sup * 0.3;
-      }
-    for (const bl of W.builds) if (!bl.dead && W.players[bl.owner].team === S.p.team && W.t - bl.hurtT < 2) h += 2.5;
-    this.heat += (h - this.heat) * (h > this.heat ? 0.5 : 0.12);
-    if (this.state === 'klid' && this.heat > 6) this.music('boj');
-    else if (this.state === 'boj') {
-      this.calmT = this.heat < 1.6 ? (this.calmT || 0) + q : 0;
-      if (this.calmT > 9) this.music('klid');
-    }
   }
-  game(e) {
+  /** Zvuky událostí, které nejsou vázané na místo. */
+  game(e, S) {
     if (e.e === 'research') this.ui('vyber');
+    else if (e.e === 'udalost') {
+      this.ui(e.k === 'vypadek' ? 'vypadek' : 'zahada');
+      this.H.zahada();
+    } else if (e.e === 'misto' && e.owner === S.me) this.H.zahada();
   }
   pause(p) {
     this.paused = p;
     this.volumes();
+    clearTimeout(this.pauT);
+    if (p)
+      this.pauT = setTimeout(() => this.H.skladba('pauza') && ((this.pred = this.H.state), this.H.stav('pauza')), 5000);
+    else if (this.H.state === 'pauza') this.H.stav(this.pred || 'klid');
   }
   hidden(h) {
     this.hid = h;

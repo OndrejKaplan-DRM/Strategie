@@ -42,6 +42,8 @@ const T = {
         light: o.light,
         seed: o.seed || 5,
         watch: o.watch,
+        mista: o.mista,
+        udalosti: o.udalosti,
         title: 'Zkouška',
         players:
           o.players ||

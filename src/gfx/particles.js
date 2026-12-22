@@ -56,7 +56,7 @@ void main(){
     v.xy += q * s; v.z += ty == 9 ? s * .35 : s * .5;
   }
   gl_Position = projectionMatrix * v; k = vec4(float(ty), a, aS.z, t); c = aC;
-  li = mix(uDarkSky * 1.15, uDaySky, su) + lmAt(w.xz) * .75; ld = mix(uMoon * .8, sc, su); c *= smoothstep(.15, .6, fogAt(w.xz).r);
+  li = mix(uDarkSky * 1.15, uDaySky, su) + lmAt(w.xz) * .75; ld = mix(uMoon * .8, sc, su); c *= aK.w > .5 ? 1. : smoothstep(.15, .6, fogAt(w.xz).r);
 }`;
 const PFS = /* glsl */ `in vec2 p; in vec4 c, k; in vec3 li, ld; out vec4 o; uniform sampler2DArray uFlm;
 float hs(vec2 q){ return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -107,7 +107,7 @@ export class Particles {
     this.mesh.frustumCulled = false;
     this.live = 0;
   }
-  /** x,y,z, rychlost, život, velikost od–do, barva, síla, druh, {g gravitace, d odpor, rot, spin, wait} */
+  /** x,y,z, rychlost, život, velikost od–do, barva, síla, druh, {g gravitace, d odpor, rot, spin, wait, vzdy: vidět i v mlze války} */
   add(x, y, z, vx, vy, vz, life, s0, s1, col, a, type, o = {}) {
     if (this.k < 1 && Math.random() > this.k) return;
     const i = this.i,
@@ -118,7 +118,7 @@ export class Particles {
     A.aV.setXYZW(i, vx, vy, vz, life);
     A.aS.setXYZW(i, s0, s1, o.rot ?? Math.random() * 6.28, o.spin || 0);
     A.aC.setXYZW(i, col[0], col[1], col[2], a);
-    A.aK.setXYZW(i, o.g || 0, o.d || 0, type, 0);
+    A.aK.setXYZW(i, o.g || 0, o.d || 0, type, o.vzdy || 0);
     if (i < this.lo) this.lo = i;
     if (i > this.hi) this.hi = i;
     this.until = Math.max(this.until || 0, t + life);

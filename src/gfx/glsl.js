@@ -6,6 +6,8 @@ export const U = {
   uCam: { value: new T.Vector3() },
   uLA: { value: new T.Vector4(1, 0, 0.005, 0) },
   uLB: { value: new T.Vector4(0, 0.46, 0.035, -1) },
+  uLC: { value: new T.Vector4(0, 0, 0, 0) }, // výpadek zrcadel: na jaké světlo, jak moc; počet míst s vlastním světlem
+  uLD: { value: [0, 1, 2, 3].map(() => new T.Vector3()) },
   uMap: { value: new T.Vector2(96, 96) },
   uFog: { value: null },
   uFogOn: { value: 1 },
@@ -23,14 +25,18 @@ export const U = {
 };
 /** Světlo, tma, mlha války. Používá se ve vertexových i fragmentových shaderech. */
 export const LIGHT = /* glsl */ `
-uniform float uTime; uniform vec4 uLA, uLB; uniform vec2 uMap; uniform vec3 uCam;
+uniform float uTime; uniform vec4 uLA, uLB, uLC; uniform vec3 uLD[4]; uniform vec2 uMap; uniform vec3 uCam;
 uniform sampler2D uFog; uniform float uFogOn; uniform sampler2D uLm; uniform vec4 uLmR;
 uniform vec3 uSunA, uSunB, uDarkSky, uDarkGnd, uDaySky, uDayGnd, uMoon;
 float lphase(vec2 p){ return fract(uLB.x - (dot(p, uLA.xy) - uLA.w) * uLA.z); }
-float sunAt(vec2 p){
+float pasAt(vec2 p){
   if (uLB.w >= 0.) return uLB.w;
   float q = lphase(p), s = uLB.z;
   return q < .5 * (1. + uLB.y) ? smoothstep(-s, s, q) * (1. - smoothstep(uLB.y - s, uLB.y + s, q)) : smoothstep(1. - s, 1. + s, q);
+}
+float sunAt(vec2 p){
+  float v = mix(pasAt(p), uLC.x, uLC.y); for (int i = 0; i < 4; i++) if (float(i) < uLC.z) v = max(v, 1. - smoothstep(uLD[i].z * .8, uLD[i].z, distance(p, uLD[i].xy)));
+  return v;
 }
 vec3 sunDir(vec2 p){
   float q = uLB.w >= 0. ? uLB.y * .3 : lphase(p);

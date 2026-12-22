@@ -88,7 +88,8 @@ const DOWN = /* glsl */ `in vec2 vUv; out vec4 o; uniform sampler2D tA; uniform 
 void main(){ vec3 c = texture(tA, vUv + uPx * vec2(-.5, -.5)).rgb + texture(tA, vUv + uPx * vec2(.5, -.5)).rgb + texture(tA, vUv + uPx * vec2(-.5, .5)).rgb + texture(tA, vUv + uPx * vec2(.5, .5)).rgb; c *= .25; if (uThr > 0.) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(uThr, uThr + 1.2, l); c = min(c, vec3(9.)); } o = vec4(c, 1.); }`;
 const UP = /* glsl */ `in vec2 vUv; out vec4 o; uniform sampler2D tA; uniform vec2 uPx; uniform float uK;
 void main(){ vec3 c = texture(tA, vUv).rgb * 4.; c += (texture(tA, vUv + uPx * vec2(-1., 0.)).rgb + texture(tA, vUv + uPx * vec2(1., 0.)).rgb + texture(tA, vUv + uPx * vec2(0., -1.)).rgb + texture(tA, vUv + uPx * vec2(0., 1.)).rgb) * 2.; c += texture(tA, vUv + uPx).rgb + texture(tA, vUv - uPx).rgb + texture(tA, vUv + uPx * vec2(1., -1.)).rgb + texture(tA, vUv + uPx * vec2(-1., 1.)).rgb; o = vec4(c / 16. * uK, 1.); }`;
-const FIN = /* glsl */ `in vec2 vUv; out vec4 o; uniform sampler2D tA, tB; uniform vec2 uPx; uniform float uBloom, uAA, uVig, uTime, uFade, uHurt, uSharp, uExp;
+const FIN = /* glsl */ `in vec2 vUv; out vec4 o; uniform sampler2D tA, tB; uniform vec2 uPx; uniform float uBloom, uAA, uVig, uTime, uFade, uHurt, uSharp, uExp; uniform vec4 uBoure;
+float hb(vec2 q){ return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); } float vb(vec2 q){ vec2 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f); return mix(mix(hb(i), hb(i + vec2(1., 0.)), f.x), mix(hb(i + vec2(0., 1.)), hb(i + 1.), f.x), f.y); }
 vec3 S(vec2 u){ return texture(tA, u).rgb; } float L(vec3 c){ c = c / (1. + max(c.r, max(c.g, c.b))); return dot(c, vec3(.3, .59, .11)); }
 ${AGX}void main(){
   vec3 c = S(vUv);
@@ -102,6 +103,7 @@ ${AGX}void main(){
       vec3 mn = min(c, min(min(ca, cb), min(cd, ce))), mx = max(c, max(max(ca, cb), max(cd, ce))), q = (mx - mn) * .3; c = clamp(c + (c - (ca + cb + cd + ce) * .25) * uSharp, max(mn - q, 0.), mx + q);
     }
   }
+  if (uBoure.a > 0.) { float n = vb(vUv * vec2(4., 8.) + vec2(-uTime * 1.5, uTime * .22)) * .55 + vb(vUv * vec2(10., 24.) + vec2(-uTime * 3.2, uTime * .5)) * .3 + vb(vUv * vec2(22., 60.) - vec2(uTime * 6., 0.)) * .15; c = mix(c, uBoure.rgb * (.5 + .75 * n), uBoure.a * (.2 + .52 * n)); }
   c += texture(tB, vUv).rgb * uBloom; vec2 q = vUv - .5; c *= (1. - uVig * dot(q, q) * 1.25) * uExp;
   c = tonuj(c); float l = dot(c, vec3(.3, .59, .11));
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + uTime) * 43758.5453) - .5) * .014 * (1. - l);
@@ -155,6 +157,7 @@ export class Engine {
       uHurt: { value: 0 },
       uSharp: { value: 0.6 },
       uExp: { value: 1 },
+      uBoure: { value: new T.Vector4() },
     });
     this.W = this.H = 0;
     this.gpuT = [];
@@ -317,6 +320,7 @@ export class Engine {
     u.uFade.value = this.fade;
     u.uExp.value = this.exp;
     u.uHurt.value = this.hurt;
+    u.uBoure.value.fromArray(this.boure || [0, 0, 0, 0]);
     this.pFin.draw(r, null);
   }
 }
@@ -325,4 +329,7 @@ export function setLight(L) {
   const v = L.t / L.period + L.phase;
   U.uLA.value.set(L.dx, L.dz, 1 / L.wave, L.cx * L.dx + L.cz * L.dz);
   U.uLB.value.set(v - Math.floor(v), L.share, L.soft, L.lock === null ? -1 : L.lock);
+  const n = Math.min(4, L.body.length);
+  U.uLC.value.set(L.vypadek?.v ?? 0, L.vypadek?.k ?? 0, n, 0);
+  for (let i = 0; i < n; i++) U.uLD.value[i].set(L.body[i].x, L.body[i].z, L.body[i].r);
 }

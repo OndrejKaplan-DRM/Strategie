@@ -1,8 +1,45 @@
 // Rozmístění skal, vraků a kamenů podle mapy. Kreslí se jen to, co je v záběru.
 import { clamp, hyp, rng } from '../core/math.js';
 
+/** Co na otevřeném zahaleném místě stojí: model a jeho velikost. */
+const NA_MISTE = {
+  sklad: ['sklad', 0.95],
+  hnizdo: ['hnizdo', 0.95],
+  zrcadlo: ['zrcadlo', 1],
+  vysilac: ['fulgurit', 1.05],
+};
+
 /** Metody třídy View (this = pohled). */
 export const Rozmisteni = {
+  /** Zahalená místa: mlha, a kdo ji rozptýlil, vidí, co skrývala. */
+  mista(dt) {
+    const { W } = this;
+    this.mlhy.frame(this, dt);
+    for (const m of W.mista) {
+      if (!m.open || !this.near(m.x, m.z, 6)) continue;
+      if (!this.all && !W.fog.exp[this.team][Math.floor(m.z) * W.map.w + Math.floor(m.x)]) continue;
+      const q = NA_MISTE[m.k],
+        yaw = m.seed * 6.28;
+      if (q) {
+        this.batch.add({
+          type: q[0],
+          x: m.x,
+          y: W.map.heightAt(m.x, m.z) - 0.04,
+          z: m.z,
+          yaw,
+          s: q[1],
+          team: [1, 1, 1],
+          anim: null,
+          glow: m.k === 'hnizdo' ? (m.hlida ? 1.1 : 0.15) : 1,
+        });
+        this.ao.add(m.x, m.z, 2.6, 2.6, 0, 0.5);
+      }
+      // maják skladu stojí v rohu modelu
+      m.sx = Math.cos(yaw) * 1.18 - Math.sin(yaw) * 0.86;
+      m.sz = -Math.sin(yaw) * 1.18 - Math.cos(yaw) * 0.86;
+      if (this.all || W.fog.seesCell(this.team, m.x, m.z)) this.fx.misto(m, dt);
+    }
+  },
   /** Skály, vraky a kosti: jejich barvu určuje krajina. Kreslí se jen to, co je v záběru. */
   props() {
     const { W } = this,

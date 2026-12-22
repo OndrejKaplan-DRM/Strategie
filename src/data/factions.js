@@ -22,6 +22,7 @@ export const FACTIONS = {
       ['Vlastní teplo', 'Světlo ani tma je neovlivní. Vidí a bojují pořád stejně.'],
       ['Těžká montáž', 'Stavbu musí postavit Karbid. Víc strojů staví rychleji a umějí i opravovat.'],
       ['Recyklace', 'Solenoid sbírá vraky po bitvě a vrací z nich rudu.'],
+      ['Hrubá síla', 'Asi pětina ran jde vedle. Kde dopadnou, tam zasáhnou všechno kolem.'],
     ],
   },
   priliv: {
@@ -46,6 +47,10 @@ export const FACTIONS = {
       ['Noční lov', 'Ve tmě se hojí a pohybují rychleji. Na světle se nehojí.'],
       ['Živá kolonie', 'Stavby rostou samy, ale jen poblíž jiné hotové stavby kolonie.'],
       ['Číhání', 'Diadema, která ve tmě stojí, je po chvíli neviditelná.'],
+      [
+        'Hlubinná těla',
+        'Archelon a Cetus jsou stavění na tlak: výbuchy je zraní o čtvrtinu míň. Nulové pole tvory ochromí jen na polovinu doby a v bouři vidí skoro normálně.',
+      ],
     ],
   },
   chor: {
@@ -70,6 +75,7 @@ export const FACTIONS = {
       ['Perovskitový štít', 'Nabíjí se světlem. Ve tmě se neobnovuje.'],
       ['Daystar', 'Svítí i v noci: štíty se v jeho kruhu nabíjejí kdykoli a Benthos v něm přijde o výhodu tmy.'],
       ['Materializace', 'Stavba se po založení složí sama, ve světle o polovinu rychleji.'],
+      ['Těžba z pláště', 'Po výzkumu čerpá rudu přímo z hloubky. Když ložiska dojdou, Pluton těží dál.'],
     ],
   },
 };

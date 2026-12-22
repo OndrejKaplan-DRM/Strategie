@@ -22,7 +22,7 @@ import { BUILDINGS } from './data/buildings.js';
 import { COLORS, FACTIONS, FACTION_IDS } from './data/factions.js';
 
 /** Pravidla hry: záznamy a uložené partie jiných pravidel se nenabízejí, protože by se odehrály jinak. */
-const RULES = '1.0.2',
+const RULES = '2.1.0',
   idle = (ms = 0) => new Promise((r) => setTimeout(r, ms)),
   frame = () => new Promise((r) => requestAnimationFrame(r));
 const NAMES = {
@@ -271,6 +271,8 @@ class App {
       light,
       seed: 1 + Math.floor(R() * 1e6),
       watch: !!watch,
+      mista: (c.neznamo ?? 2) > 0,
+      udalosti: (c.neznamo ?? 2) > 1,
       title: `${M.name}, ${players
         .slice(1)
         .map((p) => p.name)

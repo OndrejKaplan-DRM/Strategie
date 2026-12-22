@@ -5,7 +5,24 @@ const st = (s) => s.style.replace(', ', ', instrumental, '),
   ly = (s) => s.ly.map((x) => `[${x}]`).join('\n'),
   ti = (s) => `${s.cz} – ${s.en} [${s.slot}]`,
   all = ODDILY.flatMap((o) => o.s);
-const data = JSON.stringify(ODDILY.map((o) => ({ ...o, s: o.s.map((s) => ({ slot: s.slot, cz: s.cz, en: s.en, kdy: s.kdy, t: s.t, w: s.w || 35, ucho: s.ucho, style: st(s), ex: s.ex, ly: ly(s), ti: ti(s) })) })));
+const data = JSON.stringify(
+  ODDILY.map((o) => ({
+    ...o,
+    s: o.s.map((s) => ({
+      slot: s.slot,
+      cz: s.cz,
+      en: s.en,
+      kdy: s.kdy,
+      t: s.t,
+      w: s.w || 35,
+      ucho: s.ucho,
+      style: st(s),
+      ex: s.ex,
+      ly: ly(s),
+      ti: ti(s),
+    })),
+  }))
+);
 const html = `<!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><title>Hudba Dinferno</title>
 <meta name="claude:search" content="Šestnáct zadání pro Suno k hudbě strategie Dinferno: nabídka, pauza, tři národy v klidu a v boji, čtyři krajiny, nebezpečí, anomálie, výhra a prohra. U každé skladby se zkopíruje styl, zákazy, stavba a název a odškrtne se, co je hotové. Průmyslový vzhled, beton a suříková červeň. Jinak: herní soundtrack, prompty pro generátor hudby.">
@@ -46,7 +63,8 @@ writeFileSync('index.html', html);
 let md = `# Hudba: 16 zadání pro Suno\n\nVyrobeno z \`tools/hudba/skladby.mjs\`. Stránka s kopírováním: viz \`docs/ZVUK.md\`. Společné nastavení:\n\n${SPOLECNE.map(([a, b]) => `- **${a}:** ${b}`).join('\n')}\n`;
 for (const o of ODDILY) {
   md += `\n## ${o.name}\n\n${o.text}\n`;
-  for (const s of o.s) md += `\n### ${ti(s)}\n\n${s.kdy} Délka ${s.t}${s.w ? `, Weirdness ${s.w} %` : ''}. Při výběru: ${s.ucho}\n\n- **Styles:** ${st(s)}\n- **Exclude styles:** ${s.ex}\n- **Lyrics:** ${s.ly.map((x) => `\`[${x}]\``).join(' ')}\n`;
+  for (const s of o.s)
+    md += `\n### ${ti(s)}\n\n${s.kdy} Délka ${s.t}${s.w ? `, Weirdness ${s.w} %` : ''}. Při výběru: ${s.ucho}\n\n- **Styles:** ${st(s)}\n- **Exclude styles:** ${s.ex}\n- **Lyrics:** ${s.ly.map((x) => `\`[${x}]\``).join(' ')}\n`;
 }
 writeFileSync('HUDBA_SUNO.md', md);
 console.log('nejdelší styl', Math.max(...all.map((s) => st(s).length)), 'znaků,', all.length, 'skladeb');

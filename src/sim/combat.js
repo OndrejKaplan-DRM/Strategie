@@ -19,15 +19,15 @@ export function weaponRange(W, e) {
   let r = w.range;
   const t = W.players[e.owner].tech;
   if (e.type === 'nytar' && t.has('hlaven')) r += 1.5;
-  if (e.type === 'sopran' && t.has('tah')) r += 1.3;
-  if (e.type === 'kanon' && t.has('tah')) r += 1;
+  if (e.type === 'sopran' && t.has('tah')) r += 1.5;
+  if (e.type === 'kanon' && t.has('tah')) r += 2;
   return r;
 }
 export function canHit(a, t) {
   const w = a.def.w;
   if (!w || t.dead || t.kind === 't' || t.kind === 'w') return false;
   if (t.kind === 'u' && t.def.air) return !!w.air;
-  return true;
+  return !w.jenVzduch;
 }
 export function targetable(W, a, t) {
   return (
@@ -392,7 +392,7 @@ export function hurt(W, t, dmg, src, o = {}) {
     W.emit({ e: 'anaer', id: t.id, x: t.x, z: t.z });
   } else W.kill(t, src);
 }
-const ANAER = 2;
+const ANAER = 1.2;
 
 export function stepCombat(W, dt) {
   // Příliv se hojí, Chór lesk, přebíjení
@@ -411,17 +411,17 @@ export function stepCombat(W, dt) {
         u.lit = l < 0.5 && W.litBy(u.x, u.z, W.players[u.owner].team);
         if (u.lit) l = 1;
       }
-      if (f === 'priliv' && u.hp < u.hpMax && W.t - u.hurtT > 2.5 && !u.posledni) {
-        const so = W.players[u.owner].tech.has('solna'),
-          k = l < 0.4 ? (so ? 2 : 1) : so ? 0.5 : 0;
+      const so = f === 'priliv' && W.players[u.owner].tech.has('solna');
+      if (f === 'priliv' && u.hp < u.hpMax && W.t - u.hurtT > (so ? 1.2 : 2.5) && !u.posledni) {
+        const k = l < 0.4 ? (so ? 2 : 1) : so ? 0.5 : 0;
         if (k) u.hp = Math.min(u.hpMax, u.hp + k * dt * 4 * (1.6 + u.hpMax * 0.012));
       } else if (f === 'chor' && u.lesk < u.leskMax) {
         const calm = W.t - u.hurtT;
         if (calm > 2.5 && (l > 0.5 || W.inBeacon(u)))
           u.lesk = Math.min(u.leskMax, u.lesk + dt * 4 * (6 + u.leskMax * 0.05));
       }
-      if (f === 'hut' && u.hp < u.hpMax && W.t - u.hurtT > 5 && W.players[u.owner].tech.has('dilna'))
-        u.hp = Math.min(u.hpMax, u.hp + dt * 4 * (1 + u.hpMax * 0.006));
+      if (f === 'hut' && u.hp < u.hpMax && W.t - u.hurtT > 3 && W.players[u.owner].tech.has('dilna'))
+        u.hp = Math.min(u.hpMax, u.hp + dt * 4 * (1.5 + u.hpMax * 0.009));
       if (u.def.aura && W.tick % 20 === u.id % 20) {
         const a = u.def.aura;
         W.near(u.x, u.z, a.range, (e) => {
@@ -512,6 +512,8 @@ export function stepCombat(W, dt) {
       });
     if (z.t === 'silence')
       W.near(z.x, z.z, z.r, (e) => {
+        // tvorové Benthosu mají nervové uzly v každém údu: nulové pole je vyřadí jen na polovinu doby
+        if (e.kind === 'u' && e.def.tags.includes('tvor') && z.time < z.total / 2) return;
         if (foe(W, z, e) && hyp(e.x - z.x, e.z - z.z) < z.r + e.r * 0.5) {
           e.mute = 0.15;
           e.wind = 0;
@@ -553,17 +555,17 @@ function imploze(W, u, v, L) {
   if (!c) return;
   const x = c.x,
     z = c.z;
-  W.near(x, z, 2, (e) => {
+  W.near(x, z, 2.3, (e) => {
     if (!foe(W, u, e) || (e.kind === 'u' && e.def.air)) return;
     const d = hyp(e.x - x, e.z - z);
-    if (d > 2 + e.r) return;
-    hurt(W, e, dmgOf(W, u, e, 13), u, { ranged: 1 });
+    if (d > 2.3 + e.r) return;
+    hurt(W, e, dmgOf(W, u, e, 22), u, { ranged: 1 });
     if (e.kind === 'u' && !e.dead && !e.def.tags.includes('obr') && d > 0.3) {
       const k = Math.min(0.7, d * 0.4) / 0.2;
       e.push = { x: ((x - e.x) / d) * k, z: ((z - e.z) / d) * k, t: 0.2 };
     }
   });
-  W.emit({ e: 'imploze', x, z, r: 2 });
+  W.emit({ e: 'imploze', x, z, r: 2.3 });
 }
 function land(W, s) {
   const w = s.w,
@@ -574,7 +576,7 @@ function land(W, s) {
     const R = w.splash * (T.has('trist') && src.type === 'houfnice' ? src.def.trist : 1);
     W.near(s.tx, s.tz, R, (e) => {
       if (!foe(W, s, e)) return;
-      const isAir = e.kind === 'u' && e.def.air;
+      const isAir = e.kind === 'u' && !!e.def.air;
       if (isAir && !w.air) return;
       if (w.proj === 'kapka' && isAir !== s.tAir) return;
       const d = Math.max(
@@ -582,7 +584,7 @@ function land(W, s) {
         e.kind === 'b' ? edgeDist({ x: s.tx, z: s.tz, r: 0, kind: 'z' }, e) : hyp(e.x - s.tx, e.z - s.tz) - e.r
       );
       if (d > R) return;
-      hurt(W, e, D(e) * (d < R * 0.4 ? 1 : 0.55), src, { ranged: 1 });
+      hurt(W, e, D(e) * (d < R * 0.4 ? 1 : 0.55) * (1 - (e.def.tlak || 0)), src, { ranged: 1 });
       if (w.slow && e.kind === 'u' && !e.dead) e.slow = Math.max(e.slow, w.slow);
     });
     if (w.burn)

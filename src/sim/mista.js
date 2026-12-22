@@ -5,7 +5,7 @@ import { hyp } from '../core/math.js';
 /** Co může mlha skrývat a jak často. */
 const SANCE = { sklad: 3, kolos: 2.4, hnizdo: 3.4, vysilac: 1.8, zrcadlo: 1.8, past: 2 };
 /** Opuštěné stroje a těla, která jde převzít (vždy z cizího národa). */
-const VRAKY = {
+export const VRAKY = {
   hut: ['zelva', 'pistolnice', 'kanon', 'sopran'],
   priliv: ['houfnice', 'beran', 'kanon', 'magnet'],
   chor: ['houfnice', 'beran', 'zelva', 'pistolnice'],
@@ -85,12 +85,19 @@ function odmena(W, m, owner, J, R) {
   p.stat.R += R;
   W.emit({ e: 'nalez', owner, x: m.x, z: m.z, k: m.k, J, R });
 }
+/** Předmět na místě zabere střed: čtverec 2 × 2 pole. */
+function prekazka(W, m) {
+  W.nav.stamp(Math.round(m.x) - 1, Math.round(m.z) - 1, 2, 2, 1);
+  W.navDirty = true;
+  for (const q of W.units) if (!q.dead && !q.def.air && W.nav.isBlocked(W.nav.idx(q.x, q.z))) W.uvolni(q);
+}
 function otevri(W, m, u) {
   const p = W.players[u.owner];
   m.open = true;
   m.t = W.t;
   m.by = u.owner;
   zahal(W, m, 0);
+  if (m.k !== 'kolos' && m.k !== 'past') prekazka(W, m);
   W.emit({ e: 'misto', id: m.id, k: m.k, x: m.x, z: m.z, r: m.r, owner: u.owner });
   if (m.k === 'sklad') odmena(W, m, u.owner, 150, 60);
   else if (m.k === 'kolos') {
@@ -103,11 +110,12 @@ function otevri(W, m, u) {
   } else if (m.k === 'hnizdo') {
     const N = W.players.find((q) => q.neutral);
     if (!N) return;
-    m.hlida = [W.addUnit('strazce', N.id, m.x, m.z).id];
+    m.hlida = [W.addUnit('strazce', N.id, m.x, m.z + 2.1).id];
     for (let i = 0; i < 2 + Math.min(6, Math.floor(W.t / 110)); i++) {
       const a = i * 2.4 + m.seed * 6;
-      m.hlida.push(W.addUnit('hejno', N.id, m.x + Math.cos(a) * 1.8, m.z + Math.sin(a) * 1.8).id);
+      m.hlida.push(W.addUnit('hejno', N.id, m.x + Math.cos(a) * 2, m.z + Math.sin(a) * 2).id);
     }
+    for (const id of m.hlida) W.uvolni(W.get(id));
   } else if (m.k === 'vysilac') {
     const oko = (x, z, r, time) =>
       W.zones.push({ t: 'eye', id: W.nextId++, owner: u.owner, x, z, r, time, total: time });

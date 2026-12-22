@@ -33,7 +33,7 @@ export class Fog {
     if (e.kind === 'b' && !e.ready) s = Math.min(s, 4);
     if (d.f === 'chor') s *= 0.8 + 0.2 * l;
     else if (d.f === 'priliv') s *= 1 - 0.18 * l;
-    if (this.W.boure) s *= 0.62;
+    if (this.W.boure) s *= d.f === 'priliv' ? 0.85 : 0.62; // oko straška vidí polarizované světlo i skrz prach
     return s;
   }
   update(first) {

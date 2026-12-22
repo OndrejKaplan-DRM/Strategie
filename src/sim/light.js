@@ -36,7 +36,7 @@ export class Light {
     const a = (0.12 + 0.76 * Math.min(1.1, Math.max(-0.1, u))) * Math.PI;                // výška po oblouku
     const c = Math.cos(a), s = Math.sin(a);
     out.x = -c * this.dx; out.y = Math.max(0.16, s); out.z = -c * this.dz;
-    out.x += this.dz * 0.32; out.z += -this.dx * 0.32;
+    out.x -= this.dz * 0.5; out.z += this.dx * 0.5;
     const l = Math.hypot(out.x, out.y, out.z); out.x /= l; out.y /= l; out.z /= l;
     return out;
   }

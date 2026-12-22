@@ -1,0 +1,34 @@
+// Minimapa: terén se kreslí jednou, světlo, mlha a jednotky desetkrát za sekundu.
+import { BIOMES } from '../data/biomes.js';
+import { COLORS } from '../data/factions.js';
+
+const rgb = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+export class Minimap {
+  constructor(cv, W) {
+    this.cv = cv; this.c = cv.getContext('2d'); this.W = W; const m = W.map, b = BIOMES[m.biome], w = m.w, h = m.h; this.pings = []; this.base = document.createElement('canvas'); this.base.width = w; this.base.height = h; const c = this.base.getContext('2d'), im = c.createImageData(w, h), so = b.soil.map(rgb), ro = b.rock.map(rgb), wa = rgb(b.water.shallow);
+    for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) { const i = z * w + x, l = m.lev[i], y = m.hgt[(z * 2 + 1) * m.FW + x * 2 + 1], n = m.hgt[Math.max(0, z * 2 - 1) * m.FW + Math.max(0, x * 2 - 1)]; let k = 0.36 + l * 0.17 + (y - n) * 0.09, q = m.stat[i] ? ro : so, C = [0, 1, 2].map((j) => q[0][j] + (q[1][j] - q[0][j]) * k); if (l === 0) C = wa.map((v) => v * 0.62); im.data.set([C[0], C[1], C[2], 255], i * 4); } c.putImageData(im, 0, 0);
+    this.fog = document.createElement('canvas'); this.fog.width = w; this.fog.height = h; this.fc = this.fog.getContext('2d'); this.fi = this.fc.createImageData(w, h); this.t = 0;
+  }
+  ping(x, z, col = '#ff4430') { this.pings.push({ x, z, t: 0, col }); }
+  draw(V, dt) {
+    this.t += dt; for (const p of this.pings) p.t += dt; this.pings = this.pings.filter((p) => p.t < 2.4); const { c, W, cv } = this, m = W.map, S = cv.width, k = S / Math.max(m.w, m.h), ox = (S - m.w * k) / 2, oz = (S - m.h * k) / 2; this.k = k; this.ox = ox; this.oz = oz; const team = V.team, vis = W.fog.vis[team], ex = W.fog.exp[team], L = W.light, D = this.fi.data;
+    if (!this.lt || this.t - this.lt > 0.3) { this.lt = this.t; const w = m.w; for (let z = 0; z < m.h; z += 2) for (let x = 0; x < w; x += 2) { const l = L.at(x + 1, z + 1); for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const i = (z + b) * w + x + a; if (z + b >= m.h || x + a >= w) continue; const v = W.opt.reveal ? 1 : vis[i], e = W.opt.reveal ? 1 : ex[i], j = i * 4; if (v) { D[j] = l > 0.5 ? 255 : 10; D[j + 1] = l > 0.5 ? 190 : 20; D[j + 2] = l > 0.5 ? 90 : 60; D[j + 3] = l > 0.5 ? l * 46 : 92 * (1 - l) + 10; } else { D[j] = l > 0.5 ? 30 : 4; D[j + 1] = l > 0.5 ? 20 : 6; D[j + 2] = l > 0.5 ? 10 : 18; D[j + 3] = e ? 150 : 246; } } } this.fc.putImageData(this.fi, 0, 0); }
+    c.imageSmoothingEnabled = true; c.fillStyle = '#020306'; c.fillRect(0, 0, S, S); c.drawImage(this.base, ox, oz, m.w * k, m.h * k); c.drawImage(this.fog, ox, oz, m.w * k, m.h * k); const E = (i) => (W.opt.reveal ? 1 : ex[i]), dot = (x, z, r, col) => { c.fillStyle = col; c.fillRect(ox + x * k - r, oz + z * k - r, r * 2, r * 2); };
+    for (const t of W.trees) if (E(t.cz * m.w + t.cx) && t.amt > 5) dot(t.x, t.z, Math.max(1, k * 0.55), '#ffa024'); for (const w of W.wells) if (!w.taken && E(w.cz * m.w + w.cx)) dot(w.x, w.z, k * 1.1, '#45d8e8');
+    for (const b of W.builds) { if (b.dead || !(W.opt.reveal || W.fog.sees(team, b) || V.ghosts.has(b.id))) continue; const col = COLORS[W.players[b.owner].color].hex; c.fillStyle = '#000'; c.fillRect(ox + b.cx * k - 1, oz + b.cz * k - 1, b.size * k + 2, b.size * k + 2); c.fillStyle = W.t - b.hurtT < 0.6 && Math.sin(this.t * 24) > 0 ? '#fff' : col; c.fillRect(ox + b.cx * k, oz + b.cz * k, b.size * k, b.size * k); }
+    for (const u of W.units) { if (u.dead || !(W.opt.reveal || W.fog.sees(team, u))) continue; dot(u.x, u.z, Math.max(1.4, k * (u.r > 0.6 ? 0.85 : 0.6)), W.t - u.hurtT < 0.4 && Math.sin(this.t * 24) > 0 ? '#fff' : COLORS[W.players[u.owner].color].hex); }
+    if (V.poly) { c.strokeStyle = '#fff'; c.lineWidth = Math.max(1, S / 200); c.beginPath(); V.poly.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](ox + p.x * k, oz + p.z * k)); c.closePath(); c.stroke(); }
+    for (const p of this.pings) { const f = (p.t * 1.4) % 1; c.strokeStyle = p.col; c.globalAlpha = 1 - f; c.lineWidth = S / 90; c.beginPath(); c.arc(ox + p.x * k, oz + p.z * k, 3 + f * S * 0.1, 0, 7); c.stroke(); c.globalAlpha = 1; }
+  }
+  /** Souřadnice myši v rámu → bod na mapě. */
+  toWorld(ev) { const r = this.cv.getBoundingClientRect(), s = this.cv.width / r.width; return { x: ((ev.clientX - r.left) * s - this.ox) / this.k, z: ((ev.clientY - r.top) * s - this.oz) / this.k }; }
+}
+/** Světelná lišta: řez mapou ve směru pochodu světla. */
+export class Dial {
+  constructor(cv, W) { this.cv = cv; this.c = cv.getContext('2d'); this.W = W; this.t = 0; }
+  draw(V, dt) {
+    this.t += dt; if (this.t < 0.12) return; this.t = 0; const { cv, c, W } = this, L = W.light, m = W.map, w = cv.width, h = cv.height; const ext = (Math.abs(m.w * L.dx) + Math.abs(m.h * L.dz)) / 2, at = (q) => ({ x: L.cx + L.dx * q, z: L.cz + L.dz * q }); c.clearRect(0, 0, w, h);
+    for (let i = 0; i < w; i += 2) { const p = at(((i + 1) / w * 2 - 1) * ext), l = L.at(p.x, p.z), e = l * (1 - l) * 4; c.fillStyle = `rgb(${18 + l * 232 + e * 10},${26 + l * 176 - e * 40},${58 + l * 62 - e * 40})`; c.fillRect(i, h * 0.24, 2, h * 0.52); } const g = c.createLinearGradient(0, h * 0.24, 0, h * 0.76); g.addColorStop(0, 'rgba(255,255,255,.28)'); g.addColorStop(0.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)'); c.fillStyle = g; c.fillRect(0, h * 0.24, w, h * 0.52);
+    const X = (e) => (((e.x - L.cx) * L.dx + (e.z - L.cz) * L.dz) / ext / 2 + 0.5) * w; for (const b of W.builds) { if (b.dead || !b.def.hq || !(W.players[b.owner].team === V.team || V.ghosts.has(b.id))) continue; const x = X(b); c.fillStyle = '#000'; c.fillRect(x - 4.5, h * 0.2 - 1, 9, h * 0.6 + 2); c.fillStyle = COLORS[W.players[b.owner].color].hex; c.fillRect(x - 3, h * 0.2, 6, h * 0.6); } const x = X(V.cam); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x, h * 0.3); c.lineTo(x - 6, h * 0.02); c.lineTo(x + 6, h * 0.02); c.fill(); c.beginPath(); c.moveTo(x, h * 0.7); c.lineTo(x - 6, h * 0.98); c.lineTo(x + 6, h * 0.98); c.fill();
+  }
+}

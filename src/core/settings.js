@@ -1,0 +1,21 @@
+// Nastavení se schématem: jeden zdroj pravdy pro nabídku, ukládání i výchozí hodnoty.
+export const SCHEMA = [
+  { sec: 'Obraz' },
+  { id: 'kvalita', name: 'Kvalita', type: 'enum', opts: [['auto', 'Automatická'], ['usporna', 'Úsporná'], ['vyvazena', 'Vyvážená'], ['plna', 'Plná']], def: 'auto', tip: 'Automatická hlídá plynulost a sama ubírá, co stojí nejvíc.' },
+  { id: 'stiny', name: 'Stíny', type: 'bool', def: true }, { id: 'kvetena', name: 'Květena', type: 'bool', def: true }, { id: 'zare', name: 'Záře', type: 'range', min: 0, max: 1, step: 0.1, def: 0.6, pct: true },
+  { id: 'otresy', name: 'Otřesy obrazu', type: 'range', min: 0, max: 1, step: 0.1, def: 0.7, pct: true },
+  { sec: 'Zvuk' },
+  { id: 'hlasitost', name: 'Celková hlasitost', type: 'range', min: 0, max: 1, step: 0.05, def: 0.8, pct: true }, { id: 'hudba', name: 'Hudba', type: 'range', min: 0, max: 1, step: 0.05, def: 0.6, pct: true }, { id: 'zvuky', name: 'Zvuky', type: 'range', min: 0, max: 1, step: 0.05, def: 0.85, pct: true }, { id: 'hlasy', name: 'Hlasy jednotek', type: 'range', min: 0, max: 1, step: 0.05, def: 0.9, pct: true }, { id: 'titulky', name: 'Titulky', type: 'bool', def: true },
+  { sec: 'Hra' },
+  { id: 'rychlost', name: 'Rychlost hry', type: 'enum', opts: [[0.7, 'Pomalá'], [1, 'Normální'], [1.3, 'Rychlá'], [1.7, 'Závratná']], def: 1 }, { id: 'zdravi', name: 'Ukazatele zdraví', type: 'enum', opts: [['zranene', 'U zraněných'], ['vsechny', 'U všech'], ['sel', 'Jen u vybraných']], def: 'zranene' },
+  { id: 'okraj', name: 'Posun u okraje obrazovky', type: 'bool', def: true }, { id: 'posun', name: 'Rychlost posunu', type: 'range', min: 0.4, max: 2, step: 0.1, def: 1, pct: true }, { id: 'klavesy', name: 'Rozložení kláves', type: 'enum', opts: [['qwertz', 'QWERTZ (česká)'], ['qwerty', 'QWERTY']], def: 'qwertz' }, { id: 'napoveda', name: 'Rady během hry', type: 'bool', def: true },
+];
+const KEY = 'svetlolom.nastaveni.1';
+export class Settings {
+  constructor() { this.v = {}; this.subs = []; for (const s of SCHEMA) if (s.id) this.v[s.id] = s.def; try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const s of SCHEMA) if (s.id && typeof o[s.id] === typeof s.def) this.v[s.id] = o[s.id]; } catch { /* úložiště nemusí být k dispozici */ } }
+  get(id) { return this.v[id]; }
+  set(id, val) { this.v[id] = val; try { localStorage.setItem(KEY, JSON.stringify(this.v)); } catch { /* bez uložení */ } for (const f of this.subs) f(id, val); }
+  on(f) { this.subs.push(f); f('*'); }
+  reset() { for (const s of SCHEMA) if (s.id) this.set(s.id, s.def); }
+}
+export const store = { get(k, d) { try { const v = localStorage.getItem('svetlolom.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('svetlolom.' + k, JSON.stringify(v)); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem('svetlolom.' + k); } catch { /* nic */ } } };

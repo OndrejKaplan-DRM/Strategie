@@ -1,7 +1,7 @@
 // Z popisu mapy (tvary, rampy, základny, souměrnost) vyrobí výšky, průchodnost a rozmístění.
 import { fbm2, noise2, hyp, clamp, rng, smooth, wrapA } from '../core/math.js';
 
-export const STEP = 2.4;             // výška jednoho patra
+export const STEP = 2.8;             // výška jednoho patra
 export const PAD = 18;               // okraj mimo herní pole (jen pro oko)
 
 export function buildMap(def) {

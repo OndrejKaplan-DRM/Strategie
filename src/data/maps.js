@@ -26,7 +26,7 @@ export const MAPS = {
     ],
     wells: [{ x: 47.5, z: 47.5, once: 1 }],
     props: [{ t: 'skala', x: 34, z: 33, r: 1.2 }, { t: 'kost', x: 60, z: 17, r: 1.4, rot: 0.7 }, { t: 'skala', x: 62, z: 40, r: 1.5 }, { t: 'fulgurit', x: 27, z: 46, r: 1 }, { t: 'fulgurit', x: 68, z: 9, r: 1 }, { t: 'kost', x: 25, z: 34, r: 1.1, rot: 2 }],
-    flora: 1500,
+    flora: 2600,
   },
   zrcadlo: {
     id: 'zrcadlo', name: 'Solné zrcadlo', players: 2, size: 'velká', w: 112, h: 112, sym: 2, seed: 23, biome: 'sul', ground: 1,
@@ -53,7 +53,7 @@ export const MAPS = {
     ],
     wells: [{ x: 73.5, z: 24.5 }, { x: 36.5, z: 74.5 }],
     props: [{ t: 'skala', x: 40, z: 36, r: 1.6 }, { t: 'fulgurit', x: 46, z: 30, r: 1 }, { t: 'fulgurit', x: 33, z: 28, r: 1.2 }, { t: 'kost', x: 64, z: 38, r: 1.4, rot: 1 }, { t: 'skala', x: 28, z: 90, r: 1.4 }, { t: 'fulgurit', x: 44, z: 95, r: 1.1 }],
-    flora: 1300,
+    flora: 2600,
   },
   zebra: {
     id: 'zebra', name: 'Žebra', players: 2, size: 'malá', w: 76, h: 100, sym: 2, seed: 37, biome: 'kost', ground: 1,
@@ -77,7 +77,7 @@ export const MAPS = {
     ],
     wells: [{ x: 37.5, z: 49.5, once: 1 }],
     props: [{ t: 'zebro', x: 22, z: 38, r: 0.9, s: 1.4 }, { t: 'zebro', x: 53, z: 34, r: 0.9, s: 1.3, rot: 0.5 }, { t: 'zebro', x: 26.5, z: 46, r: 0.9, s: 1.5, rot: 0.2 }, { t: 'kost', x: 47, z: 30, r: 1.2, rot: 1 }],
-    flora: 900,
+    flora: 1900,
   },
   kotel: {
     id: 'kotel', name: 'Kotel', players: 4, size: 'obří', w: 128, h: 128, sym: 4, seed: 53, biome: 'popel', ground: 1,
@@ -100,6 +100,6 @@ export const MAPS = {
     ],
     wells: [{ x: 64.5, z: 50.5 }],
     props: [{ t: 'fulgurit', x: 58, z: 38, r: 1.1 }, { t: 'skala', x: 72, z: 44, r: 1.5 }, { t: 'fulgurit', x: 50, z: 50, r: 1.2 }, { t: 'skala', x: 62, z: 30, r: 1.3 }],
-    flora: 1700,
+    flora: 3200,
   },
 };

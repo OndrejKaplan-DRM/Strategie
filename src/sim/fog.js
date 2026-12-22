@@ -45,7 +45,7 @@ export class Fog {
     for (const u of W.units) {
       if (u.dead) continue;
       let hid = false, touch = 2.2;
-      if (u.def.lurk && u.still > u.def.lurk && W.light.at(u.x, u.z) < 0.4) hid = true;
+      if (u.def.lurk && u.still > u.def.lurk && W.light.at(u.x, u.z) < 0.4 && !W.litBy(u.x, u.z, W.players[u.owner].team)) hid = true;
       for (const m of mist) if (W.ally(m.owner, u.owner) && hyp(m.x - u.x, m.z - u.z) < m.r) { hid = true; touch = 2.6; }
       u.hidden = hid; u.det = 0;
       if (!hid) continue;

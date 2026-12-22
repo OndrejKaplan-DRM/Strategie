@@ -21,7 +21,7 @@ export class Session {
   }
   /** Obraz a ovládání vzniknou až po případném přehrání záznamu. */
   open() {
-    const { app, W } = this; app.icons = app.iconsFor(this.p.color); this.V = new View(app.E, W, { team: this.p.team, me: this.me, audio: app.audio, particles: app.q.particles, q: app.q, all: this.watch }); this.V.hook = () => this.drawPortrait(); this.por = app.por; this.hud = new Hud(this); this.input = new Input(this); this.home(); this.V.cam.d = 60; this.V.cam.td = 36; this.applySet('*'); if (this.mission) this.mission.open(); this.opened = true;
+    const { app, W } = this; app.icons = app.iconsFor(this.p.color); this.V = new View(app.E, W, { team: this.p.team, me: this.me, audio: app.audio, particles: app.q.particles, q: app.q, all: this.watch }); this.V.hook = () => this.drawPortrait(); this.por = app.por; this.hud = new Hud(this); this.input = new Input(this); this.home(); this.V.cam.d = 60; this.V.cam.td = 36; this.applySet('*'); if (this.mission) { this.mission.open(); this.V.extra = (d) => this.mission.marks(d); } if (def0(this)) this.hud.root.classList.add('nores'); this.opened = true;
   }
   home() { const l = this.W.builds.find((b) => b.owner === this.me && b.def.hq) || this.W.units.find((u) => u.owner === this.me) || { x: this.W.map.w / 2, z: this.W.map.h / 2 }, c = this.mission?.def.cam; this.V.cam.x = c ? c[0] : l.x; this.V.cam.z = c ? c[1] : l.z + 2; this.V.cam.gy = undefined; }
   begin() { const a = this.app; a.audio?.music('klid', this.p.faction); if (this.mission) this.mission.intro(); else if (this.watch) this.hud.banner(this.replaying ? 'Záznam' : 'Divák', this.title, 3); else { this.hud.banner(this.W.map.name, this.p.F.motto, 3.4); this.say('start', 1); } }
@@ -47,7 +47,7 @@ export class Session {
   // ── smyčka ──
   frame(dt) {
     const W = this.W, st = this.app.state, run = !this.paused && (st === 'game' || st === 'end'); this.time += dt; if (run) { this.acc += Math.min(dt, 0.25) * (this.watch ? this.wspeed : this.speed); const t0 = performance.now(); let n = 0; while (this.acc >= DT && n < 12) { if (this.replaying) { if (W.tick >= this.to) { this.acc = 0; if (!this.ended) this.stopReplay(); break; } this.applyLog(); } W.step(); this.acc -= DT; n++; this.drain(); if (performance.now() - t0 > 30) break; } if (this.acc > DT) this.acc = DT; }
-    this.input.update(dt); this.V.frame(run ? dt * (this.watch ? Math.min(3, this.wspeed) : 1) : 0, Math.min(1, this.acc / DT), dt); this.drain(); W.events.length = 0; const q = this.evq; this.evq = []; for (const e of q) this.on(e); this.hud.update(dt); if (run) this.ambient(dt); this.por.talk += ((this.app.audio?.talking || 0) - this.por.talk) * Math.min(1, dt * 14); this.preparePortrait(); this.V.render();
+    this.input.update(dt); if (this.mission && st !== 'pause') this.mission.frame(dt); this.V.frame(run ? dt * (this.watch ? Math.min(3, this.wspeed) : 1) : 0, Math.min(1, this.acc / DT), dt); this.drain(); W.events.length = 0; const q = this.evq; this.evq = []; for (const e of q) this.on(e); this.hud.update(dt); if (run) this.ambient(dt); this.por.talk += ((this.app.audio?.talking || 0) - this.por.talk) * Math.min(1, dt * 14); this.preparePortrait(); this.V.render();
   }
   drain() { for (const e of this.W.events) if (!e.seen) { e.seen = true; this.evq.push(e); } }
   stopReplay() { this.ended = true; this.app.finish(this, true, ''); }
@@ -75,5 +75,7 @@ export class Session {
   resize() { this.hud?.resize(); }
   dispose() { this.mission?.dispose?.(); if (this.opened) { this.input.dispose(); this.hud.dispose(); this.V.dispose(); } document.body.dataset.cur = ''; }
 }
+/** Mise bez základny suroviny neukazuje. */
+const def0 = (S) => S.mission?.def.noBase;
 /** Čtvrtý pád názvů staveb do rad. */
 export const ACC = { pec: 'Vysokou pec', kotelna: 'Kotelnu', jimka: 'Jímku', kovarna: 'Kovárnu', valcovna: 'Válcovnu', dok: 'Dok', rysovna: 'Rýsovnu', baterie: 'Baterii', utes: 'Mateřský útes', polyp: 'Polyp', vak: 'Rosný vak', lihen: 'Líheň', hlubina: 'Hlubinu', vir: 'Vír', perlorodka: 'Perlorodku', sasanka: 'Sasanku', klenba: 'Klenbu', majak: 'Maják', kalich: 'Kalich', zkusebna: 'Zkušebnu', kur: 'Kůr', rozeta: 'Rozetu', ladirna: 'Ladírnu', cocka: 'Čočku' };

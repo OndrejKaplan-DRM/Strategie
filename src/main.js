@@ -11,6 +11,7 @@ import { Session } from './game/session.js';
 import { MISSIONS } from './game/missions.js';
 import { Stage } from './ui/stage.js';
 import { Menu, LIGHT_OPT } from './ui/menu.js';
+import { Audio_ } from './audio/audio.js';
 import { el } from './ui/hud.js';
 import { ICON_DEFS } from './ui/icons.js';
 import { MAPS } from './data/maps.js';
@@ -25,7 +26,7 @@ const when = (d = new Date()) => d.toLocaleString('cs-CZ', { day: 'numeric', mon
 
 class App {
   constructor() {
-    this.version = VERSION; this.state = 'start'; this.dev = __DEV__; this.last = 0; this.iconC = {}; const st = document.createElement('style'); st.textContent = fonts + css; document.head.append(st); document.body.insertAdjacentHTML('afterbegin', ICON_DEFS); this.canvas = document.getElementById('gl') || document.body.appendChild(Object.assign(document.createElement('canvas'), { id: 'gl' })); this.ui = document.getElementById('ui') || document.body.appendChild(el('div')); this.ui.id = 'ui'; this.fade_ = el('div', 'fadeb'); document.body.append(this.fade_); this.set = new Settings();
+    this.version = VERSION; this.state = 'start'; this.dev = __DEV__; this.last = 0; this.iconC = {}; const st = document.createElement('style'); st.textContent = fonts + css; document.head.append(st); document.body.insertAdjacentHTML('afterbegin', ICON_DEFS); this.canvas = document.getElementById('gl') || document.body.appendChild(Object.assign(document.createElement('canvas'), { id: 'gl' })); this.ui = document.getElementById('ui') || document.body.appendChild(el('div')); this.ui.id = 'ui'; this.fade_ = el('div', 'fadeb'); document.body.append(this.fade_); this.set = new Settings(); this.audio = new Audio_(this); for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => this.audio.unlock(), { capture: true });
   }
   progress(k, t) { const b = document.querySelector('.load .bar i'), p = document.querySelector('.load p'); if (b) b.style.width = Math.round(k * 100) + '%'; if (p && t) p.textContent = t; }
   async boot() {

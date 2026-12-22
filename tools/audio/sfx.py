@@ -200,6 +200,24 @@ def _(): return mix((smp(P2 + 'LogDrumLo_MedM_v2_rr1_Sum.wav', .3, .9),), (metal
 @snd('ui_poplach', 1, -15)
 def _(): t = T(.7); return verb(sum(mix((signal.sawtooth(2 * np.pi * f * T(.16)) * np.minimum(1, T(.16) / .01) * exp(T(.16), .08), a))[:int(.7 * SR)] if len(mix((T(.16), a))) >= int(.7 * SR) else np.pad(mix((signal.sawtooth(2 * np.pi * f * T(.16)) * np.minimum(1, T(.16) / .01) * exp(T(.16), .08), a)), (0, int(.7 * SR) - len(mix((T(.16), a))))) for f, a in ((440, 0), (587.3, .16), (440, .34))) * .5, .4, .2, tail=.2)
 
+# ── prostředí: smyčky, které na sebe přesně navazují ──
+AMB = {}
+def ring_noise(n, shape):
+    """Šum daný spektrem je z principu periodický, smyčka proto nemá šev."""
+    f = np.fft.rfftfreq(n, 1 / SR); X = (dsp.rng.standard_normal(len(f)) + 1j * dsp.rng.standard_normal(len(f))) * shape(f); y = np.fft.irfft(X, n); return y / np.std(y)
+def wrap_add(o, x, at): i = (int(at * SR) + np.arange(len(x))) % len(o); np.add.at(o, i, x)
+def cyc(f, D): return round(f * D) / D
+def amb_den(D=18):
+    n = int(D * SR); t = np.arange(n) / SR; w = ring_noise(n, lambda f: np.where(f > 40, 1 / np.maximum(f, 60) ** .9, 0) * np.exp(-f / 2600)); m = .55 + .3 * np.sin(2 * np.pi * cyc(.11, D) * t) + .2 * np.sin(2 * np.pi * cyc(.27, D) * t + 1.3); o = w * m * .5; sh = sum(np.sin(2 * np.pi * cyc(f, D) * t + p) * (.5 + .5 * np.sin(2 * np.pi * cyc(q, D) * t + p)) ** 3 for f, q, p in ((587, .17, 0), (880, .11, 2), (1175, .23, 4), (1480, .17, 1))); o += sh * .035
+    for _ in range(9):                                                 # cosi v trávě
+        f = r(1500, 2700); k = int(r(2, 6)); at = r(0, D)
+        for j in range(k): q = T(.07); wrap_add(o, np.sin(glide(q, [(0, f), (.035, f * 1.25), (.07, f * .95)])) * np.sin(np.pi * q / .07) * .10, at + j * r(.09, .13))
+    return o
+def amb_noc(D=20):
+    n = int(D * SR); t = np.arange(n) / SR; w = ring_noise(n, lambda f: np.where(f > 35, 1 / np.maximum(f, 50) ** 1.15, 0) * np.exp(-f / 900)); o = w * (.6 + .3 * np.sin(2 * np.pi * cyc(.09, D) * t)) * .5; o += sum(np.sin(2 * np.pi * cyc(f, D) * t + .8 * np.sin(2 * np.pi * cyc(.1, D) * t + p)) * g for f, g, p in ((73.4, .22, 0), (110, .16, 1), (146.8, .09, 2), (220.5, .05, 3))); cr = ring_noise(n, lambda f: np.exp(-((f - 4300) / 260) ** 2)); o += cr * (np.sin(2 * np.pi * cyc(11, D) * t) > .2) * (.5 + .5 * np.sin(2 * np.pi * cyc(.15, D) * t)) ** 2 * .035
+    for _ in range(12): f = r(900, 1900); wrap_add(o, modes(1.6, (f, f * 2.01, f * 3.4), (.5, .25, .12), (1, .3, .12)) * .05, r(0, D))   # krystaly
+    for _ in range(3): a = r(.8, 1.2); wrap_add(o, lp(whale(2.6, [(0, 95 * a), (1.0, 150 * a), (2.6, 80 * a)], .5, 3), 900) * bell(T(2.6), 1.3, .8) * .12, r(0, D))
+    return o
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else 'out/sfx'; only = set(sys.argv[2].split(',')) if len(sys.argv) > 2 else None; os.makedirs(out, exist_ok=True)
     import glob; g = sorted(glob.glob(VS + 'VSCO 1 Percussion/varMetal/Gong/*.wav')); GONG = os.path.basename(g[-1]) if g else ''
@@ -208,5 +226,7 @@ if __name__ == '__main__':
         if only and n not in only: continue
         for j in range(k):
             dsp.seed(1000 + i * 37 + j); x = np.nan_to_num(np.asarray(f(), float)); x = trim(hp(x, 34, 3)); x = loud(x, db); nm = f'{n}{"_" + str(j) if k > 1 else ""}'; sf.write(f'{out}/{nm}.wav', x.astype(np.float32), SR, subtype='PCM_16'); X = np.abs(np.fft.rfft(x)) ** 2; fr = np.fft.rfftfreq(len(x), 1 / SR); rep.append((nm, len(x) / SR, np.abs(x).max(), (X * fr).sum() / X.sum()))
+    if not only:
+        for i, (nm, f) in enumerate((('amb_den', amb_den), ('amb_noc', amb_noc))): dsp.seed(50 + i); x = f(); x = x / np.sqrt((hp(x, 60) ** 2).mean()) * 10 ** (-27 / 20); sf.write(f'{out}/{nm}.wav', np.clip(x, -.9, .9).astype(np.float32), SR, subtype='PCM_16'); rep.append((nm, len(x) / SR, np.abs(x).max(), 0))
     for q in rep: print('%-18s %5.2f s  špička %.2f  těžiště %5.0f Hz' % q)
     print(len(rep), 'souborů', round(sum(q[1] for q in rep), 1), 's')

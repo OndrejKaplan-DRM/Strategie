@@ -67,16 +67,16 @@ def _(t, k): y = synth(analyze(tts(t, 'm', 1.0)), .74, .86, .15, breath=.35); y 
 @voice('beran')
 def _(t, k): y = synth(analyze(tts(t, 'm', .96)), .58, .76, .3); return fx(robot(y, 90, 3900, 21, .22, 9, (180, 360, 610, 1250)), Reverb(room_size=.25, wet_level=.12, dry_level=.9), tail=.25)
 @voice('houfnice')
-def _(t, k): return radio(robot(synth(analyze(tts(t, 'f', 1.05)), .93, .97, .35), 320, 4600, 50, .1, 3, h=0), 420, 3500, 8)
+def _(t, k): return radio(robot(synth(analyze(tts(t, 'm', 1.05)), 1.36, 1.13, .3), 320, 5000, 50, .08, 3, h=0), 400, 3800, 6)
 @voice('magnet')
 def _(t, k):
-    x = nz(synth(analyze(tts(t, 'f', 1.0)), .9, .95, .75)); n = len(x); t_ = T(n); car = signal.sawtooth(2 * np.pi * 100 * t_) + .6 * signal.sawtooth(2 * np.pi * 150.3 * t_) + .3 * rng.standard_normal(n); o = np.zeros(n); ed = np.geomspace(140, 7200, 19)
+    x = nz(synth(analyze(tts(t, 'm', 1.0)), 1.3, 1.12, .7)); n = len(x); t_ = T(n); car = signal.sawtooth(2 * np.pi * 100 * t_) + .6 * signal.sawtooth(2 * np.pi * 150.3 * t_) + .3 * rng.standard_normal(n); o = np.zeros(n); ed = np.geomspace(140, 7200, 19)
     for a, b in zip(ed[:-1], ed[1:]): o += band(car, a, b) * env(band(x, a, b), 12)
-    return fx(nz(o) * .75 + x * .62, Chorus(rate_hz=1.4, depth=.18, mix=.3), PeakFilter(2300, 3), HighpassFilter(130))
+    return fx(nz(o) * .55 + x * .8, Chorus(rate_hz=1.4, depth=.18, mix=.3), PeakFilter(2300, 3), HighpassFilter(130))
 @voice('vzducholod')
 def _(t, k): y = synth(analyze(tts(t, 'm', 1.05)), 1.12, .95, 0); return fx(radio(nz(y), 330, 3000, 6), Delay(delay_seconds=.09, feedback=.18, mix=.16), tail=.2)
 @voice('vyhen')
-def _(t, k): A = analyze(tts(t, 'm', .86)); y = nz(synth(A, .44, .66, .3, slow=1.05)) + nz(synth(A, .88, .7, .3, slow=1.05)) * .35; y = metalbody(nz(y), (95, 150, 240, 410, 720), 18, .5); y = y + band(rng.standard_normal(len(y)), 90, 700) * env(y) * .9; return fx(fx(nz(y), Distortion(8), LowpassFilter(3800), PeakFilter(1500, 5, .8)), Reverb(room_size=.55, damping=.4, wet_level=.24, dry_level=.85), tail=.7)
+def _(t, k): A = analyze(tts(t, 'm', .88)); y = nz(synth(A, .5, .74, .25, slow=1.04)) + nz(synth(A, 1.0, .78, .25, slow=1.04)) * .4; y = metalbody(nz(y), (95, 150, 240, 410, 720), 18, .5); y = y + band(rng.standard_normal(len(y)), 90, 700) * env(y) * .6; return fx(fx(nz(y), Distortion(6), LowpassFilter(4600), PeakFilter(1900, 6, .8)), Reverb(room_size=.5, damping=.4, wet_level=.16, dry_level=.9), tail=.6)
 # ── Příliv: voda v hlase ──
 def wet(x, room=.45, w=.2, rate=.9, depth=.25, mix=.35, tail=.5): return fx(nz(x), Chorus(rate_hz=rate, depth=depth, centre_delay_ms=9, mix=mix), Reverb(room_size=room, damping=.75, wet_level=w, dry_level=.88), tail=tail)
 @voice('poustevnik')
@@ -84,60 +84,65 @@ def _(t, k): y = synth(analyze(tts(t, 'm', 1.12)), 1.55, 1.28, .1); y = nz(y) * 
 @voice('hejno')
 def _(t, k):
     o = np.zeros(10)
-    for i, (p, f, d, g, v) in enumerate(((1.0, 1.05, 0, 1, 'm'), (1.18, 1.16, .028, .75, 'f'), (.86, .98, .05, .7, 'm'), (1.42, 1.24, .075, .5, 'f'), (1.1, 1.1, .1, .5, 'm'), (1.3, 1.2, .018, .45, 'm'))): o = add(o, nz(synth(analyze(tts(t, v, 1.08)), p, f, .3)), d, g)
+    for i, (p, f, d, g, v) in enumerate(((1.05, 1.06, 0, 1.25, 'm'), (1.45, 1.2, .016, .5, 'm'), (.84, .96, .03, .45, 'm'), (1.7, 1.26, .045, .32, 'm'), (1.2, 1.12, .06, .32, 'm'))): o = add(o, nz(synth(analyze(tts(t, v, 1.08)), p, f, .3)), d, g)
     return wet(o, .3, .14, 2.2, .2, .3, .3)
 @voice('jezovka')
-def _(t, k): y = synth(analyze(tts(t, 'f', 1.0)), 1.12, 1.18, .45, breath=.72); y = nz(y) * (1 + .3 * np.sign(np.sin(2 * np.pi * 19 * T(len(y))))); return wet(fx(y, HighpassFilter(320), PeakFilter(3600, 6)), .35, .16, .6, .3, .3, .35)
+def _(t, k): y = synth(analyze(tts(t, 'm', 1.0)), 1.5, 1.2, .3, breath=.5); y = nz(y) * (1 + .18 * np.sign(np.sin(2 * np.pi * 19 * T(len(y))))); return wet(fx(y, HighpassFilter(320), PeakFilter(3600, 6)), .35, .16, .6, .3, .3, .35)
 @voice('zelva')
-def _(t, k): y = synth(analyze(tts(t, 'f', .84)), .6, .78, .15, slow=1.1, breath=.15); return wet(bubbles(nz(y), 4, .05, (160, 420)), .5, .18, .5, .2, .3, .5)
+def _(t, k): y = synth(analyze(tts(t, 'm', .9)), .82, .92, .1, slow=1.08, breath=.18, vib=.25); return wet(bubbles(nz(y), 4, .05, (160, 420)), .45, .14, .5, .2, .26, .45)
 @voice('pistolnice')
-def _(t, k): y = synth(analyze(tts(t, 'f', 1.26)), 1.36, 1.22, 0); y = nz(y); y = add(add(click(2600, .06) * .16, y, .09), click(2900, .06) * .12, .11 + len(y) / SR); return wet(y, .25, .1, 1.8, .15, .25, .25)
+def _(t, k): y = synth(analyze(tts(t, 'm', 1.24)), 1.78, 1.26, 0); y = nz(y); y = add(add(click(2600, .06) * .16, y, .09), click(2900, .06) * .12, .11 + len(y) / SR); return wet(y, .25, .1, 1.8, .15, .25, .25)
 @voice('sirena')
-def _(t, k): A = analyze(tts(t, 'f', .9)); y = nz(synth(A, 1.1, 1.05, 0, breath=.3, vib=.35)) + nz(synth(A, 1.65, 1.08, .1, breath=.45, vib=.4)) * .28; return wet(y, .85, .34, .35, .35, .4, 1.1)
+def _(t, k): A = analyze(tts(t, 'm', .92)); y = nz(synth(A, 1.52, 1.17, 0, breath=.26, vib=.3)) + nz(synth(A, 2.28, 1.2, .1, breath=.45, vib=.4)) * .2; return wet(y, .8, .24, .35, .3, .32, 1.0)
 @voice('manta')
-def _(t, k): y = synth(analyze(tts(t, 'f', .97)), .88, .95, .2, breath=.28); return fx(wet(y, .6, .22, .4, .3, .3, .5), Phaser(rate_hz=.7, depth=.6, mix=.45))
+def _(t, k): y = synth(analyze(tts(t, 'm', .97)), 1.32, 1.12, .15, breath=.24); return fx(wet(y, .55, .16, .4, .3, .26, .45), Phaser(rate_hz=.7, depth=.5, mix=.35))
 @voice('leviatan')
 def _(t, k):
-    A = analyze(tts(t, 'm', .82)); y = nz(synth(A, .4, .64, .1, slow=1.12)) + nz(synth(A, .8, .68, .1, slow=1.12)) * .4; n = len(y) + int(.5 * SR); t_ = T(n); f = 92 + 38 * np.sin(2 * np.pi * .55 * t_) + 16 * np.sin(2 * np.pi * 1.3 * t_); w = sum(np.sin(2 * np.pi * np.cumsum(f * q) / SR) / q for q in (1, 2, 3)) * np.sin(np.pi * np.minimum(1, t_ / (n / SR))) ** .7; return wet(add(y, w * .035), .95, .32, .3, .4, .35, 1.3)
+    A = analyze(tts(t, 'm', .86)); y = nz(synth(A, .46, .74, .05, slow=1.08)) + nz(synth(A, .92, .78, .05, slow=1.08)) * .5; n = len(y) + int(.5 * SR); t_ = T(n); f = 92 + 38 * np.sin(2 * np.pi * .55 * t_) + 16 * np.sin(2 * np.pi * 1.3 * t_); w = sum(np.sin(2 * np.pi * np.cumsum(f * q) / SR) / q for q in (1, 2, 3)) * np.sin(np.pi * np.minimum(1, t_ / (n / SR))) ** .7; return wet(add(y, w * .02), .9, .2, .3, .3, .25, 1.1)
 # ── Chór: hlášky se zpívají ──
-def chant(t, v, notes, form=1.0, gs=(1, .7, .6), speed=.95, breath=.04, spread=.0, slow=1.0):
-    A = analyze(tts(t, v, speed)); o = np.zeros(10)
+def chant(t, v, notes, form=1.0, gs=(1, .4, .3), speed=.92, breath=.02, spread=.0, slow=1.0):
+    A = analyze(tts(t, 'm', speed)); o = np.zeros(10)
     for i, (n, g) in enumerate(zip(notes, gs)): o = add(o, nz(synth(A, 1, form * (1 + .015 * i), notes=n, breath=breath, slow=slow)), i * spread, g)
     return o
-def crystal(x, room=.7, w=.26, tail=.9, sh=.12): y = nz(x); e = env(y, 30); b = band(y, 2500, 9000); y = y + b * .5 + sum(band(y, f * .97, f * 1.03) for f in (1175, 1760, 2349, 3520)) * sh * 4; return fx(nz(y), Chorus(rate_hz=.8, depth=.1, centre_delay_ms=6, mix=.22), Reverb(room_size=room, damping=.2, wet_level=w, dry_level=.86), tail=tail)
+def crystal(x, room=.7, w=.18, tail=.9, sh=.06): y = nz(x); y = y + band(y, 2200, 9000) * .55 + sum(band(y, f * .97, f * 1.03) for f in (1175, 1760, 2349, 3520)) * sh * 4; return fx(nz(y), Chorus(rate_hz=.8, depth=.08, centre_delay_ms=6, mix=.16), Reverb(room_size=room, damping=.25, wet_level=w, dry_level=.9), tail=tail)
 N = {'v': 0, 'r': 1, 'u': 2, 's': 1, 'z': 3, 'o': 0}                       # obrat melodie podle druhu hlášky
 def tune(k, a): return [a[0], a[1], a[2], a[1] if N[k[0]] == 0 else a[2]] if N[k[0]] in (0, 1) else [a[2], a[2], a[1], a[2]] if N[k[0]] == 2 else [a[0], a[1], a[2], a[3]]
 @voice('stripek')
-def _(t, k): return crystal(chant(t, 'f', [tune(k, (74, 76, 81, 86)), tune(k, (78, 81, 86, 90))], 1.26, (1, .3), 1.05), .5, .2, .6, .2)
+def _(t, k): return crystal(chant(t, 'm', [tune(k, (69, 71, 74, 78)), tune(k, (74, 76, 81, 83))], 1.28, (1, .2), 1.0), .5, .15, .6, .09)
 @voice('tenor')
-def _(t, k): return crystal(chant(t, 'm', [tune(k, (50, 52, 57, 62)), tune(k, (57, 59, 64, 69))], .98, (1, .42), 1.02), .55, .2, .7)
+def _(t, k): return crystal(chant(t, 'm', [tune(k, (50, 52, 57, 62)), tune(k, (57, 59, 64, 69))], .98, (1, .34), .98), .5, .15, .7)
 @voice('sopran')
-def _(t, k): return crystal(chant(t, 'f', [tune(k, (69, 71, 74, 78)), tune(k, (74, 76, 81, 83))], 1.08, (1, .4), .95), .75, .3, 1.0, .16)
+def _(t, k): return crystal(chant(t, 'm', [tune(k, (64, 66, 69, 73)), tune(k, (69, 71, 76, 78))], 1.18, (1, .22), .92), .7, .2, 1.0, .07)
 @voice('fuga')
-def _(t, k): return crystal(chant(t, 'f', [tune(k, (64, 67, 71, 74)), tune(k, (71, 74, 78, 81)), tune(k, (76, 79, 83, 86))], 1.02, (1, .5, .32), 1.18, spread=.13), .4, .16, .6)
+def _(t, k): return crystal(chant(t, 'm', [tune(k, (59, 62, 66, 69)), tune(k, (66, 69, 73, 76)), tune(k, (71, 74, 78, 81))], 1.12, (1, .34, .2), 1.1, spread=.14), .4, .12, .6)
 @voice('kanon')
-def _(t, k): return crystal(chant(t, 'm', [tune(k, (45, 47, 50, 52)), tune(k, (52, 54, 57, 59)), tune(k, (57, 59, 62, 64))], .9, (1, .5, .4), .95, spread=.22), .6, .2, .8, .08)
+def _(t, k): return crystal(chant(t, 'm', [tune(k, (45, 47, 50, 52)), tune(k, (52, 54, 57, 59)), tune(k, (57, 59, 62, 64))], .9, (1, .34, .24), .92, spread=.24), .5, .14, .8, .05)
 @voice('flazolet')
-def _(t, k): return crystal(chant(t, 'f', [tune(k, (76, 78, 83, 88))], 1.18, (1,), 1.1, breath=.3), .6, .28, .8, .3)
+def _(t, k): return crystal(chant(t, 'm', [tune(k, (71, 73, 76, 80))], 1.24, (1,), 1.02, breath=.12), .6, .2, .8, .12)
 @voice('kantor')
-def _(t, k): return crystal(chant(t, 'm', [tune(k, (50, 52, 54, 57)), tune(k, (57, 57, 62, 62)), tune(k, (62, 64, 66, 69)), tune(k, (66, 69, 69, 74))], 1.0, (1, .5, .46, .26), .9), .85, .3, 1.1)
+def _(t, k): return crystal(chant(t, 'm', [tune(k, (50, 52, 54, 57)), tune(k, (57, 57, 62, 62)), tune(k, (62, 64, 66, 69)), tune(k, (66, 69, 69, 74))], 1.0, (1, .4, .3, .16), .92), .8, .2, 1.0)
 @voice('requiem')
 def _(t, k):
-    y = chant(t, 'm', [tune(k, (38, 38, 41, 38)), tune(k, (45, 45, 48, 45)), tune(k, (50, 50, 53, 50)), tune(k, (53, 53, 57, 53)), tune(k, (57, 57, 60, 57))], .86, (1, .8, .7, .5, .4), .82, slow=1.08); n = len(y); t_ = T(n); org = sum(np.sin(2 * np.pi * f * h * t_) / h for f in (73.4, 110, 146.8) for h in (1, 2, 3, 4, 6)) * env(y, 90) * .35; return crystal(y + org, .95, .34, 1.7, .05)
+    y = chant(t, 'm', [tune(k, (38, 38, 41, 38)), tune(k, (45, 45, 48, 45)), tune(k, (50, 50, 53, 50)), tune(k, (53, 53, 57, 53)), tune(k, (57, 57, 60, 57))], .86, (.7, 1, .5, .35, .25), .86, slow=1.05); n = len(y); t_ = T(n); org = sum(np.sin(2 * np.pi * f * h * t_) / h for f in (73.4, 110, 146.8) for h in (1, 2, 3, 4, 6)) * env(y, 90) * .22; return crystal(y + org, .9, .22, 1.5, .04)
 @voice('por_hut')
-def _(t, k): y = synth(analyze(tts(t, 'f', 1.0)), .9, .94, 0); return fx(fx(nz(y), HighpassFilter(380), LowpassFilter(3700), Distortion(7), PeakFilter(1500, 4, .8), Compressor(-22, 4)), Delay(delay_seconds=.075, feedback=.22, mix=.2), Reverb(room_size=.4, damping=.4, wet_level=.14, dry_level=.9), tail=.4)
+def _(t, k): y = synth(analyze(tts(t, 'm', 1.0)), 1.38, 1.14, 0); return fx(fx(nz(y), HighpassFilter(360), LowpassFilter(4200), Distortion(5), PeakFilter(1700, 4, .8), Compressor(-22, 4)), Delay(delay_seconds=.075, feedback=.15, mix=.13), Reverb(room_size=.35, damping=.4, wet_level=.1, dry_level=.92), tail=.35)
 @voice('por_priliv')
-def _(t, k): A = analyze(tts(t, 'f', .88)); y = nz(synth(A, .74, .86, 0, breath=.18)) + nz(synth(A, .37, .8, 0, breath=.1)) * .4; return wet(bubbles(y, 3, .03, (200, 500)), .85, .3, .4, .25, .35, .9)
+def _(t, k): A = analyze(tts(t, 'm', .92)); y = nz(synth(A, 1.16, 1.08, 0, breath=.18)) + nz(synth(A, .58, 1.0, 0, breath=.1)) * .35; return wet(bubbles(y, 3, .03, (200, 500)), .75, .2, .4, .22, .28, .8)
 @voice('por_chor')
-def _(t, k): return crystal(chant(t, 'm', [[52, 52, 54, 52, 50], [59, 59, 61, 59, 57], [64, 64, 66, 64, 62]], 1.0, (1, .42, .3), .95), .9, .28, 1.0)
+def _(t, k): return crystal(chant(t, 'm', [[52, 52, 54, 52, 50], [59, 59, 61, 59, 57], [64, 64, 66, 64, 62]], 1.0, (1, .34, .22), .94), .8, .18, 1.0)
+@voice('ut')
+def _(t, k): A = analyze(tts(t, 'm', .95)); y = nz(synth(A, 1.08, 1.02, .1)) + nz(synth(A, 1.62, 1.04, .1, breath=.1)) * .2 + nz(synth(A, 2.16, 1.06, .1, breath=.2)) * .1; return crystal(y, .7, .13, .8, .05)
+@voice('rez')
+def _(t, k): y = synth(analyze(tts(t, 'm', .96)), .7, .86, .1); return fx(robot(y, 120, 4800, 24, .12, 7, (260, 520, 900, 1500), h=.03), Reverb(room_size=.35, damping=.4, wet_level=.1, dry_level=.92), tail=.3)
+V['berta'] = V['por_hut']; V['matka'] = V['por_priliv']
 METER = pyloudnorm.Meter(SR, block_size=.2)
 def final(y, lufs=-17):
     y = signal.sosfilt(signal.butter(2, 70, 'high', fs=SR, output='sos'), np.nan_to_num(y)); a = env(y, 10); i = np.where(a > a.max() * .012)[0]; y = y[max(0, i[0] - 200):i[-1] + 1]; f = min(len(y), int(.05 * SR)); y[-f:] *= np.linspace(1, 0, f); l = METER.integrated_loudness(np.pad(y, (0, max(0, int(.45 * SR) - len(y))))); y = y * 10 ** ((lufs - l) / 20); p = np.abs(y).max(); return np.tanh(y / .9 * 1.0) * .9 if p > .88 else y
 if __name__ == '__main__':
     J = json.loads(subprocess.check_output(['node', '-e', "import('" + os.path.abspath(ROOT) + "/src/data/hlasy.js').then(m=>console.log(JSON.stringify(m)))"])); only = sys.argv[1].split(',') if len(sys.argv) > 1 else None; n = 0; tot = 0
-    jobs = [(u, f'{k}{i}', t) for u, L in J['HLASKY'].items() for k, l in L.items() for i, t in enumerate(l)] + [('por_' + f, k, t) for f, p in J['PORADCI'].items() for k, t in p['l'].items()]
+    jobs = [(u, f'{k}{i}', t) for u, L in J['HLASKY'].items() for k, l in L.items() for i, t in enumerate(l)] + [('por_' + f, k, t) for f, p in J['PORADCI'].items() for k, t in p['l'].items()] + [('taz', k, t) for k, (w, t) in J['TAZENI'].items()]
     for u, k, t in jobs:
         if only and u not in only: continue
         p = f'{OUT}/{u}_{k}.wav'; h = p + '.txt'; sig = t + '|' + hashlib.md5(open(__file__, 'rb').read()).hexdigest()
-        rng = np.random.default_rng(abs(hash(u + k)) % 2 ** 31 if 0 else sum(map(ord, u + k)) * 7919); y = final(V[u](t, k), -16 if u.startswith('por') else -17); sf.write(p, y.astype(np.float32), SR, subtype='PCM_16'); n += 1; tot += len(y) / SR
+        rng = np.random.default_rng(abs(hash(u + k)) % 2 ** 31 if 0 else sum(map(ord, u + k)) * 7919); y = final(V[J['TAZENI'][k][0] if u == 'taz' else u](t, k), -16 if u.startswith('por') or u == 'taz' else -17); sf.write(p, y.astype(np.float32), SR, subtype='PCM_16'); n += 1; tot += len(y) / SR
     print(n, 'hlášek', round(tot, 1), 's')

@@ -5,11 +5,10 @@ import { Batch, TW } from './batch.js';
 import { models, TEAM_RGB } from './view.js';
 import { UNITS } from '../data/units.js';
 import { BUILDINGS } from '../data/buildings.js';
+import { FIT } from '../data/fit.js';
 
 const BG = { hut: [[0.42, 0.16, 0.05], [0.03, 0.02, 0.018]], priliv: [[0.03, 0.3, 0.3], [0.005, 0.02, 0.035]], chor: [[0.4, 0.28, 0.46], [0.03, 0.03, 0.07]] };
 const still = (T_, seed = 0.35, o = {}) => ({ w: 0.6, v: 0, k: -1, T: T_, s: seed, work: 0, carry: 0, aim: 0.5, set: 0.6, hp: 1, cast: 0, chg: 0, prod: 1, lock: 0, alt: 0, ...o });
-/** Skutečná výška a poloměr tam, kde díly rozmístí až póza. */
-const FIT = { hejno: [1.2, 0.62] };
 export class Portrait {
   constructor(E) {
     this.E = E; this.b = new Batch(models(), { rows: 2, shadows: false }); this.cam = new T.PerspectiveCamera(24, 1, 0.1, 80); this.scene = new T.Scene();
@@ -20,8 +19,8 @@ export class Portrait {
   setup(type, color, time, mode, asp, o = {}) {
     const d = UNITS[type] || BUILDINGS[type], m = models().get(type), bld = !!BUILDINGS[type], B = this.b; B.begin(); const y = mode === 'icon' ? 0.62 : mode === 'face' ? 0.42 + Math.sin(time * 0.5) * 0.16 : o.yaw ?? time * 0.35; const talk = this.talk;
     B.add({ type, x: 0, y: d?.air ? Math.sin(time * 1.2) * 0.05 * (mode === 'icon' ? 0 : 1) : 0, z: 0, yaw: bld ? (mode === 'full' ? y : 0.0) : y, pitch: talk * 0.05 * Math.sin(time * 14), team: TEAM_RGB[color] || [0.6, 0.6, 0.6], wave: time * 3, anim: still(time, 0.35, o.anim), glow: 1 + talk * 0.8 }); B.end();
-    const F = FIT[type], H = F ? F[0] : m.H, R = F ? F[1] : m.R, fv = Math.tan((this.cam.fov * Math.PI) / 360); let ty, dist, pit; if (d?.air && type !== 'vzducholod') { ty = 0.05; dist = R / fv / Math.min(1, asp) * (mode === 'face' ? 0.72 : 1.0); pit = 0.5; } else if (bld) { ty = H * 0.42; dist = Math.max(H * 0.62, R * 0.9 / Math.min(1.25, asp)) / fv; pit = 0.62; } else { const s = mode === 'face' ? 0.62 : 0.92; ty = mode === 'face' ? H * 0.6 : H * 0.47; dist = Math.max(H * 0.56, R * 0.86 / asp) * s / fv; pit = mode === 'face' ? 0.24 : 0.5; } if (o.zoom) dist *= o.zoom;
-    const c = this.cam; c.aspect = asp; c.position.set(0, ty + Math.sin(pit) * dist, Math.cos(pit) * dist); c.lookAt(0, ty, 0); c.near = Math.max(0.05, dist - R * 3 - 3); c.far = dist + R * 4 + 4; c.updateProjectionMatrix(); c.updateMatrixWorld(); const b = BG[d?.f] || [[0.3, 0.24, 0.14], [0.03, 0.025, 0.02]]; this.bg.material.uniforms.uA.value.setRGB(...b[0]); this.bg.material.uniforms.uB.value.setRGB(...b[1]); this.bg.material.uniforms.uTalk.value = talk; this.bg.material.uniforms.uLines.value = mode === 'full' ? 0 : -0.3;
+    const F = FIT[type] || [0, m.H / 2, m.H * 3, 0, m.H, m.R], H = F[4] - F[3], R = F[5], fv = Math.tan((this.cam.fov * Math.PI) / 360); let tx = 0, ty, dist, pit; if (mode === 'icon') { [tx, ty, dist] = F; pit = bld ? 0.62 : 0.5; } else if (d?.air && type !== 'vzducholod') { ty = (F[3] + F[4]) / 2; dist = R / fv / Math.min(1, asp) * (mode === 'face' ? 0.72 : 1.0); pit = 0.5; } else if (bld) { ty = F[3] + H * 0.44; dist = Math.max(H * 0.64, R * 0.92 / Math.min(1.25, asp)) / fv; pit = 0.62; } else { const s = mode === 'face' ? 0.66 : 0.96; ty = F[3] + H * (mode === 'face' ? 0.6 : 0.48); dist = Math.max(H * 0.56, R * 0.86 / asp) * s / fv; pit = mode === 'face' ? 0.24 : 0.5; } if (o.zoom) dist *= o.zoom;
+    const c = this.cam; c.aspect = asp; c.position.set(tx, ty + Math.sin(pit) * dist, Math.cos(pit) * dist); c.lookAt(tx, ty, 0); c.near = Math.max(0.05, dist - R * 3 - 3); c.far = dist + R * 4 + 4; c.updateProjectionMatrix(); c.updateMatrixWorld(); const b = BG[d?.f] || [[0.3, 0.24, 0.14], [0.03, 0.025, 0.02]]; this.bg.material.uniforms.uA.value.setRGB(...b[0]); this.bg.material.uniforms.uB.value.setRGB(...b[1]); this.bg.material.uniforms.uTalk.value = talk; this.bg.material.uniforms.uLines.value = mode === 'full' ? 0 : -0.3;
   }
   /** Prázdný rám bez výběru. */
   empty(f) { this.b.begin(); this.b.end(); const b = BG[f], u = this.bg.material.uniforms; u.uA.value.setRGB(b[0][0] * 0.4, b[0][1] * 0.4, b[0][2] * 0.4); u.uB.value.setRGB(...b[1]); u.uTalk.value = 0; }

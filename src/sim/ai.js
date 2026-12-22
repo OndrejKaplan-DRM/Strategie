@@ -61,7 +61,7 @@ export class AI {
     const { W, p } = this; let air = 0, val = 0;
     this.us = []; this.ws = []; this.bs = [];
     for (const u of W.units) {
-      if (u.dead) continue; if (u.owner === p.id) (u.def.worker ? this.ws : this.us).push(u);
+      if (u.dead) continue; if (u.owner === p.id) { if (!u.script) (u.def.worker ? this.ws : this.us).push(u); }
       else if (!W.ally(u.owner, p.id) && W.fog.sees(p.team, u)) { const v = u.def.cost[0] + u.def.cost[1]; if (!u.def.worker) { val += v; if (u.def.air) air += v; } }
     }
     if (val > 200) this.enemyAir += (air / val - this.enemyAir) * 0.12;
@@ -155,7 +155,7 @@ export class AI {
     for (const b of W.map.bases) {
       if (W.builds.some((q) => !q.dead && q.def.hq && hyp(q.x - b.x, q.z - b.z) < 7 && (q.owner === p.id || this.known.has(q.id)))) continue;
       if (this.ws.some((u) => u.order.t === 'build' && BUILDINGS[u.order.type].hq && hyp(u.order.cx + 2.5 - b.x, u.order.cz + 2.5 - b.z) < 5)) continue;
-      let d = hyp(b.x - s.x, b.z - s.z); for (const o of W.players) if (!W.ally(o.id, p.id) && o.alive) { const e = W.map.starts[o.start]; d += Math.max(0, 55 - hyp(b.x - e.x, b.z - e.z)) * 1.4; }
+      let d = hyp(b.x - s.x, b.z - s.z); for (const o of W.players) if (!W.ally(o.id, p.id) && o.alive) { const e = W.map.starts[o.start]; if (e) d += Math.max(0, 55 - hyp(b.x - e.x, b.z - e.z)) * 1.4; }
       for (const k of this.known.values()) if (hyp(k.x - b.x, k.z - b.z) < 16) d += 60;
       const amt = W.treesNear(b.x, b.z, 9).reduce((q, t) => q + t.amt, 0); if (amt < 2500) d += 40;
       if (d < bs) { bs = d; best = b; }
@@ -186,7 +186,7 @@ export class AI {
     for (const k of this.known.values()) { const s = hyp(k.x - c.x, k.z - c.z) + (k.hq ? -14 : 0) + (k.tower ? 6 : 0) + (this.known.size > 6 && !k.hq ? 8 : 0); if (s < bs) { bs = s; best = k; } }
     if (best) return best;
     const seen = (b) => (this.checked && this.checked[b.x + '_' + b.z]) || 0;
-    const l = [...W.players.filter((o) => o.alive && !W.ally(o.id, p.id)).map((o) => W.map.starts[o.start]), ...W.map.bases].filter((b) => !this.bs.some((q) => hyp(q.x - b.x, q.z - b.z) < 10)).sort((a, b) => seen(a) - seen(b) || (a.start === undefined ? -1 : 1));
+    const l = [...W.players.filter((o) => o.alive && !W.ally(o.id, p.id)).map((o) => W.map.starts[o.start]).filter(Boolean), ...W.map.bases].filter((b) => !this.bs.some((q) => hyp(q.x - b.x, q.z - b.z) < 10)).sort((a, b) => seen(a) - seen(b) || (a.start === undefined ? -1 : 1));
     return l[0] || null;
   }
   army() {

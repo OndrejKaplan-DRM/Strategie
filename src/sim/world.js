@@ -127,7 +127,7 @@ export class World {
 
   // ── krok simulace ──
   step() {
-    this.tick++; this.t += DT; this.light.t = this.t; this.nav.recomputed = 0;
+    this.tick++; this.t += DT; if (!this.light.stop) this.light.t += DT; this.nav.recomputed = 0;
     if (this.navDirty) { this.nav.refresh(); this.navDirty = false; }
     this.rehash();
     this.stepEconomy();
@@ -191,6 +191,8 @@ export class World {
       if (d.tower) stepTower(this, b, DT);
     }
   }
+  /** Svítí na místo cizí maják? Číhající jednotku prozradí. */
+  litBy(x, z, team) { for (const m of this.builds) if (m.def.light && !m.dead && m.ready && m.mute <= 0 && this.players[m.owner].team !== team && hyp(m.x - x, m.z - z) < m.def.light) return true; return false; }
   inBeacon(e) {
     const team = this.players[e.owner].team;
     for (const m of this.builds) if (m.def.light && !m.dead && m.ready && this.players[m.owner].team === team && hyp(m.x - e.x, m.z - e.z) < m.def.light) return true;
@@ -236,6 +238,7 @@ export class World {
   }
   /** Má hráč, co stavba nebo jednotka vyžaduje? Vrací název chybějící věci nebo ''. */
   missing(p, def) {
+    if (p.ban && p.ban.has(def.id)) return 'teď ne';
     for (const r of def.req ? [].concat(def.req) : []) if (!p.done[r]) return BUILDINGS[r].name;
     if (def.needs && !p.tech.has(def.needs)) return UPGRADES[def.needs].name[p.faction];
     if (def.prev && !p.tech.has(def.prev)) return UPGRADES[def.prev].name[p.faction];

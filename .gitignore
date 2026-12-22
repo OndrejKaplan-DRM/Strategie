@@ -1,4 +1,6 @@
-node_modules/
-dl/
-out/
+node_modules
+dl
+out
+dist
 *.log
+__pycache__

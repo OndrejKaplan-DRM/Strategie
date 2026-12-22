@@ -8,9 +8,13 @@ export function mapImage(m) {
   const b = BIOMES[m.biome], w = m.w, h = m.h, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d'), im = c.createImageData(w, h), so = b.soil.map(rgb), ro = b.rock.map(rgb), wa = rgb(b.water.shallow);
   for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) { const i = z * w + x, l = m.lev[i], y = m.hgt[(z * 2 + 1) * m.FW + x * 2 + 1], n = m.hgt[Math.max(0, z * 2 - 1) * m.FW + Math.max(0, x * 2 - 1)]; const k = 0.36 + l * 0.17 + (y - n) * 0.09, q = m.stat[i] ? ro : so; let C = [0, 1, 2].map((j) => q[0][j] + (q[1][j] - q[0][j]) * k); if (l === 0) C = wa.map((v) => v * 0.62); im.data.set([C[0], C[1], C[2], 255], i * 4); } c.putImageData(im, 0, 0); return cv;
 }
-/** Náhled mapy do nabídky: terén, jantar, prameny a startovní místa. */
-export function mapPreview(m, cv, S = 260) {
-  const im = mapImage(m), k = S / Math.max(m.w, m.h); cv.width = Math.round(m.w * k); cv.height = Math.round(m.h * k); const c = cv.getContext('2d'); c.imageSmoothingEnabled = true; c.drawImage(im, 0, 0, cv.width, cv.height); for (const t of m.trees) { c.fillStyle = '#ffa626'; c.fillRect(t.x * k - 1.6, t.z * k - 1.6, 3.2, 3.2); } for (const t of m.wells) { c.fillStyle = '#4fe0f0'; c.beginPath(); c.arc(t.x * k, t.z * k, 3, 0, 7); c.fill(); } m.starts.forEach((s, i) => { c.fillStyle = '#000a'; c.beginPath(); c.arc(s.x * k, s.z * k, 11, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.stroke(); c.fillStyle = '#fff'; c.font = '800 13px sans-serif'; c.textAlign = 'center'; c.fillText(String(i + 1), s.x * k, s.z * k + 4.5); });
+/** Náhled mapy do nabídky: terén, světlo, jantar, prameny, startovní místa a cíle mise. */
+export function mapPreview(m, cv, S = 260, L = null, marks = null) {
+  const im = mapImage(m), k = S / Math.max(m.w, m.h); cv.width = Math.round(m.w * k); cv.height = Math.round(m.h * k); const c = cv.getContext('2d'); c.imageSmoothingEnabled = true; c.drawImage(im, 0, 0, cv.width, cv.height);
+  if (L) { const q = document.createElement('canvas'), w = (q.width = Math.ceil(m.w / 2)), h = (q.height = Math.ceil(m.h / 2)), d = q.getContext('2d'), I = d.createImageData(w, h); for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) { const l = L.at(x * 2 + 1, z * 2 + 1); I.data.set(l > 0.5 ? [255, 205, 120, 70 * l] : [8, 14, 52, 150 * (1 - l)], (z * w + x) * 4); } d.putImageData(I, 0, 0); c.drawImage(q, 0, 0, w * 2 * k, h * 2 * k); }
+  const u = Math.max(1, k * 0.4); for (const t of m.trees) { c.fillStyle = '#ffa626'; c.fillRect(t.x * k - u, t.z * k - u, u * 2, u * 2); } for (const t of m.wells) { c.fillStyle = '#4fe0f0'; c.beginPath(); c.arc(t.x * k, t.z * k, u * 1.8, 0, 7); c.fill(); }
+  const e = marks ? S / 300 : 1, ring = (x, z, col, text) => { const r = 11 * e; c.fillStyle = '#000b'; c.beginPath(); c.arc(x * k, z * k, r, 0, 7); c.fill(); c.strokeStyle = col; c.lineWidth = 1.8 * e; c.stroke(); c.fillStyle = col; c.font = `800 ${13 * e}px sans-serif`; c.textAlign = 'center'; c.fillText(text, x * k, z * k + 4.5 * e); };
+  if (marks) for (const [x, z, col, text] of marks) ring(x, z, col, text); else m.starts.forEach((s, i) => ring(s.x, s.z, '#fff', String(i + 1)));
 }
 export class Minimap {
   constructor(cv, W) {

@@ -28,7 +28,7 @@ export function targetable(W, a, t) { return !W.ally(a.owner, t.owner) && t.owne
 export function acquire(W, u, range, cur) {
   const w = u.def.w; let best = null, bs = 1e9; const team = W.players[u.owner].team;
   W.near(u.x, u.z, range + u.r, (e) => {
-    if (e.owner === u.owner || e.owner < 0 || !canHit(u, e) || W.ally(u.owner, e.owner)) return;
+    if (e.owner === u.owner || e.owner < 0 || e.inv || !canHit(u, e) || W.ally(u.owner, e.owner)) return;
     const d = edgeDist(u, e); if (d > range) return;
     if (w.min && d < w.min) return;
     let s = d;
@@ -153,7 +153,7 @@ function shoot(W, u, t, w) {
 }
 /** Srazí poškození pancířem, štíty a leskem. */
 export function hurt(W, t, dmg, src, o = {}) {
-  if (t.dead || dmg <= 0) return;
+  if (t.dead || dmg <= 0 || t.inv) return;
   const p = W.players[t.owner]; let d = dmg;
   if (o.ranged && src && src.kind === 'u' && !src.def.air && t.kind === 'u' && !t.def.air && W.level(src.x, src.z) < W.level(t.x, t.z)) d *= 0.75;
   if (o.ranged && t.kind === 'u' && p.F.id === 'priliv' && !t.def.air) { for (const g of W.units) if (g.type === 'zelva' && !g.dead && g !== t && g.owner === t.owner && hyp(g.x - t.x, g.z - t.z) < g.def.guard.range) { d *= 1 - g.def.guard.cut; break; } }

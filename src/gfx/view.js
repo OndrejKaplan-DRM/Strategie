@@ -80,11 +80,11 @@ export class View {
   frame(dt, al = 1, camDt = dt) {
     const { W, E, P, O } = this, t = W.t + (al - 1) * DT; this.time += dt; P.time = U.uTime.value = this.time; this.fr = (this.fr || 0);
     for (const e of W.events) this.fx.on(e); this.fr++;
-    const L = W.light, lt = L.t; L.t = t; setLight(L); this.updateCam(camDt); if (!this.all) this.terrain.updateFog(W.fog, this.team, dt); const c = this.cam; E.lm.begin(c.x, c.z - 2, clamp(c.d * 1.9, 40, 104)); O.begin(); const B = this.batch; B.begin(); this.night = 1 - L.at(c.x, c.z);
+    const L = W.light, lt = L.t; if (!L.stop) L.t = lt + (al - 1) * DT; setLight(L); this.updateCam(camDt); if (!this.all) this.terrain.updateFog(W.fog, this.team, dt); const c = this.cam; E.lm.begin(c.x, c.z - 2, clamp(c.d * 1.9, 40, 104)); O.begin(); const B = this.batch; B.begin(); this.night = 1 - L.at(c.x, c.z);
     for (const b of W.builds) this.drawBuilding(b, dt, t); for (const u of W.units) this.drawUnit(u, dt, al, t);
     for (const r of W.trees) { if (!this.near(r.x, r.z, 2)) continue; const k = clamp(r.amt / 1100, 0, 1.15), y = W.map.heightAt(r.x, r.z); B.add({ type: 'jantar', x: r.x, y, z: r.z, yaw: r.seed * 6.28, s: 0.92 + r.seed * 0.22, team: [1, 0.6, 0.1], anim: { hp: k }, glow: 0.8 + 0.2 * Math.sin(this.time * 1.4 + r.seed * 9) }); if (k > 0.02) E.lm.add(r.x, r.z, 2.7, 0.42 * k, 0.2 * k, 0.03 * k); if (Math.random() < dt * 0.35 * k) P.add(r.x + (Math.random() - 0.5) * 0.8, y + 0.5 + Math.random() * 0.8, r.z + (Math.random() - 0.5) * 0.8, 0, 0.25, 0, 1.6, 0.03, 0.05, PAL.AMBER, 0.8, 0); }
     for (const w of W.wells) { if (w.taken && this.W.ents.get(w.taken)?.ready) continue; if (!this.near(w.x, w.z, 3)) continue; const y = W.map.heightAt(w.x, w.z), l = 1 - L.at(w.x, w.z); B.add({ type: 'pramen', x: w.x, y, z: w.z, yaw: w.seed * 6, team: [0.3, 1, 1], anim: { hp: l * (0.6 + 0.4 * Math.sin(this.time * 2 + w.seed * 5)) } }); E.lm.add(w.x, w.z, 3, 0.05, 0.28 + 0.2 * l, 0.36 + 0.24 * l); if (Math.random() < dt * (1 + l * 3)) P.add(w.x + (Math.random() - 0.5) * 1.4, y + 0.15, w.z + (Math.random() - 0.5) * 1.4, 0, 0.35, 0, 2.2, 0.5, 1.1, [0.5, 0.8, 0.9], 0.16, 1, { d: 0.2 }); }
-    this.drawShots(t); this.drawCorpses(dt); this.fx.update(dt); this.markers(dt); this.motes(dt); if (this.place) this.drawPlace();
+    this.drawShots(t); this.drawCorpses(dt); this.fx.update(dt); this.markers(dt); this.extra?.(dt); this.motes(dt); if (this.place) this.drawPlace();
     B.end(); this.B.update(dt); P.flush(); this.terrain.flush(dt); O.end(E.W, E.H, E.W / E.cssW); L.t = lt; if (this.fr % 240 === 0) for (const [id, s] of this.s) if (this.fr - s.frame > 900 && !W.ents.has(id)) this.s.delete(id);
   }
   render() {

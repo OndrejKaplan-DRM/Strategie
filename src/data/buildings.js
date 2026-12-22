@@ -10,6 +10,9 @@ export const BUILDINGS = {
   rysovna: { f: 'hut', name: 'Rýsovna', hp: 620, armor: 1, size: 3, sight: 8, cost: [125, 50], time: 34, req: ['kovarna'], lab: ['utok1', 'pancir1', 'hlaven', 'pist', 'odpich'], h: 2.8, desc: 'Vylepšení zbraní a strojů.' },
   baterie: { f: 'hut', name: 'Baterie', hp: 330, armor: 2, size: 2, sight: 9, cost: [100, 0], time: 22, req: ['kovarna'], tower: true, detector: true, h: 2.2,
     w: { kind: 'proj', proj: 'nyt2', dmg: 17, range: 7.2, cd: 0.95, wind: 0.05, speed: 30, air: true }, desc: 'Obranná věž. Střílí na zem i do vzduchu a odhalí číhající.' },
+  // příběhové stavby tažení
+  brzda: { f: 'hut', name: 'Brzda', hp: 4200, armor: 3, size: 5, sight: 11, cost: [0, 0], time: 1, h: 6.4, story: true, desc: 'Rezův stroj. Drží zrcadla na místě a světlo nad jedinou šachtou.' },
+  ladicka: { f: 'chor', name: 'Ladička', hp: 2000, armor: 9, size: 3, sight: 6, cost: [0, 0], time: 1, h: 5.4, story: true, desc: 'Stará jako zrcadla sama. Když ji Kantor rozezní, zrcadla odpoví.' },
   // PŘÍLIV
   utes: { f: 'priliv', name: 'Mateřský útes', hp: 1400, armor: 1, size: 5, sight: 10, cost: [400, 0], time: 70, sup: 12, hq: true, train: ['poustevnik'], reef: 11, h: 4.6, desc: 'Srdce kolonie. Přijímá jantar, líhnou se z něj Poustevníci a rostou z něj další stavby.' },
   polyp: { f: 'priliv', name: 'Polyp', hp: 380, armor: 0, size: 3, sight: 7, cost: [100, 0], time: 21, sup: 8, reef: 9, h: 2.4, desc: '+8 zázemí. Rozšiřuje území, na kterém útes může růst.' },
@@ -22,7 +25,7 @@ export const BUILDINGS = {
     w: { kind: 'multi', dmg: 9, targets: 2, range: 6.6, cd: 0.85, wind: 0.12, air: true, tentacle: true }, desc: 'Obranná věž. Žahá dva cíle naráz a odhalí číhající.' },
   // CHÓR
   klenba: { f: 'chor', name: 'Klenba', hp: 850, lesk: 550, armor: 1, size: 5, sight: 10, cost: [400, 0], time: 70, sup: 12, hq: true, train: ['stripek'], h: 5.6, desc: 'Srdce sboru. Přijímá jantar a odlévá Střípky.' },
-  majak: { f: 'chor', name: 'Maják', hp: 200, lesk: 180, armor: 0, size: 2, sight: 9, cost: [100, 0], time: 20, sup: 8, light: 7.5, h: 4.2, desc: '+8 zázemí. Svítí i v noci a jednotkám v kruhu světla obnovuje lesk.' },
+  majak: { f: 'chor', name: 'Maják', hp: 200, lesk: 180, armor: 0, size: 2, sight: 9, cost: [100, 0], time: 20, sup: 8, light: 7.5, h: 4.2, desc: '+8 zázemí. Svítí i v noci: v kruhu světla se obnovuje lesk a číhající nepřítel se prozradí.' },
   kalich: { f: 'chor', name: 'Kalich', hp: 260, lesk: 220, armor: 0, size: 3, sight: 7, cost: [75, 0], time: 21, well: true, h: 2.8, desc: 'Staví se na rosný pramen. Ve tmě jímá rosu čtyřikrát rychleji než na světle.' },
   zkusebna: { f: 'chor', name: 'Zkušebna', hp: 500, lesk: 420, armor: 1, size: 4, sight: 8, cost: [150, 0], time: 38, req: ['klenba'], train: ['tenor', 'sopran', 'fuga'], h: 3.6, desc: 'Ladí Tenory, Soprány a Fugy.' },
   kur: { f: 'chor', name: 'Kůr', hp: 520, lesk: 460, armor: 1, size: 4, sight: 8, cost: [200, 75], time: 46, req: ['zkusebna'], train: ['kanon', 'kantor'], h: 4.4, desc: 'Odtud zní Kánon a řídí Kantor.' },

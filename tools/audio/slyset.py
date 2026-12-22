@@ -11,7 +11,7 @@ def cer(a, b):
         for j, y in enumerate(b, 1): p, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, p + (x != y))
     return d[-1] / max(1, len(a))
 for u in only:
-    L = [(f'{k}{i}', t) for k, l in J['HLASKY'][u].items() for i, t in enumerate(l)] if u in J['HLASKY'] else [(k, t) for k, t in J['PORADCI'][u[4:]]['l'].items()]; e = []; bad = []
+    L = [(f'{k}{i}', t) for k, l in J['HLASKY'][u].items() for i, t in enumerate(l)] if u in J['HLASKY'] else [(k, t) for k, (w, t) in J['TAZENI'].items()] if u == 'taz' else [(k, t) for k, t in J['PORADCI'][u[4:]]['l'].items()]; e = []; bad = []
     for k, t in L[:int(sys.argv[2]) if len(sys.argv) > 2 else 99]:
         x, s = sf.read(f'{ROOT}/out/hlas/{u}_{k}.wav'); x = signal.resample_poly(x, 160, 441).astype(np.float32); x = np.concatenate([np.zeros(4000), x, np.zeros(8000)]).astype(np.float32); seg, _ = m.transcribe(x, language='cs', beam_size=3, vad_filter=False, condition_on_previous_text=False); r = ' '.join(q.text for q in seg); c = cer(norm(t), norm(r)); e.append(min(1, c)); c > .3 and bad.append(f'{t} → {r.strip()}')
     print(f'{u:12s} chyba znaků {np.mean(e):.2f}  medián {np.median(e):.2f} | ' + ' ; '.join(bad[:4]), flush=True)

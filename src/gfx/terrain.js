@@ -36,7 +36,7 @@ void main(){
   alb *= .72 + .56 * ctl.a;                                           // velké skvrny a zastínění
   float wet = smoothstep(-.35, -1.1, vW.y) * uWat; alb *= 1. - wet * .5;
   // otisky: R saze, G útes, B struska, A žhavé
-  alb = mix(alb, alb * .13 + .004, dec.r * .92);
+  alb = mix(alb, alb * .13 + .004, dec.r * .84);
   float rf = smoothstep(.28, .62, dec.g + (h - .5) * .5); alb = mix(alb, mix(vec3(.012, .06, .07), vec3(.1, .34, .32), h * h * 1.6), rf);
   float sl = smoothstep(.3, .62, dec.b + (h - .5) * .45); alb = mix(alb, mix(vec3(.03, .027, .025), vec3(.2, .15, .11), h), sl * .85);
   N = normalize(N + vec3(nn.x, 0., nn.y) * 1.5);

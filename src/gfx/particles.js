@@ -4,26 +4,28 @@ import { mat, LIGHT, FOGF, U } from './glsl.js';
 
 const PREMUL = { transparent: true, depthWrite: false, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor };
 const quad = () => { const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), 2)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; };
-/** Druhy: 0 záře, 1 kouř, 2 jiskra, 3 vlna na zemi, 4 střep, 5 kapka, 6 plamen, 7 vlna v prostoru */
+/** Druhy: 0 záře, 1 kouř, 2 jiskra, 3 vlna na zemi, 4 střep, 5 kapka, 6 plamen, 7 vlna v prostoru, 8 ohnivá koule, která chladne v kouř */
 export class Particles {
   constructor(max = 5000) {
     this.max = max; this.i = 0; this.lo = 1e9; this.hi = -1; this.time = 0; this.k = 1; const g = quad(); this.a = {};
     for (const n of ['aP', 'aV', 'aS', 'aC', 'aK']) { const b = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4); b.setUsage(T.DynamicDrawUsage); g.setAttribute(n, b); this.a[n] = b; } this.a.aP.array.fill(-999); this.a.aV.array.fill(0.001);
-    const VS = `in vec2 position; in vec4 aP, aV, aS, aC, aK; uniform mat4 viewMatrix, projectionMatrix; ${LIGHT}${FOGF} out vec2 p; out vec4 c; out vec3 k; out vec3 li;
+    const VS = `in vec2 position; in vec4 aP, aV, aS, aC, aK; uniform mat4 viewMatrix, projectionMatrix; ${LIGHT}${FOGF} out vec2 p, sp; out vec4 c; out vec3 k; out vec3 li;
     void main(){ float t = uTime - aP.w, a = t / aV.w; if (a < 0. || a > 1.) { gl_Position = vec4(9., 9., 9., 1.); return; }
       float dr = aK.y, e = dr > .01 ? (1. - exp(-dr * t)) / dr : t; vec3 w = aP.xyz + aV.xyz * e + vec3(0., -.5 * aK.x * t * t, 0.); float gy = aP.y - 30.; float s = mix(aS.x, aS.y, 1. - pow(1. - a, 2.)); int ty = int(aK.z + .5);
-      p = position; vec4 v; if (ty == 3) { v = viewMatrix * vec4(w + vec3(position.x, 0., position.y) * s, 1.); }
-      else { v = viewMatrix * vec4(w, 1.); vec2 q = position; if (ty == 2 || ty == 5) { vec3 vel = aV.xyz * exp(-dr * t) + vec3(0., -aK.x * t, 0.); vec2 d = (viewMatrix * vec4(vel, 0.)).xy; float l = length(d) + 1e-4; d /= l; q = vec2(d.x * position.y + d.y * position.x * .22, d.y * position.y - d.x * position.x * .22) * (1. + (ty == 2 ? min(l * .16, 3.) : min(l * .05, .8)) * abs(position.y)); } else { float r = aS.z + aS.w * t, cs = cos(r), sn = sin(r); q = mat2(cs, sn, -sn, cs) * position; } v.xy += q * s; v.z += s * .5; }
+      p = position; sp = position; vec4 v; if (ty == 3) { v = viewMatrix * vec4(w + vec3(position.x, 0., position.y) * s, 1.); }
+      else { v = viewMatrix * vec4(w, 1.); vec2 q = position; if (ty == 2 || ty == 5) { vec3 vel = aV.xyz * exp(-dr * t) + vec3(0., -aK.x * t, 0.); vec2 d = (viewMatrix * vec4(vel, 0.)).xy; float l = length(d) + 1e-4; d /= l; q = vec2(d.x * position.y + d.y * position.x * .22, d.y * position.y - d.x * position.x * .22) * (1. + (ty == 2 ? min(l * .16, 3.) : min(l * .05, .8)) * abs(position.y)); } else if (ty == 6) q = position * vec2(.8, 1.35); else { float r = aS.z + aS.w * t, cs = cos(r), sn = sin(r); q = sp = mat2(cs, sn, -sn, cs) * position; } v.xy += q * s; v.z += s * .5; }
       gl_Position = projectionMatrix * v; k = vec3(float(ty), a, aS.z); c = aC; float su = sunAt(w.xz); li = mix(uDarkSky * 1.3 + uMoon * .35, uDaySky + sunCol(sunDir(w.xz).y) * .62, su) + lmAt(w.xz) * .9; vec2 fg = fogAt(w.xz); c *= smoothstep(.15, .6, fg.r); li *= 1.; }`;
-    const FS = `in vec2 p; in vec4 c; in vec3 k, li; out vec4 o; uniform sampler2DArray uDet;
+    const FS = `in vec2 p, sp; in vec4 c; in vec3 k, li; out vec4 o; uniform sampler2DArray uDet;
     void main(){ float r = length(p), a = k.y; int t = int(k.x + .5); float f = 1. - a, v = 0., al = 0.; vec3 col = c.rgb;
       if (t == 0) { v = pow(max(0., 1. - r), 2.2) * f; o = vec4(col * v * c.a, 0.); return; }
-      if (t == 1) { vec4 n = texture(uDet, vec3(p * .19 + k.z, 2.)); float n2 = texture(uDet, vec3(p * .43 - k.z * .7 + a * .1, 1.)).g; v = smoothstep(1., .25, r + (n.a - .5) * .9 + (n2 - .5) * .7); al = v * c.a * min(1., a * 7.) * f; vec3 N = normalize(vec3(p.x, .55 - p.y * .3 + (n.b - .5), 1.)); o = vec4(col * li * (.65 + .55 * (p.y * .5 + .5)) * al, al); return; }
+      if (t == 1) { vec4 n = texture(uDet, vec3(p * .2 + vec2(k.z, k.z * 1.73), 3.)); v = smoothstep(.0, .6, 1. - r + (n.g - .5) * .85 - a * .1) * smoothstep(1.02, .8, r); al = v * c.a * min(1., a * 7.) * f; float sh = clamp(.5 + sp.y * .34 + (n.g - .5) * .85, 0., 1.); o = vec4(col * li * (.42 + .95 * sh) * al, al); return; }
+      if (t == 8) { vec4 n = texture(uDet, vec3(p * .2 + vec2(k.z, k.z * 1.73 - a * .05), 3.)); v = smoothstep(.0, .5, 1. - r + (n.g - .5) * 1.05 - a * .16) * smoothstep(1.02, .82, r); float he = clamp(1.25 - a * 2.5 + (n.g - .5) * 1.5 + (n.r - .5) * .7 - r * .35, 0., 1.), sh = clamp(.45 + sp.y * .34 + (n.g - .5) * .8, 0., 1.); al = v * c.a * min(1., .35 + a * 4.) * pow(f, 1.25);
+        vec3 h = mix(col * vec3(.5, .1, .03), mix(col * vec3(.92, .46, .2), col * vec3(1.05, 1.15, 1.5), smoothstep(.7, 1., he)), smoothstep(.1, .66, he)); o = vec4(vec3(.05, .045, .044) * (li + .16) * (.4 + 1.1 * sh) * al + h * he * he * v * min(1., f * 4.) * 1.12, al * (1. - he * .35)); return; }
       if (t == 2) { v = smoothstep(1., .0, abs(p.x)) * smoothstep(1., .2, abs(p.y)); o = vec4(col * v * v * c.a * min(1., f * 2.5), 0.); return; }
       if (t == 3 || t == 7) { float w = .1 + .22 * f; v = smoothstep(w, 0., abs(r - (1. - w))) * f; v += (1. - smoothstep(0., 1., r)) * .16 * f * step(r, 1.); o = vec4(col * v * c.a, v * .0); return; }
       if (t == 4) { v = step(abs(p.x) * 1.6 + abs(p.y), .95); if (v < .5) discard; float g = .5 + .5 * sin(k.z * 9. + a * 22.); al = min(1., f * 3.); o = vec4(col * (li * .8 + g * g * 1.7) * c.a * al, al * .8); return; }
       if (t == 5) { v = smoothstep(1., .3, length(p * vec2(1., .8))); al = v * c.a * min(1., f * 3.); o = vec4(col * (li + .35) * al, al * .7); return; }
-      float n = texture(uDet, vec3(p * .22 + vec2(k.z, -a * .9 + k.z), 2.)).a, m = texture(uDet, vec3(p * .5 + vec2(k.z, -a * 1.6), 1.)).g; v = smoothstep(.95, .1, r + (n - .5) * .8 + (m - .5) * .8 + a * .35) * f; vec3 h = mix(col * vec3(1., .35, .12), col * vec3(1.5, 1.2, .8), v); o = vec4(h * v * c.a * 1.6, v * .22 * c.a); }`;
+      float y = p.y * .5 + .5; vec4 n = texture(uDet, vec3(vec2(p.x * .2, p.y * .17 - a * .55) + vec2(k.z, k.z * 1.73), 3.)); float x = p.x + (n.r - .5) * 1.7 * y, w = mix(.78, .16, y * y) * (.75 + .5 * n.g); v = smoothstep(w, w * .12, abs(x)) * smoothstep(.0, .2, y) * smoothstep(1., .5, y + (.5 - n.g) * .8 + a * .3) * min(1., a * 8.) * min(1., f * 2.2); vec3 h = mix(col * vec3(.85, .22, .06), col * vec3(1.35, 1.2, .95), smoothstep(.25, .95, v)); o = vec4(h * v * c.a * 1.5, v * .3 * c.a); }`;
     this.m = mat(VS, FS, {}, PREMUL); this.mesh = new T.Mesh(g, this.m); this.mesh.frustumCulled = false; this.live = 0;
   }
   /** x,y,z, rychlost, život, velikost od–do, barva, síla, druh, {g gravitace, d odpor, rot, spin, wait} */
@@ -32,7 +34,7 @@ export class Particles {
     A.aP.setXYZW(i, x, y, z, t); A.aV.setXYZW(i, vx, vy, vz, life); A.aS.setXYZW(i, s0, s1, o.rot ?? Math.random() * 6.28, o.spin || 0); A.aC.setXYZW(i, col[0], col[1], col[2], a); A.aK.setXYZW(i, o.g || 0, o.d || 0, type, 0);
     if (i < this.lo) this.lo = i; if (i > this.hi) this.hi = i; this.until = Math.max(this.until || 0, t + life);
   }
-  flush() { if (this.hi < 0) return; for (const n in this.a) { const b = this.a[n]; b.clearUpdateRanges(); b.addUpdateRange(this.lo * 4, (this.hi - this.lo + 1) * 4); b.needsUpdate = true; } this.lo = 1e9; this.hi = -1; }
+  flush() { if (this.hi < 0) return; for (const n in this.a) { const b = this.a[n]; b.addUpdateRange(this.lo * 4, (this.hi - this.lo + 1) * 4); b.needsUpdate = true; } this.lo = 1e9; this.hi = -1; }
 }
 
 /** Paprsky: stuhy natočené ke kameře. Druhy: 0 paprsek, 1 blesk, 2 zvuková vlna, 3 chapadlo, 4 čára střely */

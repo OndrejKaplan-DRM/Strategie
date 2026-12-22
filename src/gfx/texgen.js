@@ -47,6 +47,9 @@ vec3 S(vec2 u){
   if (uL == 1){                                                   // kůže a korál: puchýřky a skvrny
     vec3 c = wor(u * 18., 18.), d = wor(u * 7., 7.); float b = smoothstep(.62, .1, c.x), n = fbm(u, 5., 4); return vec3(b * .5 + n * .3, .3 + b * .22 + (n - .5) * .5 + (d.z - .5) * .22 + smoothstep(.3, .0, d.x) * .14, .45 + b * .4);
   }
+  if (uL == 3){                                                   // kouř a oheň: nadýchané kupy
+    vec2 w = u + (vec2(fbm(u + .17, 4., 3), fbm(u + .61, 4., 3)) - .5) * .1; float b = (1. - wor(w * 4., 4.).x) * .5 + (1. - wor(w * 9., 9.).x) * .31 + (1. - wor(w * 20., 20.).x) * .19; return vec3(b * .5, fbm(u, 5., 5), clamp(b * 1.5 - .38, 0., 1.));
+  }
   float w = fbm(u, 4., 4), v = 1. - abs(fract(u.x * 3. + w * 2.2) - .5) * 2.; v = smoothstep(.86, 1., v); vec3 c = wor(u * 9., 9.); float bb = smoothstep(.09, .02, c.x) * step(.6, c.z);   // sklo: žilky a bublinky
   return vec3(w * .15, .46 + v * .22 + bb * .3 + (w - .5) * .2, .8 + (w - .5) * .3);
 }
@@ -60,4 +63,4 @@ function make(renderer, fs, size, layers, aniso) {
   renderer.setRenderTarget(null); p.m.dispose(); return rt.texture;
 }
 export const terrainTex = (r, size = 512, aniso = 4) => make(r, TER, size, 4, aniso);
-export const detailTex = (r, size = 256) => make(r, DET, size, 3, 2);
+export const detailTex = (r, size = 256) => make(r, DET, size, 4, 2);

@@ -49,7 +49,7 @@ export class Engine {
     this.lm = new LightMap(o.lm || 192); this.ter = o.tex.ter; this.det = o.tex.det; U.uDet.value = this.det;
     this.bloom = 0.55; this.aa = 1; this.fade = 1; this.hurt = 0; this.scale = o.scale || 1; this.pDown = new Pass(DOWN, { tA: { value: null }, uPx: { value: new T.Vector2() }, uThr: { value: 0 } }); this.pUp = new Pass(UP, { tA: { value: null }, uPx: { value: new T.Vector2() }, uK: { value: 1 } }, { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor });
     this.pFin = new Pass(FIN, { tA: { value: null }, tB: { value: null }, uPx: { value: new T.Vector2() }, uBloom: { value: 0.5 }, uAA: { value: 1 }, uVig: { value: 0.55 }, uFade: { value: 1 }, uHurt: { value: 0 } });
-    this.W = this.H = 0; const gl = r.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); this.gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'neznámá';
+    this.W = this.H = 0; this.gpuT = []; const gl = r.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); this.gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'neznámá';
   }
   /** Přeloží shadery scén souběžně a počká na ně, aby se nezasekl první snímek ani první stavba. step(podíl) hlásí průběh. */
   async warm(scenes, step = () => 0) {
@@ -57,6 +57,13 @@ export class Engine {
     if (r.getContext().getExtension('KHR_parallel_shader_compile')) for (;;) { const n = P.filter((p) => p.isReady()).length; step(n / P.length); if (n === P.length || performance.now() - t0 > 40000) break; await wait(30); }
     else for (let i = 0; i < P.length; i++) { P[i].getUniforms(); step((i + 1) / P.length); if (i % 3 === 2) await wait(0); }
   }
+  /** Skutečný čas grafiky: každý osmý snímek změří časovač, pokud ho prohlížeč nabízí. Výsledky v ms jsou v gpuT. */
+  tic() {
+    const gl = this.r.getContext(), X = (this.tq ??= gl.getExtension('EXT_disjoint_timer_query_webgl2') || false); if (!X) return; const T_ = (this.tm ||= { n: 0, q: null, on: false, t: 0 });
+    if (T_.q) { if (!gl.getQueryParameter(T_.q, gl.QUERY_RESULT_AVAILABLE)) { if (++T_.t > 240) { gl.deleteQuery(T_.q); T_.q = null; } return; } const ms = gl.getQueryParameter(T_.q, gl.QUERY_RESULT) / 1e6, bad = gl.getParameter(X.GPU_DISJOINT_EXT); gl.deleteQuery(T_.q); T_.q = null; if (!bad && ms > 0.05 && ms < 400) this.gpuT.push(ms); }
+    if (T_.n++ % 8 === 0) { T_.q = gl.createQuery(); T_.t = 0; T_.on = true; gl.beginQuery(X.TIME_ELAPSED_EXT, T_.q); }
+  }
+  toc() { if (this.tm?.on) { this.tm.on = false; this.r.getContext().endQuery(this.tq.TIME_ELAPSED_EXT); } }
   get passes() { return [this.lm.s, this.pDown.s, this.pUp.s, this.pFin.s]; }
   size(cssW, cssH, dpr = 1) {
     const W = Math.max(2, Math.round(cssW * dpr * this.scale)), H = Math.max(2, Math.round(cssH * dpr * this.scale)); this.cssW = cssW; this.cssH = cssH; if (W === this.W && H === this.H) return; this.W = W; this.H = H;

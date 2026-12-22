@@ -44,7 +44,7 @@ class App {
   // ── smyčka ──
   loop(now) {
     if (this.state === 'chyba') return; requestAnimationFrame((n) => this.loop(n)); if (this.hold) return; const ms = now - this.last; this.last = now; const dt = Math.min(0.1, Math.max(0, ms / 1000)), t0 = performance.now();
-    if (this.state === 'menu') this.stage?.frame(dt); else if (this.session?.opened) { if (this.state === 'pause') { this.pz = (this.pz || 0) + dt; if (this.pz < 0.25) return; this.pz = 0; } this.session.frame(this.state === 'pause' ? 0 : dt); } this.audio?.frame(dt, this); this.quality.tick(ms, performance.now() - t0, dt);
+    if (this.state === 'menu') { this.E.tic(); this.stage?.frame(dt); } else if (this.session?.opened) { if (this.state === 'pause') { this.pz = (this.pz || 0) + dt; if (this.pz < 0.25) return; this.pz = 0; } this.E.tic(); this.session.frame(this.state === 'pause' ? 0 : dt); } this.E.toc(); this.audio?.frame(dt, this); this.quality.tick(ms, performance.now() - t0, dt);
   }
   resize() { clearTimeout(this.rsT); this.rsT = setTimeout(() => { this.quality.size(); this.session?.resize(); if (this.stage) this.stage.r = null; }, 60); }
   setting(id) { if (!this.quality) return; if (['*', 'kvalita', 'stiny', 'kvetena', 'zare'].includes(id)) { if (id === 'kvalita') { this.quality.drop = 0; this.quality.i = 0; } this.quality.apply(); if (this.stage) { this.stage.V.q.shadows = this.q.shadows; this.stage.V.q.flora = this.q.flora; } } this.session?.applySet(id); this.audio?.volumes(this.set); }

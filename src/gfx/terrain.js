@@ -9,10 +9,10 @@ const C = (h) => new T.Color(h);
 const VS = /* glsl */`
 in vec3 position; in vec3 aNor; uniform mat4 viewMatrix, projectionMatrix;
 ${LIGHT}
-out vec3 vW, vN; out vec4 vS; out vec3 vSc;
-void main(){ vW = position; vN = aNor; vec3 d = sunDir(position.xz); float s = sunAt(position.xz); vS = vec4(d, s); vSc = sunCol(d.y); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
+out vec3 vW, vN; out vec4 vS; out vec3 vSc; out float vEl;
+void main(){ vW = position; vN = aNor; vec3 d = sunDir(position.xz); float s = sunAt(position.xz); vS = vec4(d, s); vSc = sunCol(d.y); vEl = atan(d.y, length(d.xz)) / 1.5708; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
 const FS = /* glsl */`
-in vec3 vW, vN; in vec4 vS; in vec3 vSc; out vec4 o;
+in vec3 vW, vN; in vec4 vS; in vec3 vSc; in float vEl; out vec4 o;
 ${LIGHT}${FOGF}
 uniform sampler2DArray uTer; uniform sampler2D uCtl, uHor, uDec; uniform vec3 uC[8]; uniform float uWat;
 void main(){
@@ -40,7 +40,7 @@ void main(){
   float rf = smoothstep(.28, .62, dec.g + (h - .5) * .5); alb = mix(alb, mix(vec3(.012, .06, .07), vec3(.1, .34, .32), h * h * 1.6), rf);
   float sl = smoothstep(.3, .62, dec.b + (h - .5) * .45); alb = mix(alb, mix(vec3(.03, .027, .025), vec3(.2, .15, .11), h), sl * .85);
   N = normalize(N + vec3(nn.x, 0., nn.y) * 1.5);
-  vec2 hz = texture(uHor, m).rg; float ht = dot(vS.xz, uLA.xy) < 0. ? hz.r : hz.g, el = atan(vS.y, length(vS.xz)) / 1.5708;
+  vec2 hz = texture(uHor, m).rg; float ht = dot(vS.xz, uLA.xy) < 0. ? hz.r : hz.g, el = vEl;
   float sh = smoothstep(ht - .035, ht + .085, el) * vS.w;
   float nl = max(dot(N, vS.xyz), 0.), nm = max(dot(N, normalize(MOON)), 0.); float up = N.y * .5 + .5; float ao = mix(.62, 1., h) * mix(1., .8, steep * .5);
   vec3 amb = mix(mix(uDarkGnd, uDarkSky, up), mix(uDayGnd, uDaySky, up), vS.w) * ao;

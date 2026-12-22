@@ -10,4 +10,5 @@ const T = { errs, wait: (ms) => p.waitForTimeout(ms), js: (f, a) => p.evaluate(f
   /** Rychlý běh simulace bez kreslení. */
   sim: (s) => p.evaluate((s) => { const S = app.session, n = Math.round(s * 20); for (let i = 0; i < n; i++) { S.W.step(); S.drain(); S.W.events.length = 0; } S.evq.length = 0; return S.W.t; }, s) };
 await p.goto(url); await p.waitForFunction(() => window.READY, null, { timeout: 150000 }).catch((e) => errs.push('NENABĚHLO ' + e.message.slice(0, 200)));
+if (!process.env.VOLNE) await p.evaluate(() => { if (window.app?.quality) app.quality.lock = true; }); // snímky mají být ostré i při softwarovém kreslení
 try { const m = await import(pathToFileURL(scen).href); await m.default(p, T); } catch (e) { errs.push('SCÉNÁŘ ' + e.message.slice(0, 900)); } for (const e of [...new Set(errs)].slice(0, 14)) console.log('!', e); console.log('chyb:', errs.length); await b.close(); process.exit(errs.length ? 1 : 0);

@@ -8,7 +8,7 @@ export const MAPS = {
     shapes: [
       { k: 'blob', x: 13, z: 13, rx: 17.5, rz: 17.5, lv: 2, p: 4, n: 1.4 },
       { k: 'line', pts: [[52, -4], [52.5, 11]], w: 4.2, lv: 2 },
-      { k: 'line', pts: [[-4, 53], [9, 53]], w: 4, lv: 2 },
+      { k: 'line', pts: [[-4, 54], [9, 54]], w: 4, lv: 2 },
       { k: 'blob', x: 71, z: 25, rx: 8, rz: 6, lv: 0, rot: 0.8, n: 1.8 },
       { k: 'line', pts: [[37, 41], [48, 48], [59, 55]], w: 6.8, lv: 2, n: 1.2 },
       { k: 'blob', x: 38, z: 55.5, rx: 4, rz: 5, lv: 0, rot: -0.8, n: 1.2 },
@@ -21,7 +21,7 @@ export const MAPS = {
     bases: [
       { x: 13.5, z: 13.5, ang: -P * 0.75, start: true },
       { x: 38.5, z: 11.5, ang: -P * 0.5, n: 7, w: 1 },
-      { x: 11.5, z: 38.5, ang: P, n: 7, w: 1 },
+      { x: 11.5, z: 40.5, ang: P, n: 7, w: 1 },
       { x: 84.5, z: 11.5, ang: -P * 0.25, n: 7, w: 2 },
     ],
     wells: [{ x: 47.5, z: 47.5, once: 1 }],

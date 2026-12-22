@@ -58,6 +58,7 @@ export class Session {
       case 'built': if (e.owner === me) { const d = BUILDINGS[e.type]; hud.msg(`${d.name}: hotovo.`, 'ok'); this.lastEv = e; this.say('stavba', 5); if (d.hq) this.V.shakeAt(e.x, e.z, 0.05); } break; case 'research': if (e.owner === me) { hud.msg(`Výzkum dokončen: ${UPGRADES[e.id].name[this.p.faction]}.`, 'ok'); this.lastEv = e; this.say('vyzkum', 3); } break;
       case 'unit': if (e.owner === me) { const u = this.W.get(e.id); if (u && !u.def.worker) { A?.unit(u, 'zrozeni', this); if (UNITS[e.type].sup >= 6) hud.banner(UNITS[e.type].name, 'Kolos je připravený.', 3); } } break;
       case 'alert': if (e.owner === me) { const near = hyp(e.x - this.V.cam.x, e.z - this.V.cam.z) < 17; hud.mm.ping(e.x, e.z); this.lastEv = e; if (!near) { hud.msg(e.kind === 'b' ? 'Útočí na základnu!' : e.worker ? 'Útočí na dělníky!' : 'Vojsko je v boji.', 'bad'); this.say(e.kind === 'b' ? 'zakladna' : e.worker ? 'delnici' : 'boj', 22); } } break;
+      case 'shown': if (e.owner !== me && this.W.players[e.owner].team !== this.p.team) { hud.msg(`${this.W.players[e.owner].name}: poslední hlavní stavba padla, zbytek vidíš na mapě.`, 'ok'); hud.mm.ping(e.x, e.z, '#ffd060'); this.lastEv = e; } else if (e.owner === me) hud.msg('Nemáš hlavní stavbu. Nepřítel tě vidí, rychle postav novou.', 'bad'); break;
       case 'defeat': if (e.owner !== me) hud.msg(`${this.W.players[e.owner].name}: poražen.`, 'ok'); break; case 'over': if (!this.mission) this.end(e.team === this.p.team); break; default:
     }
   }
@@ -76,6 +77,7 @@ export class Session {
   dispose() { this.mission?.dispose?.(); if (this.opened) { this.input.dispose(); this.hud.dispose(); this.V.dispose(); } document.body.dataset.cur = ''; }
 }
 /** Mise bez základny suroviny neukazuje. */
+
 const def0 = (S) => S.mission?.def.noBase;
 /** Čtvrtý pád názvů staveb do rad. */
 export const ACC = { pec: 'Vysokou pec', kotelna: 'Kotelnu', jimka: 'Jímku', kovarna: 'Kovárnu', valcovna: 'Válcovnu', dok: 'Dok', rysovna: 'Rýsovnu', baterie: 'Baterii', utes: 'Mateřský útes', polyp: 'Polyp', vak: 'Rosný vak', lihen: 'Líheň', hlubina: 'Hlubinu', vir: 'Vír', perlorodka: 'Perlorodku', sasanka: 'Sasanku', klenba: 'Klenbu', majak: 'Maják', kalich: 'Kalich', zkusebna: 'Zkušebnu', kur: 'Kůr', rozeta: 'Rozetu', ladirna: 'Ladírnu', cocka: 'Čočku' };

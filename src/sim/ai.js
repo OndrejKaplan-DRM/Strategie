@@ -5,6 +5,7 @@ import { rng, hyp, clamp } from '../core/math.js';
 import { command, labItems } from './commands.js';
 import { findSpot } from './place.js';
 import { abilityReady, edgeDist } from './combat.js';
+import { duel } from '../data/vs.js';
 
 export const DIFFS = [
   { id: 0, name: 'Učeň', text: 'Klidný soupeř na seznámení. Staví pomalu a útočí málo.', every: 60, workers: 15, bases: 1, micro: 0, first: 420, wave: 9, lab: 0, bonus: 1, prod: 0.55 },
@@ -32,7 +33,7 @@ const PLANS = {
 };
 // Složení vojska: podíly podle fáze (raná, střední, pozdní)
 const MIX = {
-  hut: [{ nytar: 5, topic: 1.6 }, { nytar: 5, topic: 1.5, beran: 1.6, houfnice: 1.2, magnet: 0.5 }, { nytar: 4, topic: 1.2, beran: 1.7, houfnice: 1.6, magnet: 0.6, vzducholod: 0.7, vyhen: 0.7 }],
+  hut: [{ nytar: 5, topic: 2.2 }, { nytar: 5, topic: 2.2, beran: 1.6, houfnice: 1.2, magnet: 0.5 }, { nytar: 4, topic: 1.8, beran: 1.7, houfnice: 1.6, magnet: 0.6, vzducholod: 0.7, vyhen: 0.7 }],
   priliv: [{ hejno: 4, jezovka: 3 }, { hejno: 4, jezovka: 4, zelva: 1.3, pistolnice: 1.7, sirena: 0.4 }, { hejno: 3, jezovka: 4, zelva: 1.5, pistolnice: 2, sirena: 0.5, manta: 1.6, leviatan: 0.6 }],
   chor: [{ tenor: 3, sopran: 2 }, { tenor: 3, sopran: 3, fuga: 1.2, kanon: 1, kantor: 0.4 }, { tenor: 3, sopran: 3, fuga: 1.2, kanon: 1.2, kantor: 0.5, flazolet: 1.4, requiem: 0.6 }],
 };
@@ -58,13 +59,14 @@ export class AI {
   }
   /** Zapamatuje si, co je právě vidět. */
   look() {
-    const { W, p } = this; let air = 0, val = 0;
+    const { W, p } = this; let air = 0, val = 0; const comp = {};
     this.us = []; this.ws = []; this.bs = [];
     for (const u of W.units) {
       if (u.dead) continue; if (u.owner === p.id) { if (!u.script) (u.def.worker ? this.ws : this.us).push(u); }
-      else if (!W.ally(u.owner, p.id) && W.fog.sees(p.team, u)) { const v = u.def.cost[0] + u.def.cost[1]; if (!u.def.worker) { val += v; if (u.def.air) air += v; } }
+      else if (!W.ally(u.owner, p.id) && W.fog.sees(p.team, u)) { const v = u.def.cost[0] + u.def.cost[1]; if (!u.def.worker) { val += v; comp[u.type] = (comp[u.type] || 0) + v; if (u.def.air) air += v; } }
     }
     if (val > 200) this.enemyAir += (air / val - this.enemyAir) * 0.12;
+    if (val > 150) { const C = (this.comp ||= {}); for (const t in C) C[t] *= 0.94; for (const t in comp) C[t] = (C[t] || 0) + 0.06 * (comp[t] / val); }
     for (const b of W.builds) {
       if (b.dead) continue; if (b.owner === p.id) this.bs.push(b); else if (!W.ally(b.owner, p.id) && W.fog.sees(p.team, b)) this.known.set(b.id, { id: b.id, x: b.x, z: b.z, type: b.type, hq: !!b.def.hq, tower: !!b.def.tower, owner: b.owner, t: W.t });
     }
@@ -115,6 +117,8 @@ export class AI {
     const { W, p, D } = this, mixes = MIX[p.faction], stage = p.done[this.F.air] ? 2 : p.done[this.F.tech] ? 1 : 0, mix = { ...mixes[stage] };
     // reakce na letectvo
     if (this.enemyAir > 0.25) { for (const k in mix) { const w = UNITS[k].w; if (w && !w.air) mix[k] *= 0.45; else if (w) mix[k] *= 1.4; } }
+    // odpověď na to, co u nepřítele viděl
+    if (D.id > 0 && this.comp) { let s = 0; for (const t in this.comp) s += this.comp[t]; if (s > 0.12) for (const k in mix) if (UNITS[k].w) { let e = 0; for (const t in this.comp) e += this.comp[t] / s * duel(k, t); mix[k] *= Math.exp(e * (D.id > 1 ? 1.25 : 0.6)); } }
     const cnt = {}, tot = Object.values(mix).reduce((a, b) => a + b, 0); let n = 0; for (const u of this.us) { cnt[u.type] = (cnt[u.type] || 0) + 1; n++; }
     for (const b of this.bs) for (const q of b.queue) if (q.kind === 'u' && !UNITS[q.type].worker) { cnt[q.type] = (cnt[q.type] || 0) + 1; n++; }
     if (D.id === 0 && n > 16) return;

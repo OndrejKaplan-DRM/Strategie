@@ -63,6 +63,7 @@ export class Fog {
     if (e.owner >= 0 && this.W.players[e.owner].team === team) return true;
     if (e.hidden && !(e.det & (1 << team))) return false;
     if (e.kind === 'u') return this.seesCell(team, e.x, e.z);
+    if (e.owner >= 0 && this.W.players[e.owner].shown) return true;
     const v = this.vis[team], w = this.W.map.w, s = e.size;
     for (const [x, z] of [[e.cx, e.cz], [e.cx + s - 1, e.cz], [e.cx, e.cz + s - 1], [e.cx + s - 1, e.cz + s - 1], [e.cx + (s >> 1), e.cz + (s >> 1)]]) if (v[z * w + x]) return true;
     return false;

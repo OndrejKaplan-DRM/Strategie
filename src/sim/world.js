@@ -273,8 +273,11 @@ export class World {
   checkEnd() {
     if (this.over || this.opt.noEnd) return;
     for (const p of this.players) {
-      if (!p.alive) continue;
-      if (!this.builds.some((b) => b.owner === p.id && !b.dead)) { p.alive = false; this.emit({ e: 'defeat', owner: p.id }); for (const u of this.units) if (u.owner === p.id) this.kill(u, null); }
+      if (!p.alive) continue; const mine = this.builds.filter((b) => b.owner === p.id && !b.dead), hq = mine.some((b) => b.def.hq);
+      // bez hlavní stavby je po půl minutě vidět na mapě, aby se poslední kout nemusel hledat
+      if (hq) { p.lostHq = 0; p.shown = false; } else if (!p.lostHq) p.lostHq = this.t; else if (!p.shown && this.t - p.lostHq > 30 && mine.length) { p.shown = true; this.emit({ e: 'shown', owner: p.id, x: mine[0].x, z: mine[0].z }); }
+      const hope = hq || this.units.some((u) => u.owner === p.id && !u.dead) || mine.some((b) => b.def.train && p.J >= 50) || mine.some((b) => b.queue.length);
+      if (!mine.length || !hope) { for (const b of mine) this.kill(b, null); p.alive = false; this.emit({ e: 'defeat', owner: p.id }); for (const u of this.units) if (u.owner === p.id) this.kill(u, null); }
     }
     const teams = new Set(this.players.filter((p) => p.alive).map((p) => p.team));
     if (teams.size <= 1) { this.over = { team: [...teams][0] ?? -1, t: this.t }; this.emit({ e: 'over', team: this.over.team }); }

@@ -65,6 +65,7 @@ export class AI {
       if (u.dead) continue; if (u.owner === p.id) { if (!u.script) (u.def.worker ? this.ws : this.us).push(u); }
       else if (!W.ally(u.owner, p.id) && W.fog.sees(p.team, u)) { const v = u.def.cost[0] + u.def.cost[1]; if (!u.def.worker) { val += v; comp[u.type] = (comp[u.type] || 0) + v; if (u.def.air) air += v; } }
     }
+    { const dt = W.t - (this.seenT ?? W.t); this.seenT = W.t; this.seen = Math.max(val, (this.seen || 0) * Math.exp(-dt / 95)); }
     if (val > 200) this.enemyAir += (air / val - this.enemyAir) * 0.12;
     if (val > 150) { const C = (this.comp ||= {}); for (const t in C) C[t] *= 0.94; for (const t in comp) C[t] = (C[t] || 0) + 0.06 * (comp[t] / val); }
     for (const b of W.builds) {
@@ -78,7 +79,9 @@ export class AI {
     const hqs = this.hqs(), rh = hqs.filter((b) => b.ready); if (!this.bs.length) return;
     if (rh.length) { const h = rh.sort((a, b) => hyp(a.x - this.home.x, a.z - this.home.z) - hyp(b.x - this.home.x, b.z - this.home.z))[0]; this.home = { x: h.x, z: h.z }; }
     this.assign(rh);
-    const sup = p.supUsed, want = Math.min(D.workers, rh.length * 16 + (hqs.length > rh.length ? 6 : 0) + 1), wq = this.queued(F.worker);
+    const sup = p.supUsed, wq = this.queued(F.worker), aSup = (this.us || []).reduce((q, u) => q + u.def.sup, 0), due = Math.max(0, (W.t - 130) / 60) * 5.4, thin = D.id > 1 && aSup < Math.min(40, due);
+    // zkušený soupeř rozšiřuje hospodářství jen pod ochranou vojska
+    const want = Math.min(D.workers, rh.length * 16 + (hqs.length > rh.length ? 6 : 0) + 1, thin ? Math.max(21, this.ws.length) : 99);
     let danger = W.t - this.hurtT < 8 && this.threat > this.power(this.us) * 0.8;
     // dělníci
     if (this.ws.length + wq < want && !(danger && this.ws.length > 10)) for (const h of rh) if (h.queue.length < (D.id > 1 && p.J > 300 ? 2 : 1) && p.supUsed + 1 <= p.supMax && this.ws.length + this.queued(F.worker) < want) this.cmd([h.id], { t: 'train', type: F.worker });
@@ -89,7 +92,7 @@ export class AI {
     let save = null; const done = (t) => this.bs.filter((b) => b.type === t).length + this.planned(t);
     for (const [type, n, at] of this.plan) {
       if (done(type) >= n) continue; const d = BUILDINGS[type];
-      if (d.hq && done(type) >= D.bases) continue;
+      if (d.hq && (done(type) >= D.bases || (thin && done(type) >= 2))) continue;
       if (d.well && !this.freeWell()) continue;
       if (sup < at && p.J < 700) break;
       if (W.missing(p, d)) { if (this.bs.some((b) => b.type === d.req[0] && !b.ready)) break; continue; }
@@ -146,6 +149,8 @@ export class AI {
       const c = { x: W.map.w / 2, z: W.map.h / 2 }, dir = Math.sign(1);
       spot = findSpot(W, p, type, base.x, base.z, this.R, { min: 5, max: d.sup ? 16 : 14, want: d.sup ? 11 : 9, gap: 2, score: (x, z) => (d.train ? 0.12 : d.light ? 0.05 : -0.05) * hyp(x - c.x, z - c.z) * dir });
       if (!spot) spot = findSpot(W, p, type, base.x, base.z, this.R, { min: 5, max: 21, want: 14, gap: 1, tries: 300 });
+      // doma je plno: zkusí ostatní základny
+      if (!spot) for (const h of this.R.shuffle ? this.R.shuffle([...rh]) : rh) { if (h.x === base.x && h.z === base.z) continue; spot = findSpot(W, p, type, h.x, h.z, this.R, { min: 5, max: 16, want: 10, gap: 1, tries: 260 }); if (spot) break; }
     }
     if (!spot) return false;
     if (d.f === 'priliv' && !d.hq) return this.cmd([], { t: 'build', type, ...spot });
@@ -223,7 +228,8 @@ export class AI {
       if (ready) {
         const t = this.target(); if (!t) return;
         if (D.id > 0 && !full && !last && !easy) {        // načasování podle světla
-          const eta = hyp(t.x - cx, t.z - cz) / 2.6, L = W.light.at(t.x, t.z, W.t + eta), good = p.faction === 'chor' ? L > 0.6 : p.faction === 'priliv' ? L < 0.4 : true;
+          const eta = hyp(t.x - cx, t.z - cz) / 2.6, L = W.light.at(t.x, t.z, W.t + eta), k = like(p.faction) - (D.id > 1 && t.owner !== undefined ? like(W.players[t.owner].faction) : 0), good = !k || (k > 0 ? L > 0.6 : L < 0.4);
+          if (D.id > 1 && this.seen > pow * 0.92) { this.waitArmy = (this.waitArmy || 0) + 0.5; if (this.waitArmy < 60) return; } this.waitArmy = 0;
           if (!good) { this.waitLight += 0.5; if (this.waitLight < (D.id > 1 ? 70 : 35)) return; }
         }
         this.waitLight = 0; this.state = 'attack'; this.stateT = W.t; this.waveN++; this.tgt = t; this.startPow = pow; this.squad = new Set(us.map((u) => u.id)); this.regT = W.t + 12; this.ordT = 0;
@@ -289,6 +295,8 @@ export class AI {
     }
   }
 }
+/** Kdo má rád světlo (+1) a kdo tmu (-1). */
+const like = (f) => (f === 'chor' ? 1 : f === 'priliv' ? -1 : 0);
 const median = (a) => { const s = a.sort((x, y) => x - y); return s[s.length >> 1]; };
 const val = (u) => u.def.cost[0] + u.def.cost[1];
 const speedGuess = (u) => u.def.speed;

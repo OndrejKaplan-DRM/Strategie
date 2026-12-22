@@ -32,7 +32,7 @@ node tools/offline.mjs      # jeden soubor out/Svetlolom.html i se zvukem
 | `tools` | Sestavení, výroba zvuku (`tools/audio`, Python) a povrchů (`tools/povrchy`), měření vyvážení. |
 | `test` | Zkoušky v Node a ve skutečné stránce (Playwright). |
 
-Hráč, soupeř i mise ovládají svět jedinou cestou, funkcí `command()`. Uložená hra je semínko a seznam rozkazů, při načtení se partie znovu rychle odehraje. Z toho plyne jediné tvrdé pravidlo: **nic v simulaci nesmí záviset na snímcích, `Math.random` ani na skutečném čase.** Změna pravidel zneplatní uložené hry, proto při ní zvyš `VERSION` v `src/main.js`.
+Hráč, soupeř i mise ovládají svět jedinou cestou, funkcí `command()`. Uložená hra je semínko a seznam rozkazů, při načtení se partie znovu rychle odehraje. Z toho plyne jediné tvrdé pravidlo: **nic v simulaci nesmí záviset na snímcích, `Math.random` ani na skutečném čase.** Změna pravidel zneplatní uložené hry, proto při ní zvyš `RULES` v `src/main.js` (`VERSION` je jen číslo vydání).
 
 ## Zkoušky
 

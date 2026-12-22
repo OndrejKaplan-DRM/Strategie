@@ -21,7 +21,7 @@ import { BUILDINGS } from './data/buildings.js';
 import { COLORS, FACTIONS, FACTION_IDS } from './data/factions.js';
 import { DIFFS } from './sim/ai.js';
 
-const VERSION = '1.0.2', idle = (ms = 0) => new Promise((r) => setTimeout(r, ms)), frame = () => new Promise((r) => requestAnimationFrame(r));
+const VERSION = '1.0.3', RULES = '1.0.2',  idle = (ms = 0) => new Promise((r) => setTimeout(r, ms)), frame = () => new Promise((r) => requestAnimationFrame(r));
 const NAMES = { hut: ['Mistr Kalina', 'Stará Výhřevka', 'Parta z Rudné', 'Mistr Popel'], priliv: ['Hlubokohled', 'Matka Příboje', 'Studený proud', 'Lampář'], chor: ['Sbormistr Dur', 'Tichá fermata', 'Kantor Ré', 'Hlas z písku'] };
 const when = (d = new Date()) => d.toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -74,9 +74,9 @@ class App {
   async toMenu(name = 'hlavni', arg) { await this.fade(async () => { this.audio?.pause(false); this.audio?.music('menu'); this.session?.dispose(); this.session = null; this.menu.close(); await idle(); this.stage = new Stage(this); this.state = 'menu'; this.menu.open(name, arg); this.stage.frame(0.016); }); }
 
   // ── ukládání: záznam rozkazů, partie se z něj přesně zopakuje ──
-  saves() { const l = store.get('ulozene', []); return l.filter((s) => s.v === VERSION).sort((a, b) => b.at - a.at); }
+  saves() { const l = store.get('ulozene', []); return l.filter((s) => s.v === RULES).sort((a, b) => b.at - a.at); }
   save(over = false) {
-    const S = this.session; if (!S || S.watch || S.W.t < 5) return null; const s = { id: S.sid, v: VERSION, at: Date.now(), when: when(), title: S.title, f: S.p.faction, t: Math.round(S.W.t), tick: S.W.tick, over, cfg: { ...S.cfg }, log: S.log }; let l = store.get('ulozene', []).filter((q) => q.id !== s.id && q.v === VERSION); l.unshift(s); l = [...l.filter((q) => !q.over).slice(0, 5), ...l.filter((q) => q.over).slice(0, 5)]; while (l.length && !store.set('ulozene', l)) l.pop(); return l.some((q) => q.id === s.id) ? s.id : null;
+    const S = this.session; if (!S || S.watch || S.W.t < 5) return null; const s = { id: S.sid, v: RULES, at: Date.now(), when: when(), title: S.title, f: S.p.faction, t: Math.round(S.W.t), tick: S.W.tick, over, cfg: { ...S.cfg }, log: S.log }; let l = store.get('ulozene', []).filter((q) => q.id !== s.id && q.v === VERSION); l.unshift(s); l = [...l.filter((q) => !q.over).slice(0, 5), ...l.filter((q) => q.over).slice(0, 5)]; while (l.length && !store.set('ulozene', l)) l.pop(); return l.some((q) => q.id === s.id) ? s.id : null;
   }
   autosave() { const S = this.session; if (S && !S.ended && !S.watch && this.state !== 'end') this.save(); }
   drop(id) { store.set('ulozene', store.get('ulozene', []).filter((q) => q.id !== id)); }

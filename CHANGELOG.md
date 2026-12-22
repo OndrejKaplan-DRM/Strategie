@@ -1,5 +1,10 @@
 # Změny
 
+## 1.0.3 (22. 12. 2026)
+
+- Rozlišení obrazu se řídí skutečným časem grafické karty, trefí se napoprvé a příště se rovnou použije. Hra běží i bez grafické karty, jen s nejúspornějším obrazem.
+- Zničená stavba zanechá stopu podle národa. Uložené hry z verze 1.0.2 zůstávají platné.
+
 ## 1.0.2 (22. 12. 2026)
 
 - Načítání: povrchy krajiny jsou hotové obrázky (`assets/tex`, vyrábí je `tools/povrchy/vyrob.mjs`), dřív je při startu počítala grafika. Shadery se překládají souběžně za načítací obrazovkou a za hry už žádný nepřibude.

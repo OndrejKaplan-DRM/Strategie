@@ -1,6 +1,6 @@
-// Opakovatelné povrchy počítané při startu na grafice: země a materiály jednotek.
+// Opakovatelné povrchy (země a materiály jednotek). Počítají se jednou při výrobě, hra dostane hotové obrázky.
 import * as T from 'three';
-import { Pass } from './glsl.js';
+import { Pass } from '../../src/gfx/glsl.js';
 
 const N = /* glsl */`
 in vec2 vUv; out vec4 o; uniform int uL; uniform float uSize;
@@ -55,12 +55,11 @@ vec3 S(vec2 u){
 }
 void main(){ vec3 a = S(vUv); float e = 1.5 / uSize; float dx = S(vUv + vec2(e, 0.)).x - a.x, dy = S(vUv + vec2(0., e)).x - a.x; o = vec4(clamp(a.y, 0., 1.), clamp(a.z, 0., 1.), clamp(.5 - dx * 2.2, 0., 1.), clamp(.5 - dy * 2.2, 0., 1.)); }`;
 
-function make(renderer, fs, size, layers, aniso) {
-  const rt = new T.WebGLArrayRenderTarget(size, size, layers, { depthBuffer: false, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, type: T.UnsignedByteType, format: T.RGBAFormat });
-  rt.texture.wrapS = rt.texture.wrapT = T.RepeatWrapping; rt.texture.anisotropy = aniso; rt.texture.generateMipmaps = false;
-  const p = new Pass(fs, { uL: { value: 0 }, uSize: { value: size } });
-  for (let i = 0; i < layers; i++) { p.m.uniforms.uL.value = i; if (i === layers - 1) rt.texture.generateMipmaps = true; renderer.setRenderTarget(rt, i); renderer.render(p.s, p.c); }
-  renderer.setRenderTarget(null); p.m.dispose(); return rt.texture;
+/** Vrátí vrstvy jako pole bajtů RGBA (zdola nahoru). */
+function make(renderer, fs, size, layers) {
+  const rt = new T.WebGLRenderTarget(size, size, { depthBuffer: false, type: T.UnsignedByteType, format: T.RGBAFormat }), p = new Pass(fs, { uL: { value: 0 }, uSize: { value: size } }), out = [];
+  for (let i = 0; i < layers; i++) { p.m.uniforms.uL.value = i; renderer.setRenderTarget(rt); renderer.render(p.s, p.c); const px = new Uint8Array(size * size * 4); renderer.readRenderTargetPixels(rt, 0, 0, size, size, px); out.push(px); }
+  renderer.setRenderTarget(null); return out;
 }
-export const terrainTex = (r, size = 512, aniso = 4) => make(r, TER, size, 4, aniso);
-export const detailTex = (r, size = 256) => make(r, DET, size, 4, 2);
+export const terrainTex = (r, size = 512) => make(r, TER, size, 4);
+export const detailTex = (r, size = 256) => make(r, DET, size, 4);

@@ -1,9 +1,10 @@
+import { surfaces } from '../../src/gfx/textures.js';
 import * as T from 'three';
 import { Engine, setLight } from '../../src/gfx/engine.js';
 import { Models, Batch } from '../../src/gfx/batch.js';
 import { MODELS } from '../../src/gfx/models/index.js';
 import { U, mat } from '../../src/gfx/glsl.js';
-const cv = document.createElement('canvas'); document.body.append(cv); document.body.style.margin = 0; const E = new Engine(cv, { keep: true });
+const cv = document.createElement('canvas'); document.body.append(cv); document.body.style.margin = 0; const E = new Engine(cv, { keep: true, tex: await surfaces() });
 const M = new Models(MODELS), B = new Batch(M); const tx = (d, f, t) => { const q = new T.DataTexture(d, 1, 1, f, t); q.needsUpdate = true; return q; };
 U.uFog.value = tx(new Uint8Array([255, 255]), T.RGFormat, T.UnsignedByteType); U.uHor.value = tx(new Uint8Array([0, 0]), T.RGFormat, T.UnsignedByteType); U.uHgt.value = tx(new Float32Array([0]), T.RedFormat, T.FloatType); U.uHgtR.value.set(0, 0, 1, 1); U.uMap.value.set(9999, 9999);
 const gs = new T.Scene(), g = new T.PlaneGeometry(200, 200).rotateX(-Math.PI / 2); gs.add(new T.Mesh(g, mat('in vec3 position; uniform mat4 viewMatrix, projectionMatrix; out vec3 w; void main(){ w = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }', 'in vec3 w; out vec4 o; uniform sampler2DArray uTer; uniform float uK; void main(){ vec4 t = texture(uTer, vec3(w.xz * .125, 0.)); o = vec4(mix(vec3(.028, .04, .075), vec3(.36, .27, .19), uK) * (.5 + t.r), 1.); }', { uTer: { value: E.ter }, uK: { value: 1 } })));

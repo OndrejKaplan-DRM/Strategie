@@ -167,10 +167,14 @@ export class View {
   motes(dt) { const b = this.box, n = dt * 26 * this.P.k; for (let i = 0; i < n || Math.random() < n - i; i++) { if (i > 5) break; const x = lerp(b.x0, b.x1, Math.random()), z = lerp(b.z0, b.z1, Math.random()); if (x < 0 || z < 0 || x > this.W.map.w || z > this.W.map.h) continue; const l = this.W.light.at(x, z), y = this.W.map.heightAt(x, z) + 0.4 + Math.random() * 2; if (l > 0.35) this.P.add(x, y, z, 0.35, 0.08, 0.2, 4, 0.03, 0.045, [1.5, 1.05, 0.55], 0.45, 0); else if (Math.random() < 0.6) this.P.add(x, y - 0.3, z, (Math.random() - 0.5) * 0.7, 0.12, (Math.random() - 0.5) * 0.7, 3.4, 0.035, 0.06, [0.4, 1.5, 1.2], 0.8, 0); } }
   /** Průsvitný náhled stavby. place = {type, cx, cz, ok, cells} */
   drawPlace() {
-    const p = this.place, d = BUILDINGS[p.type]; if (!this.ghostB) { this.ghostC = { value: new T.Color() }; this.ghostB = new Batch(this.models, { rows: 1, shadows: false, ghost: this.ghostC }); } const G = this.ghostB; if (p.ok) this.ghostC.value.setRGB(0.45, 1.25, 0.6); else this.ghostC.value.setRGB(1.6, 0.28, 0.16); G.begin(); const x = p.cx + d.size / 2, z = p.cz + d.size / 2, y = this.W.map.heightAt(x, z);
+    const p = this.place, d = BUILDINGS[p.type], G = this.ghost(); if (p.ok) this.ghostC.value.setRGB(0.45, 1.25, 0.6); else this.ghostC.value.setRGB(1.6, 0.28, 0.16); G.begin(); const x = p.cx + d.size / 2, z = p.cz + d.size / 2, y = this.W.map.heightAt(x, z);
     G.add({ type: p.type, x, y: y + 0.03, z, team: TEAM_RGB[this.W.players[this.me].color], anim: { ...this.st({ id: -1, seed: 0.3 }).anim, hp: 1, T: this.time } }); G.end(); this.E.lm.add(x, z, d.size * 1.3, ...(p.ok ? [0.12, 0.42, 0.16] : [0.5, 0.08, 0.04]));
     for (const c of p.cells || []) this.O.cell(c[0], c[1], c[2]); if (d.w) this.O.ring(x, z, d.w.range + d.size / 2, 0.1, [1.5, 0.8, 0.3], 0.5, 1); if (d.light) this.O.ring(x, z, d.light, 0.12, [1.6, 1.2, 0.7], 0.55, 1);
   }
+  /** Průsvitná stavba při umisťování. */
+  ghost() { if (!this.ghostB) { this.ghostC = { value: new T.Color() }; this.ghostB = new Batch(this.models, { rows: 1, shadows: false, ghost: this.ghostC }); } return this.ghostB; }
+  /** Všechno, co se může kreslit, pro překlad shaderů předem. */
+  get scenes() { this.ghost().meshes('kovarna'); const t = this.terrain; return [this.batch.scene, this.stat.scene, t.scene, this.flora.scene, this.stat.shadow, this.batch.shadow, t.water, this.O.scene, this.fxScene, this.O.top, this.ghostB.scene, t.decS, t.cool.s]; }
   setPlace(p) { this.place = p; if (!p && this.ghostB) { this.ghostB.begin(); this.ghostB.end(); } }
   /** Sestavené shadery a sdílené modely zůstávají na kartě pro další partii, uvolní se jen data této mapy. */
   dispose() { this.terrain.dispose(); this.flora.dispose(); for (const b of [this.batch, this.stat, this.ghostB]) if (b) b.tex.dispose(); this.P.mesh.geometry.dispose(); this.B.mesh.geometry.dispose(); this.O.dispose?.(); }

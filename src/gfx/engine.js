@@ -1,7 +1,6 @@
 // Vykreslovací jádro: cílový obraz s vysokým rozsahem, mapa světel, záře, tónování a vyhlazení.
 import * as T from 'three';
 import { mat, U, Pass } from './glsl.js';
-import { terrainTex, detailTex } from './texgen.js';
 
 const HDR = { type: T.UnsignedInt101111Type, format: T.RGBFormat };
 
@@ -47,11 +46,18 @@ export class Engine {
     this.canvas = canvas; this.r = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep });
     const r = this.r; r.autoClear = false; r.info.autoReset = false; r.sortObjects = false; r.outputColorSpace = T.LinearSRGBColorSpace; r.extensions.init(); r.extensions.get('EXT_color_buffer_float'); r.extensions.get('OES_texture_float_linear');
     this.cam = new T.PerspectiveCamera(32, 1, 3, 220); this.cam.matrixWorldAutoUpdate = true;
-    this.lm = new LightMap(o.lm || 192); this.ter = terrainTex(r, o.tex || 512, o.aniso || 4); this.det = detailTex(r, 256); U.uDet.value = this.det;
+    this.lm = new LightMap(o.lm || 192); this.ter = o.tex.ter; this.det = o.tex.det; U.uDet.value = this.det;
     this.bloom = 0.55; this.aa = 1; this.fade = 1; this.hurt = 0; this.scale = o.scale || 1; this.pDown = new Pass(DOWN, { tA: { value: null }, uPx: { value: new T.Vector2() }, uThr: { value: 0 } }); this.pUp = new Pass(UP, { tA: { value: null }, uPx: { value: new T.Vector2() }, uK: { value: 1 } }, { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor });
     this.pFin = new Pass(FIN, { tA: { value: null }, tB: { value: null }, uPx: { value: new T.Vector2() }, uBloom: { value: 0.5 }, uAA: { value: 1 }, uVig: { value: 0.55 }, uFade: { value: 1 }, uHurt: { value: 0 } });
     this.W = this.H = 0; const gl = r.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); this.gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'neznámá';
   }
+  /** Přeloží shadery scén souběžně a počká na ně, aby se nezasekl první snímek ani první stavba. step(podíl) hlásí průběh. */
+  async warm(scenes, step = () => 0) {
+    const r = this.r, old = r.getRenderTarget(), wait = (ms) => new Promise((k) => setTimeout(k, ms)), t0 = performance.now(); r.setRenderTarget(this.main); for (const s of scenes) r.compile(s, this.cam); r.setRenderTarget(old); const P = r.info.programs;
+    if (r.getContext().getExtension('KHR_parallel_shader_compile')) for (;;) { const n = P.filter((p) => p.isReady()).length; step(n / P.length); if (n === P.length || performance.now() - t0 > 40000) break; await wait(30); }
+    else for (let i = 0; i < P.length; i++) { P[i].getUniforms(); step((i + 1) / P.length); if (i % 3 === 2) await wait(0); }
+  }
+  get passes() { return [this.lm.s, this.pDown.s, this.pUp.s, this.pFin.s]; }
   size(cssW, cssH, dpr = 1) {
     const W = Math.max(2, Math.round(cssW * dpr * this.scale)), H = Math.max(2, Math.round(cssH * dpr * this.scale)); this.cssW = cssW; this.cssH = cssH; if (W === this.W && H === this.H) return; this.W = W; this.H = H;
     this.r.setPixelRatio(1); this.r.setSize(W, H, false); this.main?.dispose(); (this.mips || []).forEach((m) => m.dispose());

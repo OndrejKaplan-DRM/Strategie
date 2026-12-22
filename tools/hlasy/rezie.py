@@ -1,0 +1,71 @@
+"""Obsazení a režie. Kdo mluví (hlas z knihovny ElevenLabs) a jak má která hláška znít.
+
+Molot mluví česky, Benthos latinsky, Pluton anglicky; poradci a tažení česky. Značky v hranatých závorkách čte model
+jako pokyn herci, nahlas se nečtou. Značka platí, dokud nepřijde další, proto se píše jen při změně nálady.
+Pořadí: v výběr, r rozkaz, s stavba, z zrození, o když do jednotky klikáš moc, u útok (křik až nakonec, ať nenakazí zbytek).
+"""
+
+PORADI = 'vrszou'
+
+# role: (hlas, jméno v knihovně, {druh: pokyn})
+OBSAZENI = {
+    # ── Molot ──
+    'kovar': ('1wQPdhjeIgkiT1YTFpF4', 'HoMar', dict(v='calm, workmanlike', r='brisk', s='focused, workmanlike', z='satisfied', o='annoyed, dry', u='determined, loud')),
+    'nytar': ('f225Nmo9MdjZXT8PTUL6', 'Tomas', dict(v='calm, alert', r='brisk', z='firm', o='tired, dry', u='shouting, aggressive')),
+    'topic': ('nCmK9bolkZa2wzrAjnEe', 'Ondřej – Deep and Raspy', dict(v='low, menacing', r='low, determined', z='dark, pleased', o='dark, amused', u='shouting, manic')),
+    'beran': ('vP4R9CqQI4q0HlVrXJWj', 'Zdeněk', dict(v='booming, confident', r='loud, determined', z='proud', o='deadpan', u='shouting, powerful')),
+    'houfnice': ('kOWmvbNszhdJeaeyEzJB', 'Honza Bílek', dict(v='old, gruff', r='gruff, busy', z='proud, gruff', o='loud, gruff', u='shouting')),
+    'magnet': ('mRIjyrAJVCSOEK5tjUFq', 'Michaela', dict(v='cool, precise', r='brisk, precise', z='satisfied', o='dry, ironic', u='intense, loud')),
+    'vzducholod': ('vW8wPdqNoAOj8LRVwoVb', 'Vladimír', dict(v='noble, calm', r='calm, firm', z='proud, calm', o='weary, reflective', u='commanding, loud')),
+    'vyhen': ('bfy52CN42mIGk4Q8TZV5', 'Jakub – Deep', dict(v='very deep, slow, calm', r='deep, slow', z='deep, solemn', o='deep, warning', u='powerful, slow')),
+    'por_hut': ('7JbZPqJGWUfXXBim0T8U', 'Katty', {}),
+    'berta': ('iEDNGgJB5s5IueXbbhCS', 'Jana', {}),
+    'rez': ('Ds83HLxlalYdwK8IwqTu', 'Radan', {}),
+    # ── Benthos ──
+    'poustevnik': ('1zvnni6XluAvqQJWPf1M', 'Shadow Dweller', dict(v='shy, hoarse', r='muttering', s='hushed, reverent', z='awakening, hoarse', o='offended, hoarse', u='angry, growling')),
+    'hejno': ('xYWUvKNK6zWCgsdAK7Wi', 'Matthew Schmitz – Hissing', dict(v='hissing, hungry', r='hissing, fast', z='hissing, awakening', o='sinister', u='snarling, shouting')),
+    'jezovka': ('RO2BvjCY3XHTRsIYByXn', 'Sable', dict(v='whispering', r='whispering, quick', z='whispering', o='whispering, cold', u='sharp, sudden')),
+    'zelva': ('G0q9AYE8QsarSbMtaIEu', 'Elettra', dict(v='ancient, slow, deep', r='slow, weary', z='awakening, slow, deep', o='ancient, slow', u='growling, heavy')),
+    'pistolnice': ('J098KweijcPPrlgo1irz', 'Corrado Noventa', dict(v='tense, quiet', r='quick, tense', z='powerful', o='menacing', u='shouting, explosive')),
+    'sirena': ('fNmw8sukfGuvWVOp33Ge', 'Tosca', dict(v='seductive, breathy', r='soft, flowing', z='mysterious', o='seductive, amused', u='hypnotic, soft')),
+    'manta': ('M5mITjm8KFJFc03w0SfY', 'Aurelio', dict(v='airy, calm', r='airy, gliding', z='airy, awed', o='dreamy', u='fierce, loud')),
+    'leviatan': ('rgL0xVDlz05Kid06YUgx', 'Luca Brasi – Deep', dict(v='immense, very deep, slow', r='deep, slow', z='deep, solemn', o='deep, ominous', u='thunderous, slow')),
+    'por_priliv': ('2qbJHyAaz7tHCfVZS6z3', 'Hana', {}),
+    'matka': ('2qbJHyAaz7tHCfVZS6z3', 'Hana', {}),
+    'hejno_cs': ('xYWUvKNK6zWCgsdAK7Wi', 'Matthew Schmitz – Hissing', {}),
+    # ── Pluton ──
+    'stripek': ('weA4Q36twV5kwSaTEL0Q', 'Eva – Futuristic Robot', dict(v='neutral, light', r='neutral, quick', s='focused, light', z='awakening, neutral', o='polite, cold', u='alarmed')),
+    'tenor': ('nPijfmaNgvm5OSN4xM8H', 'Elon – Cold Android', dict(v='cold, precise', r='cold, brisk', z='cold', o='cold, distant', u='commanding')),
+    'sopran': ('flHkNRp1BlvT73UL6gyz', 'Jessica Anne Bogart', dict(v='cold, elegant', r='calm, precise', z='pleased, cold', o='contemptuous', u='commanding, sharp')),
+    'fuga': ('jAUCvi11wHjVRQNQdT4W', 'Hydranaga', dict(v='fast, sharp', r='fast', z='eager', o='disdainful', u='aggressive, fast')),
+    'kanon': ('bAq8AI9QURijOtmeFFqT', 'Sigma Centauri', dict(v='monotone, deep', r='monotone', z='monotone, solemn', o='deadpan', u='powerful')),
+    'flazolet': ('Qnp3tqhQHIbPOCt45v0T', 'Giles', dict(v='composed', r='composed, brisk', z='pleased', o='dry wit', u='focused, loud')),
+    'kantor': ('D2jw4N9m4xePLTQ3IHjU', 'Ian – Distorted Alien', dict(v='ancient, calm, unsettling', r='calm, eerie', z='solemn', o='patient, eerie', u='commanding, dark')),
+    'requiem': ('ksryVoNAGZT8GxWCTiVm', 'Elariel X', dict(v='majestic, solemn', r='majestic, soft', z='solemn', o='ominous, soft', u='powerful, final')),
+    'por_chor': ('nc9b7RT3BfcdfXYGv9uO', 'Lukas', {}),
+    'ut': ('Fpj3lp9mRnYq6RZpHq9D', 'Erich', {}),
+}
+
+# Poradci: pořadí a nálada. Křik nakonec.
+PORADCE = [
+    ('start', 'calm, professional'), ('stavba', ''), ('vyzkum', ''), ('zazemi', 'businesslike'), ('malorudy', ''), ('malovody', ''),
+    ('svetlo', 'calm'), ('tma', ''), ('nalez', 'pleased'), ('anomalie', 'uneasy, quiet'), ('strazce', 'alarmed, quiet'), ('blizko', 'tense'),
+    ('boj', 'alert'), ('porazka', 'defeated, quiet'), ('vitezstvi', 'relieved, proud'), ('zakladna', 'urgent, loud'), ('delnici', ''),
+]
+
+# Tažení: každá replika má svou náladu, uprostřed repliky se může změnit (text před | dostane první pokyn, za ním druhý).
+TAZENI = {
+    'm1a': 'tired, firm', 'm1b': 'encouraged', 'm1c': 'firm', 'm1d': 'tense, quiet|urgent, loud', 'm1e': 'worried, low', 'm1f': 'practical, dry',
+    'm1g': 'firm', 'm1h': 'hopeful, urgent', 'm1i': 'relieved|uneasy',
+    'm2a': 'deep, pained', 'm2b': 'mysterious, calm', 'm2c': 'hissing, eager', 'm2d': 'quiet, mysterious', 'm2e': 'calm, pleading', 'm2f': 'bitter',
+    'm2g': 'calm, serious', 'm2h': 'suspicious', 'm2i': 'quiet, grave', 'm2j': 'satisfied, deep',
+    'm3a': 'calm, thoughtful', 'm3b': 'calm, firm', 'm3c': 'focused', 'm3d': 'quiet, awed', 'm3e': 'cold, arrogant', 'm3f': 'calm, sad', 'm3g': 'focused',
+    'm3h': 'angry, commanding', 'm3i': 'grave',
+    'm4a': 'bitter, tired', 'm4b': 'solemn', 'm4c': 'nostalgic, quiet', 'm4d': 'arrogant, wounded', 'm4e': 'cold, firm', 'm4f': 'shouting', 'm4g': 'urgent, calm',
+    'm4h': 'shouting, furious', 'm4i': 'awed, quiet', 'm4j': 'relieved, firm', 'm4k': 'shouting, urgent',
+}
+ZLOM = {'m1d': 'Všichni zpátky', 'm1i': 'Ale to světlo'}  # kde se nálada mění
+
+# Mluvené znění, když se liší od titulku (jen pro namlouvání).
+VYSLOVNOST_CS = [('Thermit', 'Termit'), ('Daystar', 'Dejstár'), ('Benthos', 'Bentos')]
+VYSLOVNOST_LA = [('Tenebrae', 'Tenebre'), ('Caelum', 'Celum'), ('caelum', 'celum'), ('Spinae', 'Spine')]

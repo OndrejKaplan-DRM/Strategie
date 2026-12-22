@@ -70,34 +70,40 @@ def pruzkum(krok, k, kam):
     zasifruj(json.dumps(V, ensure_ascii=False).encode(), kam / krok.get('jmeno', 'pruzkum'))
 
 
+def jedna(r, krok, k, kam):
+    """Jedna nahrávka. Vrací záznam do zprávy a časy znaků."""
+    d = {'text': r['text'], 'model_id': r.get('model', krok.get('model', 'eleven_v4')),
+         'voice_settings': {'stability': r.get('stab', 0.5), 'similarity_boost': r.get('podob', 0.75), 'speed': r.get('rychlost', 1.0)}}
+    for z, do in (('jazyk', 'language_code'), ('semeno', 'seed'), ('pred', 'previous_text'), ('po', 'next_text')):
+        if r.get(z) is not None:
+            d[do] = r[z]
+    s, b, h = dotaz(f"/v1/text-to-speech/{r['hlas']}/with-timestamps?output_format=mp3_44100_192", k, d)
+    if s != 200:
+        return {'id': r['id'], 'stav': s, 'chyba': b[:300].decode(errors='replace')}, None
+    o = json.loads(b)
+    (kam / f"{r['id']}.mp3").write_bytes(base64.b64decode(o['audio_base64']))
+    c = next((int(v) for q, v in h.items() if q.lower() == 'character-cost'), len(r['text']))
+    return {'id': r['id'], 'znaku': len(r['text']), 'kreditu': c}, {**{q: o.get(q) for q in ('alignment',)}, 'radky': r.get('radky')}
+
+
 def namluvit(krok, k, kam):
-    """Nahrávky s časy znaků. Každá replika {id, hlas, text, jazyk?, stab?, podob?, rychlost?, semeno?, pred?, po?}."""
-    strop, utrata, zprava = krok.get('strop', 3000), 0, []
-    casy = {}
+    """Nahrávky s časy znaků, po čtyřech naráz. Replika: {id, hlas, text, radky?, jazyk?, stab?, podob?, rychlost?, semeno?, pred?, po?}.
+    Strop hlídá předem horní odhad ceny (1 kredit na znak), skutečná cena je v hlavičce odpovědi."""
+    from concurrent.futures import ThreadPoolExecutor
+    strop, plan, zprava, casy = krok.get('strop', 3000), [], [], {}
+    suma = 0
     for r in krok['repliky']:
-        if utrata + len(r['text']) // 2 > strop:
-            zprava.append({'id': r['id'], 'chyba': 'strop kreditů'})
-            continue
-        d = {'text': r['text'], 'model_id': r.get('model', krok.get('model', 'eleven_v4')),
-             'voice_settings': {'stability': r.get('stab', 0.5), 'similarity_boost': r.get('podob', 0.75), 'speed': r.get('rychlost', 1.0)}}
-        for z, do in (('jazyk', 'language_code'), ('semeno', 'seed'), ('pred', 'previous_text'), ('po', 'next_text')):
-            if r.get(z) is not None:
-                d[do] = r[z]
-        s, b, h = dotaz(f"/v1/text-to-speech/{r['hlas']}/with-timestamps?output_format=mp3_44100_192", k, d)
-        if s != 200:
-            zprava.append({'id': r['id'], 'stav': s, 'chyba': b[:300].decode(errors='replace')})
-            print(f"  {r['id']}: chyba {s}")
-            continue
-        o = json.loads(b)
-        (kam / f"{r['id']}.mp3").write_bytes(base64.b64decode(o['audio_base64']))
-        casy[r['id']] = {q: o.get(q) for q in ('alignment', 'normalized_alignment')}
-        c = next((int(v) for q, v in h.items() if q.lower() == 'character-cost'), len(r['text']))
-        utrata += c
-        zprava.append({'id': r['id'], 'znaku': len(r['text']), 'kreditu': c})
-        print(f"  {r['id']}: {len(r['text'])} znaků, {c} kreditů")
+        suma += len(r['text']) * r.get('sazba', 0.5)
+        (plan.append(r) if suma <= strop else zprava.append({'id': r['id'], 'chyba': 'strop kreditů'}))
+    with ThreadPoolExecutor(4) as T:
+        for z, c in T.map(lambda r: jedna(r, krok, k, kam), plan):
+            zprava.append(z)
+            print(' ', z)
+            if c:
+                casy[z['id']] = c
     jm = krok.get('jmeno', 'nahravky')
     (kam / f'{jm}_casy.json').write_text(json.dumps(casy, ensure_ascii=False, separators=(',', ':')))
-    (kam / f'{jm}.json').write_text(json.dumps({'kreditu': utrata, 'repliky': zprava}, ensure_ascii=False, indent=1))
+    (kam / f'{jm}.json').write_text(json.dumps({'kreditu': sum(z.get('kreditu', 0) for z in zprava), 'repliky': zprava}, ensure_ascii=False, indent=1))
 
 
 KROKY = {'pruzkum': pruzkum, 'namluvit': namluvit}

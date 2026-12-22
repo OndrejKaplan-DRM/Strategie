@@ -34,7 +34,9 @@ async function smoke(win) {
   const report = { version: app.getVersion(), platform: process.platform, ok: false };
   try {
     const run = (code) => win.webContents.executeJavaScript(code, true);
-    await run('new Promise((ok, ko) => { const t = Date.now(), i = setInterval(() => { if (window.READY) { clearInterval(i); ok(1); } else if (Date.now() - t > 170000) { clearInterval(i); ko(new Error("hra nenaběhla")); } }, 200); })');
+    await run(
+      'new Promise((ok, ko) => { const t = Date.now(), i = setInterval(() => { if (window.READY) { clearInterval(i); ok(1); } else if (Date.now() - t > 170000) { clearInterval(i); ko(new Error("hra nenaběhla")); } }, 200); })'
+    );
     report.menu = true;
     fs.writeFileSync(path.join(out, 'nabidka.png'), (await win.webContents.capturePage()).toPNG());
     report.battle = await run('window.__svetlolom.selftest()');
@@ -50,13 +52,26 @@ async function smoke(win) {
 app.whenReady().then(() => {
   protocol.handle('app', serve);
   const win = new BrowserWindow({
-    width: 1280, height: 720, show: false, backgroundColor: '#07080c', fullscreen: !OKNO, title: 'Světlolom',
-    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, backgroundThrottling: false },
+    width: 1280,
+    height: 720,
+    show: false,
+    backgroundColor: '#07080c',
+    fullscreen: !OKNO,
+    title: 'Světlolom',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      sandbox: true,
+      backgroundThrottling: false,
+    },
   });
   win.removeMenu();
   win.once('ready-to-show', () => win.show());
   win.webContents.on('before-input-event', (event, key) => {
-    if (key.type === 'keyDown' && key.key === 'F11') { win.setFullScreen(!win.isFullScreen()); event.preventDefault(); }
+    if (key.type === 'keyDown' && key.key === 'F11') {
+      win.setFullScreen(!win.isFullScreen());
+      event.preventDefault();
+    }
   });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   ipcMain.on('konec', () => app.quit());

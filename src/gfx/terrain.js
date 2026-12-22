@@ -8,7 +8,7 @@ import { fbm2, noise2, clamp, smooth, hyp } from '../core/math.js';
 import { PAD } from '../sim/mapgen.js';
 
 const C = (h) => new T.Color(h);
-const VS = /* glsl */`
+const VS = /* glsl */ `
 in vec3 position; in vec3 aNor; uniform mat4 viewMatrix, projectionMatrix;
 ${LIGHT}${FOGF}${SHK}${LDIR}
 #ifdef SHADOW
@@ -18,7 +18,7 @@ out vec3 vW, vN, vSc, vSh, vL, vLd; out vec4 vS;
 void main(){ vW = position; vN = aNor; vec3 d = sunDir(position.xz); vS = vec4(d, sunAt(position.xz)); vSc = sunCol(d.y); vSh = shPos(position, aNor); vLd = ldir(position.xz, vL); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }
 #endif
 `;
-const FS = /* glsl */`
+const FS = /* glsl */ `
 in vec3 vW, vN, vSc, vSh, vLd, vL; in vec4 vS; out vec4 o;
 ${LIGHT}${FOGF}${SHK}${STIN}${PBR}
 uniform sampler2DArray uZA, uZD; uniform sampler2D uCtl, uDec; uniform vec4 uMer, uMer2; uniform float uWat;
@@ -51,8 +51,8 @@ void main(){
   float k = clamp(fg.g * .36 + fg.r * .7, 0., 1.); c = mix(vec3(dot(c, vec3(.3, .55, .15))) * vec3(.78, .9, 1.15), c, .45 + .55 * fg.r); c = c * k + un * (1. - fg.g); if (od > 0.) c *= exp(-od * .32);
   o = vec4(c, 1.);
 }`;
-const WVS = /* glsl */`in vec3 position; uniform mat4 viewMatrix, projectionMatrix; ${LIGHT}${FOGF}${SHK} out vec3 vW, vSc, vSh; out vec4 vS; void main(){ vW = position; vec3 d = sunDir(position.xz); vS = vec4(d, sunAt(position.xz)); vSc = sunCol(d.y); vSh = shPos(position, vec3(0., 1., 0.)); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
-const WFS = /* glsl */`
+const WVS = /* glsl */ `in vec3 position; uniform mat4 viewMatrix, projectionMatrix; ${LIGHT}${FOGF}${SHK} out vec3 vW, vSc, vSh; out vec4 vS; void main(){ vW = position; vec3 d = sunDir(position.xz); vS = vec4(d, sunAt(position.xz)); vSc = sunCol(d.y); vSh = shPos(position, vec3(0., 1., 0.)); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
+const WFS = /* glsl */ `
 in vec3 vW, vSc, vSh; in vec4 vS; out vec4 o; ${LIGHT}${FOGF}${SHK}${STIN}${PBR}
 uniform sampler2DArray uZA, uZD; uniform sampler2D uHgt; uniform vec4 uHgtR; uniform vec3 uWd, uWs; uniform float uGlow, uGloss;
 void main(){
@@ -71,103 +71,442 @@ void main(){
 
 /** Načte vrstvy země jedné krajiny do dvou polí textur. */
 export async function loadGround(bio, size = 1024, aniso = 4) {
-  const L = [...bio.zem, 'ulita', 'struska'], P = await Promise.all(L.flatMap((n) => [pixels(`zem/${n}_a.webp`), pixels(`zem/${n}_d.webp`)])), S = P[0].w, n = S * S * 4, A = new Uint8Array(n * L.length), D = new Uint8Array(n * L.length);
-  L.forEach((_, l) => { const a = P[l * 2].d, d = P[l * 2 + 1].d, W = S * 2; for (let y = 0; y < S; y++) for (let x = 0, i = y * S * 4, o = l * n + i, q = y * W * 4 + 1, r = (y + S) * W * 4 + 1; x < S; x++, i += 4, o += 4, q += 4, r += 4) { A[o] = a[i]; A[o + 1] = a[i + 1]; A[o + 2] = a[i + 2]; A[o + 3] = d[q]; D[o] = d[q + S * 4]; D[o + 1] = d[r]; D[o + 2] = d[r + S * 4]; D[o + 3] = 255; } });
-  const mk = (d, cs) => { const t = new T.DataArrayTexture(d, S, S, L.length); t.format = T.RGBAFormat; t.type = T.UnsignedByteType; t.colorSpace = cs; t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t; }; return { A: mk(A, T.SRGBColorSpace), D: mk(D, T.NoColorSpace) };
+  const L = [...bio.zem, 'ulita', 'struska'],
+    P = await Promise.all(L.flatMap((n) => [pixels(`zem/${n}_a.webp`), pixels(`zem/${n}_d.webp`)])),
+    S = P[0].w,
+    n = S * S * 4,
+    A = new Uint8Array(n * L.length),
+    D = new Uint8Array(n * L.length);
+  L.forEach((_, l) => {
+    const a = P[l * 2].d,
+      d = P[l * 2 + 1].d,
+      W = S * 2;
+    for (let y = 0; y < S; y++)
+      for (
+        let x = 0, i = y * S * 4, o = l * n + i, q = y * W * 4 + 1, r = (y + S) * W * 4 + 1;
+        x < S;
+        x++, i += 4, o += 4, q += 4, r += 4
+      ) {
+        A[o] = a[i];
+        A[o + 1] = a[i + 1];
+        A[o + 2] = a[i + 2];
+        A[o + 3] = d[q];
+        D[o] = d[q + S * 4];
+        D[o + 1] = d[r];
+        D[o + 2] = d[r + S * 4];
+        D[o + 3] = 255;
+      }
+  });
+  const mk = (d, cs) => {
+    const t = new T.DataArrayTexture(d, S, S, L.length);
+    t.format = T.RGBAFormat;
+    t.type = T.UnsignedByteType;
+    t.colorSpace = cs;
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.minFilter = T.LinearMipmapLinearFilter;
+    t.magFilter = T.LinearFilter;
+    t.generateMipmaps = true;
+    t.anisotropy = aniso;
+    t.needsUpdate = true;
+    return t;
+  };
+  return { A: mk(A, T.SRGBColorSpace), D: mk(D, T.NoColorSpace) };
 }
 
 /** Hladina jen tam, kde země klesá pod ni. */
 function waterGeo(m, y) {
-  const pos = [], idx = [], S = 2; for (let z = 0; z < m.h; z += S) for (let x = 0; x < m.w; x += S) { let low = false; for (let b = 0; b <= S * 2 && !low; b++) for (let a = 0; a <= S * 2; a++) { const i = x * 2 + a, j = z * 2 + b; if (i < m.FW && j < m.FH && m.hgt[j * m.FW + i] < y + 0.12) { low = true; break; } } if (!low) continue; const n = pos.length / 3; pos.push(x, y, z, x, y, z + S, x + S, y, z + S, x + S, y, z); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos.length ? pos : [0, -50, 0, 0, -50, 0, 0, -50, 0], 3)); g.setIndex(idx.length ? idx : [0, 1, 2]); return g;
+  const pos = [],
+    idx = [],
+    S = 2;
+  for (let z = 0; z < m.h; z += S)
+    for (let x = 0; x < m.w; x += S) {
+      let low = false;
+      for (let b = 0; b <= S * 2 && !low; b++)
+        for (let a = 0; a <= S * 2; a++) {
+          const i = x * 2 + a,
+            j = z * 2 + b;
+          if (i < m.FW && j < m.FH && m.hgt[j * m.FW + i] < y + 0.12) {
+            low = true;
+            break;
+          }
+        }
+      if (!low) continue;
+      const n = pos.length / 3;
+      pos.push(x, y, z, x, y, z + S, x + S, y, z + S, x + S, y, z);
+      idx.push(n, n + 1, n + 2, n, n + 2, n + 3);
+    }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos.length ? pos : [0, -50, 0, 0, -50, 0, 0, -50, 0], 3));
+  g.setIndex(idx.length ? idx : [0, 1, 2]);
+  return g;
 }
 export class Terrain {
   constructor(renderer, map, ground) {
-    this.map = map; this.r = renderer; const { w, h } = map, bio = (this.bio = BIOMES[map.biome]);
+    this.map = map;
+    this.r = renderer;
+    const { w, h } = map,
+      bio = (this.bio = BIOMES[map.biome]);
     U.uMap.value.set(w, h);
-    this.scene = new T.Scene(); this.scene.matrixWorldAutoUpdate = false; this.water = new T.Scene(); this.water.matrixWorldAutoUpdate = false;
+    this.scene = new T.Scene();
+    this.scene.matrixWorldAutoUpdate = false;
+    this.water = new T.Scene();
+    this.water.matrixWorldAutoUpdate = false;
     // výšková textura
-    const f = (this.hw = map.FW), g = (this.hh = map.FH); this.hgt = new T.DataTexture(map.hgt, f, g, T.RedFormat, T.FloatType); this.hgt.magFilter = this.hgt.minFilter = renderer.extensions.has('OES_texture_float_linear') ? T.LinearFilter : T.NearestFilter; this.hgt.needsUpdate = true;
-    U.uHgt.value = this.hgt; U.uHgtR.value.set(-0.25, -0.25, 2 / f, 2 / g);
+    const f = (this.hw = map.FW),
+      g = (this.hh = map.FH);
+    this.hgt = new T.DataTexture(map.hgt, f, g, T.RedFormat, T.FloatType);
+    this.hgt.magFilter = this.hgt.minFilter = renderer.extensions.has('OES_texture_float_linear')
+      ? T.LinearFilter
+      : T.NearestFilter;
+    this.hgt.needsUpdate = true;
+    U.uHgt.value = this.hgt;
+    U.uHgtR.value.set(-0.25, -0.25, 2 / f, 2 / g);
     this.control();
     // mlha války
-    this.fogD = new Uint8Array(w * h * 2); this.fogV = new Float32Array(w * h); this.fogE = new Float32Array(w * h); this.fog = new T.DataTexture(this.fogD, w, h, T.RGFormat, T.UnsignedByteType); this.fog.magFilter = this.fog.minFilter = T.LinearFilter; this.fog.unpackAlignment = 1; this.fog.needsUpdate = true; U.uFog.value = this.fog;
+    this.fogD = new Uint8Array(w * h * 2);
+    this.fogV = new Float32Array(w * h);
+    this.fogE = new Float32Array(w * h);
+    this.fog = new T.DataTexture(this.fogD, w, h, T.RGFormat, T.UnsignedByteType);
+    this.fog.magFilter = this.fog.minFilter = T.LinearFilter;
+    this.fog.unpackAlignment = 1;
+    this.fog.needsUpdate = true;
+    U.uFog.value = this.fog;
     // otisky bitvy
-    this.decRT = new T.WebGLRenderTarget(1024, 1024, { depthBuffer: false, type: T.UnsignedByteType, generateMipmaps: false }); renderer.setRenderTarget(this.decRT); renderer.setClearColor(0, 0); renderer.clear(); renderer.setRenderTarget(null);
-    this.decQ = []; this.decPass();
-    const tx = { uZA: { value: ground.A }, uZD: { value: ground.D } }, k = bio.mer.map((v) => 1 / v);
-    this.m = mat(VS, FS, { ...tx, uCtl: { value: this.ctl }, uDec: { value: this.decRT.texture }, uMer: { value: new T.Vector4(k[0], k[1], k[2], k[3]) }, uMer2: { value: new T.Vector4(k[4], 1 / 5.5, 1 / 6, 0) }, uWat: { value: bio.water.glow > 0.5 ? 0 : 1 } }); this.shadow = new T.Scene(); this.shadow.matrixWorldAutoUpdate = false; this.ms = mat('#define SHADOW\n' + VS, 'out vec4 o; void main(){ o = vec4(1.); }', {}, { side: T.DoubleSide });
+    this.decRT = new T.WebGLRenderTarget(1024, 1024, {
+      depthBuffer: false,
+      type: T.UnsignedByteType,
+      generateMipmaps: false,
+    });
+    renderer.setRenderTarget(this.decRT);
+    renderer.setClearColor(0, 0);
+    renderer.clear();
+    renderer.setRenderTarget(null);
+    this.decQ = [];
+    this.decPass();
+    const tx = { uZA: { value: ground.A }, uZD: { value: ground.D } },
+      k = bio.mer.map((v) => 1 / v);
+    this.m = mat(VS, FS, {
+      ...tx,
+      uCtl: { value: this.ctl },
+      uDec: { value: this.decRT.texture },
+      uMer: { value: new T.Vector4(k[0], k[1], k[2], k[3]) },
+      uMer2: { value: new T.Vector4(k[4], 1 / 5.5, 1 / 6, 0) },
+      uWat: { value: bio.water.glow > 0.5 ? 0 : 1 },
+    });
+    this.shadow = new T.Scene();
+    this.shadow.matrixWorldAutoUpdate = false;
+    this.ms = mat('#define SHADOW\n' + VS, 'out vec4 o; void main(){ o = vec4(1.); }', {}, { side: T.DoubleSide });
     this.build();
     if (map.lev.some((l) => l === 0)) {
-      const W = bio.water, wm = mat(WVS, WFS, { ...tx, uWd: { value: C(W.deep) }, uWs: { value: C(W.shallow) }, uGlow: { value: W.glow }, uGloss: { value: W.gloss }, uHgtR: U.uHgtR }, { transparent: true, depthWrite: false });
-      const geo = waterGeo(map, W.glow > 0.5 ? -1.25 : -0.85); const q = new T.Mesh(geo, wm); q.frustumCulled = false; this.water.add(q); this.waterM = wm;
+      const W = bio.water,
+        wm = mat(
+          WVS,
+          WFS,
+          {
+            ...tx,
+            uWd: { value: C(W.deep) },
+            uWs: { value: C(W.shallow) },
+            uGlow: { value: W.glow },
+            uGloss: { value: W.gloss },
+            uHgtR: U.uHgtR,
+          },
+          { transparent: true, depthWrite: false }
+        );
+      const geo = waterGeo(map, W.glow > 0.5 ? -1.25 : -0.85);
+      const q = new T.Mesh(geo, wm);
+      q.frustumCulled = false;
+      this.water.add(q);
+      this.waterM = wm;
     }
   }
-  h(x, z) { return this.map.heightAt(x, z); }
+  h(x, z) {
+    return this.map.heightAt(x, z);
+  }
   /** Řídicí mapa: R porost, B krusta, A velké skvrny a zastínění v koutech. */
   control() {
-    const { map, bio } = this, N = 2, W = map.w * N, H = map.h * N, d = new Uint8Array(W * H * 4), s = map.seed;
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const x = (i + 0.5) / N, z = (j + 0.5) / N, k = j * W + i, c = (z | 0) * map.w + (x | 0), fi = Math.min(map.FW - 2, Math.round(x * 2)), fj = Math.min(map.FH - 2, Math.round(z * 2)), y = map.hgt[fj * map.FW + fi];
-      let mo = smooth(0.4, 0.66, fbm2(x * 0.09, z * 0.09, s + 41, 4)) * bio.mossK + (fbm2(x * 0.3, z * 0.3, s + 8, 2) - 0.5) * 0.3; if (map.rmp[c]) mo *= 0.25;
-      let bd = 99; for (const b of map.bases) bd = Math.min(bd, hyp(b.x - x, b.z - z)); mo *= smooth(3, 9, bd) * 0.75 + 0.25;
-      let cr = smooth(0.46, 0.66, fbm2(x * 0.07 + 9, z * 0.07 + 4, s + 77, 3) + (fbm2(x * 0.42, z * 0.42, s + 19, 3) - 0.5) * 0.42 + (bio.crustK - 0.5) * 0.34 - (y > 1 ? 0.05 : 0) + smooth(0, -1, y) * 0.3);
-      // zastínění: průměrná výška okolí nad bodem
-      let o = 0; for (const [a, b] of [[3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]]) { const v = map.hgt[clamp(fj + b, 0, map.FH - 1) * map.FW + clamp(fi + a, 0, map.FW - 1)] - y; o += clamp(v, -0.4, 2.4); }
-      const big = fbm2(x * 0.045, z * 0.045, s + 60, 3);
-      d[k * 4] = clamp(mo, 0, 1) * 255; d[k * 4 + 1] = clamp(smooth(0.5, 3.6, o) * 1.15 + (fbm2(x * 0.5, z * 0.5, s + 5, 2) - 0.5) * 0.7 * smooth(0.1, 1.5, o), 0, 1) * 255; d[k * 4 + 2] = cr * 255; d[k * 4 + 3] = clamp(0.55 + (big - 0.5) * 1.15 + (fbm2(x * 0.17, z * 0.17, s + 23, 3) - 0.5) * 0.3 - o * 0.045, 0, 1) * 255;
-    }
-    this.ctl = new T.DataTexture(d, W, H, T.RGBAFormat, T.UnsignedByteType); this.ctl.magFilter = this.ctl.minFilter = T.LinearFilter; this.ctl.needsUpdate = true;
+    const { map, bio } = this,
+      N = 2,
+      W = map.w * N,
+      H = map.h * N,
+      d = new Uint8Array(W * H * 4),
+      s = map.seed;
+    for (let j = 0; j < H; j++)
+      for (let i = 0; i < W; i++) {
+        const x = (i + 0.5) / N,
+          z = (j + 0.5) / N,
+          k = j * W + i,
+          c = (z | 0) * map.w + (x | 0),
+          fi = Math.min(map.FW - 2, Math.round(x * 2)),
+          fj = Math.min(map.FH - 2, Math.round(z * 2)),
+          y = map.hgt[fj * map.FW + fi];
+        let mo =
+          smooth(0.4, 0.66, fbm2(x * 0.09, z * 0.09, s + 41, 4)) * bio.mossK +
+          (fbm2(x * 0.3, z * 0.3, s + 8, 2) - 0.5) * 0.3;
+        if (map.rmp[c]) mo *= 0.25;
+        let bd = 99;
+        for (const b of map.bases) bd = Math.min(bd, hyp(b.x - x, b.z - z));
+        mo *= smooth(3, 9, bd) * 0.75 + 0.25;
+        let cr = smooth(
+          0.46,
+          0.66,
+          fbm2(x * 0.07 + 9, z * 0.07 + 4, s + 77, 3) +
+            (fbm2(x * 0.42, z * 0.42, s + 19, 3) - 0.5) * 0.42 +
+            (bio.crustK - 0.5) * 0.34 -
+            (y > 1 ? 0.05 : 0) +
+            smooth(0, -1, y) * 0.3
+        );
+        // zastínění: průměrná výška okolí nad bodem
+        let o = 0;
+        for (const [a, b] of [
+          [3, 0],
+          [-3, 0],
+          [0, 3],
+          [0, -3],
+          [2, 2],
+          [-2, 2],
+          [2, -2],
+          [-2, -2],
+        ]) {
+          const v = map.hgt[clamp(fj + b, 0, map.FH - 1) * map.FW + clamp(fi + a, 0, map.FW - 1)] - y;
+          o += clamp(v, -0.4, 2.4);
+        }
+        const big = fbm2(x * 0.045, z * 0.045, s + 60, 3);
+        d[k * 4] = clamp(mo, 0, 1) * 255;
+        d[k * 4 + 1] =
+          clamp(
+            smooth(0.5, 3.6, o) * 1.15 + (fbm2(x * 0.5, z * 0.5, s + 5, 2) - 0.5) * 0.7 * smooth(0.1, 1.5, o),
+            0,
+            1
+          ) * 255;
+        d[k * 4 + 2] = cr * 255;
+        d[k * 4 + 3] =
+          clamp(0.55 + (big - 0.5) * 1.15 + (fbm2(x * 0.17, z * 0.17, s + 23, 3) - 0.5) * 0.3 - o * 0.045, 0, 1) * 255;
+      }
+    this.ctl = new T.DataTexture(d, W, H, T.RGBAFormat, T.UnsignedByteType);
+    this.ctl.magFilter = this.ctl.minFilter = T.LinearFilter;
+    this.ctl.needsUpdate = true;
   }
   build() {
-    const { map } = this, S = 12, sd = map.seed; this.chunks = [];
-    const H = (x, z) => { // výška i za okrajem
-      const cx = clamp(x, 0, map.w), cz = clamp(z, 0, map.h), od = Math.max(Math.abs(x - cx), Math.abs(z - cz)); let y = map.heightAt(cx, cz); if (od > 0) y += (fbm2(x * 0.13, z * 0.13, sd + 90, 3) - 0.35) * Math.min(od, 9) * 0.75 + smooth(0, 7, od) * 1.2; return y; };
-    const x0 = -PAD, z0 = -PAD, x1 = map.w + PAD, z1 = map.h + PAD;
-    for (let cz = z0; cz < z1; cz += S) for (let cx = x0; cx < x1; cx += S) {
-      const inside = cx + S > -1 && cz + S > -1 && cx < map.w + 1 && cz < map.h + 1, st = inside ? 0.5 : 1.5, n = Math.round(S / st), P = [], Nn = [], I = []; let lo = 1e9, hi = -1e9;
-      for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
-        let x = cx + i * st, z = cz + j * st; const e = 0.5, hx = (H(x + e, z) - H(x - e, z)) / (2 * e), hz = (H(x, z + e) - H(x, z - e)) / (2 * e), sl = Math.hypot(hx, hz); let y = H(x, z);
-        const k = smooth(0.9, 1.8, sl); if (k > 0) { x += (noise2(x * 1.7, z * 1.7, 5) - 0.5) * 0.42 * k; z += (noise2(x * 1.7, z * 1.7, 9) - 0.5) * 0.42 * k; y += (noise2(x * 2.3, z * 2.3, 13) - 0.5) * 0.5 * k; }
-        P.push(x, y, z); lo = Math.min(lo, y); hi = Math.max(hi, y); const l = Math.hypot(hx, 1, hz); Nn.push(-hx / l, 1 / l, -hz / l);
+    const { map } = this,
+      S = 12,
+      sd = map.seed;
+    this.chunks = [];
+    const H = (x, z) => {
+      // výška i za okrajem
+      const cx = clamp(x, 0, map.w),
+        cz = clamp(z, 0, map.h),
+        od = Math.max(Math.abs(x - cx), Math.abs(z - cz));
+      let y = map.heightAt(cx, cz);
+      if (od > 0) y += (fbm2(x * 0.13, z * 0.13, sd + 90, 3) - 0.35) * Math.min(od, 9) * 0.75 + smooth(0, 7, od) * 1.2;
+      return y;
+    };
+    const x0 = -PAD,
+      z0 = -PAD,
+      x1 = map.w + PAD,
+      z1 = map.h + PAD;
+    for (let cz = z0; cz < z1; cz += S)
+      for (let cx = x0; cx < x1; cx += S) {
+        const inside = cx + S > -1 && cz + S > -1 && cx < map.w + 1 && cz < map.h + 1,
+          st = inside ? 0.5 : 1.5,
+          n = Math.round(S / st),
+          P = [],
+          Nn = [],
+          I = [];
+        let lo = 1e9,
+          hi = -1e9;
+        for (let j = 0; j <= n; j++)
+          for (let i = 0; i <= n; i++) {
+            let x = cx + i * st,
+              z = cz + j * st;
+            const e = 0.5,
+              hx = (H(x + e, z) - H(x - e, z)) / (2 * e),
+              hz = (H(x, z + e) - H(x, z - e)) / (2 * e),
+              sl = Math.hypot(hx, hz);
+            let y = H(x, z);
+            const k = smooth(0.9, 1.8, sl);
+            if (k > 0) {
+              x += (noise2(x * 1.7, z * 1.7, 5) - 0.5) * 0.42 * k;
+              z += (noise2(x * 1.7, z * 1.7, 9) - 0.5) * 0.42 * k;
+              y += (noise2(x * 2.3, z * 2.3, 13) - 0.5) * 0.5 * k;
+            }
+            P.push(x, y, z);
+            lo = Math.min(lo, y);
+            hi = Math.max(hi, y);
+            const l = Math.hypot(hx, 1, hz);
+            Nn.push(-hx / l, 1 / l, -hz / l);
+          }
+        for (let j = 0; j < n; j++)
+          for (let i = 0; i < n; i++) {
+            const a = j * (n + 1) + i,
+              b = a + 1,
+              c = a + n + 1,
+              d = c + 1;
+            if (Math.abs(P[a * 3 + 1] - P[d * 3 + 1]) < Math.abs(P[b * 3 + 1] - P[c * 3 + 1])) I.push(a, c, d, a, d, b);
+            else I.push(a, c, b, b, c, d);
+          }
+        const g = new T.BufferGeometry();
+        g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3));
+        const N8 = new Int8Array((Nn.length / 3) * 4);
+        for (let i = 0; i < Nn.length / 3; i++) {
+          N8[i * 4] = Nn[i * 3] * 127;
+          N8[i * 4 + 1] = Nn[i * 3 + 1] * 127;
+          N8[i * 4 + 2] = Nn[i * 3 + 2] * 127;
+        }
+        g.setAttribute('aNor', new T.BufferAttribute(N8, 4, true));
+        g.setIndex(I);
+        g.boundingSphere = new T.Sphere(
+          new T.Vector3(cx + S / 2, (lo + hi) / 2, cz + S / 2),
+          Math.hypot(S * 0.71 + 0.5, (hi - lo) / 2 + 0.5)
+        );
+        const q = new T.Mesh(g, this.m);
+        q.matrixAutoUpdate = false;
+        this.scene.add(q);
+        this.chunks.push(q);
+        const v = new T.Mesh(g, this.ms);
+        v.matrixAutoUpdate = false;
+        v.frustumCulled = false;
+        this.shadow.add(v);
       }
-      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; if (Math.abs(P[a * 3 + 1] - P[d * 3 + 1]) < Math.abs(P[b * 3 + 1] - P[c * 3 + 1])) I.push(a, c, d, a, d, b); else I.push(a, c, b, b, c, d); }
-      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); const N8 = new Int8Array(Nn.length / 3 * 4); for (let i = 0; i < Nn.length / 3; i++) { N8[i * 4] = Nn[i * 3] * 127; N8[i * 4 + 1] = Nn[i * 3 + 1] * 127; N8[i * 4 + 2] = Nn[i * 3 + 2] * 127; } g.setAttribute('aNor', new T.BufferAttribute(N8, 4, true)); g.setIndex(I);
-      g.boundingSphere = new T.Sphere(new T.Vector3(cx + S / 2, (lo + hi) / 2, cz + S / 2), Math.hypot(S * 0.71 + 0.5, (hi - lo) / 2 + 0.5)); const q = new T.Mesh(g, this.m); q.matrixAutoUpdate = false; this.scene.add(q); this.chunks.push(q); const v = new T.Mesh(g, this.ms); v.matrixAutoUpdate = false; v.frustumCulled = false; this.shadow.add(v);
-    }
   }
   // ── mlha války ──
   updateFog(fog, team, dt, snap) {
-    const v = fog.vis[team], e = fog.exp[team], n = v.length, D = this.fogD, k = snap ? 1 : Math.min(1, dt * 5);
-    if (this.fogN !== fog.ver || this.fogK !== team) { this.fogN = fog.ver; this.fogK = team; this.tV = this.soft(v, this.tV, 0); this.tE = this.soft(e, this.tE, 1); this.fogDone = 0; } if (this.fogDone > 1.6 && !snap) return; this.fogDone += dt; const { tV, tE, fogV, fogE } = this;
-    for (let i = 0; i < n; i++) { fogV[i] += (tV[i] - fogV[i]) * k; fogE[i] += (tE[i] - fogE[i]) * k; D[i * 2] = fogV[i] * 255; D[i * 2 + 1] = fogE[i] * 255; } this.fog.needsUpdate = true;
+    const v = fog.vis[team],
+      e = fog.exp[team],
+      n = v.length,
+      D = this.fogD,
+      k = snap ? 1 : Math.min(1, dt * 5);
+    if (this.fogN !== fog.ver || this.fogK !== team) {
+      this.fogN = fog.ver;
+      this.fogK = team;
+      this.tV = this.soft(v, this.tV, 0);
+      this.tE = this.soft(e, this.tE, 1);
+      this.fogDone = 0;
+    }
+    if (this.fogDone > 1.6 && !snap) return;
+    this.fogDone += dt;
+    const { tV, tE, fogV, fogE } = this;
+    for (let i = 0; i < n; i++) {
+      fogV[i] += (tV[i] - fogV[i]) * k;
+      fogE[i] += (tE[i] - fogE[i]) * k;
+      D[i * 2] = fogV[i] * 255;
+      D[i * 2 + 1] = fogE[i] * 255;
+    }
+    this.fog.needsUpdate = true;
   }
   /** Zaoblí okraj viditelnosti, aby mlha nebyla po čtvercích. */
   soft(src, out) {
-    const { w, h } = this.map, n = w * h, A = (this.sA ||= new Float32Array(n)); out ||= new Float32Array(n); for (let i = 0; i < n; i++) out[i] = src[i];
-    for (let it = 0; it < 2; it++) { for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) { const i = z * w + x; A[i] = (out[x > 0 ? i - 1 : i] + 2 * out[i] + out[x < w - 1 ? i + 1 : i]) * 0.25; } for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) { const i = z * w + x; out[i] = (A[z > 0 ? i - w : i] + 2 * A[i] + A[z < h - 1 ? i + w : i]) * 0.25; } }
-    for (let i = 0; i < n; i++) { const q = Math.min(1, Math.max(0, (out[i] - 0.12) / 0.7)); out[i] = q * q * (3 - 2 * q); } return out;
+    const { w, h } = this.map,
+      n = w * h,
+      A = (this.sA ||= new Float32Array(n));
+    out ||= new Float32Array(n);
+    for (let i = 0; i < n; i++) out[i] = src[i];
+    for (let it = 0; it < 2; it++) {
+      for (let z = 0; z < h; z++)
+        for (let x = 0; x < w; x++) {
+          const i = z * w + x;
+          A[i] = (out[x > 0 ? i - 1 : i] + 2 * out[i] + out[x < w - 1 ? i + 1 : i]) * 0.25;
+        }
+      for (let z = 0; z < h; z++)
+        for (let x = 0; x < w; x++) {
+          const i = z * w + x;
+          out[i] = (A[z > 0 ? i - w : i] + 2 * A[i] + A[z < h - 1 ? i + w : i]) * 0.25;
+        }
+    }
+    for (let i = 0; i < n; i++) {
+      const q = Math.min(1, Math.max(0, (out[i] - 0.12) / 0.7));
+      out[i] = q * q * (3 - 2 * q);
+    }
+    return out;
   }
-  revealAll() { this.fogD.fill(255); this.fog.needsUpdate = true; }
+  revealAll() {
+    this.fogD.fill(255);
+    this.fog.needsUpdate = true;
+  }
   // ── otisky ──
   decPass() {
-    const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), 2)); g.setIndex([0, 1, 2, 0, 2, 3]); this.decA = new T.InstancedBufferAttribute(new Float32Array(64 * 4), 4); this.decB = new T.InstancedBufferAttribute(new Float32Array(64 * 4), 4); g.setAttribute('aA', this.decA); g.setAttribute('aB', this.decB);
-    const m = mat(`in vec2 position; in vec4 aA, aB; uniform vec2 uMap; out vec2 vP; out vec4 vB; out float vR; void main(){ vP = position; vB = aB; vR = aA.w; float c = cos(aA.w), s = sin(aA.w); vec2 q = mat2(c, -s, s, c) * position * aA.z + aA.xy; gl_Position = vec4(q / uMap * 2. - 1., 0., 1.); }`,
+    const g = new T.InstancedBufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), 2));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    this.decA = new T.InstancedBufferAttribute(new Float32Array(64 * 4), 4);
+    this.decB = new T.InstancedBufferAttribute(new Float32Array(64 * 4), 4);
+    g.setAttribute('aA', this.decA);
+    g.setAttribute('aB', this.decB);
+    const m = mat(
+      `in vec2 position; in vec4 aA, aB; uniform vec2 uMap; out vec2 vP; out vec4 vB; out float vR; void main(){ vP = position; vB = aB; vR = aA.w; float c = cos(aA.w), s = sin(aA.w); vec2 q = mat2(c, -s, s, c) * position * aA.z + aA.xy; gl_Position = vec4(q / uMap * 2. - 1., 0., 1.); }`,
       `in vec2 vP; in vec4 vB; in float vR; out vec4 o; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2)) + vR) * 43758.5); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
        void main(){ float r = length(vP), a = atan(vP.y, vP.x); float k = 1. - smoothstep(.35, 1., r + (n(vP * 3.5 + 7.) - .5) * .5 + (n(vec2(a * 3., 1.)) - .5) * .25); o = vB * k; }`,
-      {}, { depthTest: false, depthWrite: false, transparent: true, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneFactor });
-    this.decMesh = new T.Mesh(g, m); this.decMesh.frustumCulled = false; this.decS = new T.Scene(); this.decS.add(this.decMesh); this.decC = new T.Camera(); this.fade = new Pass('out vec4 o; void main(){ o = vec4(0., 0., 0., 0.02); }', {}, { transparent: true, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor });
+      {},
+      {
+        depthTest: false,
+        depthWrite: false,
+        transparent: true,
+        blending: T.CustomBlending,
+        blendEquation: T.AddEquation,
+        blendSrc: T.OneFactor,
+        blendDst: T.OneFactor,
+        blendSrcAlpha: T.OneFactor,
+        blendDstAlpha: T.OneFactor,
+      }
+    );
+    this.decMesh = new T.Mesh(g, m);
+    this.decMesh.frustumCulled = false;
+    this.decS = new T.Scene();
+    this.decS.add(this.decMesh);
+    this.decC = new T.Camera();
+    this.fade = new Pass(
+      'out vec4 o; void main(){ o = vec4(0., 0., 0., 0.02); }',
+      {},
+      { transparent: true, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor }
+    );
     // ochlazování žhavých míst: násobí jen alfa kanál
-    this.cool = new Pass('out vec4 o; void main(){ o = vec4(1., 1., 1., .93); }', {}, { transparent: true, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.SrcAlphaFactor });
+    this.cool = new Pass(
+      'out vec4 o; void main(){ o = vec4(1., 1., 1., .93); }',
+      {},
+      {
+        transparent: true,
+        blending: T.CustomBlending,
+        blendSrc: T.ZeroFactor,
+        blendDst: T.OneFactor,
+        blendSrcAlpha: T.ZeroFactor,
+        blendDstAlpha: T.SrcAlphaFactor,
+      }
+    );
   }
   /** Otisk: x, z, poloměr, [saze, útes, struska, žár]. */
-  decal(x, z, r, v) { this.decQ.push([x, z, r, Math.random() * 6.28, ...v]); }
-  flush(dt) {
-    this.coolT = (this.coolT || 0) + dt; const hot = this.coolT > 0.25; if (!this.decQ.length && !(hot && this.hotUntil > performance.now())) return;
-    const rt = this.r.getRenderTarget(), ac = this.r.autoClear; this.r.autoClear = false;
-    if (hot) { this.coolT = 0; this.cool.draw(this.r, this.decRT); }
-    while (this.decQ.length) { const l = this.decQ.splice(0, 64); l.forEach((q, i) => { this.decA.setXYZW(i, q[0], q[1], q[2], q[3]); this.decB.setXYZW(i, q[4], q[5], q[6], q[7]); if (q[7]) this.hotUntil = performance.now() + 15000; }); this.decA.needsUpdate = this.decB.needsUpdate = true; this.decMesh.geometry.instanceCount = l.length; this.r.setRenderTarget(this.decRT); this.r.render(this.decS, this.decC); }
-    this.r.setRenderTarget(rt); this.r.autoClear = ac;
+  decal(x, z, r, v) {
+    this.decQ.push([x, z, r, Math.random() * 6.28, ...v]);
   }
-  dispose() { for (const c of this.chunks) c.geometry.dispose(); this.hgt.dispose(); this.ctl.dispose(); this.fog.dispose(); this.decRT.dispose(); }
+  flush(dt) {
+    this.coolT = (this.coolT || 0) + dt;
+    const hot = this.coolT > 0.25;
+    if (!this.decQ.length && !(hot && this.hotUntil > performance.now())) return;
+    const rt = this.r.getRenderTarget(),
+      ac = this.r.autoClear;
+    this.r.autoClear = false;
+    if (hot) {
+      this.coolT = 0;
+      this.cool.draw(this.r, this.decRT);
+    }
+    while (this.decQ.length) {
+      const l = this.decQ.splice(0, 64);
+      l.forEach((q, i) => {
+        this.decA.setXYZW(i, q[0], q[1], q[2], q[3]);
+        this.decB.setXYZW(i, q[4], q[5], q[6], q[7]);
+        if (q[7]) this.hotUntil = performance.now() + 15000;
+      });
+      this.decA.needsUpdate = this.decB.needsUpdate = true;
+      this.decMesh.geometry.instanceCount = l.length;
+      this.r.setRenderTarget(this.decRT);
+      this.r.render(this.decS, this.decC);
+    }
+    this.r.setRenderTarget(rt);
+    this.r.autoClear = ac;
+  }
+  dispose() {
+    for (const c of this.chunks) c.geometry.dispose();
+    this.hgt.dispose();
+    this.ctl.dispose();
+    this.fog.dispose();
+    this.decRT.dispose();
+  }
 }

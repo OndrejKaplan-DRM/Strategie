@@ -16,7 +16,12 @@ in vec3 vW, vN; in vec4 vS; in vec3 vSc; out vec4 o;
 ${LIGHT}${FOGF}
 uniform sampler2DArray uTer; uniform sampler2D uCtl, uHor, uDec; uniform vec3 uC[8]; uniform float uWat;
 void main(){
-  vec2 p = vW.xz, m = p / uMap; vec3 N = normalize(vN); float steep = smoothstep(.86, .62, N.y);
+  vec2 p = vW.xz, m = p / uMap;
+  // mlha nejdřív: neprozkoumané místo je jen tma a zbytek výpočtu se ušetří
+  vec2 out2 = max(abs(m - .5) - .5, 0.) * uMap; float od = max(out2.x, out2.y); vec2 fg = od > 0. ? fogAt(clamp(p, vec2(1.), uMap - 1.)) : fogAt(p); vec3 un = vec3(0.);
+  if (fg.g < .995) { float mist = textureLod(uTer, vec3(p * .021 + vec2(uTime * .0035, uTime * .002), 0.), 0.).g * textureLod(uTer, vec3(p * .034 - vec2(uTime * .0028, 0.), 1.), 0.).g; un = vec3(.0035, .005, .011) + vec3(.012, .02, .045) * mist * mist * 1.6; }
+  if (fg.g + fg.r < .004) { o = vec4(un * (od > 0. ? exp(-od * .32) : 1.), 1.); return; }
+  vec3 N = normalize(vN); float steep = smoothstep(.86, .62, N.y);
   vec4 ctl = texture(uCtl, m); vec4 dec = texture(uDec, m);
   vec2 uv = p * .125;
   vec4 a = texture(uTer, vec3(uv, 0.)), b = texture(uTer, vec3(uv * 1.7 + .37, 1.));
@@ -45,10 +50,8 @@ void main(){
   vec3 c = alb * lit + vSc * sp * sh + vSc * edge * .035 * ao * alb * 6.;
   c += vec3(.0, .5, .42) * rf * pow(max(h - .45, 0.), 1.5) * 1.1 * (1. - vS.w * .8);
   c += vec3(3.2, .75, .08) * dec.a * smoothstep(.35, .75, 1. - h) * (.8 + .2 * sin(uTime * 3. + p.x * 2.));
-  vec2 out2 = max(abs(m - .5) - .5, 0.) * uMap; float od = max(out2.x, out2.y);
-  vec2 fg = od > 0. ? fogAt(clamp(p, vec2(1.), uMap - 1.)) : fogAt(p); float k = clamp(fg.g * .4 + fg.r * .7, 0., 1.);
+  float k = clamp(fg.g * .4 + fg.r * .7, 0., 1.);
   c = mix(vec3(dot(c, vec3(.3, .55, .15))) * vec3(.8, .9, 1.15), c, .55 + .45 * fg.r);
-  float mist = texture(uTer, vec3(p * .021 + vec2(uTime * .0035, uTime * .002), 0.)).g * texture(uTer, vec3(p * .034 - vec2(uTime * .0028, 0.), 1.)).g; vec3 un = vec3(.0035, .005, .011) + vec3(.012, .02, .045) * mist * mist * 1.6;
   c = c * k + un * (1. - fg.g); if (od > 0.) c *= exp(-od * .32);
   o = vec4(c, 1.);
 }`;
@@ -71,6 +74,11 @@ void main(){
   o = vec4(c, uGlow > .5 ? 1. : mix(.55, .96, k));
 }`;
 
+/** Hladina jen tam, kde země klesá pod ni. */
+function waterGeo(m, y) {
+  const pos = [], idx = [], S = 2; for (let z = 0; z < m.h; z += S) for (let x = 0; x < m.w; x += S) { let low = false; for (let b = 0; b <= S * 2 && !low; b++) for (let a = 0; a <= S * 2; a++) { const i = x * 2 + a, j = z * 2 + b; if (i < m.FW && j < m.FH && m.hgt[j * m.FW + i] < y + 0.12) { low = true; break; } } if (!low) continue; const n = pos.length / 3; pos.push(x, y, z, x, y, z + S, x + S, y, z + S, x + S, y, z); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos.length ? pos : [0, -50, 0, 0, -50, 0, 0, -50, 0], 3)); g.setIndex(idx.length ? idx : [0, 1, 2]); return g;
+}
 export class Terrain {
   constructor(renderer, map, terTex) {
     this.map = map; this.r = renderer; const { w, h } = map, bio = (this.bio = BIOMES[map.biome]);
@@ -90,7 +98,7 @@ export class Terrain {
     this.build();
     if (map.lev.some((l) => l === 0)) {
       const W = bio.water, wm = mat(WVS, WFS, { uTer: { value: terTex }, uWd: { value: C(W.deep) }, uWs: { value: C(W.shallow) }, uGlow: { value: W.glow }, uGloss: { value: W.gloss }, uHgtR: U.uHgtR }, { transparent: true, depthWrite: false });
-      const geo = new T.PlaneGeometry(w, h, 24, 24).rotateX(-Math.PI / 2).translate(w / 2, W.glow > 0.5 ? -1.25 : -0.85, h / 2); const q = new T.Mesh(geo, wm); q.frustumCulled = false; this.water.add(q); this.waterM = wm;
+      const geo = waterGeo(map, W.glow > 0.5 ? -1.25 : -0.85); const q = new T.Mesh(geo, wm); q.frustumCulled = false; this.water.add(q); this.waterM = wm;
     }
   }
   h(x, z) { return this.map.heightAt(x, z); }

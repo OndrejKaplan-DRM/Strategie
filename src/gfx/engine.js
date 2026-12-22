@@ -50,7 +50,7 @@ export class Engine {
     this.canvas = canvas; this.r = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep });
     const r = this.r; r.autoClear = false; r.info.autoReset = false; r.sortObjects = false; r.outputColorSpace = T.LinearSRGBColorSpace; r.extensions.init(); r.extensions.get('EXT_color_buffer_float'); r.extensions.get('OES_texture_float_linear');
     this.cam = new T.PerspectiveCamera(32, 1, 3, 220); this.cam.matrixWorldAutoUpdate = true;
-    this.lm = new LightMap(o.lm || 192); this.det = o.tex?.det; U.uDet.value = this.det; this.exp = 0.78; this.sh = new ShadowMap(r, o.shadow || 2048);
+    this.lm = new LightMap(o.lm || 192); this.exp = 0.78; this.sh = new ShadowMap(r, o.shadow || 2048);
     this.bloom = 0.3; this.aa = 1; this.fade = 1; this.hurt = 0; this.scale = o.scale || 1; this.pDown = new Pass(DOWN, { tA: { value: null }, uPx: { value: new T.Vector2() }, uThr: { value: 0 } }); this.pUp = new Pass(UP, { tA: { value: null }, uPx: { value: new T.Vector2() }, uK: { value: 1 } }, { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor });
     this.pFin = new Pass(FIN, { tA: { value: null }, tB: { value: null }, uPx: { value: new T.Vector2() }, uBloom: { value: 0.5 }, uAA: { value: 1 }, uVig: { value: 0.55 }, uFade: { value: 1 }, uHurt: { value: 0 }, uSharp: { value: 0.6 }, uExp: { value: 1 } });
     this.W = this.H = 0; this.gpuT = []; const gl = r.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); this.gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'neznámá';

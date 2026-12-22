@@ -6,11 +6,11 @@ export const U = {
   uLA: { value: new T.Vector4(1, 0, 0.005, 0) }, uLB: { value: new T.Vector4(0, 0.46, 0.035, -1) },
   uMap: { value: new T.Vector2(96, 96) }, uFog: { value: null }, uFogOn: { value: 1 },
   uLm: { value: null }, uLmR: { value: new T.Vector4(0, 0, 1 / 64, 1 / 64) },
-  uHgt: { value: null }, uHor: { value: null }, uHgtR: { value: new T.Vector4(0, 0, 1, 1) },
+  uHgt: { value: null }, uHgtR: { value: new T.Vector4(0, 0, 1, 1) },
   uSunA: { value: new T.Color().setRGB(3.5, 1.5, 0.55) }, uSunB: { value: new T.Color().setRGB(3.7, 3.25, 2.65) },
   uDarkSky: { value: new T.Color().setRGB(0.075, 0.1, 0.165) }, uDarkGnd: { value: new T.Color().setRGB(0.045, 0.045, 0.055) },
   uDaySky: { value: new T.Color().setRGB(0.5, 0.56, 0.68) }, uDayGnd: { value: new T.Color().setRGB(0.24, 0.19, 0.14) },
-  uMoon: { value: new T.Color().setRGB(0.5, 0.68, 1.02) }, uDet: { value: null },
+  uMoon: { value: new T.Color().setRGB(0.5, 0.68, 1.02) },
 };
 /** Světlo, tma, mlha války. Používá se ve vertexových i fragmentových shaderech. */
 export const LIGHT = /* glsl */`

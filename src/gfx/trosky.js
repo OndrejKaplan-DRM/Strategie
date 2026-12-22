@@ -73,7 +73,7 @@ export class Trosky {
       if (B[o + 7] < fl && V[q + 1] < 0) { B[o + 7] = fl; V[q + 1] *= -0.3; V[q] *= 0.5; V[q + 2] *= 0.5; V[q + 6] *= 0.45; if (ryba && c.t < 2.6 && R() < dt * 14) { V[q + 1] = rr(0.8, 1.8) * (1 - c.t / 3); V[q + 6] = rr(-9, 9); } }   // ryby na suchu sebou ještě mrskají
       if (Math.abs(V[q + 6]) > 0.05) rot(B, o, V[q + 3], V[q + 4], V[q + 5], V[q + 6] * dt);
     }
-    if (c.f === 'hut' && c.t < 4.5 && R() < dt * (c.t < 1.5 ? 9 : 4)) { const o = Math.floor(R() * c.n) * 12; this.v.fx.smoke(B[o + 3], B[o + 7], B[o + 11], 1, 0.3 + c.R * 0.3, PAL.SMOKE, 1.8, 1, 0.45); if (R() < 0.6) this.v.fx.flames(B[o + 3], c.gy, B[o + 11], 1, 0.4 + c.R * 0.3); }
+    if (c.f === 'hut' && c.t < 4 && R() < dt * (c.t < 1 ? 5 : 1.6)) { const o = Math.floor(R() * c.n) * 12; this.v.fx.smoke(B[o + 3], B[o + 7], B[o + 11], 1, 0.3 + c.R * 0.3, PAL.SMOKE, 1.2, 1, 0.36); if (R() < 0.6) this.v.fx.flames(B[o + 3], c.gy, B[o + 11], 1, 0.4 + c.R * 0.3); }
   }
   pad(c, dt) {
     const A = c.jak === 'prevrat' ? 2.75 : 1.42; if (c.stop) return; c.w += (3 + 8 * Math.sin(c.an)) * dt; let da = c.w * dt;

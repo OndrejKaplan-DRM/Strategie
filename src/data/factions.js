@@ -31,7 +31,7 @@ export const FACTIONS = {
     hq: 'klenba', worker: 'stripek', supply: 'majak', well: 'kalich', basic: 'zkusebna', tech: 'kur', air: 'rozeta', lab: 'ladirna', tower: 'cocka',
     build: ['klenba', 'majak', 'kalich', 'zkusebna', 'kur', 'rozeta', 'ladirna', 'cocka'],
     start: 6,
-    glow: '#ffd2ec',
+    glow: '#c3ccff',
     lead: 'Sklo, které vzniklo z blesků v písku a naučilo se zpívat. Každý z nich je jeden hlas.',
     traits: [
       ['Lesk', 'Ve světle se obalí ochranným leskem. Ve tmě se neobnovuje.'],
@@ -42,11 +42,12 @@ export const FACTIONS = {
 };
 export const FACTION_IDS = ['hut', 'priliv', 'chor'];
 /** Barvy hráčů. */
+// hex = barva v rozhraní, lak = tmavší odstín barvy na plechu a krunýřích
 export const COLORS = [
-  { id: 'rumelka', name: 'Rumělka', hex: '#e8452c' },
-  { id: 'azur', name: 'Azur', hex: '#2f8dff' },
-  { id: 'safran', name: 'Šafrán', hex: '#f5b81f' },
-  { id: 'jed', name: 'Zeleň', hex: '#6fd13c' },
-  { id: 'fialka', name: 'Fialka', hex: '#a35cff' },
-  { id: 'kost', name: 'Kost', hex: '#e9e2d0' },
+  { id: 'rumelka', name: 'Rumělka', hex: '#e8452c', lak: '#c2221b' },
+  { id: 'azur', name: 'Azur', hex: '#2f8dff', lak: '#0073fe' },
+  { id: 'safran', name: 'Šafrán', hex: '#f5b81f', lak: '#e6a501' },
+  { id: 'jed', name: 'Zeleň', hex: '#6fd13c', lak: '#59bc26' },
+  { id: 'fialka', name: 'Fialka', hex: '#a35cff', lak: '#8424ff' },
+  { id: 'kost', name: 'Kost', hex: '#e9e2d0', lak: '#d5c59e' },
 ];

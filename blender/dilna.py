@@ -352,7 +352,9 @@ def nacti(ident, pick, tint, sat, val, rough, wet, obarvi=False):
         if obarvi:                                            # jas skenu srovnat na .36, barvu dodá krajina ve hře
             im = next((n.image for n in t.nodes if n.type == 'TEX_IMAGE' and n.image and 'diff' in n.image.filepath.lower()), None); px = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(px); c_ = px.reshape(-1, 4)[::37, :3]; c_ = np.where(c_ <= .04045, c_ / 12.92, ((c_ + .055) / 1.055) ** 2.4); val = .36 / float(c_.mean())
         if s.is_linked:
-            f = s.links[0].from_socket; h = t.nodes.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = sat; h.inputs['Value'].default_value = val; t.links.new(f, h.inputs['Color']); x = t.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1.; x.inputs[7].default_value = tuple(tint or (1, 1, 1)) + (1,); t.links.new(h.outputs[0], x.inputs[6]); t.links.new(x.outputs[2], s)
+            f = s.links[0].from_socket
+            if f.node.type == 'MIX' and any(l.from_node.type == 'VERTEX_COLOR' for i in f.node.inputs for l in i.links): f = next(l.from_socket for i in f.node.inputs for l in i.links if l.from_node.type == 'TEX_IMAGE')   # barvy vrcholů se sloučením ztratí a násobily by nulou
+            h = t.nodes.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = sat; h.inputs['Value'].default_value = val; t.links.new(f, h.inputs['Color']); x = t.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1.; x.inputs[7].default_value = tuple(tint or (1, 1, 1)) + (1,); t.links.new(h.outputs[0], x.inputs[6]); t.links.new(x.outputs[2], s)
         if rough is not None:
             for l in list(p.inputs['Roughness'].links): t.links.remove(l)
             p.inputs['Roughness'].default_value = rough

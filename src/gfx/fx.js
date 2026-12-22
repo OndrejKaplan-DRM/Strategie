@@ -26,7 +26,7 @@ export class FX {
   }
   smoke(x, y, z, n, s, c = SMOKE, life = 1.6, up = 1, a = 0.55) {
     const m = Math.max(1, Math.round(n * 0.6));
-    for (let i = 0; i < m; i++) this.P.add(x + rr(-s, s) * 0.35, y + R() * s * 0.35, z + rr(-s, s) * 0.35, rr(-0.35, 0.35) * s + 0.12, up * rr(0.6, 1.15), rr(-0.35, 0.35) * s, life * rr(0.85, 1.5), s * 0.55, s * rr(1.35, 1.95), c, Math.min(1, a * 1.25), 1, { d: 0.9, spin: rr(-0.7, 0.7), wait: i * 0.03 });
+    for (let i = 0; i < m; i++) this.P.add(x + rr(-s, s) * 0.35, y + R() * s * 0.35, z + rr(-s, s) * 0.35, rr(-0.35, 0.35) * s + 0.12, up * rr(0.6, 1.15), rr(-0.35, 0.35) * s, life * rr(0.8, 1.25), s * 0.5, s * rr(1.15, 1.65), c, a, 1, { d: 0.9, spin: rr(-0.7, 0.7), wait: i * 0.03 });
   }
   shards(x, y, z, n, sp, c = SKLO, s = 0.12) {
     for (let i = 0; i < n; i++) { const a = R() * TAU, q = sp * rr(0.25, 1); this.P.add(x, y, z, Math.sin(a) * q, rr(0.4, 1.3) * sp * 0.8, Math.cos(a) * q, rr(0.6, 1.4), s * rr(0.35, 1.25), s * 0.5, c, 0.95, 4, { g: 9.8, d: 0.35, spin: rr(-11, 11) }); }
@@ -55,15 +55,15 @@ export class FX {
   trail(x, y, z, sp, s, c = SMOKE) {
     const a = R() * TAU, q = sp * rr(0.5, 1), vx = Math.sin(a) * q, vy = rr(0.7, 1.25) * sp, vz = Math.cos(a) * q, g = 9.8, T = Math.min(1.1, (2 * vy) / g);
     this.P.add(x, y, z, vx, vy, vz, T, s * 0.4, s * 0.3, PLECH, 1, 10, { g, spin: rr(-9, 9) }); this.P.add(x, y, z, vx, vy, vz, T * 0.8, s * 0.55, 0.05, dim(FIRE, 0.8), 0.8, 0, { g });
-    for (let i = 1; i < 7; i++) { const t = (T * i) / 7; this.P.add(x + vx * t, y + vy * t - 0.5 * g * t * t, z + vz * t, vx * 0.06, 0.35, vz * 0.06, rr(0.7, 1.2), s * 0.4, s * (1.35 - i * 0.08), c, 0.5 - i * 0.045, 1, { wait: t, d: 1 }); }
+    for (let i = 1; i < 7; i++) { const t = (T * i) / 7; this.P.add(x + vx * t, y + vy * t - 0.5 * g * t * t, z + vz * t, vx * 0.06, 0.35, vz * 0.06, rr(0.5, 0.9), s * 0.35, s * (1.15 - i * 0.08), c, 0.36 - i * 0.035, 1, { wait: t, d: 1 }); }
   }
   boom(x, y, z, s, o = {}) {
     const c = o.c || FIRE, P = this.P;
-    this.flash(x, y + 0.25, z, s * 2.1, dim(c, 2.2), 0.09); this.light(x, z, s * 5, c, 0.55, 1.5);
+    this.flash(x, y + 0.25, z, s * 1.9, dim(c, 2), 0.08); this.light(x, z, s * 5, c, 0.55, 1.5);
     this.fireball(x, y, z, Math.round(5 + s * 4), s, c, 1.1 + s * 0.45, 1.05 + s * 0.3);
     this.sparks(x, y + 0.2, z, Math.round(7 + s * 9), 6 + s * 3, HOT, 0.6);
-    for (let i = 0, n = Math.round(1 + s * 1.4); i < n; i++) P.add(x + rr(-0.3, 0.3) * s, y + s * 0.55, z + rr(-0.3, 0.3) * s, rr(-0.2, 0.3), rr(0.8, 1.4) + s * 0.25, rr(-0.2, 0.2), 2.4 + s * rr(0.5, 1.1), s * 0.8, s * rr(1.7, 2.4), SMOKE, 0.62, 1, { d: 0.55, spin: rr(-0.4, 0.4), wait: 0.22 + i * 0.09 });
-    if (s > 0.9) for (let i = 0, n = Math.round(s * 2); i < n; i++) this.trail(x, y + 0.2, z, 3.6 + s * 1.7, 0.2 + s * 0.07);
+    for (let i = 0, n = Math.round(0.4 + s * 0.8); i < n; i++) P.add(x + rr(-0.3, 0.3) * s, y + s * 0.55, z + rr(-0.3, 0.3) * s, rr(-0.2, 0.3), rr(0.9, 1.5) + s * 0.25, rr(-0.2, 0.2), 1.5 + s * rr(0.3, 0.7), s * 0.7, s * rr(1.3, 1.8), SMOKE, 0.44, 1, { d: 0.55, spin: rr(-0.4, 0.4), wait: 0.22 + i * 0.09 });
+    if (s > 0.9) for (let i = 0, n = Math.round(s * 1.4); i < n; i++) this.trail(x, y + 0.2, z, 3.6 + s * 1.7, 0.2 + s * 0.07);
     if (!o.air) {
       if (s > 0.55) this.ring(x, z, Math.round(4 + s * 4), s);
       this.dirt(x, y, z, Math.round(4 + s * 6), 3.2 + s); this.v.terrain.decal(x, z, s * 1.25, [1, 0, 0, o.hot ? 0.9 : 0.24]);
@@ -102,11 +102,11 @@ export class FX {
     switch (s.proj) {
       case 'nyt': case 'nyt2': {
         const b = s.proj === 'nyt2'; this.muzzle(x, y, z, dx, dz, b ? 0.42 : 0.26); this.light(x, z, b ? 2.6 : 1.8, FIRE, 0.08, 0.5);
-        if (R() < 0.5) this.P.add(x, y, z, rr(-0.2, 0.2), 0.5, rr(-0.2, 0.2), 0.8, 0.08, 0.3, STEAM, 0.3, 1, { d: 1 });
+        if (R() < 0.18) this.P.add(x, y, z, rr(-0.2, 0.2), 0.5, rr(-0.2, 0.2), 0.7, 0.06, 0.2, STEAM, 0.2, 1, { d: 1 });
         if (R() < 0.6) { const a = Math.atan2(dx, dz) + 1.6; this.P.add(x, y, z, Math.sin(a) * 1.3, 1.6, Math.cos(a) * 1.3, 0.6, 0.03, 0.03, [0.5, 0.33, 0.12], 1, 4, { g: 9.8, spin: 14 }); }
         this.snd(b ? 'nyt2' : 'nyt', x, z, 0.5, rr(0.93, 1.07)); break;
       }
-      case 'granat': this.muzzle(x, y, z, dx, dz, 1.25, HOT, 0.7); this.light(x, z, 6, FIRE, 0.22, 1.2); this.smoke(x, y, z, 6, 0.6, [0.4, 0.38, 0.36], 1.5, 0.7, 0.5); this.ring(s.x0, s.z0, 7, 0.75); this.snd('houfnice', x, z, 1); this.v.shakeAt(x, z, 0.06); break;
+      case 'granat': this.muzzle(x, y, z, dx, dz, 1.25, HOT, 0.7); this.light(x, z, 6, FIRE, 0.22, 1.2); this.smoke(x + (dx / (Math.hypot(dx, dz) || 1)) * 0.5, y, z + (dz / (Math.hypot(dx, dz) || 1)) * 0.5, 3, 0.45, [0.4, 0.38, 0.36], 1, 0.6, 0.36); this.ring(s.x0, s.z0, 6, 0.6); this.snd('houfnice', x, z, 1); this.v.shakeAt(x, z, 0.06); break;
       case 'lava': this.flames(x, y, z, 3, 0.5); this.snd('lava', x, z, 0.8); break;
       case 'bomba': this.snd('svist', x, z, 0.5); break;
       case 'osten': this.P.add(x, y, z, 0, 0.3, 0, 0.4, 0.06, 0.22, VODA, 0.4, 9); this.snd('osten', x, z, 0.45, rr(0.92, 1.1)); break;
@@ -143,7 +143,7 @@ export class FX {
   e_flame(e) {
     for (let g = 0; g < 2; g++) {
       const m = this.gun(e.id, g); if (!m) continue;
-      for (let i = 0; i < 7; i++) { const a = e.a + rr(-0.24, 0.24), s = rr(5, 8); this.P.add(m.x, m.y, m.z, Math.sin(a) * s, rr(-0.5, 0.6), Math.cos(a) * s, rr(0.45, 0.75), 0.16, rr(0.62, 0.95), FIRE, 0.7, 8, { d: 2.4, wait: i * 0.035, g: -1.2, spin: rr(-1.5, 1.5) }); }
+      for (let i = 0; i < 7; i++) { const a = e.a + rr(-0.24, 0.24), s = rr(5, 8); this.P.add(m.x, m.y, m.z, Math.sin(a) * s, rr(-0.5, 0.6), Math.cos(a) * s, rr(0.34, 0.56), 0.13, rr(0.5, 0.78), [9, 3, 0.5], 0.85, 8, { d: 2.2, wait: i * 0.035, g: -1.2, spin: rr(-1.5, 1.5) }); }
       this.muzzle(m.x, m.y, m.z, Math.sin(e.a), Math.cos(e.a), 0.6, dim(FIRE, 1.6), 0);
     }
     const x = e.x + Math.sin(e.a) * 1.9, z = e.z + Math.cos(e.a) * 1.9; this.light(x, z, 4.4, FIRE, 0.4, 1); if (R() < 0.5) this.v.terrain.decal(x + rr(-0.4, 0.4), z + rr(-0.4, 0.4), 0.8, [0.18, 0, 0, 0.12]); this.snd('plamen', e.x, e.z, 0.5, rr(0.92, 1.08));
@@ -182,7 +182,7 @@ export class FX {
   /** Úder do ložiska: odštěpky rudy, prach a jiskra od krumpáče. */
   e_chip(e) {
     const y = this.h(e.x, e.z) + 0.5; for (let i = 0; i < 5; i++) { const a = R() * TAU, q = rr(0.6, 2); this.P.add(e.x, y, e.z, Math.sin(a) * q, rr(1, 2.4), Math.cos(a) * q, rr(0.5, 0.9), rr(0.03, 0.08), 0.04, RUDA, 1, 10, { g: 10, spin: rr(-9, 9) }); }
-    this.P.add(e.x, y - 0.1, e.z, 0, 0.3, 0, 1, 0.16, 0.5, dim(DUST, 0.8), 0.3, 9, { d: 1 }); if (R() < 0.6) this.sparks(e.x, y, e.z, 3, 2.6, HOT, 0.25); if (this.v.near(e.x, e.z, 22)) this.snd('jantar', e.x, e.z, 0.22, rr(0.9, 1.15));
+    this.P.add(e.x, y - 0.1, e.z, 0, 0.3, 0, 1, 0.16, 0.5, dim(DUST, 0.8), 0.3, 9, { d: 1 }); if (R() < 0.6) this.sparks(e.x, y, e.z, 3, 2.6, HOT, 0.25); if (this.v.near(e.x, e.z, 22)) this.snd('krumpac', e.x, e.z, 0.22, rr(0.9, 1.15));
   }
   e_scrap(e) {
     const u = this.gun(e.id), y = this.h(e.x, e.z);

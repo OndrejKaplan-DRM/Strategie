@@ -44,7 +44,7 @@ float rez(vec3 w, float h, vec4 x){
 const FS = /* glsl */`
 in vec3 vW, vN, vSc, vSh, vL, vLd; in vec4 vT, vS; in vec2 vUv; flat in vec3 vTeam; flat in vec4 vX; in float vH; out vec4 o;
 ${LIGHT}${FOGF}${SHK}${STIN}${PBR}${CUTF}
-uniform sampler2D uT0, uT1, uT2; uniform float uGain, uEmi, uTk;
+uniform sampler2D uT0, uT1, uT2; uniform float uGain, uEmi, uEmD, uTk;
 #ifdef GHOST
 uniform vec3 uGhost;
 #endif
@@ -65,11 +65,11 @@ void main(){
   float dv = dot(fwidth(N), vec3(1.)); ro = min(1., ro + dv * dv * .12);
 #endif
   vec3 c = svit(N, V, alb, ro, me, ao, vS, vSc, stin(vSh), vL, vLd);
-  c += alb * e.r * e.r * uEmi * vX.w;
+  c += alb * e.r * e.r * uEmi * vX.w * mix(1., uEmD, vS.w);
 #ifdef CUT
   c += mix(vec3(14., 6., 2.), mix(vec3(.05, .42, .36), vec3(2., 1.9, 2.8), step(2.5, vX.z)), step(1.5, vX.z)) * hot * hot;
 #endif
-  c = mix(c, vec3(2.4, 2., 1.6), clamp(vX.x, 0., 1.) * .6); vec2 fg = fogAt(vW.xz); c *= clamp(fg.g * .42 + fg.r * .7, 0., 1.); c = min(c, vec3(60.)); if (!(c.r + c.g + c.b >= 0.)) c = vec3(0.); o = vec4(c * uGain, 1.);
+  { float z = clamp(vX.x, 0., 1.); c = c * (1. + z * 1.7) + vec3(.34, .27, .2) * z; } vec2 fg = fogAt(vW.xz); c *= clamp(fg.g * .42 + fg.r * .7, 0., 1.); c = min(c, vec3(60.)); if (!(c.r + c.g + c.b >= 0.)) c = vec3(0.); o = vec4(c * uGain, 1.);
 #endif
 }`;
 const FS_STIN = /* glsl */`uniform float uTime; flat in vec4 vX; in vec3 vW; in float vH; out vec4 o; ${CUTF} void main(){ rez(vW, vH, vX); o = vec4(1.); }`;
@@ -84,7 +84,7 @@ export class Batch {
   /** Sítě jednoho druhu: celé kusy (a), rozestavěné a mizející (c), stín (s), u náhledu stavby průchod hloubky (pre). */
   meshes(type) {
     let e = this.ent.get(type); if (e) return e; const m = this.models.get(type), NB = m.bones <= 12 ? 12 : m.bones <= 40 ? 40 : 90, rest = new Float32Array(NB * 3); m.rest.forEach((b, i) => rest.set(b.a, i * 3));
-    const pre = `#define NB ${NB}\n${m.skin ? '#define SKIN\n' : ''}`, uni = { uBones: { value: this.tex }, uGain: { value: 1 }, uSc: { value: m.sc }, uRest: { value: rest }, uT0: { value: m.tex[0] }, uT1: { value: m.tex[1] }, uT2: { value: m.tex[2] }, uEmi: { value: m.def.emi ?? 7 }, uTk: { value: m.def.skala ? 2.78 : m.def.tk ?? 1.95 }, ...this.uni };
+    const pre = `#define NB ${NB}\n${m.skin ? '#define SKIN\n' : ''}`, uni = { uBones: { value: this.tex }, uGain: { value: 1 }, uSc: { value: m.sc }, uRest: { value: rest }, uT0: { value: m.tex[0] }, uT1: { value: m.tex[1] }, uT2: { value: m.tex[2] }, uEmi: { value: m.def.emi ?? 7 }, uEmD: { value: m.def.emiDen ?? 0.8 }, uTk: { value: m.def.skala ? 2.78 : m.def.tk ?? 1.4 }, ...this.uni };
     const mk = (def, fs, o) => {
       const M = mat(pre + def + VS, pre + def + fs, { ...uni, ...(this.ghost ? { uGhost: this.ghost } : {}), uBase: { value: 0 }, uStride: { value: 3 + m.bones * 3 } }, o), q = new T.Mesh(new T.InstancedBufferGeometry(), M);
       for (const k in m.geo.attributes) q.geometry.setAttribute(k, m.geo.attributes[k]); q.geometry.setIndex(m.geo.index); q.frustumCulled = false; q.matrixAutoUpdate = false; q.visible = false; return q;

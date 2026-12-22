@@ -8,7 +8,7 @@ export function mapImage(m) {
   const b = BIOMES[m.biome], w = m.w, h = m.h, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d'), im = c.createImageData(w, h), so = b.soil.map(rgb), ro = b.rock.map(rgb), wa = rgb(b.water.shallow);
   for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) { const i = z * w + x, l = m.lev[i], y = m.hgt[(z * 2 + 1) * m.FW + x * 2 + 1], n = m.hgt[Math.max(0, z * 2 - 1) * m.FW + Math.max(0, x * 2 - 1)]; const k = 0.36 + l * 0.17 + (y - n) * 0.09, q = m.stat[i] ? ro : so; let C = [0, 1, 2].map((j) => q[0][j] + (q[1][j] - q[0][j]) * k); if (l === 0) C = wa.map((v) => v * 0.62); im.data.set([C[0], C[1], C[2], 255], i * 4); } c.putImageData(im, 0, 0); return cv;
 }
-/** Náhled mapy do nabídky: terén, světlo, jantar, prameny, startovní místa a cíle mise. */
+/** Náhled mapy do nabídky: terén, světlo, ložiska, průduchy, startovní místa a cíle mise. */
 export function mapPreview(m, cv, S = 260, L = null, marks = null) {
   const im = mapImage(m), k = S / Math.max(m.w, m.h); cv.width = Math.round(m.w * k); cv.height = Math.round(m.h * k); const c = cv.getContext('2d'); c.imageSmoothingEnabled = true; c.drawImage(im, 0, 0, cv.width, cv.height);
   if (L) { const q = document.createElement('canvas'), w = (q.width = Math.ceil(m.w / 2)), h = (q.height = Math.ceil(m.h / 2)), d = q.getContext('2d'), I = d.createImageData(w, h); for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) { const l = L.at(x * 2 + 1, z * 2 + 1); I.data.set(l > 0.5 ? [255, 205, 120, 70 * l] : [8, 14, 52, 150 * (1 - l)], (z * w + x) * 4); } d.putImageData(I, 0, 0); c.drawImage(q, 0, 0, w * 2 * k, h * 2 * k); }

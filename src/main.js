@@ -4,13 +4,11 @@ import css from './ui/style.css';
 import { Engine } from './gfx/engine.js';
 import { Portrait } from './gfx/portrait.js';
 import { models, prepare } from './gfx/view.js';
-import { MODELS } from './gfx/models/index.js';
 import { Settings, store } from './core/settings.js';
 import { Quality } from './game/quality.js';
 import { Session } from './game/session.js';
 import { MISSIONS } from './game/missions.js';
 import { Stage } from './ui/stage.js';
-import { surfaces } from './gfx/textures.js';
 import { loadEnv } from './gfx/pbr.js';
 import { loadFx } from './gfx/particles.js';
 import { Menu, LIGHT_OPT } from './ui/menu.js';
@@ -33,10 +31,9 @@ class App {
   }
   progress(k, t) { const b = document.querySelector('.load .bar i'), p = document.querySelector('.load p'); if (b) b.style.width = Math.round(k * 100) + '%'; if (p && t) p.textContent = t; }
   async boot() {
-    const tex = await surfaces().catch((e) => this.fatal('Nepodařilo se rozbalit povrchy krajiny. Obnov stránku.', e)); if (!tex) return;
-    try { this.E = new Engine(this.canvas, { keep: this.dev, tex }); } catch (e) { return this.fatal('Tenhle prohlížeč neumí WebGL 2, bez kterého se hra nevykreslí. Zkus aktuální Chrome, Edge nebo Firefox a zapnuté grafické zrychlení.', e); }
+    try { this.E = new Engine(this.canvas, { keep: this.dev }); } catch (e) { return this.fatal('Tenhle prohlížeč neumí WebGL 2, bez kterého se hra nevykreslí. Zkus aktuální Chrome, Edge nebo Firefox a zapnuté grafické zrychlení.', e); }
     this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.fatal('Grafická karta přerušila kreslení. Obnov stránku, uložená partie zůstala.'); });
-    this.quality = new Quality(this); this.progress(0.12, 'Rozžíhám pece'); await idle(20); const M = models(), l = Object.keys(MODELS); await Promise.all([loadEnv(), loadFx(), this.E.ground('jantar'), M.load(l, (k) => this.progress(0.12 + 0.3 * k))]); let t = performance.now(); for (let i = 0; i < l.length; i++) { M.get(l[i]); if (performance.now() - t > 40) { this.progress(0.12 + 0.5 * (i / l.length), i > l.length * 0.62 ? 'Ladím sklo' : i > l.length * 0.3 ? 'Zvedám hladinu' : undefined); await idle(); t = performance.now(); } }
+    this.quality = new Quality(this); this.progress(0.12, 'Rozžíhám pece'); await idle(20); const M = models(); M.small = this.quality.weak; await Promise.all([loadEnv(), loadFx(), this.E.ground('plane'), M.load(Stage.need(), (k) => this.progress(0.12 + 0.5 * k, k > 0.62 ? 'Ladím sklo' : k > 0.3 ? 'Zvedám hladinu' : undefined))]);
     this.por = new Portrait(this.E); this.progress(0.66, 'Natáčím zrcadla'); await Promise.all([document.fonts.load("600 40px 'Grenze Gotisch'", 'Světlolom'), document.fonts.load("500 16px 'Alegreya Sans'", 'ěščřž'), document.fonts.load("800 16px 'Alegreya Sans'", 'ěščřž')]).catch(() => 0); await idle(); this.stage = new Stage(this); this.progress(0.8, 'Brousím čočky'); await idle(); this.menu = new Menu(this); await this.E.warm([...this.E.passes, ...this.stage.V.scenes, ...this.por.scenes], (k) => this.progress(0.8 + 0.14 * k)); this.progress(0.94); await idle(); this.stage.frame(0.016); this.progress(0.97); await idle(); this.stage.frame(0.016); this.set.on((id) => this.setting(id));
     addEventListener('resize', () => this.resize()); document.addEventListener('fullscreenchange', () => { if (this.state === 'menu' && this.menu.logo?.isConnected && this.menu.name === 'hlavni') this.menu.open('hlavni'); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { this.audio?.hidden(true); if (this.state === 'game' && !this.session.ended && !this.session.watch) this.pause(); if (this.session) this.autosave(); } else this.audio?.hidden(false); }); addEventListener('pagehide', () => this.autosave());
     this.state = 'menu'; this.menu.open('hlavni'); this.audio?.music('menu'); requestAnimationFrame((n) => { this.last = n; this.loop(n); }); await frame(); await frame(); this.progress(1); document.querySelector('.load')?.classList.add('gone'); setTimeout(() => document.querySelector('.load')?.remove(), 900); window.READY = true;
@@ -73,7 +70,17 @@ class App {
   /** Celá obrazovka; Esc v ní dál otevírá pauzu, prohlížeč ji zavře až podržením. */
   full() { const d = document; if (d.fullscreenElement) { d.exitFullscreen?.(); return; } d.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => navigator.keyboard?.lock?.(['Escape']).catch(() => 0)).catch(() => { this.session?.hud?.msg('Prohlížeč celou obrazovku nedovolil. Zkus klávesu F11.', 'warn'); }); }
   finish(S, win, text) { if (S !== this.session) return; const id = S.watch ? null : this.save(true); this.state = 'end'; if (S.mission && win && !S.watch) { const d = store.get('tazeni', {}); d[S.mission.def.id] = 1; store.set('tazeni', d); } S.hud.root.classList.add('off'); this.menu.open('konec', { S, win, text, id, watch: S.replaying }); }
-  async toMenu(name = 'hlavni', arg) { await this.fade(async () => { this.audio?.pause(false); this.audio?.music('menu'); this.session?.dispose(); this.session = null; this.menu.close(); await this.E.ground('jantar'); this.stage = new Stage(this); this.state = 'menu'; this.menu.open(name, arg); this.stage.frame(0.016); }); }
+  async toMenu(name = 'hlavni', arg) { await this.fade(async () => { this.audio?.pause(false); this.audio?.music('menu'); this.session?.dispose(); this.session = null; this.menu.close(); await this.E.ground('plane'); this.stage = new Stage(this); this.state = 'menu'; this.menu.open(name, arg); this.stage.frame(0.016); }); }
+
+  /** Samočinná zkouška hotového programu (desktop --smoke): přeskočí do rozjeté bitvy počítačů a vrátí naměřená čísla. */
+  async selftest(sec = 8) {
+    const err = [], on = (e) => err.push(e.message || String(e.reason)); addEventListener('error', on); addEventListener('unhandledrejection', on);
+    const players = ['hut', 'priliv'].map((faction, i) => ({ faction, color: i, team: i, start: i, name: `P${i + 1}`, diff: 3 }));
+    await this.begin({ map: 'hraz', players, seed: 5, watch: true, title: 'Zkouška' }, { to: 20 * 60 * 5 });
+    let n = 0; const t0 = performance.now(); while (performance.now() - t0 < sec * 1000) { await frame(); n++; }
+    removeEventListener('error', on); removeEventListener('unhandledrejection', on); const W = this.session.W, V = this.session.V;
+    return { snimku: n, fps: +((n * 1000) / (performance.now() - t0)).toFixed(1), gpu: this.E.gpu, kresleni: V.stats.calls, trojuhelniku: V.stats.tris, jednotek: W.units.length, staveb: W.builds.length, cas: Math.round(W.t), chyby: err };
+  }
 
   // ── ukládání: záznam rozkazů, partie se z něj přesně zopakuje ──
   saves() { const l = store.get('ulozene', []); return l.filter((s) => s.v === RULES).sort((a, b) => b.at - a.at); }

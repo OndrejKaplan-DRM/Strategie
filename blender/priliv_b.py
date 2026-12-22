@@ -44,7 +44,7 @@ def utes():
     # žebra objímající komín
     for i, a in enumerate(np.linspace(0, 2 * PI, 8)[:-1] + .35): s, c = math.sin(a), math.cos(a); zebra(m, kt, [[(s * 1.7, .1, c * 1.7 - .2), (s * 1.75, 1.3, c * 1.75 - .25), (s * 1.25, 2.3 + (i % 3) * .2, c * 1.25 - .3), (s * .6, 2.95 + (i % 3) * .25, c * .6 - .35)]], .12) if abs(a - 2 * PI) > .5 and c < .86 else None
     # plodové vaky mezi žebry
-    for x, y, z, r in ((-1.15, .85, .95, .36), (1.25, .75, .85, .4), (-1.45, .7, -.5, .38), (1.5, .75, -.75, .36), (-.55, .7, -1.65, .34), (.62, 1.75, .28, .26)): o = Org(m, .06); o.el((x, y, z), (r, r * 1.18, r)); o.hotovo(bl, .03, 130, lambda P, N: .02 * (sum3(P, 6) - .5), wav=.12); m.ball(r * .45, sv, (x + x * .24, y + .05, z + z * .24), lseg=6, lo=False)
+    for x, y, z, r in ((-1.15, .85, .95, .36), (1.25, .75, .85, .4), (-1.45, .7, -.5, .38), (1.5, .75, -.75, .36), (-.55, .7, -1.65, .34), (.62, 1.75, .28, .26)): o = Org(m, .06); o.el((x, y, z), (r, r * 1.18, r)); o.hotovo(bl, .03, 130, lambda P, N: .02 * (sum3(P, 6) - .5), wav=.12)
     q = random.Random(5); tr = krunyr((.06, .03, .035), (.2, .085, .075), (.42, .3, .24), 1.5, .4, (.12, 1., .75), 0., 1., 8, 1.4); porost(m, u, tr, sv, 34, q, 1.95, (.05, .1), (.22, .62)); porost(m, u, koral(1.6, 0., 0., 9), sv, 46, q, 2.0, (.03, .055), (.06, .18), lo=0.)
     m.scan('root_cluster_01', 1.5, (-1.5, -.05, 1.35), (0, .5, 0), lo=170, tint=(.45, .4, .4), sat=.4, val=.45, wet=.4); m.scan('root_cluster_02', 1.4, (1.7, -.05, -1.35), (0, 2.4, 0), lo=170, tint=(.45, .4, .4), sat=.4, val=.45, wet=.4); m.scan('rock_09', .9, (1.75, -.1, 1.35), (0, 1, 0), (1, .7, 1), lo=110, tint=(.42, .42, .42), sat=.4, val=.5, wet=.3); m.scan('stone_01', .8, (-1.9, -.12, -1.3), (0, 2, 0), (1, .8, 1), lo=90, tint=(.42, .42, .42), sat=.4, val=.5, wet=.3); m.pec = dict(ext=.09, aod=1.); return m
 
@@ -59,12 +59,12 @@ def polyp():
 
 
 def vak():
-    """Rosný vak: kostěné prsty nad průduchem drží napjatou blánu, v níž se sráží voda."""
+    """Vodní vak: kostěné prsty nad průduchem drží napjatou blánu, v níž se sráží voda."""
     m = Model('vak', 896); kr = koral(.8, .5, 0., 4); kt = kost((.42, .35, .26), .8); bl = blana((.035, .06, .065), (.12, .2, .2), (.16, .8, .9), .22, .8, .26, .9, 6); m.bone('telo')
     o = Org(m, .16)
     for i in range(14): a = i / 14 * 2 * PI; o.ko((math.sin(a) * .98, .08, math.cos(a) * .98), (math.sin(a + .45) * .98, .1, math.cos(a + .45) * .98), .2 + .05 * (i % 3), .22)
     for a in np.linspace(0, 2 * PI, 8)[:-1]: o.sp([(math.sin(a) * 1., .1, math.cos(a) * 1.), (math.sin(a + .1) * 1.35, .02, math.cos(a + .1) * 1.35)], [.16, .04], 5)
-    o.hotovo(kr, .032, 520, hrbol(2.5, .13, 5)); porost(m, o, krunyr((.06, .03, .035), (.2, .085, .075), (.42, .3, .24), 1.6, .4, team=1., seed=8), svit((.12, 1., .75), 1., 5.), 15, random.Random(4), 1.3, (.035, .06), (.14, .36), vyska=(.1, .6)); zebra(m, kt, [[(math.sin(a) * 1.0, .1, math.cos(a) * 1.0), (math.sin(a) * 1.2, .85, math.cos(a) * 1.2), (math.sin(a + .1) * .85, 1.65, math.cos(a + .1) * .85), (math.sin(a + .2) * .3, 2.05, math.cos(a + .2) * .3)] for a in np.linspace(0, 2 * PI, 8)[:-1]], .085)
+    o.hotovo(kr, .032, 520, hrbol(2.5, .13, 5)); porost(m, o, krunyr((.06, .03, .035), (.2, .085, .075), (.42, .3, .24), 1.6, .4, team=1., seed=8), svit((.12, 1., .75), 1., 5.), 15, random.Random(4), 1.42, (.035, .06), (.14, .36), vyska=(.02, .6), od=1.06); zebra(m, kt, [[(math.sin(a) * 1.0, .1, math.cos(a) * 1.0), (math.sin(a) * 1.2, .85, math.cos(a) * 1.2), (math.sin(a + .1) * .85, 1.65, math.cos(a + .1) * .85), (math.sin(a + .2) * .3, 2.05, math.cos(a + .2) * .3)] for a in np.linspace(0, 2 * PI, 8)[:-1]], .085)
     m.bone('mech', 'telo', (0, .95, 0)); o = Org(m, .2); o.el((0, 0, 0), (.82, .72, .82)); o.sp([(0, .5, 0), (0, .85, 0), (.05, 1.08, 0)], [.34, .16, .1], 6); o.ko((0, -.5, 0), (0, -.75, 0), .4, .5); o.hotovo(bl, .028, 620, lambda P, N: .035 * np.cos(np.arctan2(P[:, 0], P[:, 2]) * 7) * np.exp(-((P[:, 1] - .95) / .6) ** 2) + .016 * (sum3(P, 5) - .5), wav=.05); [m.ball(.2, svit((.15, .8, 1.), .8, 5.), (math.sin(a) * .72, -.12, math.cos(a) * .72), seg=18, lseg=6, k3=(1, 1.3, 1), lo=False) for a in np.linspace(.4, 2 * PI + .4, 8)[:-1]]; m.pec = dict(ext=.05, aod=.7); return m
 
 

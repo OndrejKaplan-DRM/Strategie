@@ -17,7 +17,7 @@ function outline(c, f, L, o) {
 const TH = {
   hut: { a: '#2e2d31', b: '#17161a', line: '#8a6a42', lo: '#0a090b', hi: '#6d6a70', glow: '#ff7a1e', slot: '#0c0a0b' },
   priliv: { a: '#123840', b: '#071a22', line: '#d58aa0', lo: '#03090d', hi: '#3f8d8c', glow: '#3df0cc', slot: '#041015' },
-  chor: { a: '#39435a', b: '#151a2a', line: '#c4cfdf', lo: '#070914', hi: '#a3b2cc', glow: '#ffc9ea', slot: '#0a0d18' },
+  chor: { a: '#39435a', b: '#151a2a', line: '#c4cfdf', lo: '#070914', hi: '#a3b2cc', glow: '#aebdff', slot: '#0a0d18' },
 };
 export function drawConsole(cv, f, L, dpr) {
   const { W, H, s, height } = L, t = TH[f], R = rng(7), c = cv.getContext('2d'); cv.width = W * dpr; cv.height = height * dpr; cv.style.width = W + 'px'; cv.style.height = height + 'px'; c.scale(dpr, dpr); const y0 = H - height, o = (b) => ({ y: (y) => y - y0, b }); c.clearRect(0, 0, W, height);

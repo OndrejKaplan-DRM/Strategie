@@ -1,0 +1,69 @@
+# Architektura
+
+Hra je jedna stránka: `src/main.js` → esbuild → `app.js`, vedle ní složky `g/` (grafika) a `audio/`. Žádný framework, jediná knihovna
+za běhu je three.js r188. Kreslí se ve WebGL 2.
+
+## Vrstvy
+
+```
+data/   pravidla, ceny, texty, mapy, krajiny          ← jediný zdroj pravdy pro čísla
+sim/    svět, 20 kroků za vteřinu, bez DOM a bez grafiky  ← stejný vstup = stejný výsledek
+game/   jedna partie (session), mise, kvalita obrazu
+gfx/    obraz: čte svět, nikdy do něj nezapisuje
+ui/     HUD, nabídky, vstup: do světa jen přes command()
+audio/  zvuky, hlasy, hudba podle událostí světa
+main.js stavy aplikace: start → menu ⇄ hra ⇄ pauza → konec; ukládání
+```
+
+- **Jediná cesta do světa je `sim/commands.js` → `command(W, hráč, jednotky, rozkaz)`.** Používá ji člověk, soupeř (`sim/ai.js`) i mise.
+- **Uložená hra a záznam** = semínko + seznam rozkazů. Načtení partii rychle odehraje. Proto v `sim/` nesmí být `Math.random`, skutečný
+  čas ani nic závislého na snímcích. Změna pravidel zneplatní uložené hry → zvýšit `RULES` v `src/main.js`.
+- Svět hlásí dění polem `W.events` (výstřel, zásah, smrt…). `gfx/fx.js` a `audio/` z něj dělají efekty.
+- V simulaci se suroviny jmenují zkratkami `J` (ruda) a `R` (voda); `cost: [ruda, voda]`.
+
+## Moduly obrazu (`src/gfx`)
+
+| Soubor | Úkol |
+| --- | --- |
+| `engine.js` | cílový obraz s vysokým rozsahem, mapa světel, záře, závěrečný průchod (tónování, vyhlazení, zrno), měření času karty |
+| `glsl.js` | sdílené uniformy `U`, putující světlo (`sunAt`, `sunDir`, `sunCol`), mlha války, AgX tónování |
+| `pbr.js` | mikrofasetové osvětlení `svit()`, odrazy okolí, odběr stínové mapy |
+| `shadow.js` | stínová mapa promítnutá podél místního směru slunce nebo měsíce |
+| `ao.js` | měkké zastínění pod jednotkami a stavbami |
+| `terrain.js` | krajina po kusech, 7 vrstev skenovaných povrchů, voda a láva, otisky bitvy, mlha války |
+| `flora.js` | trsy a chrastí |
+| `model.js` | načtení vypečených modelů z `g/mod` |
+| `pose.js` | zápis matic kostí do textury |
+| `batch.js` | kreslení: jeden druh = jedno volání, stíny, rozestavěné a mizející kusy, náhled stavby |
+| `poses/*` | pohyb: `hut`, `priliv`, `chor`, `svet`; `kroky.js` je chůze s chodidly na zemi |
+| `view.js` | pohled na svět: kamera, plynulost mezi kroky simulace, skládání snímku |
+| `trosky.js` | pád těl, rozlet dílů, zřícení staveb, suť |
+| `fx.js`, `particles.js` | efekty z událostí; částice, paprsky; ohně a kouře ze simulace |
+| `overlay.js` | kruhy výběru, ukazatele zdraví, dosahy |
+| `portrait.js` | portrét a ikony z týchž modelů ve studiovém světle |
+
+Pořadí snímku (`View.render`): mapa světel → stínová mapa (krajina, modely) → modely → krajina → kontaktní zastínění → tráva → voda →
+značky → částice → značky navrch → portrét → závěrečný průchod.
+
+Jak vznikají modely a povrchy a jak vypadá jejich formát: `docs/GRAFIKA.md`.
+
+## Data za běhu
+
+`src/core/data.js` bere soubor buď z `window.__DATA` (jednosouborová verze), nebo z `g/…`. Binární `.bin` se podávají jako base64 `.txt`,
+protože leckterý hostitel (i artefakty na claude.ai) `.bin` nepodá. Modely se načítají podle potřeby: nabídka jen své, partie podle
+frakcí, Kronika podle otevřené záložky.
+
+## Kvalita obrazu
+
+`game/quality.js`: předvolby `auto`, `usporna`, `vyvazena`, `plna`. `auto` měří skutečné snímky (a čas karty, když ho prohlížeč nabízí)
+a mění rozlišení v 7 stupních; když nestačí ani nejnižší, ubere stíny, trávu a částice. Slabé karty (Intel, mobilní) dostanou modely
+s polovičními texturami a menší stínovou mapu.
+
+## Sestavení
+
+| Příkaz | Výstup |
+| --- | --- |
+| `node tools/pack.mjs` | `dist/` ostrá verze (web, artefakt, Electron) |
+| `node tools/pack.mjs --dev` | `out/dev/` pro zkoušky, vystaví `window.app` |
+| `node tools/offline.mjs` | `out/Svetlolom.html`, všechno v jednom souboru |
+| `desktop/` + GitHub Actions | `Svetlolom.exe` pro Windows (viz `docs/VYDANI.md`) |

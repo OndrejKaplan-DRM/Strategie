@@ -57,7 +57,7 @@ const M1 = {
   id: 'pec', marks: [[13.5, 52.5, '#fff', 'ty'], [66.5, 13.5, '#ff7a5c', '!']], f: 'hut', name: 'Zhasnutá pec', sub: 'Huť, výuka ovládání a stavění', needBase: true, cam: [17, 55],
   brief: ['Světlo se opozdilo. V Děvínské huti kvůli tomu dohasíná pec a z tmy na východě se ozývá šplouchání, které tam nemá co dělat.', 'Mistryně Škvárová tě provede základy: těžbou, stavěním, obranou i prvním útokem.'], goals: ['Oprav pec a rozjeď základnu', 'Ubraň se nočním nájezdům', 'Znič útes na severovýchodě'],
   light: { period: 520, share: 0.42, wave: 1.7, dir: 0.5, phase: 0.36 }, cap: 80,
-  map: { id: 'pec', name: 'Zhasnutá pec', w: 80, h: 68, sym: 1, seed: 91, biome: 'jantar', ground: 1, light: {}, flora: 1900,
+  map: { id: 'pec', name: 'Zhasnutá pec', w: 80, h: 68, sym: 1, seed: 91, biome: 'plane', ground: 1, light: {}, flora: 1900,
     shapes: [{ k: 'blob', x: 13, z: 52, rx: 20, rz: 17, lv: 2, p: 3.4 }, { k: 'line', pts: [[34, -4], [36, 13], [31, 25]], w: 4.4, lv: 2, n: 1.6 }, { k: 'blob', x: 47, z: 56, rx: 10, rz: 5.5, lv: 0, rot: 0.25, n: 1.8 }, { k: 'line', pts: [[84, 30], [68, 30], [58, 25]], w: 3, lv: 2, n: 1.2 }],
     ramps: [{ x0: 31, z0: 45.5, x1: 38, z1: 42, w: 8.5, l0: 2, l1: 1 }],
     bases: [{ x: 13.5, z: 52.5, ang: P * 0.86, start: true, w: 1 }, { x: 66.5, z: 13.5, ang: -P * 0.28, n: 7, w: 1 }, { x: 15.5, z: 17.5, ang: -P * 0.7, n: 7, w: 1 }], wells: [], props: [{ t: 'skala', x: 45, z: 34, r: 1.5 }, { t: 'kost', x: 24, z: 29, r: 1.3, rot: 1 }, { t: 'fulgurit', x: 55, z: 41, r: 1.1 }] },

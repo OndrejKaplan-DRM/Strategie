@@ -6,7 +6,7 @@ import { View } from '../gfx/view.js';
 import { rng, hyp } from '../core/math.js';
 
 const DEF = {
-  id: 'jeviste', name: '', w: 88, h: 76, sym: 1, seed: 71, biome: 'jantar', ground: 1, light: { dir: 0.12, period: 46, phase: 0.08, wave: 1.15, share: 0.46, soft: 0.05 },
+  id: 'jeviste', name: '', w: 88, h: 76, sym: 1, seed: 71, biome: 'plane', ground: 1, light: { dir: 0.12, period: 46, phase: 0.08, wave: 1.15, share: 0.46, soft: 0.05 },
   shapes: [{ k: 'line', pts: [[-4, 14], [22, 15], [36, 9], [58, 10], [92, 17]], w: 8, lv: 2, n: 2 }, { k: 'line', pts: [[56, 4], [80, 6]], w: 5, lv: 3, n: 1.4 }, { k: 'blob', x: 74, z: 58, rx: 10, rz: 6, lv: 0, rot: -0.3, n: 1.8 }, { k: 'blob', x: 20, z: 60, rx: 8, rz: 5, lv: 2, n: 1.2 }],
   ramps: [], bases: [{ x: 60.5, z: 24.5, ang: -1.5, n: 7, w: 1 }], wells: [{ x: 39.5, z: 47.5 }], props: [{ t: 'skala', x: 47, z: 24, r: 1.5 }, { t: 'fulgurit', x: 70, z: 34, r: 1.2 }, { t: 'kost', x: 36, z: 30, r: 1.3, rot: 0.6 }, { t: 'fulgurit', x: 41, z: 21, r: 1 }], flora: 2600,
 };
@@ -16,6 +16,8 @@ const SIDE = [
   { f: 'chor', color: 2, gate: [58, 21], pool: ['tenor', 'tenor', 'sopran', 'sopran', 'fuga', 'kanon', 'flazolet'], big: 'requiem', b: [['klenba', 58, 22], ['majak', 53, 27], ['kur', 65, 21], ['cocka', 63, 29]] },
 ];
 export class Stage {
+  /** Modely, které jeviště potřebuje. */
+  static need() { return [...View.svet(), ...SIDE.flatMap((s) => [...s.pool, s.big, ...s.b.map((b) => b[0])])]; }
   constructor(app) {
     this.app = app; const W = (this.W = new World(buildMap(structuredClone(DEF)), SIDE.map((s) => ({ faction: s.f, color: s.color })), { empty: true, noEnd: true, reveal: true, seed: 5, cap: 400 })); this.R = rng(17); this.V = new View(app.E, W, { team: 0, me: -1, audio: null, particles: 5000, q: app.q }); this.V.P.k = app.q.partK; this.V.shakeK = 0.3; this.V.barsAll = 'none'; this.t = 0; this.acc = 0; this.next = [0, 0, 0]; this.bigT = 26;
     SIDE.forEach((s, i) => { for (const [t, x, z] of s.b) { const b = W.addBuilding(t, i, x, z, 1); b.hpMax = b.hp = 1e7; b.face = 0; if (b.def.train) b.queue.push({ kind: 'u', type: b.def.train[0], t: 0, total: 1e9, go: true, cost: [0, 0] }); } }); for (const b of W.builds) this.V.ground(b, true); W.nav.refresh(); W.recount(); for (let i = 0; i < 3; i++) for (let k = 0; k < 7; k++) this.spawn(i, true); for (let i = 0; i < 90; i++) this.step(); W.events.length = 0; this.V.cam.p = 0.6; this.V.cam.td = this.V.cam.d = 25; this.aim(1);

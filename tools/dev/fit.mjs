@@ -16,10 +16,13 @@ function read(id) {
 function posed(id, yaw) {
   const { h, P, B } = read(id), D = new Float32Array(12 * (h.bones.length + 2)), p = new Pose(D), bi = Object.fromEntries(h.bones.map((q, i) => [q.n, i])), d = MODELS[id], o = [];
   p.root(0, 0, 0, yaw); p.rest = h.bones; if (d.pose) d.pose(p, still, {}, bi); else for (let i = 0; i < h.bones.length; i++) p.j(i);
-  const mul = (b, x, y, z) => [D[b] * x + D[b + 1] * y + D[b + 2] * z + D[b + 3], D[b + 4] * x + D[b + 5] * y + D[b + 6] * z + D[b + 7], D[b + 8] * x + D[b + 9] * y + D[b + 10] * z + D[b + 11]];
+  const mul = (bone, X, Y, Z) => {
+    const b = bone * 12, r = h.bones[bone].a, x = X - r[0], y = Y - r[1], z = Z - r[2];
+    return [D[b] * x + D[b + 1] * y + D[b + 2] * z + D[b + 3], D[b + 4] * x + D[b + 5] * y + D[b + 6] * z + D[b + 7], D[b + 8] * x + D[b + 9] * y + D[b + 10] * z + D[b + 11]];
+  };
   for (let i = 0; i < h.v; i++) {
-    const x = (P[i * 4] / 32767) * h.sc, y = (P[i * 4 + 1] / 32767) * h.sc, z = (P[i * 4 + 2] / 32767) * h.sc, a = mul(B[i * 4] * 12, x, y, z); if (!h.skin) { o.push(a); continue; }
-    const w = B[i * 4 + 2] / 255, c = mul(B[i * 4 + 1] * 12, x, y, z); o.push([a[0] + (c[0] - a[0]) * w, a[1] + (c[1] - a[1]) * w, a[2] + (c[2] - a[2]) * w]);
+    const x = (P[i * 4] / 32767) * h.sc, y = (P[i * 4 + 1] / 32767) * h.sc, z = (P[i * 4 + 2] / 32767) * h.sc, a = mul(B[i * 4], x, y, z); if (!h.skin) { o.push(a); continue; }
+    const w = B[i * 4 + 2] / 255, c = mul(B[i * 4 + 1], x, y, z); o.push([a[0] + (c[0] - a[0]) * w, a[1] + (c[1] - a[1]) * w, a[2] + (c[2] - a[2]) * w]);
   }
   return { v: o, H: h.H };
 }

@@ -22,5 +22,5 @@ for (const id in MAPS) {
   const bad = m.bases.filter((b) => { let r = 0; for (let j = -2; j < 3; j++) for (let i = -2; i < 3; i++) if (!m.flat[((b.z | 0) + j) * m.w + (b.x | 0) + i]) r++; return r; });
   const badW = m.wells.filter((b) => { for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) if (m.stat[((b.z | 0) + j) * m.w + (b.x | 0) + i]) return true; return false; });
   const badT = m.trees.filter((t) => m.stat[(t.z | 0) * m.w + (t.x | 0)]);
-  console.log(id, m.w + 'x' + m.h, 'gen', (t1 - t0).toFixed(0) + 'ms', 'cesta start–start', (f.dist[nav.nearestFree(s1.x - 4, s1.z - 4)] / 10).toFixed(0), 'polí; základen', m.bases.length, 'vadné základny', bad.map((b) => b.x + ',' + b.z).join(' ') || '-', 'prameny', badW.map((b) => b.x + ',' + b.z).join(' ') || '-', 'jantar', badT.map((b) => b.x + ',' + b.z).join(' ') || '-');
+  console.log(id, m.w + 'x' + m.h, 'gen', (t1 - t0).toFixed(0) + 'ms', 'cesta start–start', (f.dist[nav.nearestFree(s1.x - 4, s1.z - 4)] / 10).toFixed(0), 'polí; základen', m.bases.length, 'vadné základny', bad.map((b) => b.x + ',' + b.z).join(' ') || '-', 'prameny', badW.map((b) => b.x + ',' + b.z).join(' ') || '-', 'plane', badT.map((b) => b.x + ',' + b.z).join(' ') || '-');
 }

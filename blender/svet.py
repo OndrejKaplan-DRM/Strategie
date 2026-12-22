@@ -73,6 +73,6 @@ def ruina():
 
 MODELY = dict(ruda=ruda, pramen=pramen, vrak=vrak, kost=kost_, zebro=zebro, fulgurit=ruina,
     skala=skala_('namaqualand_boulder_02', 2.5, 420, 640), skala2=skala_('boulder_01', 2.5, 420, 640), skala3=skala_('namaqualand_boulder_05', 2.6, 420, 640),
-    kamen1=skala_('namaqualand_boulder_03', 1.3, 170, 384), kamen2=skala_('namaqualand_boulder_04', 1.2, 170, 384), kamen3=skala_('rock_07', 1.1, 130, 384), kamen4=skala_('namaqualand_boulder_06', 1.25, 170, 384),
+    kamen1=skala_('namaqualand_boulder_03', 1.3, 170, 384), kamen2=skala_('namaqualand_boulder_04', 1.2, 170, 384), kamen3=skala_('namaqualand_boulder_05', 1.2, 170, 384), kamen4=skala_('namaqualand_boulder_06', 1.25, 170, 384),
     utes1=skala_('namaqualand_cliff_01', 3.4, 420, 768, y=-.2), utes2=skala_('namaqualand_cliff_02', 3.4, 420, 768, y=-.2), utes3=skala_('rock_face_02', 3.2, 380, 768, y=-.2))
 for k, f in MODELY.items(): f.jm = k

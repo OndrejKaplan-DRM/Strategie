@@ -1,4 +1,4 @@
-// Krajina: síť po kusech, povrchy, zastínění od obzoru, voda, otisky bitvy, mlha války a mapa světel.
+// Krajina: síť po kusech, skenované povrchy, voda a láva, otisky bitvy, mlha války.
 import * as T from 'three';
 import { mat, LIGHT, FOGF, U, Pass } from './glsl.js';
 import { PBR, STIN, SHK, LDIR } from './pbr.js';
@@ -41,10 +41,10 @@ void main(){
     vec2 t = abs(Ng.x) > abs(Ng.z) ? vec2(0., sign(Ng.x)) : vec2(-sign(Ng.z), 0.); vec2 uv = vec2(dot(p, t), -vW.y * 1.15) * uMer.w; vec4 a_ = texture(uZA, vec3(uv, 3.)), d_ = texture(uZD, vec3(uv, 3.)), a2 = texture(uZA, vec3(uv * .37 + .2, 3.)); a_.rgb *= .55 + a2.a * .9;
     float q = smoothstep(-.2, .2, steep * 2. - 1. + (a_.a - A.a) * .5); A = mix(A, a_, q); vec2 r = d_.rg * 2. - 1.; D = mix(D, d_, q); vec3 nr = normalize(Ng + (vec3(t.x, 0., t.y) * r.x + vec3(0., 1., 0.) * r.y) * 1.5); N = normalize(mix(normalize(Ng + vec3(n2.x, 0., -n2.y) * 1.25), nr, q));
   } else N = normalize(Ng + vec3(n2.x, 0., -n2.y) * 1.25);
-  vec3 alb = A.rgb * (.62 + .76 * ctl.a); float h = A.a, ro = D.b, ao = mix(.5, 1., smoothstep(0., .6, h)) * (.72 + .28 * smoothstep(.2, .55, ctl.a)), me = 0.;
+  vec3 alb = A.rgb * (.36 + 1. * ctl.a); float h = A.a, ro = D.b, ao = mix(.5, 1., smoothstep(0., .6, h)) * (.72 + .28 * smoothstep(.2, .55, ctl.a)), me = 0.;
   float wet = smoothstep(-.42, -.95, vW.y) * uWat; alb *= 1. - wet * .55; ro = mix(ro, .22, wet * .8);
   vec3 em = vec3(0.);
-  if (rf > .02) { vec4 a_ = texture(uZA, vec3(p * uMer2.y, 5.)), d_ = texture(uZD, vec3(p * uMer2.y, 5.)); float q = smoothstep(.3, .55, rf + (a_.a - h) * .45); alb = mix(alb, a_.rgb * vec3(.75, .95, .9), q); ro = mix(ro, .2 + d_.b * .3, q); vec2 r = d_.rg * 2. - 1.; N = normalize(mix(N, normalize(Ng + vec3(r.x, 0., -r.y) * 2.4), q)); ao *= mix(1., .55 + .45 * a_.a, q); em = vec3(.0, .3, .26) * q * smoothstep(.62, .95, a_.a) * (.55 + .45 * sin(uTime * 1.1 + p.x * .7 + p.y * .5)) * (1. - vS.w * .85); }
+  if (rf > .02) { vec4 a_ = texture(uZA, vec3(p * uMer2.y, 5.)), d_ = texture(uZD, vec3(p * uMer2.y, 5.)); float q = smoothstep(.3, .55, rf + (a_.a - h) * .45); alb = mix(alb, a_.rgb * vec3(.6, .5, .46), q); ro = mix(ro, .3 + d_.b * .4, q); vec2 r = d_.rg * 2. - 1.; N = normalize(mix(N, normalize(Ng + vec3(r.x, 0., -r.y) * 2.4), q)); ao *= mix(1., .55 + .45 * a_.a, q); em = vec3(.0, .2, .17) * q * smoothstep(.62, .95, a_.a) * (.55 + .45 * sin(uTime * 1.1 + p.x * .7 + p.y * .5)) * (1. - vS.w * .85); }
   alb = mix(alb, alb * .12 + .003, clamp(dec.r, 0., 1.) * .88); ro = mix(ro, .93, clamp(dec.r, 0., 1.) * .7);
   vec3 V = normalize(uCam - vW), c = svit(N, V, alb, ro, me, ao, vS, vSc, stin(vSh), vL, vLd) + em;
   float zh = dec.a * smoothstep(.42, .85, 1. - h + (dec.a - .5) * .35); c += mix(vec3(2.6, .22, .02), vec3(6., 1.7, .22), zh) * zh * zh * (.85 + .15 * sin(uTime * 2.3 + p.x * 2. + p.y));
@@ -89,7 +89,7 @@ export class Terrain {
     // výšková textura
     const f = (this.hw = map.FW), g = (this.hh = map.FH); this.hgt = new T.DataTexture(map.hgt, f, g, T.RedFormat, T.FloatType); this.hgt.magFilter = this.hgt.minFilter = renderer.extensions.has('OES_texture_float_linear') ? T.LinearFilter : T.NearestFilter; this.hgt.needsUpdate = true;
     U.uHgt.value = this.hgt; U.uHgtR.value.set(-0.25, -0.25, 2 / f, 2 / g);
-    this.horizon(); this.control();
+    this.control();
     // mlha války
     this.fogD = new Uint8Array(w * h * 2); this.fogV = new Float32Array(w * h); this.fogE = new Float32Array(w * h); this.fog = new T.DataTexture(this.fogD, w, h, T.RGFormat, T.UnsignedByteType); this.fog.magFilter = this.fog.minFilter = T.LinearFilter; this.fog.unpackAlignment = 1; this.fog.needsUpdate = true; U.uFog.value = this.fog;
     // otisky bitvy
@@ -104,19 +104,6 @@ export class Terrain {
     }
   }
   h(x, z) { return this.map.heightAt(x, z); }
-  /** Obzor: jak vysoko musí být slunce, aby místo osvítilo (zvlášť ze dvou stran). */
-  horizon() {
-    const { map } = this, N = 2, W = map.w * N, H = map.h * N, a = map.light?.dir ?? 0.35, dx = Math.cos(a), dz = Math.sin(a), out = new Uint8Array(W * H * 2);
-    const hh = new Float32Array(map.hgt); // rekvizity do výšky
-    for (const p of map.props) { const R = p.r + 0.2, top = p.t === 'zebro' ? 5 : p.t === 'fulgurit' ? 4.2 : p.t === 'kost' ? 1.6 : 2.4 * p.r; for (let j = Math.floor((p.z - R) * 2); j <= (p.z + R) * 2; j++) for (let i = Math.floor((p.x - R) * 2); i <= (p.x + R) * 2; i++) { if (i < 0 || j < 0 || i >= map.FW || j >= map.FH) continue; const d = hyp(i / 2 - p.x, j / 2 - p.z) / R; if (d < 1) hh[j * map.FW + i] += top * Math.sqrt(1 - d * d) * 0.8; } }
-    const at = (x, z) => { const i = clamp(Math.round(x * 2), 0, map.FW - 1), j = clamp(Math.round(z * 2), 0, map.FH - 1); return hh[j * map.FW + i]; };
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const x = (i + 0.5) / N, z = (j + 0.5) / N, y = map.hgt[Math.round(z * 2) * map.FW + Math.round(x * 2)] + 0.15; let m0 = 0, m1 = 0;
-      for (let s = 0.6; s < 15; s *= 1.28) { const u = (at(x - dx * s, z - dz * s) - y) / s, v = (at(x + dx * s, z + dz * s) - y) / s; if (u > m0) m0 = u; if (v > m1) m1 = v; }
-      out[(j * W + i) * 2] = Math.min(255, (Math.atan(m0) / 1.5708) * 255); out[(j * W + i) * 2 + 1] = Math.min(255, (Math.atan(m1) / 1.5708) * 255);
-    }
-    this.hor = new T.DataTexture(out, W, H, T.RGFormat, T.UnsignedByteType); this.hor.magFilter = this.hor.minFilter = T.LinearFilter; this.hor.unpackAlignment = 1; this.hor.needsUpdate = true; U.uHor.value = this.hor;
-  }
   /** Řídicí mapa: R porost, B krusta, A velké skvrny a zastínění v koutech. */
   control() {
     const { map, bio } = this, N = 2, W = map.w * N, H = map.h * N, d = new Uint8Array(W * H * 4), s = map.seed;
@@ -124,11 +111,11 @@ export class Terrain {
       const x = (i + 0.5) / N, z = (j + 0.5) / N, k = j * W + i, c = (z | 0) * map.w + (x | 0), fi = Math.min(map.FW - 2, Math.round(x * 2)), fj = Math.min(map.FH - 2, Math.round(z * 2)), y = map.hgt[fj * map.FW + fi];
       let mo = smooth(0.4, 0.66, fbm2(x * 0.09, z * 0.09, s + 41, 4)) * bio.mossK + (fbm2(x * 0.3, z * 0.3, s + 8, 2) - 0.5) * 0.3; if (map.rmp[c]) mo *= 0.25;
       let bd = 99; for (const b of map.bases) bd = Math.min(bd, hyp(b.x - x, b.z - z)); mo *= smooth(3, 9, bd) * 0.75 + 0.25;
-      let cr = smooth(0.5, 0.6, fbm2(x * 0.07 + 9, z * 0.07 + 4, s + 77, 3) + (bio.crustK - 0.5) * 0.34 - (y > 1 ? 0.05 : 0) + smooth(0, -1, y) * 0.3);
+      let cr = smooth(0.46, 0.66, fbm2(x * 0.07 + 9, z * 0.07 + 4, s + 77, 3) + (fbm2(x * 0.42, z * 0.42, s + 19, 3) - 0.5) * 0.42 + (bio.crustK - 0.5) * 0.34 - (y > 1 ? 0.05 : 0) + smooth(0, -1, y) * 0.3);
       // zastínění: průměrná výška okolí nad bodem
       let o = 0; for (const [a, b] of [[3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]]) { const v = map.hgt[clamp(fj + b, 0, map.FH - 1) * map.FW + clamp(fi + a, 0, map.FW - 1)] - y; o += clamp(v, -0.4, 2.4); }
       const big = fbm2(x * 0.045, z * 0.045, s + 60, 3);
-      d[k * 4] = clamp(mo, 0, 1) * 255; d[k * 4 + 1] = clamp(smooth(0.5, 3.6, o) * 1.15 + (fbm2(x * 0.5, z * 0.5, s + 5, 2) - 0.5) * 0.7 * smooth(0.1, 1.5, o), 0, 1) * 255; d[k * 4 + 2] = cr * 255; d[k * 4 + 3] = clamp(0.55 + (big - 0.5) * 0.9 - o * 0.045, 0, 1) * 255;
+      d[k * 4] = clamp(mo, 0, 1) * 255; d[k * 4 + 1] = clamp(smooth(0.5, 3.6, o) * 1.15 + (fbm2(x * 0.5, z * 0.5, s + 5, 2) - 0.5) * 0.7 * smooth(0.1, 1.5, o), 0, 1) * 255; d[k * 4 + 2] = cr * 255; d[k * 4 + 3] = clamp(0.55 + (big - 0.5) * 1.15 + (fbm2(x * 0.17, z * 0.17, s + 23, 3) - 0.5) * 0.3 - o * 0.045, 0, 1) * 255;
     }
     this.ctl = new T.DataTexture(d, W, H, T.RGBAFormat, T.UnsignedByteType); this.ctl.magFilter = this.ctl.minFilter = T.LinearFilter; this.ctl.needsUpdate = true;
   }
@@ -182,5 +169,5 @@ export class Terrain {
     while (this.decQ.length) { const l = this.decQ.splice(0, 64); l.forEach((q, i) => { this.decA.setXYZW(i, q[0], q[1], q[2], q[3]); this.decB.setXYZW(i, q[4], q[5], q[6], q[7]); if (q[7]) this.hotUntil = performance.now() + 15000; }); this.decA.needsUpdate = this.decB.needsUpdate = true; this.decMesh.geometry.instanceCount = l.length; this.r.setRenderTarget(this.decRT); this.r.render(this.decS, this.decC); }
     this.r.setRenderTarget(rt); this.r.autoClear = ac;
   }
-  dispose() { for (const c of this.chunks) c.geometry.dispose(); this.hgt.dispose(); this.hor.dispose(); this.ctl.dispose(); this.fog.dispose(); this.decRT.dispose(); }
+  dispose() { for (const c of this.chunks) c.geometry.dispose(); this.hgt.dispose(); this.ctl.dispose(); this.fog.dispose(); this.decRT.dispose(); }
 }

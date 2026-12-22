@@ -156,8 +156,8 @@ def _():
     return verb(mix((o,), (sung(587.3, 1.3, .25, .4) * .4, .1)), .75, .33, tail=1)
 
 # ── společné ──
-@snd('jantar', 4, -26)
-def _(): return mix((glass(.22, r(2300, 3200), 5, .05),), (bp(noise(.02), 1500, 6000) * exp(T(.02), .005) * .7,), (smp(P2 + 'Claves1_Hit_v1_rr1_Sum.wav', .12, r(.7, .9)) * .4,))
+@snd('krumpac', 4, -26)
+def _(): return mix((metal(.16, r(1500, 2300), 9, .035) * .5,), (bp(noise(.05), 500, 3800) * exp(T(.05), .011) * 1.1,), (bp(noise(.09), 180, 700) * exp(T(.09), .02) * .7,), (debris(.35, 9, (900, 3400), .03) * .35, .03))
 @snd('zrusit', 1, -17)
 def _(): return mix((debris(.6, 16, (200, 900), .08) * .8,), (sweep(T(.5), 160, 42, .08) * exp(T(.5), .14),), (lp(noise(.5), 1600) * ad(T(.5), .02, .12) * .7,))
 def rubble(d, k=1.0): return lp(sum(add(np.zeros(int(d * SR)), bp(noise(.25), r(120, 400), r(700, 2200)) * exp(T(.25), r(.03, .08)), d * r(0, .75), r(.3, 1) * k)[:int(d * SR)] for _ in range(26)), 2600)

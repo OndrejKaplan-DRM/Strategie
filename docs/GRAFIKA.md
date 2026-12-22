@@ -1,0 +1,83 @@
+# Grafika: dílna, formáty, pravidla
+
+Ondřej 22. 12. 2026 po první verzi: grafika „infantilní a odfláknutá – přesvětlená, chybí průmyslový a kovový vzhled“, cíl „tak
+hyperrealisticky, jak je to jen možné“. Od verze 2 proto platí: **skutečné skeny materiálů + fyzikální osvětlení + tlumený jas**.
+
+## 1. Podklady
+
+`blender/seznam.json` → `python3 -I blender/stahni.py` stáhne CC0 skeny (Poly Haven, ambientCG) do `/home/claude/cc0/zdroj` (~735 MB, mimo
+repo). Cesta je v `blender/dilna.py` (`ZD`). Co se opravdu používá, vypíše `python3 tools/kredity.py` do `CREDITS.md`.
+
+## 2. Modely
+
+Každý model je funkce v Pythonu pro Blender 5.2.2 (`pip install bpy==5.2.2 xatlas`), která staví **jemnou** a **hrubou** podobu zároveň.
+Cycles pak zapeče jemnou do textur hrubé.
+
+| Soubor | Obsah |
+| --- | --- |
+| `dilna.py` | základ: třída `Model`, tvary (`box, cyl, lathe, tube, plate, ball, rivets, greeble, text, scan`), materiály ze skenů |
+| `sada.py` | stavebnice Hutě: laky, oceli, pásy, kola, písty, výfuky, zábradlí, nádrže, haly |
+| `hut.py`, `hut_b.py` | jednotky a stavby Hutě |
+| `organika.py` | tvorové: hmota z distančních polí (`Org`), krunýř, kůže, blána, kost |
+| `priliv.py`, `priliv_b.py` | jednotky a stavby Přílivu |
+| `chor.py`, `chor_b.py` | jednotky a stavby Chóru (tmavé sklo a leštěný kov) |
+| `svet.py` | ložisko rudy, průduch, skály, vraky, kosti |
+| `peceni.py` | ořez neviditelných ploch, UV (xatlas), zapékání, uložení |
+| `stavba.py` | příkaz: `python3 -I blender/stavba.py <jméno>…` |
+| `zeme.py`, `prostredi.py` | povrchy země a odrazy oblohy |
+
+```
+python3 -I blender/stavba.py nytar kovar                      # zapeče do assets/mod (25–150 s na model, 2 jádra)
+python3 -I blender/stavba.py nytar --jemny --az=35 --el=38    # jen náhled jemné podoby → /tmp/nahled/nytar_hi.jpg
+sh blender/nahledy.sh /tmp/arch.jpg nytar topic kovar         # arch náhledů
+node tools/dev/fit.mjs > src/data/fit.js                      # po změně modelů: rámování ikon a portrétů
+```
+
+### Formát `assets/mod/<id>`
+
+- `<id>.bin`: u32 délka hlavičky, JSON (`id, v` vrcholů, `i` indexů, `sc` měřítko, `R` poloměr, `H` výška, `skin`, `bones: [{ n, p, o, a }]`),
+  pak pole i16×4 poloha + třepotání, i8×4 normála + znaménko, i8×4 tečna, u16×2 UV, u8×4 kost, druhá kost, váha, 0; nakonec indexy.
+- `<id>_a.webp`: barva (sRGB).
+- `<id>_d.webp`: šedá mozaika 2 × 3 pole: normála x, y / drsnost, √zastínění / kov, a v polovičním rozlišení záře a barva hráče.
+
+Kosti a jejich klidové polohy určuje model, pohyb je v `src/gfx/poses/*`: `pose(P, a, v, B)`, kde `P` zapisuje klouby (`P.j`, `P.osa`), `a` je
+stav animace (`w` krok, `v` rychlost, `k` průběh útoku, `T` čas, `work`, `carry`, `aim`, `set`, `hp`, `prod`…), `B` je jméno kosti → číslo.
+
+## 3. Krajina
+
+`python3 -I blender/zeme.py` → `assets/zem/<id>_{a,d}.webp`, 1024 px. Krajina (`src/data/biomes.js`) bere pět vrstev: základ, druhá, krusta, skála, suť;
+k tomu společné `ulita` (růst Přílivu) a `struska` (dvory Hutě). Shader je míchá podle výšky zrna, takže štěrk vystupuje z hlíny.
+Základ se čte ve dvou měřítkách, aby nebylo vidět opakování.
+
+## 4. Světlo
+
+- Slunce je místní: směr i barva závisí na poloze v pásu světla (`glsl.js`). Stín musí být promítnutý **podél místního směru**, proto vlastní
+  stínová mapa (poloha − směr × výška), ne běžná kamera světla.
+- Osvětlení GGX + odrazy z předpočítané oblohy dne a noci (`assets/env`, RGB9E5, drsnost v úrovních).
+- Jas: slunce ~3,6, denní obloha ~0,55, měsíc ~0,7, albedo ze skenů (0,03–0,4). Expozice 0,78, AgX. **Když něco vypadá „přesvětleně“, sniž
+  albedo nebo záři, neubírej slunce.** Barvy hráčů na modelech jsou tmavší odstín `lak`, ne barva z rozhraní.
+
+## 5. Oheň, kouř, prach
+
+`tools/fx/dym.c` je simulace proudění (116 × 140 × 116 buněk, advekce s opravou chyby, víření, chladnutí povrchu) i vykreslení do listu 8 × 8
+snímků; `python3 tools/fx/sbal.py` ji spustí (4 minuty) a sbalí do `assets/fx/ohen.webp`: vrstvy výbuch, plamen, prach; kanály světlo zboku,
+světlo shora, žár, krytí. Kouř se tak ve hře nasvítí sluncem, měsícem i blízkým ohněm.
+
+## 6. Pasti
+
+- Sken s barvami vrcholů (`rock_07`, `root_cluster_02`) po sloučení sítí násobí barvu nulou a zapeče se černě. Hlídá `dilna.nacti`.
+- `recalc_face_normals` jen na uzavřených tvarech; otevřené obrátí.
+- Průchod AO pouštět s prostým materiálem (112 s → 3–11 s).
+- Tenké sklo: poloměr masky hran musí být menší než tloušťka, jinak je celé bílé.
+- Svítící koule nebo kruh na oblé bláně vypadají jako oko a tvor je hned roztomilý. Totéž dvě kulaté lampy vedle sebe.
+- Souběžně nic nepéct a neměřit: na 2 jádrech se obojí zdvojnásobí.
+- Kontrola vždy ve hře (`test/scen/foto.mjs`), ne jen v Blenderu.
+
+## 7. Snímky ke kritice
+
+```
+node tools/pack.mjs --dev
+S='[["pec",-1,-3],["nytar",0,3,0.4,{"k":0.1}]]' L=1 D=22 N=zkouska node tools/play.mjs test/scen/foto.mjs 1536 864   # out/zkouska.jpg
+A=hut B=priliv LOCK=0 TT=3,6 D=22 node tools/play.mjs test/scen/bitva.mjs 1536 864                                    # skutečná bitva
+```
+`S` = seznam [druh, x, z, natočení, volby], `L` světlo 0–1, `D` vzdálenost kamery, `FS` frakce (kvůli načtení modelů), `MAP`, `AT=x,z`, `P` sklon, `Y` otočení.

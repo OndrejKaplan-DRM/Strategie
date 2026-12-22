@@ -36,7 +36,7 @@ export class Session {
 
   // ── hlasy a rady ──
   hint(t) { let h = this.hintE; if (!h) { h = this.hintE = document.createElement('div'); h.className = 'hintl'; this.hud.root.append(h); } h.textContent = t || ''; h.classList.toggle('on', !!t); }
-  poor(J) { this.hud.msg(J ? 'Málo rudy.' : 'Málo vody.', 'warn'); this.app.audio?.ui('ne'); this.say(J ? 'malojantaru' : 'malorosy', 14); const e = this.hud.root.querySelector(J ? '.rj' : '.rr').parentNode; e.classList.remove('blink'); void e.offsetWidth; e.classList.add('blink'); }
+  poor(J) { this.hud.msg(J ? 'Málo rudy.' : 'Málo vody.', 'warn'); this.app.audio?.ui('ne'); this.say(J ? 'malorudy' : 'malovody', 14); const e = this.hud.root.querySelector(J ? '.rj' : '.rr').parentNode; e.classList.remove('blink'); void e.offsetWidth; e.classList.add('blink'); }
   /** Hlas poradce; every = nejmenší odstup v s. */
   say(id, every = 10) { if (this.watch) return; const n = this.time; if (n - (this.vT[id] ?? -99) < every) return; this.vT[id] = n; this.app.audio?.adviser(this.p.faction, id, this); }
   voice(kind, ids) { const l = (ids || [...this.V.sel]).map((i) => this.W.get(i)).filter((e) => e && e.owner === this.me); if (!l.length) return; const t = this.hud.active() || l[0].type, e = l.find((q) => q.type === t) || l[0]; this.app.audio?.unit(e, kind, this); }

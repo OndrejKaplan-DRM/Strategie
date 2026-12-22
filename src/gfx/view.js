@@ -19,7 +19,7 @@ import { DT } from '../sim/world.js';
 import { weaponRange } from '../sim/combat.js';
 
 const lin = (h) => { const c = new T.Color(h); return [c.r, c.g, c.b]; };
-export const TEAM_RGB = COLORS.map((c) => lin(c.hex));
+export const TEAM_RGB = COLORS.map((c) => lin(c.lak));
 let shared = null; export const models = () => (shared ||= new Models(MODELS));
 const GLOW = { hut: [0.75, 0.32, 0.08], priliv: [0.1, 0.55, 0.45], chor: [0.6, 0.42, 0.6] };
 const AIR_Y = { vzducholod: 3.5, manta: 2.9, leviatan: 4.2, flazolet: 3.1, requiem: 4.0 };
@@ -40,12 +40,19 @@ export class View {
     for (const b of W.builds) this.ground(b, true); for (const w of W.wells) this.flora.clear(w.cx, w.cz, 3, 3); for (const t of W.trees) this.flora.clear(t.cx, t.cz, 1, 1);
     this.lodT = 0; this.stats = {};
   }
-  /** Předem vyrobí modely frakcí, které hrají, aby se hra nezasekla při prvním použití. */
-  static need(W) { const l = ['ruda', 'pramen', 'skala', 'skala2', 'skala3', 'vrak', 'kost', 'zebro', 'fulgurit', 'kamen1', 'kamen2', 'kamen3', 'kamen4', 'utes1', 'utes2', 'utes3']; for (const p of W.players) { for (const k in MODELS) if (MODELS[k] && (BUILDINGS[k]?.f === p.faction)) l.push(k); l.push(...p.F.build.flatMap((b) => BUILDINGS[b].train || [])); } return [...new Set(l)]; }
+  /** Modely krajiny, potřebné na každé mapě. */
+  static svet() { return ['ruda', 'pramen', 'skala', 'skala2', 'skala3', 'vrak', 'kost', 'zebro', 'fulgurit', 'kamen1', 'kamen2', 'kamen3', 'kamen4', 'utes1', 'utes2', 'utes3']; }
+  /** Modely pro jednu partii: krajina, stavby a vojsko frakcí, které hrají, a co už na mapě stojí. */
+  static need(W) {
+    const l = this.svet(); for (const p of W.players) { for (const k in MODELS) if (BUILDINGS[k]?.f === p.faction) l.push(k); l.push(...p.F.build.flatMap((b) => BUILDINGS[b].train || [])); }
+    for (const e of [...W.units, ...W.builds]) l.push(e.type); return [...new Set(l)].filter((k) => MODELS[k]);
+  }
   /** Skály, vraky a kosti: jejich barvu určuje krajina. Kreslí se jen to, co je v záběru. */
   props() {
     const { W } = this, m = W.map, R = rng(m.seed * 19 + 3), H = (x, z) => m.heightAt(clamp(x, 0, m.w), clamp(z, 0, m.h)), tint = this.terrain.bio.skala.map((c) => c * 1.12), L = (this.rocks = []), put = (type, x, z, dy, s, yaw = R() * 6.28, r = 1, tilt = 0) => L.push({ type, x, y: H(x, z) + dy, z, gy: H(x, z), yaw, pitch: (R() - 0.5) * tilt, roll: (R() - 0.5) * tilt, s, team: tint, anim: null, r });
     for (const p of m.props) { const v = R(), t = p.t === 'skala' ? (v < 0.3 ? 'skala' : v < 0.55 ? 'skala2' : v < 0.8 ? 'skala3' : 'vrak') : p.t; put(t, p.x, p.z, t === 'vrak' ? 0 : -0.08, p.s * (p.t === 'skala' ? p.r * (t === 'vrak' ? 0.95 : 0.92) : p.t === 'kost' ? p.r * 0.95 : p.t === 'fulgurit' ? 0.95 : 1), p.rot + p.x, 3); if (p.t === 'skala') for (let i = 0; i < 4; i++) { const a = R() * 6.28, d = p.r * (0.9 + R() * 0.7); put('kamen' + (1 + (R() * 4 | 0)), p.x + Math.sin(a) * d, p.z + Math.cos(a) * d, -0.12, 0.25 + R() * 0.4, undefined, 1, 0.5); } }
+    // drobné kameny po planině, místy v hloučcích
+    for (const f of m.flora) { if (f.k < 0.4 || f.k >= 0.82) continue; const n = R() < 0.25 ? 3 : 1; for (let i = 0; i < n; i++) if (R() < 0.7) put('kamen' + (1 + ((R() * 4) | 0)), f.x + (i ? R() - 0.5 : 0) * 1.1, f.z + (i ? R() - 0.5 : 0) * 1.1, -0.02, 0.05 + R() * R() * R() * 0.24, undefined, 0.3, 1.2); }
     // balvany a římsy podél útesů, suť u jejich paty
     const G = (x, z) => [H(x + 0.6, z) - H(x - 0.6, z), H(x, z + 0.6) - H(x, z - 0.6)]; for (let z = 1; z < m.h - 1; z++) for (let x = 1; x < m.w - 1; x++) { const X = x + R(), Z = z + R(), [hx, hz] = G(X, Z), sl = hyp(hx, hz); if (sl < 0.85) continue; const k = R(), dn = Math.atan2(-hx, -hz); if (m.lev[z * m.w + x] === 0 && H(X, Z) < -0.9) continue; if (k < 0.07 && sl > 1.5) put(k < 0.025 ? 'utes1' : k < 0.05 ? 'utes2' : 'utes3', X, Z, -0.75, 0.62 + R() * 0.4, dn + (R() - 0.5) * 0.5, 2.5, 0.15); else if (k < 0.34) put('kamen' + (1 + (R() * 4 | 0)), X - Math.sin(dn) * -0.4, Z + Math.cos(dn) * 0.4, -0.2, 0.45 + R() * 0.75, undefined, 1.2, 0.7); }
     for (const w of W.wells) for (let i = 0; i < 5; i++) { const a = R() * 6.28, d = 1.9 + R() * 0.6; put('kamen' + (1 + (R() * 4 | 0)), w.x + Math.sin(a) * d, w.z + Math.cos(a) * d, -0.12, 0.2 + R() * 0.35, undefined, 1, 0.5); }
@@ -98,7 +105,7 @@ export class View {
     const { E } = this, r = E.r; E.glow = 1 - 0.42 * sat(1 - this.night); E.lm.draw(r); if (this.q.shadows) { E.sh.region(this.box, this.cam.gy || 0); E.sh.draw([this.terrain.shadow, this.batch.shadow]); } else E.sh.off(); E.start(0x020304); E.draw(this.batch.scene); E.draw(this.terrain.scene); E.draw(this.ao.scene); if (this.q.flora) E.draw(this.flora.scene); E.draw(this.terrain.water); E.draw(this.O.scene); E.draw(this.fxScene); if (this.ghostB) E.draw(this.ghostB.scene); E.draw(this.O.top); this.stats = { calls: r.info.render.calls, tris: r.info.render.triangles }; if (this.hook) this.hook(E); E.finish();
   }
   /** Sloup páry; v chladu tmy sráží víc a je hustší. */
-  vent(x, y, z, dt, k = 1) { const l = 1 - this.W.light.at(x, z); if (Math.random() < dt * (3.2 + l * 3.6)) this.P.add(x + (Math.random() - 0.5) * 0.35 * k, y, z + (Math.random() - 0.5) * 0.35 * k, 0.3, 1.35, 0.13, 3.6, 0.32 * k, 1.75 * k, PAL.STEAM, 0.34 + 0.16 * l, 1, { d: 0.4, spin: 0.35 }); }
+  vent(x, y, z, dt, k = 1) { const l = 1 - this.W.light.at(x, z); if (Math.random() < dt * (2.4 + l * 2)) this.P.add(x + (Math.random() - 0.5) * 0.35 * k, y, z + (Math.random() - 0.5) * 0.35 * k, 0.3, 1.35, 0.13, 3.2, 0.26 * k, 1.25 * k, PAL.STEAM, 0.26 + 0.1 * l, 1, { d: 0.4, spin: 0.35 }); }
   drawUnit(u, dt, al, t) {
     if (u.dead) return; const W = this.W; const mine = W.players[u.owner].team === this.team; if (!mine && !W.fog.sees(this.team, u) && !this.all) return; const x = lerp(u.px, u.x, al), z = lerp(u.pz, u.z, al), s = this.st(u); if (!this.near(x, z, u.r + 2.5)) { s.w += u.speed * dt * STRIDE(u.r); s.x = x; s.z = z; return; }
     const d = u.def, a = s.anim, E = this.E, m = this.models.get(u.type); s.x = x; s.z = z; s.gy = W.map.heightAt(x, z); const T0 = this.time; s.frame = this.fr; const sp = u.stun > 0 ? 0 : u.speed; s.v += (sat(sp / (d.speed * 0.8)) - s.v) * Math.min(1, dt * 9); s.w += sp * dt * STRIDE(u.r); s.wv += dt * (2.6 + s.v * 6.5); s.T += dt * (u.stun > 0 ? 0 : 1);
@@ -113,7 +120,7 @@ export class View {
     if (u.lesk > 1 && t - (u.leskT || -9) < 0.3) this.O.ring(x, z, u.r + 0.32, 0.1, [0.7, 1.5, 1.9], (1 - (t - u.leskT) / 0.3) * 0.8);
     if (u.slow > 0 && Math.random() < dt * 6) this.P.add(x + (Math.random() - 0.5) * u.r * 2, s.gy + s.alt + 0.2, z + (Math.random() - 0.5) * u.r * 2, 0, 0.5, 0, 0.7, 0.03, 0.06, [0.3, 0.8, 1.3], 0.8, 0); if (u.charm && Math.random() < dt * 14) this.P.add(x + (Math.random() - 0.5) * u.r * 2, s.gy + s.alt + 0.9, z + (Math.random() - 0.5) * u.r * 2, 0, 0.7, 0, 0.8, 0.045, 0.02, PAL.VIOLET, 1, 0); if (u.stun > 0 && Math.random() < dt * 20) this.fx.sparks(x, s.gy + s.alt + s.H, z, 1, 2, [0.8, 1.6, 3], 0.3);
     if (a.work && d.worker && u.order.t !== 'gather' && Math.random() < dt * 5) { const f = u.face; if (d.f === 'priliv') this.fx.splash(x + Math.sin(f) * 0.6, s.gy + 0.6, z + Math.cos(f) * 0.6, 3, 1.6, PAL.VODA, 0.06); else this.fx.sparks(x + Math.sin(f) * 0.6, s.gy + 0.6, z + Math.cos(f) * 0.6, 4, 3, d.f === 'hut' ? PAL.HOT : PAL.ARC, 0.35); if (Math.random() < 0.35) this.fx.snd('kladivo', x, z, 0.24, 0.9 + Math.random() * 0.25); }
-    if (d.f === 'hut' && u.r > 0.4 && this.near(x, z) && Math.random() < dt * (u.r > 1 ? 5 : 1.4)) this.P.add(x - Math.sin(yaw) * u.r * 0.45, s.gy + s.alt + (d.air ? 0.2 : s.H * 1.15), z - Math.cos(yaw) * u.r * 0.45, 0.1, 0.9, 0, 1.5, 0.12 + u.r * 0.09, 0.4 + u.r * 0.36, u.r > 1 ? PAL.SMOKE : PAL.STEAM, u.r > 1 ? 0.5 : 0.3, 1, { d: 0.5 }); if (!d.air && u.r > 0.6 && s.v > 0.5 && Math.random() < dt * 5) this.P.add(x, s.gy + 0.08, z, (Math.random() - 0.5) * 0.6, 0.2, (Math.random() - 0.5) * 0.6, 1.5, u.r * 0.4, u.r * 1.05, PAL.DUST, 0.26, 9, { d: 1 }); if (u.hp < u.hpMax * 0.35 && d.f !== 'priliv' && Math.random() < dt * 4) this.fx.smoke(x, s.gy + s.alt + s.H * 0.7, z, 1, 0.3 + u.r * 0.2, PAL.SMOKE, 1.1, 1.2, 0.4);
+    if (d.f === 'hut' && u.r > 0.4 && this.near(x, z) && Math.random() < dt * (u.r > 1 ? 2.6 : 0.8)) this.P.add(x - Math.sin(yaw) * u.r * 0.45, s.gy + s.alt + (d.air ? 0.2 : s.H * 1.15), z - Math.cos(yaw) * u.r * 0.45, 0.1, 0.9, 0, 1.2, 0.08 + u.r * 0.07, 0.28 + u.r * 0.26, u.r > 1 ? PAL.SMOKE : PAL.STEAM, u.r > 1 ? 0.4 : 0.22, 1, { d: 0.5 }); if (!d.air && u.r > 0.6 && s.v > 0.5 && Math.random() < dt * 3) this.P.add(x, s.gy + 0.08, z, (Math.random() - 0.5) * 0.6, 0.2, (Math.random() - 0.5) * 0.6, 1.5, u.r * 0.4, u.r * 1.05, PAL.DUST, 0.26, 9, { d: 1 }); if (u.hp < u.hpMax * 0.35 && d.f !== 'priliv' && Math.random() < dt * 4) this.fx.smoke(x, s.gy + s.alt + s.H * 0.7, z, 1, 0.3 + u.r * 0.2, PAL.SMOKE, 1.1, 1.2, 0.4);
     const sel = this.sel.has(u.id), hv = this.hover === u.id; if (sel || hv) { const c = u.owner === this.me ? [0.35, 1.5, 0.45] : mine ? [0.4, 1, 1.5] : [1.7, 0.25, 0.12]; this.O.ring(x, z, u.r + 0.22, 0.13, c, sel ? 0.95 : 0.45); if (sel && d.air) this.B.line(x, s.gy + 0.1, z, x, s.gy + s.alt - 0.2, z, 0.025, c, 0.35, 0); }
     if (this.barsAll === 'none') return;
     const hurt = u.hp < u.hpMax - 0.5 || (u.leskMax && u.lesk < u.leskMax * 0.98 && t - u.hurtT < 8); if (sel || hv || (this.barsAll && this.barsAll !== 'sel') || (hurt && t - u.hurtT < 6)) this.O.bar(x, s.gy + s.alt + s.H + (d.air ? 0.9 : 0.42), z, clamp(26 + u.r * 26, 32, 84), sat(u.hp / u.hpMax), u.leskMax ? sat(u.lesk / u.leskMax) : -1, u.enMax && sel ? u.en / u.enMax : -1, u.r > 0.7 ? 4 : 0);

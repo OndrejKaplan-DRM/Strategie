@@ -37,19 +37,21 @@ void main(){
   gl_Position = projectionMatrix * v; k = vec4(float(ty), a, aS.z, t); c = aC;
   li = mix(uDarkSky * 1.15, uDaySky, su) + lmAt(w.xz) * .75; ld = mix(uMoon * .8, sc, su); c *= smoothstep(.15, .6, fogAt(w.xz).r);
 }`;
-const PFS = /* glsl */`in vec2 p; in vec4 c, k; in vec3 li, ld; out vec4 o; uniform sampler2DArray uDet, uFlm;
+const PFS = /* glsl */`in vec2 p; in vec4 c, k; in vec3 li, ld; out vec4 o; uniform sampler2DArray uFlm;
+float hs(vec2 q){ return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
+float vn(vec2 q){ vec2 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1., 0.)), f.x), mix(hs(i + vec2(0., 1.)), hs(i + 1.), f.x), f.y); }
 vec4 snim(float l, vec2 q, float f){ vec2 u = vec2(q.x * .5 + .5, .5 - q.y * .5); float a = floor(f), b = min(a + 1., 63.); return mix(texture(uFlm, vec3((vec2(mod(a, 8.), floor(a / 8.)) + u) * .125, l)), texture(uFlm, vec3((vec2(mod(b, 8.), floor(b / 8.)) + u) * .125, l)), f - a); }
 // žár: od temně rudé přes sytou oranžovou k žlutému jádru (čísla podle toho, jak barvy projdou filmovou křivkou)
 vec3 zar(vec3 col, float h){ float m = max(col.r, max(col.g, col.b)); vec3 q = col / m; float h3 = h * h * h; return m * .28 * (pow(q, vec3(2.2)) * .9 * smoothstep(.04, .4, h) + pow(q, vec3(1.5)) * 4.5 * h3 + pow(q, vec3(.8)) * 15. * h3 * h3 * h); }
 void main(){
   float r = length(p), a = k.y, f = 1. - a, v, al; int t = int(k.x + .5); vec3 col = c.rgb;
-  if (t == 0) { v = pow(max(0., 1. - r), 2.6) * f; o = vec4(col * v * c.a, 0.); return; }
+  if (t == 0) { v = max(0., 1. - r); v *= v; v = (v * .28 + v * v * v * 1.25) * f; o = vec4(col * v * c.a, 0.); return; }
   if (t == 1) { vec4 n = snim(0., p, 15. + a * 48. + fract(k.z * 5.3) * (1. - a) * 7.); al = n.a * c.a * min(1., a * 6.) * min(1., f * 2.2); o = vec4(col * (n.r * ld * .62 + n.g * li * 1.15) * al, al); return; }
   if (t == 9) { vec4 n = snim(2., p, a * 63.); al = n.a * c.a * min(1., a * 9.) * min(1., f * 1.8); o = vec4(col * (n.r * ld * .62 + n.g * li * 1.15) * al, al); return; }
   if (t == 8) { vec4 n = snim(0., p, 63. * pow(a, .85)); float h = min(1., n.b * n.b * 1.28); al = n.a * c.a * min(1., f * 2.4); vec3 so = vec3(.075, .068, .064) * (n.r * ld * .62 + n.g * li * 1.15); o = vec4(so * al + zar(col, h) * c.a * n.a, al * (1. - h * .4)); return; }
   if (t == 6) { float z = mod(k.z * 17. + k.w * 34., 46.) + 17.; vec4 n = snim(1., p, z); float h = min(1., n.b * n.b * 1.2), e = min(1., a * 7.) * min(1., f * 2.6); o = vec4(zar(col, h) * 1.25 * c.a * e, n.a * .3 * c.a * e); return; }
   if (t == 2) { v = smoothstep(1., .1, abs(p.x)) * smoothstep(1., -.6, abs(p.y)) * (.55 + .45 * p.y); o = vec4(col * v * v * c.a * min(1., f * 2.) * 1.6, 0.); return; }
-  if (t == 11) { float y = p.y * .5 + .5, n = texture(uDet, vec3(vec2(y * .22, p.x * .1) + k.zz, 3.)).g; float w = mix(.1, .85, pow(y, .55)) * (1. - y * y) * (.6 + n) + .06 * (1. - y); v = smoothstep(w, w * .1, abs(p.x)) * smoothstep(0., .04, y) * (1. - y * .6); o = vec4((col * v + vec3(1., .85, .6) * v * v * v * max(col.r, col.g) * .8) * c.a * f, 0.); return; }
+  if (t == 11) { float y = p.y * .5 + .5, n = vn(vec2(y * 5., p.x * 2.5) + k.z * 9.); float w = mix(.1, .85, pow(y, .55)) * (1. - y * y) * (.6 + n) + .06 * (1. - y); v = smoothstep(w, w * .1, abs(p.x)) * smoothstep(0., .04, y) * (1. - y * .6); o = vec4((col * v + vec3(1., .85, .6) * v * v * v * max(col.r, col.g) * .8) * c.a * f, 0.); return; }
   if (t == 3 || t == 7) { float w = .05 + .16 * f; v = smoothstep(w, 0., abs(r - (1. - w))) * f; v += (1. - smoothstep(0., 1., r)) * .1 * f * step(r, 1.); o = vec4(col * v * c.a, 0.); return; }
   if (t == 4) {                                                           // střep skla nebo plechu: ostrý obrys, při rotaci se zaleskne
     v = step(abs(p.x) * 1.7 + abs(p.y) * (p.y > 0. ? 1.1 : .8), .9); if (v < .5) discard; float g = pow(.5 + .5 * sin(k.z * 9. + k.w * 13. + p.x * 1.4), 7.); al = min(1., f * 4.); o = vec4((col * (li * .5 + ld * .22) + (ld * .75 + li) * g * 1.3) * c.a * al, al * mix(.45, .95, g)); return; }

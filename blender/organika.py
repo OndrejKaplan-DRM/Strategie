@@ -196,12 +196,12 @@ def dvojvaha(X, meze, kosti, sir):
     return a, b, w
 
 
-def porost(m, o, mt, sv, n, q, dosah, r=(.04, .09), h=(.2, .6), lseg=5, lo=1., vyska=(0, 9)):
+def porost(m, o, mt, sv, n, q, dosah, r=(.04, .09), h=(.2, .6), lseg=5, lo=1., vyska=(0, 9), od=0.):
     """Trubice, houby a svijonožci rozsetí po povrchu tělesa o (podle skutečné polohy a sklonu)."""
     k = 0
     for i in range(n * 6):
         if k >= n: break
-        a = q.uniform(0, 2 * PI); R0 = dosah * math.sqrt(q.random()); p, N = o.na(math.sin(a) * R0, math.cos(a) * R0)
+        a = q.uniform(0, 2 * PI); R0 = math.sqrt(od * od + (dosah * dosah - od * od) * q.random()); p, N = o.na(math.sin(a) * R0, math.cos(a) * R0)
         if p.y < .04 or not vyska[0] <= p.y <= vyska[1] or N.y < .15: continue
         k += 1; e = (N * .55 + Vector((0, 1, 0)) * .8).normalized(); rr, hh = q.uniform(*r), q.uniform(*h); b = p + e * hh + Vector((q.uniform(-.06, .06), 0, q.uniform(-.06, .06))); L = q.random() < lo; m.tube([p - e * .06, p + e * hh * .5, b], lambda t: rr * (.84 + .55 * t ** 3), mt, n=9, seg=13, lseg=lseg, ln=3, lo=L); m.cyl(rr * .95, rr * .95, .01, sv, tuple(b - Vector((0, .004, 0))), lseg=lseg, seg=14, bev=0, lo=False)
         for j in range(q.randint(1, 3)): c = p + Vector((q.uniform(-.16, .16), .0, q.uniform(-.16, .16))); c, N2 = o.na(c.x, c.z); m.lathe([(rr * .7, -.02), (rr * .45, rr * .7), (rr * .28, rr * .75), (rr * .22, rr * .4), (0, rr * .4)], mt, tuple(c), seg=10, lo=False)

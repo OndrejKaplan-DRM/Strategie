@@ -4,8 +4,8 @@ import z0 from '../../assets/tex/zem0.webp'; import z1 from '../../assets/tex/ze
 import l0 from '../../assets/tex/latka0.webp'; import l1 from '../../assets/tex/latka1.webp'; import l2 from '../../assets/tex/latka2.webp'; import l3 from '../../assets/tex/latka3.webp';
 
 const G = 16;
-async function plane(src) {
-  const im = new Image(); im.src = src; await im.decode(); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); return x.getImageData(0, 0, c.width, c.height).data;
+async function plane(bytes) {
+  const im = await createImageBitmap(new Blob([bytes], { type: 'image/webp' })), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); return x.getImageData(0, 0, c.width, c.height).data;
 }
 async function layers(list, S, aniso) {
   const im = await Promise.all(list.map(plane)), C = S + 2 * G, W = 2 * C, n = S * S * 4, d = new Uint8Array(n * list.length);

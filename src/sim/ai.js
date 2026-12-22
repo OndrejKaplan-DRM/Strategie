@@ -8,7 +8,7 @@ import { abilityReady, edgeDist } from './combat.js';
 import { duel } from '../data/vs.js';
 
 export const DIFFS = [
-  { id: 0, name: 'Učeň', text: 'Klidný soupeř na seznámení. Staví pomalu a útočí málo.', every: 60, workers: 15, bases: 1, micro: 0, first: 420, wave: 9, lab: 0, bonus: 1, prod: 0.55 },
+  { id: 0, name: 'Učeň', text: 'Klidný soupeř na seznámení. Staví pomalu a posílá malé vlny.', every: 60, workers: 15, bases: 1, micro: 0, first: 330, wave: 8, gap: 140, lab: 0, bonus: 1, prod: 0.55 },
   { id: 1, name: 'Tovaryš', text: 'Rozumný soupeř. Rozšiřuje se, vylepšuje a útočí ve vlnách.', every: 24, workers: 32, bases: 2, micro: 1, first: 270, wave: 16, lab: 3, bonus: 1, prod: 0.85 },
   { id: 2, name: 'Mistr', text: 'Plné hospodářství, přepady a načasování podle světla.', every: 10, workers: 46, bases: 4, micro: 2, first: 200, wave: 22, lab: 9, bonus: 1, prod: 1 },
   { id: 3, name: 'Velmistr', text: 'Jako Mistr, ale těží o 30 % víc. Přiznaná nefér výhoda.', every: 6, workers: 50, bases: 5, micro: 2, first: 180, wave: 24, lab: 9, bonus: 1.3, prod: 1 },
@@ -224,7 +224,7 @@ export class AI {
       const need = Math.min(D.wave + this.waveN * (D.id ? 7 : 3), p.cap * 0.55), full = p.supUsed > p.cap * 0.93;
       // bez dělníků už nic nepřibude a oslabeného soupeře je škoda nechat dýchat
       const last = W.t > 150 && !this.ws.length && !this.bs.some((b) => b.def.hq && b.queue.length), easy = pow > 250 && W.players.some((o) => o.alive && o.shown && !W.ally(o.id, p.id));
-      const ready = ((last || easy) && us.length > 0) || (sup >= need || full) && (W.t > D.first * (this.style === 'spech' ? 0.7 : this.style === 'hospodar' ? 1.3 : 1) || full);
+      const ready = ((last || easy) && us.length > 0) || (sup >= need || full) && (W.t > D.first * (this.style === 'spech' ? 0.7 : this.style === 'hospodar' ? 1.3 : 1) || full) && (full || W.t > (this.atkAt ?? -1e9) + (D.gap || 0));
       if (ready) {
         const t = this.target(); if (!t) return;
         if (D.id > 0 && !full && !last && !easy) {        // načasování podle světla
@@ -232,7 +232,10 @@ export class AI {
           if (D.id > 1 && this.seen > pow * 0.92) { this.waitArmy = (this.waitArmy || 0) + 0.5; if (this.waitArmy < 60) return; } this.waitArmy = 0;
           if (!good) { this.waitLight += 0.5; if (this.waitLight < (D.id > 1 ? 70 : 35)) return; }
         }
-        this.waitLight = 0; this.state = 'attack'; this.stateT = W.t; this.waveN++; this.tgt = t; this.startPow = pow; this.squad = new Set(us.map((u) => u.id)); this.regT = W.t + 12; this.ordT = 0;
+        this.waitLight = 0; this.state = 'attack'; this.stateT = W.t; this.waveN++; this.tgt = t; this.atkAt = W.t; let sq = us;
+        // Učeň posílá malé vlny a zbytek nechá doma, aby se hráč stihl učit
+        if (D.gap && !full && !last && !easy) { let q = 0; sq = [...us].sort((a, b) => hyp(a.x - r.x, a.z - r.z) - hyp(b.x - r.x, b.z - r.z)).filter((u) => (q += u.def.sup) <= need + 1); if (!sq.length) sq = us; }
+        this.startPow = this.power(sq); this.squad = new Set(sq.map((u) => u.id)); this.regT = W.t + 12; this.ordT = 0;
       }
       if (D.micro > 1 && W.t > 240 && W.tick % 100 < 10) this.raid(us);
     } else if (mode === 'attack') {
@@ -248,7 +251,7 @@ export class AI {
         else if (free.length) this.cmd(free.map((u) => u.id), { t: 'amove', x: t.x, z: t.z });
       }
       // posily chodí po skupinách
-      const rs = rest.reduce((q, u) => q + u.def.sup, 0); if (rs >= Math.max(10, D.wave * 0.7) && W.t - (this.defT || -99) > 8) { for (const u of rest) this.squad.add(u.id); this.cmd(rest.map((u) => u.id), { t: 'amove', x: cx, z: cz }); }
+      const rs = rest.reduce((q, u) => q + u.def.sup, 0); if (!D.gap && rs >= Math.max(10, D.wave * 0.7) && W.t - (this.defT || -99) > 8) { for (const u of rest) this.squad.add(u.id); this.cmd(rest.map((u) => u.id), { t: 'amove', x: cx, z: cz }); }
     } else if (mode === 'retreat') {
       if (hyp(cx - r.x, cz - r.z) < 12 || W.t - this.stateT > 25 || !us.length) { this.state = 'home'; this.squad.clear(); }
     }

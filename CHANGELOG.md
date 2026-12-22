@@ -1,5 +1,11 @@
 # Změny
 
+## 1.0.2 (22. 12. 2026)
+
+- Načítání: povrchy krajiny jsou hotové obrázky (`assets/tex`, vyrábí je `tools/povrchy/vyrob.mjs`), dřív je při startu počítala grafika. Shadery se překládají souběžně za načítací obrazovkou a za hry už žádný nepřibude.
+- Stavba, která rodí pozemní jednotky, nejde založit na místě bez cesty ven. Soupeř si tak dřív uvěznil část vojska.
+- Učeň posílá malé vlny: první asi šest jednotek v 5:30, další po 2:20 a postupně větší. Dřív přišel v 7:20 rovnou se sedmnácti.
+
 ## 1.0.1 (22. 12. 2026)
 
 - Pohyb: velké jednotky projdou i úzkou uličkou mezi stavbami, skupiny se nemotají kolem cíle, dělníci se u stromu střídají ve frontě. Nájezdy na plošiny jsou širší, na Kotli je horní na lepším místě.

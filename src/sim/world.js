@@ -219,6 +219,8 @@ export class World {
   }
   /** Oblast, ve které leží okolí stavby. */
   mainComp(b) { const c = this.nav.ringCells(b.cx, b.cz, b.size, b.size); let best = -1, n = 0; const cnt = {}; for (const i of c) { const k = this.nav.comp[i]; if (k < 0) continue; cnt[k] = (cnt[k] || 0) + 1; if (cnt[k] > n) { n = cnt[k]; best = k; } } return best; }
+  /** Vede z okolí místa cesta k některé hlavní stavbě hráče? */
+  open(p, cx, cz, s) { const N = this.nav, ok = new Set(); for (const b of this.builds) if (b.owner === p.id && b.def.hq && !b.dead) ok.add(this.mainComp(b)); return !ok.size || N.ringCells(cx, cz, s, s).some((i) => ok.has(N.comp[i])); }
   sendIdleWorkers(b) { for (const u of this.units) if (!u.dead && u.owner === b.owner && u.def.worker && u.order.t === 'idle' && hyp(u.x - b.x, u.z - b.z) < 9) { const t = this.treesNear(b.x, b.z, 11)[0]; if (t) { u.order = { t: 'gather', res: t.id }; u.gs = 0; } } }
   finishResearch(p, id, b) {
     p.tech.add(id); if (p.res) p.res.delete(id);

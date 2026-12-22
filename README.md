@@ -25,11 +25,11 @@ node tools/offline.mjs      # jeden soubor out/Svetlolom.html i se zvukem
 | --- | --- |
 | `src/sim` | Simulace: 20 kroků za vteřinu, bez grafiky a bez DOM, stejný vstup dá vždy stejný výsledek. Běží i v Node. |
 | `src/data` | Jednotky, stavby, mapy, národy, texty hlášek. `fit.js` a `vs.js` jsou vypočítané. |
-| `src/gfx` | Kreslení ve three.js: terén, modely z kódu, světlo, částice, portréty. |
+| `src/gfx` | Kreslení ve three.js: terén, modely z kódu, světlo, částice, portréty. Povrchy jsou obrázky z `assets/tex`. |
 | `src/ui` | Ovládání, spodní panel, minimapa, nabídky. |
 | `src/audio` | Přehrávání zvuků, hlasů a hudby podle dění. |
 | `src/game` | Jedna partie, mise tažení, kvalita obrazu. |
-| `tools` | Sestavení, výroba zvuku (`tools/audio`, Python), měření vyvážení. |
+| `tools` | Sestavení, výroba zvuku (`tools/audio`, Python) a povrchů (`tools/povrchy`), měření vyvážení. |
 | `test` | Zkoušky v Node a ve skutečné stránce (Playwright). |
 
 Hráč, soupeř i mise ovládají svět jedinou cestou, funkcí `command()`. Uložená hra je semínko a seznam rozkazů, při načtení se partie znovu rychle odehraje. Z toho plyne jediné tvrdé pravidlo: **nic v simulaci nesmí záviset na snímcích, `Math.random` ani na skutečném čase.** Změna pravidel zneplatní uložené hry, proto při ní zvyš `VERSION` v `src/main.js`.

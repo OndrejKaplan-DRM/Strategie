@@ -158,6 +158,17 @@ for (const k of ['meteor', 'vypadek', 'boure']) {
     b = beh();
   zk('stejné semínko dá stejnou partii', a === b, `${a} × ${b}`);
 }
+// strop zázemí: strážci zahalených míst se nesmí počítat mezi hráče (ve verzi 2.0 kvůli nim spadl ze 120 na 90)
+{
+  const strop = (id, n) =>
+    new World(
+      buildMap(structuredClone(MAPS[id])),
+      Array.from({ length: n }, (_, start) => ({ faction: 'hut', start })),
+      { seed: 1, mista: true }
+    ).players[0].cap;
+  zk('strop zázemí ve dvou je 120', strop('hraz', 2) === 120, strop('hraz', 2));
+  zk('strop zázemí ve čtyřech je 90', strop('kotel', 4) === 90, strop('kotel', 4));
+}
 console.log(`pravidla: ${ok} v pořádku, ${bad.length} chyb`);
 for (const b of bad) console.log('✗', b);
 process.exit(bad.length ? 1 : 0);

@@ -70,6 +70,39 @@ def pruzkum(krok, k, kam):
     zasifruj(json.dumps(V, ensure_ascii=False).encode(), kam / krok.get('jmeno', 'pruzkum'))
 
 
+def namluvit(krok, k, kam):
+    """Nahrávky s časy znaků. Každá replika {id, hlas, text, jazyk?, stab?, podob?, rychlost?, semeno?, pred?, po?}."""
+    strop, utrata, zprava = krok.get('strop', 3000), 0, []
+    casy = {}
+    for r in krok['repliky']:
+        if utrata + len(r['text']) > strop:
+            zprava.append({'id': r['id'], 'chyba': 'strop kreditů'})
+            continue
+        d = {'text': r['text'], 'model_id': r.get('model', krok.get('model', 'eleven_v4')),
+             'voice_settings': {'stability': r.get('stab', 0.5), 'similarity_boost': r.get('podob', 0.75), 'speed': r.get('rychlost', 1.0)}}
+        for z, do in (('jazyk', 'language_code'), ('semeno', 'seed'), ('pred', 'previous_text'), ('po', 'next_text')):
+            if r.get(z) is not None:
+                d[do] = r[z]
+        s, b, h = dotaz(f"/v1/text-to-speech/{r['hlas']}/with-timestamps?output_format=mp3_44100_192", k, d)
+        if s != 200:
+            zprava.append({'id': r['id'], 'stav': s, 'chyba': b[:300].decode(errors='replace')})
+            print(f"  {r['id']}: chyba {s}")
+            continue
+        o = json.loads(b)
+        (kam / f"{r['id']}.mp3").write_bytes(base64.b64decode(o['audio_base64']))
+        casy[r['id']] = {q: o.get(q) for q in ('alignment', 'normalized_alignment')}
+        c = next((int(v) for q, v in h.items() if q.lower() == 'character-cost'), len(r['text']))
+        utrata += c
+        zprava.append({'id': r['id'], 'znaku': len(r['text']), 'kreditu': c})
+        print(f"  {r['id']}: {len(r['text'])} znaků, {c} kreditů")
+    jm = krok.get('jmeno', 'nahravky')
+    (kam / f'{jm}_casy.json').write_text(json.dumps(casy, ensure_ascii=False, separators=(',', ':')))
+    (kam / f'{jm}.json').write_text(json.dumps({'kreditu': utrata, 'repliky': zprava}, ensure_ascii=False, indent=1))
+
+
+KROKY = {'pruzkum': pruzkum, 'namluvit': namluvit}
+
+
 def main():
     ukol, kam = json.loads(Path(sys.argv[1]).read_text()), Path(sys.argv[2])
     kam.mkdir(parents=True, exist_ok=True)
@@ -78,7 +111,7 @@ def main():
     if k:
         for krok in ukol['kroky']:
             print(krok['druh'], krok.get('jmeno', ''))
-            {'pruzkum': pruzkum}[krok['druh']](krok, k, kam)
+            KROKY[krok['druh']](krok, k, kam)
             stav['kroky'].append(krok['druh'])
     else:
         print('Klíč v tajných proměnných není.')

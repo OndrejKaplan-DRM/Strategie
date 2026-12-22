@@ -1,52 +1,53 @@
 {
-  "id": "pruzkum-2",
+  "id": "zkouska-1",
   "kroky": [
     {
-      "druh": "pruzkum",
-      "jmeno": "pruzkum2",
-      "dotazy": {
-        "hl_robot": "/v1/shared-voices?page_size=60&search=robot",
-        "hl_android": "/v1/shared-voices?page_size=60&search=android",
-        "hl_cyborg": "/v1/shared-voices?page_size=60&search=cyborg",
-        "hl_artificial_intelligence": "/v1/shared-voices?page_size=60&search=artificial+intelligence",
-        "hl_alien": "/v1/shared-voices?page_size=60&search=alien",
-        "hl_monster": "/v1/shared-voices?page_size=60&search=monster",
-        "hl_demon": "/v1/shared-voices?page_size=60&search=demon",
-        "hl_creature": "/v1/shared-voices?page_size=60&search=creature",
-        "hl_ghost": "/v1/shared-voices?page_size=60&search=ghost",
-        "hl_whisper": "/v1/shared-voices?page_size=60&search=whisper",
-        "hl_ethereal": "/v1/shared-voices?page_size=60&search=ethereal",
-        "hl_goddess": "/v1/shared-voices?page_size=60&search=goddess",
-        "hl_witch": "/v1/shared-voices?page_size=60&search=witch",
-        "hl_siren": "/v1/shared-voices?page_size=60&search=siren",
-        "hl_ancient": "/v1/shared-voices?page_size=60&search=ancient",
-        "hl_queen": "/v1/shared-voices?page_size=60&search=queen",
-        "hl_villain": "/v1/shared-voices?page_size=60&search=villain",
-        "hl_cold": "/v1/shared-voices?page_size=60&search=cold",
-        "hl_sci-fi": "/v1/shared-voices?page_size=60&search=sci-fi",
-        "hl_synthetic": "/v1/shared-voices?page_size=60&search=synthetic",
-        "hl_hologram": "/v1/shared-voices?page_size=60&search=hologram",
-        "hl_oracle": "/v1/shared-voices?page_size=60&search=oracle",
-        "hl_giant": "/v1/shared-voices?page_size=60&search=giant",
-        "hl_dragon": "/v1/shared-voices?page_size=60&search=dragon",
-        "hl_echo": "/v1/shared-voices?page_size=60&search=echo",
-        "hl_commander": "/v1/shared-voices?page_size=60&search=commander",
-        "hl_pilot": "/v1/shared-voices?page_size=60&search=pilot",
-        "hl_soldier": "/v1/shared-voices?page_size=60&search=soldier",
-        "cs_male_old": "/v1/shared-voices?page_size=60&language=cs&gender=male&age=old&sort=cloned_by_count",
-        "cs_male_middle_aged": "/v1/shared-voices?page_size=60&language=cs&gender=male&age=middle_aged&sort=cloned_by_count",
-        "cs_male_young": "/v1/shared-voices?page_size=60&language=cs&gender=male&age=young&sort=cloned_by_count",
-        "cs_female_old": "/v1/shared-voices?page_size=60&language=cs&gender=female&age=old&sort=cloned_by_count",
-        "cs_female_middle_aged": "/v1/shared-voices?page_size=60&language=cs&gender=female&age=middle_aged&sort=cloned_by_count",
-        "cs_female_young": "/v1/shared-voices?page_size=60&language=cs&gender=female&age=young&sort=cloned_by_count",
-        "cs_postavy": "/v1/shared-voices?page_size=60&language=cs&use_cases=characters_animation",
-        "cs_hluboke": "/v1/shared-voices?page_size=60&language=cs&descriptives=deep",
-        "cs_drsne": "/v1/shared-voices?page_size=60&language=cs&search=villain",
-        "cs_vojak": "/v1/shared-voices?page_size=60&language=cs&search=game",
-        "it_zeny": "/v1/shared-voices?page_size=60&language=it&gender=female&sort=cloned_by_count",
-        "it_muzi": "/v1/shared-voices?page_size=60&language=it&gender=male&sort=cloned_by_count",
-        "it_postavy": "/v1/shared-voices?page_size=60&language=it&use_cases=characters_animation"
-      }
+      "druh": "namluvit",
+      "jmeno": "zkouska",
+      "strop": 2500,
+      "repliky": [
+        {
+          "id": "t_cs_jedna",
+          "hlas": "f225Nmo9MdjZXT8PTUL6",
+          "jazyk": "cs",
+          "text": "[calm, alert] Kordit, zbraň odjištěna.",
+          "semeno": 1
+        },
+        {
+          "id": "t_cs_jedna2",
+          "hlas": "f225Nmo9MdjZXT8PTUL6",
+          "jazyk": "cs",
+          "text": "[shouting, aggressive] Zahajuji palbu!",
+          "semeno": 1
+        },
+        {
+          "id": "t_cs_davka",
+          "hlas": "f225Nmo9MdjZXT8PTUL6",
+          "jazyk": "cs",
+          "text": "[calm, alert] Kordit, zbraň odjištěna.\n\n[calm, alert] Jednotka v pohotovosti.\n\n[calm, alert] Čekáme na rozkaz.\n\n[brisk] Rozumím.\n\n[brisk] Postupujeme.\n\n[brisk] Měníme postavení.\n\n[shouting, aggressive] Zahajuji palbu!\n\n[shouting, aggressive] Cíl potvrzen!\n\n[shouting, aggressive] Palba bez omezení!\n\n[firm] Kordit hlásí nástup.\n\n[tired, dry] Vzduch mám na šest hodin. Neplýtvejte jím.\n\n[tired, dry] Předchozí četa se taky pořád ptala.",
+          "semeno": 1
+        },
+        {
+          "id": "t_la_bez",
+          "hlas": "G0q9AYE8QsarSbMtaIEu",
+          "text": "[ancient, slow, deep] Vetus sum.\n\nMontes vidi labentes.\n\nTempus me non tangit.\n\n[growling, heavy] Obtero!",
+          "semeno": 1
+        },
+        {
+          "id": "t_la_it",
+          "hlas": "G0q9AYE8QsarSbMtaIEu",
+          "jazyk": "it",
+          "text": "[ancient, slow, deep] Vetus sum.\n\nMontes vidi labentes.\n\nTempus me non tangit.\n\n[growling, heavy] Obtero!",
+          "semeno": 1
+        },
+        {
+          "id": "t_en",
+          "hlas": "nPijfmaNgvm5OSN4xM8H",
+          "jazyk": "en",
+          "text": "[cold, precise] Paragon stands ready.\n\n[cold, distant] I was human once. It was slower.\n\n[commanding] No deviation.",
+          "semeno": 1
+        }
+      ]
     }
   ]
 }

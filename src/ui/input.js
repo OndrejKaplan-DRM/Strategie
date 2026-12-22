@@ -67,7 +67,7 @@ export class Input {
   // ── stavění ──
   startPlace(type) {
     const S = this.S, d = BUILDINGS[type], p = S.p; if (p.J < d.cost[0] || p.R < d.cost[1]) { S.poor(p.J < d.cost[0]); return; } let us = S.hud.sel.filter((u) => u.def.worker); if (!us.length && !(p.faction === 'priliv' && !d.hq)) { const w = this.freeWorker(); if (!w) { S.hud.msg('Nemáš volného dělníka.', 'warn'); return; } this.V.sel.clear(); this.V.sel.add(w.id); S.hud.changed(); us = [w]; }
-    this.cancel(true); this.placing = type; document.body.dataset.cur = 'place'; S.hint(d.well ? 'Klikni na rosný pramen' : `Umísti: ${d.name} · Shift staví dál, pravé tlačítko ruší`); this.updatePlace();
+    this.cancel(true); this.placing = type; document.body.dataset.cur = 'place'; S.hint(d.well ? 'Klikni na parní průduch' : `Umísti: ${d.name} · Shift staví dál, pravé tlačítko ruší`); this.updatePlace();
   }
   freeWorker() { const c = this.V.cam; return this.W.units.filter((u) => !u.dead && u.owner === this.S.me && u.def.worker && ['gather', 'idle'].includes(u.order.t)).sort((a, b) => (a.order.t === 'idle' ? -40 : 0) + hyp(a.x - c.x, a.z - c.z) + a.carry - ((b.order.t === 'idle' ? -40 : 0) + hyp(b.x - c.x, b.z - c.z) + b.carry))[0]; }
   updatePlace() {

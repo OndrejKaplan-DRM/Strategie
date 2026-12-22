@@ -6,4 +6,7 @@ import { CHOR } from './chor.js';
 import { CHOR_B } from './chor_b.js';
 import { PROPS } from './props.js';
 import { HUT_P } from '../poses/hut.js';
-export const MODELS = { ...HUT, ...HUT_B, ...PRILIV, ...PRILIV_B, ...CHOR, ...CHOR_B, ...PROPS, ...HUT_P };
+import { PRILIV_P } from '../poses/priliv.js';
+import { CHOR_P } from '../poses/chor.js';
+import { SVET_P } from '../poses/svet.js';
+export const MODELS = { ...HUT, ...HUT_B, ...PRILIV, ...PRILIV_B, ...CHOR, ...CHOR_B, ...PROPS, ...HUT_P, ...PRILIV_P, ...CHOR_P, ...SVET_P };

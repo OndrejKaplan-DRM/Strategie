@@ -228,7 +228,7 @@ def vystraha(sc=1.2, seed=0):
 # ── model ─────────────────────────────────────────────────────────────────────────────────────────
 class Model:
     def __init__(s, ident, tex=512, seed=1, zem=True):
-        s.id, s.tex, s.zem = ident, tex, zem; s.bones, s.bi, s.hi, s.lo, s.extra, s.rep = [], {}, [], [], [], []; s.st = [Matrix.Identity(4)]; s.cur = 0; s.uvk = 1.; s.rnd = random.Random(seed)
+        s.id, s.tex, s.zem = ident, tex, zem; s.bones, s.bi, s.hi, s.lo, s.extra, s.rep = [], {}, [], [], [], []; s.st = [Matrix.Identity(4)]; s.cur = 0; s.uvk = 1.; s.skin = False; s.rnd = random.Random(seed)
     def bone(s, name, parent=None, at=(0, 0, 0)):
         p = s.bi[parent] if parent is not None else -1; a = Vector(at) + (s.bones[p]['a'] if p >= 0 else Vector((0, 0, 0))); s.bones.append(dict(n=name, p=p, o=[round(v, 5) for v in at], a=a)); s.bi[name] = s.cur = len(s.bones) - 1; return s
     def use(s, name): s.cur = s.bi[name]; return s
@@ -305,9 +305,9 @@ class Model:
             if isinstance(lo, int): l = s._obj(bmf(V, F), mat, True, wav, smooth); decim(l, lo)
             else: l = s._obj(bmf(*lo), mat, True, wav, smooth)
         return o
-    def scan(s, ident, size=1., at=(0, 0, 0), r=(0, 0, 0), k=(1, 1, 1), lo=300, pick=None, tint=None, sat=1., val=1., axis='max', rough=None, wet=0.):
+    def scan(s, ident, size=1., at=(0, 0, 0), r=(0, 0, 0), k=(1, 1, 1), lo=300, pick=None, tint=None, sat=1., val=1., axis='max', rough=None, wet=0., obarvi=False):
         """Díl ze skenu Poly Haven: vystředí, zmenší na velikost size a připraví hrubou verzi o lo trojúhelnících."""
-        me0, mats = nacti(ident, pick, tint, sat, val, rough, wet); b = bmesh.new(); b.from_mesh(me0); b.transform(C.inverted()); V = np.array([v.co for v in b.verts]); a, z = V.min(0), V.max(0); q = (z - a); L = q.max() if axis == 'max' else q['xyz'.index(axis)]
+        me0, mats = nacti(ident, pick, tint, sat, val, rough, wet, obarvi); b = bmesh.new(); b.from_mesh(me0); b.transform(C.inverted()); V = np.array([v.co for v in b.verts]); a, z = V.min(0), V.max(0); q = (z - a); L = q.max() if axis == 'max' else q['xyz'.index(axis)]
         M = S(size / L) @ T(-(a[0] + z[0]) / 2, -a[1], -(a[2] + z[2]) / 2); b.transform(M); lb = b.copy() if lo else None
         with s.at(at, r, k):
             o = s._obj(b, mats[0], False, smooth=60); o.data.materials.clear(); [o.data.materials.append(m) for m in mats]
@@ -331,9 +331,9 @@ def _apply(o, name):
 
 
 _SK = {}
-def nacti(ident, pick, tint, sat, val, rough, wet):
+def nacti(ident, pick, tint, sat, val, rough, wet, obarvi=False):
     """Načte model ze skenu, sloučí ho do jedné sítě a srovná barvu materiálů."""
-    key = repr((ident, pick, tint, sat, val, rough, wet))
+    key = repr((ident, pick, tint, sat, val, rough, wet, obarvi))
     if key in _SK: return _SK[key]
     old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{ZD}/mod/{ident}/{ident}.gltf'); new = [o for o in bpy.data.objects if o not in old]; ms = [o for o in new if o.type == 'MESH' and (pick is None or any(p in o.name for p in ([pick] if isinstance(pick, str) else pick)))]
     if not ms: raise RuntimeError(f'{ident}: žádná síť pro {pick}; jsou tu ' + ', '.join(o.name for o in new if o.type == 'MESH'))
@@ -348,7 +348,9 @@ def nacti(ident, pick, tint, sat, val, rough, wet):
     done = {}
     for i, m in enumerate(mats):
         if m.name in done: mats[i] = done[m.name]; continue
-        q = m.copy(); done[m.name] = q; mats[i] = q; t = q.node_tree; p = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'); s = p.inputs['Base Color']
+        q = m.copy(); done[m.name] = q; mats[i] = q; t = q.node_tree; p = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'); s = p.inputs['Base Color']; INFO[q.name] = dict(team=1. if obarvi else 0., emis=0.)
+        if obarvi:                                            # jas skenu srovnat na .36, barvu dodá krajina ve hře
+            im = next((n.image for n in t.nodes if n.type == 'TEX_IMAGE' and n.image and 'diff' in n.image.filepath.lower()), None); px = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(px); c_ = px.reshape(-1, 4)[::37, :3]; c_ = np.where(c_ <= .04045, c_ / 12.92, ((c_ + .055) / 1.055) ** 2.4); val = .36 / float(c_.mean())
         if s.is_linked:
             f = s.links[0].from_socket; h = t.nodes.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = sat; h.inputs['Value'].default_value = val; t.links.new(f, h.inputs['Color']); x = t.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1.; x.inputs[7].default_value = tuple(tint or (1, 1, 1)) + (1,); t.links.new(h.outputs[0], x.inputs[6]); t.links.new(x.outputs[2], s)
         if rough is not None:

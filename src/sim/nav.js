@@ -11,7 +11,7 @@ export class Nav {
   constructor(w, h, stat) {
     this.w = w; this.h = h; this.n = w * h;
     this.stat = stat;                         // trvale neprůchozí (skály, voda, rekvizity)
-    this.dyn = new Uint8Array(this.n);        // půdorysy staveb a jantaru
+    this.dyn = new Uint8Array(this.n);        // půdorysy staveb a ložisek
     this.clear = new Uint8Array(this.n);      // vzdálenost k nejbližší překážce (0 = překážka, strop 4)
     this.comp = new Int16Array(this.n);       // souvislé oblasti
     this.ver = 1;

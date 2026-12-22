@@ -101,7 +101,7 @@ export class AI {
       if (p.J < d.cost[0] || p.R + 25 >= d.cost[1]) save = d.cost;
       break;
     }
-    // věže u jantaru, když přišel nájezd
+    // věže u ložisek, když přišel nájezd
     if (D.id > 0 && this.raids > 1 && p.done[F.basic] && this.bs.filter((b) => b.def.tower).length < hqs.length * (D.id > 1 ? 2 : 1) && p.J > 150) { if (this.construct(F.tower)) this.raids = 0; }
     // výzkum
     if (D.lab && !danger) for (const b of this.bs) if (b.ready && b.def.lab && !b.queue.length) {

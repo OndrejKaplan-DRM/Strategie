@@ -3,7 +3,7 @@ const P = Math.PI;
 export const MAPS = {
   hraz: {
     id: 'hraz', name: 'Hráz', players: 2, size: 'střední', w: 96, h: 96, sym: 2, seed: 11, biome: 'jantar', ground: 1,
-    text: 'Dvě náhorní základny a mezi nimi stará hráz s bohatým pramenem. Kdo ji drží, vidí na obě strany.',
+    text: 'Dvě náhorní základny a mezi nimi stará hráz s bohatým průduchem. Kdo ji drží, vidí na obě strany.',
     light: { dir: 0.78, period: 210, phase: 0.02 },
     shapes: [
       { k: 'blob', x: 13, z: 13, rx: 17.5, rz: 17.5, lv: 2, p: 4, n: 1.4 },

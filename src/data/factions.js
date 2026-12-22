@@ -10,7 +10,7 @@ export const FACTIONS = {
     traits: [
       ['Vlastní žár', 'Světlo ani tma je neovlivní. Vidí a bojují pořád stejně.'],
       ['Ruční práce', 'Stavbu musí postavit Kovář. Víc kovářů staví rychleji a umějí i opravovat.'],
-      ['Šrot', 'Magnet sbírá vraky po bitvě a vrací z nich jantar.'],
+      ['Šrot', 'Magnet sbírá vraky po bitvě a vrací z nich rudu.'],
     ],
   },
   priliv: {
@@ -19,7 +19,7 @@ export const FACTIONS = {
     build: ['utes', 'polyp', 'vak', 'lihen', 'hlubina', 'vir', 'perlorodka', 'sasanka'],
     start: 6,
     glow: '#38f2cf',
-    lead: 'Tvorové z oceánu pod ledem. S rosou vystoupili nad hladinu a plavou vzduchem.',
+    lead: 'Tvorové z oceánu pod ledem. S párou vystoupili nad hladinu a plavou vzduchem.',
     traits: [
       ['Noční lov', 'Ve tmě se hojí a pohybují rychleji. Na světle se nehojí.'],
       ['Živý útes', 'Stavby rostou samy, ale jen poblíž jiné hotové stavby útesu.'],

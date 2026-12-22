@@ -9,8 +9,8 @@ export function canPlace(W, p, type, cx, cz, ignore = 0) {
   if (cx < 2 || cz < 2 || cx + s > w - 2 || cz + s > m.h - 2) return 'Sem se stavba nevejde.';
   if (d.well) {
     const q = W.wells.find((e) => e.cx === cx && e.cz === cz);
-    if (!q) return 'Musí stát na rosném prameni.';
-    if (q.taken) return 'Pramen už je obsazený.';
+    if (!q) return 'Musí stát na parním průduchu.';
+    if (q.taken) return 'Průduch už je obsazený.';
   } else {
     let lo = 1e9, hi = -1e9;
     for (let z = cz; z < cz + s; z++) for (let x = cx; x < cx + s; x++) {
@@ -19,8 +19,8 @@ export function canPlace(W, p, type, cx, cz, ignore = 0) {
       const h = m.lev[i]; if (h < lo) lo = h; if (h > hi) hi = h;
     }
     if (lo !== hi) return 'Tady je terén nerovný nebo obsazený.';
-    for (const q of W.wells) if (cx < q.cx + 3 && cx + s > q.cx && cz < q.cz + 3 && cz + s > q.cz) return 'Pramen musí zůstat volný.';
-    if (d.hq) for (const t of W.trees) if (Math.abs(t.x - (cx + s / 2)) < s / 2 + 2.3 && Math.abs(t.z - (cz + s / 2)) < s / 2 + 2.3) return 'Příliš blízko jantaru.';
+    for (const q of W.wells) if (cx < q.cx + 3 && cx + s > q.cx && cz < q.cz + 3 && cz + s > q.cz) return 'Průduch musí zůstat volný.';
+    if (d.hq) for (const t of W.trees) if (Math.abs(t.x - (cx + s / 2)) < s / 2 + 2.3 && Math.abs(t.z - (cz + s / 2)) < s / 2 + 2.3) return 'Příliš blízko ložiska.';
   }
   const x = cx + s / 2, z = cz + s / 2;
   if (!W.opt.reveal && p.human && !W.fog.exp[p.team][(z | 0) * w + (x | 0)]) return 'Sem ještě nevidíš.';
@@ -50,7 +50,7 @@ export function findSpot(W, p, type, x, z, rnd, opt = {}) {
     for (let j = cz - gap; j < cz + s + gap && !bad; j++) for (let i = cx - gap; i < cx + s + gap; i++) { if (i < 1 || j < 1 || i >= m.w - 1 || j >= m.h - 1 || W.nav.isBlocked(j * m.w + i)) { bad = true; break; } }
     if (bad) continue;
     const X = cx + s / 2, Z = cz + s / 2;
-    // nestavět do cesty mezi jantarem a hlavní stavbou
+    // nestavět do cesty mezi ložiskem a hlavní stavbou
     for (const h of hqs) { for (const t of trees) { if (hyp(t.x - h.x, t.z - h.z) > 12) continue; if (segDist(X, Z, h.x, h.z, t.x, t.z) < s / 2 + 1.1) { bad = true; break; } } if (!bad) for (const t of wells) if (hyp(t.x - h.x, t.z - h.z) < 12 && segDist(X, Z, h.x, h.z, t.x, t.z) < s / 2 + 0.6) bad = true; if (bad) break; }
     if (bad) continue;
     if (opt.score) sc += opt.score(X, Z);

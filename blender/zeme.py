@@ -7,7 +7,7 @@ L = dict(
     hlina=('dirt_aerial_03', (1., .93, .86), .62, .135, .55), sterk=('terrain_red_01', (1., .96, .92), .7, .085, .3), spalene=('burned_ground_01', (1., .97, .94), .55, .06, .4), skala=('dark_rock_02', (1., .96, .92), .8, .07, .5),
     prach=('ground_grey', (.97, .98, 1.), .6, .2, .6), sul=('mud_cracked_dry_riverbed_002', (.92, .97, 1.04), .22, .34, .5), utes=('rock_boulder_dry', (.92, .97, 1.), .45, .13, .5), regolit=('moon_macro_01', (.95, .98, 1.02), .5, .17, .3),
     koral=('coral_gravel', (1., .86, .88), .7, .1, .4), bahno=('brown_mud_dry', (1., .86, .84), .5, .09, .4), ruda=('tiger_rock', (1., .86, .84), .6, .075, .4),
-    cedic=('seaside_rock', (.98, .98, 1.), .4, .05, .3), lava=('dark_rock', (1., .96, .94), .6, .032, .5), sut=('gray_rocks', (1., .97, .93), .5, .11, .2), ulita=('Rock035', (.9, 1., .98), .9, .035, .3), struska=('burned_ground_01', (1., .84, .72), .4, .042, .5))
+    cedic=('seaside_rock', (.98, .98, 1.), .4, .05, .3), lava=('dark_rock', (1., .96, .94), .6, .032, .5), sut=('gray_rocks', (1., .97, .93), .5, .11, .2), suma=('aerial_ground_rock', (1., .95, .9), .55, .115, .4), ulita=('Rock035', (.9, 1., .98), .9, .035, .3), struska=('burned_ground_01', (1., .84, .72), .4, .042, .5))
 rd = lambda n, k, f=cv2.IMREAD_COLOR: next((cv2.imread(f'{ZD}{n}/{k}.{e}', f) for e in ('jpg', 'png') if os.path.exists(f'{ZD}{n}/{k}.{e}')), None)
 lin = lambda a: np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4); srgb = lambda x: np.where(x <= .0031308, x * 12.92, 1.055 * np.power(np.maximum(x, 1e-6), 1 / 2.4) - .055)
 rs = lambda a: cv2.resize(a, (S, S), interpolation=cv2.INTER_AREA)

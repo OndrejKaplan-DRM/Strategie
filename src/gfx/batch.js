@@ -123,7 +123,7 @@ float rez(vec3 w, float h, vec4 x){ if (x.z < .5) return 0.; if (x.z < 1.5) { fl
 const FS2 = /* glsl */`
 in vec3 vW, vN, vSc, vSh, vL, vLd; in vec4 vT, vS; in vec2 vUv; flat in vec3 vTeam; flat in vec4 vX; in float vH; out vec4 o;
 ${LIGHT}${FOGF}${SHK}${STIN}${PBR}${CUTF}
-uniform sampler2D uT0, uT1, uT2; uniform float uGain, uEmi;
+uniform sampler2D uT0, uT1, uT2; uniform float uGain, uEmi, uTk;
 #ifdef GHOST
 uniform vec3 uGhost;
 #endif
@@ -132,11 +132,11 @@ void main(){
   float hot = rez(vW, vH, vX);
 #endif
   vec4 a = texture(uT0, vUv), b = texture(uT1, vUv); vec2 e = texture(uT2, vUv).rg;
-  vec3 n = vec3(b.rg * 2. - 1., 0.); n.z = sqrt(max(0., 1. - dot(n.xy, n.xy))); vec3 Ng = normalize(vN), Tg = normalize(vT.xyz - Ng * dot(vT.xyz, Ng)), N = normalize(Tg * n.x + cross(Ng, Tg) * vT.w * n.y + Ng * n.z), V = normalize(uCam - vW); if (dot(Ng, V) < -.35) N = -N;
+  vec3 n = vec3(b.rg * 2. - 1., 0.); n.z = sqrt(max(0., 1. - dot(n.xy, n.xy))); vec3 Ng = normalize(vN), Tg = vT.xyz - Ng * dot(vT.xyz, Ng); Tg /= max(length(Tg), 1e-4); vec3 N = normalize(Tg * n.x + cross(Ng, Tg) * vT.w * n.y + Ng * n.z), V = normalize(uCam - vW); if (dot(Ng, V) < -.35) N = -N;
 #ifdef GHOST
   float f = pow(1. - abs(dot(N, V)), 1.4), l = smoothstep(.42, .5, abs(fract(vW.y * 2.2 - uTime * .5) - .5)) * .22, q = max(dot(N, normalize(vec3(.4, .8, .3))), 0.); o = vec4(uGhost * (.12 + q * .42 + f * 1.1 + l) + dot(a.rgb, vec3(.3, .5, .2)) * uGhost * 1.2, .66);
 #else
-  vec3 alb = a.rgb; alb = mix(alb, alb * 2.75 * vTeam, e.g); float me = a.a, ro = b.b, ao = b.a;
+  vec3 alb = a.rgb, tc = mix(vec3(dot(vTeam, vec3(.3, .55, .15))), vTeam, .9); alb = mix(alb, alb * uTk * tc, e.g); float me = a.a, ro = b.b, ao = b.a;
 #ifdef ALIAS
   float dv = dot(fwidth(N), vec3(1.)); ro = min(1., ro + dv * dv * .12);
 #endif
@@ -145,7 +145,7 @@ void main(){
 #ifdef CUT
   c += mix(vec3(6., 2.1, .5), mix(vec3(.2, 2.2, 1.9), vec3(1.4, 2.3, 3.2), step(2.5, vX.z)), step(1.5, vX.z)) * hot * hot * 1.6;
 #endif
-  c = mix(c, vec3(2.4, 2., 1.6), clamp(vX.x, 0., 1.) * .6); vec2 fg = fogAt(vW.xz); c *= clamp(fg.g * .42 + fg.r * .7, 0., 1.); o = vec4(c * uGain, 1.);
+  c = mix(c, vec3(2.4, 2., 1.6), clamp(vX.x, 0., 1.) * .6); vec2 fg = fogAt(vW.xz); c *= clamp(fg.g * .42 + fg.r * .7, 0., 1.); c = min(c, vec3(60.)); if (!(c.r + c.g + c.b >= 0.)) c = vec3(0.); o = vec4(c * uGain, 1.);
 #endif
 }`;
 const FS2S = /* glsl */`flat in vec4 vX; in vec3 vW; in float vH; out vec4 o; ${CUTF} void main(){ rez(vW, vH, vX); o = vec4(1.); }`;
@@ -164,7 +164,7 @@ async function loadOne(type, aniso) {
 export class Models {
   constructor(defs) { this.defs = defs; this.cache = new Map(); this.wait = new Map(); this.aniso = 4; }
   /** Načte modely, které ještě nejsou v paměti. step(podíl) hlásí průběh. */
-  async load(list, step = () => 0) { const l = [...new Set(list)].filter((k) => this.defs[k]?.baked && !this.cache.has(k)); let n = 0; await Promise.all(l.map((k) => { let p = this.wait.get(k); if (!p) this.wait.set(k, (p = loadOne(k, this.aniso).then((m) => { m.def = this.defs[k]; m.pose = m.def.pose || null; m.def.init?.(m); this.cache.set(k, m); }))); return p.then(() => step(++n / l.length)); })); }
+  async load(list, step = () => 0) { const l = [...new Set(list)].filter((k) => this.defs[k]?.baked && !this.cache.has(k)); let n = 0; await Promise.all(l.map((k) => { let p = this.wait.get(k); if (!p) this.wait.set(k, (p = loadOne(k, this.aniso).catch((e) => { if (!__DEV__) throw e; console.info('náhradní model za', k); return loadOne('houfnice', this.aniso).then((q) => { q.nahrada = true; return q; }); }).then((m) => { const d = (m.def = m.nahrada ? { baked: true } : this.defs[k]); m.pose = d.pose || null; if (typeof d.muzzle?.[0] === 'string') d.muzzle[0] = m.bi[d.muzzle[0]]; if (typeof d.muzzle2 === 'string') d.muzzle2 = m.bi[d.muzzle2]; d.init?.(m); this.cache.set(k, m); }))); return p.then(() => step(++n / l.length)); })); }
   get(type) {
     let m = this.cache.get(type); if (m) return m; const d = this.defs[type]; if (!d) throw new Error('Chybí model ' + type); if (d.baked) throw new Error('Model není načtený: ' + type);
     const B = d.build(), a = B.bake ? B.bake(d.bakeOpt) : B, g = new T.InstancedBufferGeometry(); const A = (n, arr, k, norm) => g.setAttribute(n, new T.BufferAttribute(arr, k, norm));
@@ -197,6 +197,13 @@ export class Pose {
   }
   /** Kloub z klidové polohy modelu: otočení, měřítko, posun navíc. */
   j(i, rx = 0, ry = 0, rz = 0, s = 1, dx = 0, dy = 0, dz = 0, sy = s, sz = s) { const r = this.rest[i], o = r.o; this.b(i, r.p, o[0] + dx, o[1] + dy, o[2] + dz, rx, ry, rz, s, sy, sz); }
+  /** Kloub otočený o úhel an kolem osy (ax, ay, az), předtím celý kolem svislice o ry. */
+  osa(i, ax, ay, az, an, ry = 0) {
+    const R = this.rest[i], o = R.o, d = this.d, k = this.o + i * 12, A = R.p < 0 ? this.r : d, q = R.p < 0 ? 0 : this.o + R.p * 12, c = Math.cos(an), s = Math.sin(an), t = 1 - c, cy = Math.cos(ry), sy = Math.sin(ry);
+    const n0 = t * ax * ax + c, n1 = t * ax * ay - s * az, n2 = t * ax * az + s * ay, n3 = t * ax * ay + s * az, n4 = t * ay * ay + c, n5 = t * ay * az - s * ax, n6 = t * ax * az - s * ay, n7 = t * ay * az + s * ax, n8 = t * az * az + c;
+    const m0 = cy * n0 + sy * n6, m1 = cy * n1 + sy * n7, m2 = cy * n2 + sy * n8, m6 = cy * n6 - sy * n0, m7 = cy * n7 - sy * n1, m8 = cy * n8 - sy * n2;
+    for (let r = 0; r < 3; r++) { const a = A[q + r * 4], b = A[q + r * 4 + 1], e = A[q + r * 4 + 2], f = A[q + r * 4 + 3], z = k + r * 4; d[z] = a * m0 + b * n3 + e * m6; d[z + 1] = a * m1 + b * n4 + e * m7; d[z + 2] = a * m2 + b * n5 + e * m8; d[z + 3] = a * o[0] + b * o[1] + e * o[2] + f; }
+  }
   /** Poloha kosti ve světě (pro ústí hlavní apod.). */
   at(i, x, y, z, out) { const d = this.d, o = this.o + i * 12; out.x = d[o] * x + d[o + 1] * y + d[o + 2] * z + d[o + 3]; out.y = d[o + 4] * x + d[o + 5] * y + d[o + 6] * z + d[o + 7]; out.z = d[o + 8] * x + d[o + 9] * y + d[o + 10] * z + d[o + 11]; return out; }
 }
@@ -217,7 +224,7 @@ export class Batch {
   }
   /** Vypečený model: textury z Blenderu a fyzikální osvětlení. */
   meshes2(type, m) {
-    const NB = m.bones <= 12 ? 12 : m.bones <= 40 ? 40 : 90, rest = new Float32Array(NB * 3); m.rest.forEach((b, i) => rest.set(b.a, i * 3)); const sh = { uBones: { value: this.tex }, uGain: { value: 1 }, uSc: { value: m.sc }, uRest: { value: rest }, uT0: { value: m.tex[0] }, uT1: { value: m.tex[1] }, uT2: { value: m.tex[2] }, uEmi: { value: m.def.emi ?? 7 }, ...this.uni }, pre = `#define NB ${NB}\n${m.skin ? '#define SKIN\n' : ''}`;
+    const NB = m.bones <= 12 ? 12 : m.bones <= 40 ? 40 : 90, rest = new Float32Array(NB * 3); m.rest.forEach((b, i) => rest.set(b.a, i * 3)); const sh = { uBones: { value: this.tex }, uGain: { value: 1 }, uSc: { value: m.sc }, uRest: { value: rest }, uT0: { value: m.tex[0] }, uT1: { value: m.tex[1] }, uT2: { value: m.tex[2] }, uEmi: { value: m.def.emi ?? 7 }, uTk: { value: m.def.skala ? 2.78 : 1.95 }, ...this.uni }, pre = `#define NB ${NB}\n${m.skin ? '#define SKIN\n' : ''}`;
     const mk = (def, fs, o) => { const M = mat(pre + def + VS2, pre + def + fs, { ...sh, ...(this.ghost ? { uGhost: this.ghost } : {}), uBase: { value: 0 }, uStride: { value: 3 + m.bones * 3 } }, o), q = new T.Mesh(new T.InstancedBufferGeometry(), M); for (const k in m.geo.attributes) q.geometry.setAttribute(k, m.geo.attributes[k]); q.geometry.setIndex(m.geo.index); q.frustumCulled = false; q.matrixAutoUpdate = false; q.visible = false; return q; };
     let e; if (this.ghost) { const G = '#define GHOST\n'; e = { m, a: mk(G, FS2, { transparent: true, depthWrite: false, depthFunc: T.LessEqualDepth }), c: mk(G, FS2, {}), pre: mk(G, FS2, { colorWrite: false }) }; this.scene.add(e.pre, e.a); this.ent.set(type, e); return e; }
     e = { m, a: mk('', FS2, {}), c: mk('#define CUT\n', FS2, { side: T.DoubleSide }) }; this.scene.add(e.a, e.c); if (this.shadows) { e.s = mk('#define SHADOW\n', FS2S, { side: T.DoubleSide }); this.shadow2.add(e.s); } this.ent.set(type, e); return e;
@@ -237,7 +244,7 @@ export class Batch {
         const k = o * 4; d[k] = v.x; d[k + 1] = v.gy ?? v.y; d[k + 2] = v.z; d[k + 3] = v.s || 1; d[k + 4] = v.team[0]; d[k + 5] = v.team[1]; d[k + 6] = v.team[2]; d[k + 7] = v.flash || 0;
         d[k + 8] = v.wave || 0; d[k + 9] = v.prog ?? 1; d[k + 10] = v.cut || 0; d[k + 11] = v.glow ?? 1;
         P.o = k + 12; P.root(v.x, v.y, v.z, v.yaw || 0, v.pitch || 0, v.roll || 0, v.s || 1);
-        P.rest = e.m.rest; if (v.bones) d.set(v.bones, k + 12); else if (e.m.pose) e.m.pose(P, v.anim, v); else for (let i = 0; i < e.m.bones; i++) P.j(i);
+        P.rest = e.m.rest; if (v.bones) d.set(v.bones, k + 12); else if (e.m.pose) e.m.pose(P, v.anim, v, e.m.bi); else for (let i = 0; i < e.m.bones; i++) P.j(i);
         if (v.post) v.post(P, k + 12, e.m); o += st;
       }
       this.stats.n += n; this.stats.tris += e.m.tris * n; this.stats.calls += (l.n.length ? 1 : 0) + (l.c.length ? 1 : 0);

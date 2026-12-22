@@ -142,7 +142,7 @@ function doGather(W, u, o) {
   if (u.gs === 0) {
     if (goAdj(W, u, tr, 0.5)) {
       if (u.carry >= CARRY) { u.gs = 2; u.navT = 0; return; }
-      // u stromu těží jeden, ostatní čekají v pořadí, jak přišli
+      // u ložiska těží jeden, ostatní čekají v pořadí, jak přišli
       const wa = u.waitA || 0, first = !(tr.wqT > W.t - 0.15) || tr.wq === u.id || wa > tr.wqA;
       if ((tr.busyT > W.t && tr.busy !== u.id) || !first) {
         u.waitT = (u.waitT || 0) + 0.05; u.waitA = wa + 0.05; if (first) { tr.wq = u.id; tr.wqA = u.waitA; tr.wqT = W.t; }
@@ -176,7 +176,7 @@ function doBuild(W, u, o) {
   W.emit({ e: 'placed', id: b.id, owner: u.owner, x: b.x, z: b.z, type: o.type });
   if (d.f === 'hut') { u.order = { t: 'construct', id: b.id }; u.navT = 0; } else { u.dvx = u.dvz = 0; if (u.queue.length) next(W, u); else backToWork(W, u); }
 }
-/** Po dokončení práce se dělník vrátí k jantaru. */
+/** Po dokončení práce se dělník vrátí k rudě. */
 export function backToWork(W, u) {
   if (u.queue.length) { next(W, u); return; }
   const h = nearestDrop(W, u); const t = W.treesNear(h ? h.x : u.x, h ? h.z : u.z, 13).sort((a, b) => a.mine - b.mine)[0];

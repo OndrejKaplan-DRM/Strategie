@@ -8,7 +8,7 @@ export const HLASKY = {
   magnet: { v: ['Magnet pod proudem.', 'Něco mě přitahuje.', 'Ten šrot ještě chceš?'], r: ['Přitáhnu se tam.', 'Cestou něco seberu.', 'Po siločárách.'], u: ['Pojď blíž.', 'Mám tě v poli.', 'Nevykroutíš se.'], z: ['Pole je stabilní. Skoro.'], o: ['Hodinky nech doma.', 'Jsme jako dva póly. Hádej, kdo je ten záporný.'] },
   vzducholod: { v: ['Tady kapitán.', 'Výška dobrá.', 'Paluba poslouchá.'], r: ['Měním kurz.', 'Vítr nám přeje.', 'Plujeme.'], u: ['Otevřít pumovnici!', 'Shazuju!', 'Pozor dole!'], z: ['Vzducholoď odpoutaná.'], o: ['Vážení cestující, neklikejte na kapitána.', 'Ano, je v tom hodně horkého vzduchu.'] },
   vyhen: { v: ['Tavba zraje.', 'Slyším.', 'Patnáct set stupňů.'], r: ['Země to unese.', 'Krok za krokem.', 'Jdu.'], u: ['Roztavit!', 'Vylít!', 'Všechno teče.'], z: ['Výheň se probudila.'], o: ['Kdo přinesl buřty?', 'Nehas, co tě nepálí.'] },
-  poustevnik: { v: ['Ulita naslouchá.', 'Nesu, nesu.', 'Co zasadit?'], r: ['Bokem tam dojdu.', 'Cupitám.', 'Už běžím.'], u: ['Štípnu ho!', 'Klepeta ven!'], s: ['Zasadím útes.', 'Tady to poroste.'], z: ['Nová ulita, nový život.'], o: ['Nech mě bydlet.', 'Nájem platím v jantaru.'] },
+  poustevnik: { v: ['Ulita naslouchá.', 'Nesu, nesu.', 'Co zasadit?'], r: ['Bokem tam dojdu.', 'Cupitám.', 'Už běžím.'], u: ['Štípnu ho!', 'Klepeta ven!'], s: ['Zasadím útes.', 'Tady to poroste.'], z: ['Nová ulita, nový život.'], o: ['Nech mě bydlet.', 'Nájem platím v rudě.'] },
   hejno: { v: ['My.', 'Jsme jedno.', 'Dvanáct pohledů.'], r: ['Plaveme.', 'Všichni za jednou.', 'Proud nás nese.'], u: ['Ohlodat!', 'Ze všech stran!', 'Hlad!'], z: ['Hejno se sešlo.'], o: ['Jeden z nás tě nemá rád.', 'Hlasovali jsme. Dvanáct proti jednomu.'] },
   jezovka: { v: ['Nehýbej se.', 'Čekám ve tmě.', 'Kam píchnout?'], r: ['Kutálím se.', 'Potichu.', 'Tam si počkám.'], u: ['Osten za osten.', 'Píchnu.', 'Teď!'], z: ['Ostny narostly.'], o: ['Obejmeš mě?', 'Nesedat.'] },
   zelva: { v: ['Spěcháš?', 'Nesu útes.', 'Pamatuju moře.'], r: ['Dojdu. Vždycky dojdu.', 'Pomalu, ale jistě.', 'Schovejte se za mě.'], u: ['Rozdrtím.', 'I trpělivost končí.', 'Klapnu.'], z: ['Zase vstávat.'], o: ['Závodit? S kým? Zajíci tu nejsou.', 'Tohle jsem slyšela už před třemi sty lety.'] },
@@ -29,11 +29,11 @@ export const HLASKY = {
 export const POSTAVY = { berta: { name: 'Mistryně Škvárová', icon: 'kovar', color: 0, f: 'hut' }, rez: { name: 'Rez', icon: 'topic', color: 5, f: 'hut' }, matka: { name: 'Matka útesu', icon: 'sirena', color: 1, f: 'priliv' }, hejno: { name: 'Hejno', icon: 'hejno', color: 1, f: 'priliv' }, ut: { name: 'Kantor Ut', icon: 'kantor', color: 4, f: 'chor' } };
 export const TAZENI = {
   m1a: ['berta', 'Světlo mělo přijít už před hodinou. Nepřišlo a pec nám málem vyhasla. Vyber kováře a pošli je na ni pravým tlačítkem.'],
-  m1b: ['berta', 'Drží. Teď potřebujeme lidi. Vyber pec a objednej další kováře. Jantar si najdou sami.'],
+  m1b: ['berta', 'Drží. Teď potřebujeme lidi. Vyber pec a objednej další kováře. Rudu si najdou sami.'],
   m1c: ['berta', 'Kotelna dá páru pro další lidi a z kovárny vyjde vojsko. Postav obojí.'],
   m1d: ['berta', 'Slyšíš to? Něco plave vzduchem. Všichni zpátky k peci!'],
   m1e: ['berta', 'Příliv. A takhle daleko od moře? Vždycky chodili jen v noci. Jenže noc teď nekončí.'],
-  m1f: ['berta', 'Na prameni postav jímku. Rosa se ve tmě sráží čtyřikrát rychleji, tak ať je ta tma aspoň k něčemu.'],
+  m1f: ['berta', 'Na průduchu postav jímku. Pára se ve tmě sráží čtyřikrát rychleji, tak ať je ta tma aspoň k něčemu.'],
   m1g: ['berta', 'Potřebujeme deset nýtařů a dva topiče. Na ryby je oheň nejlepší.'],
   m1h: ['berta', 'Podívej, svítá! Ve dne se Příliv nehojí. Na severovýchodě mají útes. Teď, nebo nikdy.'],
   m1i: ['berta', 'Útes je pryč. Jenže to světlo nad námi nejde, jak má. Někdo sahá na zrcadla.'],
@@ -70,7 +70,7 @@ export const TAZENI = {
 };
 // Poradci národů
 export const PORADCI = {
-  hut: { name: 'Mistryně', l: { start: 'Pec hoří. Dej kovářům práci.', zakladna: 'Útočí na naši základnu!', delnici: 'Někdo jde po kovářích!', boj: 'Vojsko je v boji!', zazemi: 'Málo páry. Postav kotelnu.', malojantaru: 'Dochází jantar.', malorosy: 'Potřebujeme víc rosy.', stavba: 'Stavba stojí.', vyzkum: 'Výkresy jsou hotové.', svetlo: 'Rozednívá se. Nám je to jedno.', tma: 'Stmívá se. Přiložit.', vitezstvi: 'Vyhráli jsme. Směna končí.', porazka: 'Pec vyhasla.' } },
-  priliv: { name: 'Matka útesu', l: { start: 'Útes dýchá. Nech ho růst.', zakladna: 'Trhají náš útes!', delnici: 'Berou nám poustevníky!', boj: 'Krev je ve vodě!', zazemi: 'Útes je plný. Zasaď polyp.', malojantaru: 'Chybí jantar.', malorosy: 'Žízníme. Chybí rosa.', stavba: 'Vyrostlo to.', vyzkum: 'Perla dozrála.', svetlo: 'Pálí nás světlo.', tma: 'Tma je tady. Lovte.', vitezstvi: 'Hladina se zavřela. Jsme doma.', porazka: 'Voda odešla.' } },
-  chor: { name: 'Sbormistr', l: { start: 'Začínáme. Udej tón.', zakladna: 'Útočí na náš sbor!', delnici: 'Střípky volají o pomoc!', boj: 'Sbor je v boji!', zazemi: 'Chybí maják. Postav další.', malojantaru: 'Došel jantar.', malorosy: 'Došla rosa.', stavba: 'Stavba dozněla.', vyzkum: 'Naladěno.', svetlo: 'Světlo přichází. Náš čas.', tma: 'Světlo odchází. Držte se majáků.', vitezstvi: 'Poslední akord je náš.', porazka: 'Sbor umlkl.' } },
+  hut: { name: 'Mistryně', l: { start: 'Pec hoří. Dej kovářům práci.', zakladna: 'Útočí na naši základnu!', delnici: 'Někdo jde po kovářích!', boj: 'Vojsko je v boji!', zazemi: 'Málo páry. Postav kotelnu.', malojantaru: 'Dochází ruda.', malorosy: 'Potřebujeme víc vody.', stavba: 'Stavba stojí.', vyzkum: 'Výkresy jsou hotové.', svetlo: 'Rozednívá se. Nám je to jedno.', tma: 'Stmívá se. Přiložit.', vitezstvi: 'Vyhráli jsme. Směna končí.', porazka: 'Pec vyhasla.' } },
+  priliv: { name: 'Matka útesu', l: { start: 'Útes dýchá. Nech ho růst.', zakladna: 'Trhají náš útes!', delnici: 'Berou nám poustevníky!', boj: 'Krev je ve vodě!', zazemi: 'Útes je plný. Zasaď polyp.', malojantaru: 'Chybí ruda.', malorosy: 'Žízníme. Chybí voda.', stavba: 'Vyrostlo to.', vyzkum: 'Perla dozrála.', svetlo: 'Pálí nás světlo.', tma: 'Tma je tady. Lovte.', vitezstvi: 'Hladina se zavřela. Jsme doma.', porazka: 'Voda odešla.' } },
+  chor: { name: 'Sbormistr', l: { start: 'Začínáme. Udej tón.', zakladna: 'Útočí na náš sbor!', delnici: 'Střípky volají o pomoc!', boj: 'Sbor je v boji!', zazemi: 'Chybí maják. Postav další.', malojantaru: 'Došla ruda.', malorosy: 'Došla voda.', stavba: 'Stavba dozněla.', vyzkum: 'Naladěno.', svetlo: 'Světlo přichází. Náš čas.', tma: 'Světlo odchází. Držte se majáků.', vitezstvi: 'Poslední akord je náš.', porazka: 'Sbor umlkl.' } },
 };

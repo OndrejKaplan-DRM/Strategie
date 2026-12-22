@@ -1,11 +1,11 @@
 // Jednotky. Jediný zdroj pravdy pro pravidla, ceny i texty.
-// cost: [jantar, rosa], time: s, sup: zázemí, r: poloměr v polích, w: zbraň.
+// cost: [ruda, voda], time: s, sup: zázemí, r: poloměr v polích, w: zbraň.
 // Zbraň: kind melee|cone|proj|beam|arty|bomb|line|multi, dmg, bonus {štítek: navíc}, range, cd, wind (náprah), air (umí na vzdušné), ground.
 export const UNITS = {
   // ───────────── HUŤ ─────────────
   kovar: { f: 'hut', name: 'Kovář', role: 'Dělník', hp: 50, armor: 0, speed: 3.3, r: 0.4, sight: 8, cost: [50, 0], time: 13, sup: 1, worker: true, tags: ['lehky', 'stroj'],
     w: { kind: 'melee', dmg: 5, range: 0.35, cd: 1.2, wind: 0.3 },
-    desc: 'Těží jantar, staví a opravuje. Na jedné stavbě jich může pracovat víc.' },
+    desc: 'Těží rudu, staví a opravuje. Na jedné stavbě jich může pracovat víc.' },
   nytar: { f: 'hut', name: 'Nýtař', role: 'Střelec', hp: 62, armor: 0, speed: 2.9, r: 0.42, sight: 9, cost: [50, 0], time: 14, sup: 1, tags: ['lehky', 'stroj'],
     w: { kind: 'proj', proj: 'nyt', dmg: 7, range: 5.5, cd: 0.78, wind: 0.08, speed: 26, air: true },
     desc: 'Levný střelec s parní nýtovačkou. Dostřelí i na vzdušné cíle.' },
@@ -32,7 +32,7 @@ export const UNITS = {
   // ───────────── PŘÍLIV ─────────────
   poustevnik: { f: 'priliv', name: 'Poustevník', role: 'Dělník', hp: 48, armor: 0, speed: 3.4, r: 0.4, sight: 8, cost: [50, 0], time: 13, sup: 1, worker: true, tags: ['lehky', 'tvor'],
     w: { kind: 'melee', dmg: 5, range: 0.35, cd: 1.2, wind: 0.3 },
-    desc: 'Krab, který nosí jantar v ulitě. Umí zasadit nový Mateřský útes, ostatní stavby rostou samy.' },
+    desc: 'Krab, který v klepetech drtí a nosí rudu. Umí zasadit nový Mateřský útes, ostatní stavby rostou samy.' },
   hejno: { f: 'priliv', name: 'Hejno', role: 'Útočník zblízka', hp: 72, armor: 0, speed: 4.3, r: 0.46, sight: 8, cost: [50, 0], time: 14, sup: 1, tags: ['lehky', 'tvor'],
     w: { kind: 'melee', dmg: 7, range: 0.45, cd: 0.62, wind: 0.1 },
     desc: 'Dvanáct ryb a jedna hlava. Rychlé, levné, ryby ubývají se zdravím.' },

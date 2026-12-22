@@ -36,7 +36,7 @@ export class Session {
 
   // ── hlasy a rady ──
   hint(t) { let h = this.hintE; if (!h) { h = this.hintE = document.createElement('div'); h.className = 'hintl'; this.hud.root.append(h); } h.textContent = t || ''; h.classList.toggle('on', !!t); }
-  poor(J) { this.hud.msg(J ? 'Málo jantaru.' : 'Málo rosy.', 'warn'); this.app.audio?.ui('ne'); this.say(J ? 'malojantaru' : 'malorosy', 14); const e = this.hud.root.querySelector(J ? '.rj' : '.rr').parentNode; e.classList.remove('blink'); void e.offsetWidth; e.classList.add('blink'); }
+  poor(J) { this.hud.msg(J ? 'Málo rudy.' : 'Málo vody.', 'warn'); this.app.audio?.ui('ne'); this.say(J ? 'malojantaru' : 'malorosy', 14); const e = this.hud.root.querySelector(J ? '.rj' : '.rr').parentNode; e.classList.remove('blink'); void e.offsetWidth; e.classList.add('blink'); }
   /** Hlas poradce; every = nejmenší odstup v s. */
   say(id, every = 10) { if (this.watch) return; const n = this.time; if (n - (this.vT[id] ?? -99) < every) return; this.vT[id] = n; this.app.audio?.adviser(this.p.faction, id, this); }
   voice(kind, ids) { const l = (ids || [...this.V.sel]).map((i) => this.W.get(i)).filter((e) => e && e.owner === this.me); if (!l.length) return; const t = this.hud.active() || l[0].type, e = l.find((q) => q.type === t) || l[0]; this.app.audio?.unit(e, kind, this); }
@@ -67,7 +67,7 @@ export class Session {
   ambient(dt) {
     if (this.watch) return; const W = this.W, b = W.builds.find((q) => q.owner === this.me && q.def.hq && !q.dead); if (b && W.light.lock === null) { const l = W.light.at(b.x, b.z) > 0.5; if (this.lightWas !== null && l !== this.lightWas) { this.say(l ? 'svetlo' : 'tma', 30); this.hud.msg(l ? 'Nad základnou se rozednívá.' : 'Nad základnou se stmívá.', l ? 'day' : 'night'); } this.lightWas = l; }
     if (!this.app.set.get('napoveda') || this.mission || this.ended) return; this.tipT -= dt; if (this.tipT > 0) return; this.tipT = 1; const p = this.p, F = p.F, done = (this.tipsD ||= {}), w = p.count[F.worker] || 0, tip = (k, t) => { if (done[k]) return false; done[k] = true; this.hud.msg(t, 'tip', 7); this.tipT = 10; return true; };
-    if (W.t < 40 && w < 8) tip('w', `Vyber stavbu ${BUILDINGS[F.hq].name} (H) a vyráběj dělníky (Q).`); else if (p.supMax - p.supUsed < 3 && p.supMax < p.cap) tip('s', `Dochází zázemí. Postav ${ACC[F.supply]}: B a pak W.`); else if (w >= 9 && !p.done[F.basic] && p.J > 150) tip('b', `Čas na vojsko. Postav ${ACC[F.basic]}.`); else if (w >= 13 && !p.done[F.well]) tip('r', `Rosu sbírá ${BUILDINGS[F.well].name}. Postav ${ACC[F.well]} na pramen.`); else if (p.J > 600 && W.t > 200) tip('j', 'Leží ti jantar. Přidej výrobnu nebo druhou základnu.');
+    if (W.t < 40 && w < 8) tip('w', `Vyber stavbu ${BUILDINGS[F.hq].name} (H) a vyráběj dělníky (Q).`); else if (p.supMax - p.supUsed < 3 && p.supMax < p.cap) tip('s', `Dochází zázemí. Postav ${ACC[F.supply]}: B a pak W.`); else if (w >= 9 && !p.done[F.basic] && p.J > 150) tip('b', `Čas na vojsko. Postav ${ACC[F.basic]}.`); else if (w >= 13 && !p.done[F.well]) tip('r', `Vodu sráží ${BUILDINGS[F.well].name}. Postav ${ACC[F.well]} na parní průduch.`); else if (p.J > 600 && W.t > 200) tip('j', 'Leží ti ruda. Přidej výrobnu nebo druhou základnu.');
   }
   // ── portrét ──
   preparePortrait() { const L = this.hud.L, t = this.hud.porT; this.porOn = !!t; if (!t) { this.por.empty(this.p.faction, this.time); return; } this.por.setup(t, this.hud.porC, this.time, 'face', L.por.w / L.por.h, { anim: { hp: 1 } }); }
@@ -80,4 +80,4 @@ export class Session {
 
 const def0 = (S) => S.mission?.def.noBase;
 /** Čtvrtý pád názvů staveb do rad. */
-export const ACC = { pec: 'Vysokou pec', kotelna: 'Kotelnu', jimka: 'Jímku', kovarna: 'Kovárnu', valcovna: 'Válcovnu', dok: 'Dok', rysovna: 'Rýsovnu', baterie: 'Baterii', utes: 'Mateřský útes', polyp: 'Polyp', vak: 'Rosný vak', lihen: 'Líheň', hlubina: 'Hlubinu', vir: 'Vír', perlorodka: 'Perlorodku', sasanka: 'Sasanku', klenba: 'Klenbu', majak: 'Maják', kalich: 'Kalich', zkusebna: 'Zkušebnu', kur: 'Kůr', rozeta: 'Rozetu', ladirna: 'Ladírnu', cocka: 'Čočku' };
+export const ACC = { pec: 'Vysokou pec', kotelna: 'Kotelnu', jimka: 'Jímku', kovarna: 'Kovárnu', valcovna: 'Válcovnu', dok: 'Dok', rysovna: 'Rýsovnu', baterie: 'Baterii', utes: 'Mateřský útes', polyp: 'Polyp', vak: 'Vodní vak', lihen: 'Líheň', hlubina: 'Hlubinu', vir: 'Vír', perlorodka: 'Perlorodku', sasanka: 'Sasanku', klenba: 'Klenbu', majak: 'Maják', kalich: 'Kalich', zkusebna: 'Zkušebnu', kur: 'Kůr', rozeta: 'Rozetu', ladirna: 'Ladírnu', cocka: 'Čočku' };

@@ -5,7 +5,7 @@ const S = Math.sin, C = Math.cos, PI = Math.PI;
 export const glass = (m, h = '#bfe2ee', e = 0.06) => m.col(h, 0.06).mat({ e, g: 1, t: 0, d: 3 });
 export const rose = (m, e = 0.1) => glass(m, '#f0a6cc', e);
 export const violet = (m, e = 0.1) => glass(m, '#a48cf0', e);
-export const silver = (m) => m.col('#8e99aa').mat({ e: 0, g: 0.85, t: 0, d: 1 });
+export const silver = (m) => m.col('#737d92').mat({ e: 0, g: 0.85, t: 0, d: 1 });
 export const tone = (m, e = 1, h = '#fff0dc') => m.col(h).mat({ e, g: 0.2, t: 0, d: 0 });
 export const voice = (m) => m.col('#bcbcbc').mat({ e: 0.12, g: 0.9, t: 1, d: 3 });
 const slash = (k, s) => (k < 0 ? 0 : k < 0.18 ? -1.1 * (k / 0.18) : k < 0.36 ? -1.1 + 2.5 * ((k - 0.18) / 0.18) : 1.4 * (1 - (k - 0.36) / 0.64)) * s;

@@ -91,9 +91,9 @@ export class FX {
       case 'mlha': for (let i = 0; i < 46; i++) { const a = R() * 6.28, r = Math.sqrt(R()) * 3.5; P.add(e.x + Math.sin(a) * r, y + rr(0.2, 1.1), e.z + Math.cos(a) * r, rr(-0.2, 0.2), 0.05, rr(-0.2, 0.2), rr(8, 10.5), 0.9, rr(1.5, 2.3), [0.42, 0.75, 0.78], 0.32, 1, { d: 0.6, spin: rr(-0.2, 0.2) }); } this.snd('mlha', e.x, e.z, 0.9); break;
       case 'ticho': this.wave(e.x, y, e.z, 3.3, [0.7, 0.8, 1.6], 0.7); this.light(e.x, e.z, 5, VIOLET, 0.7, 0.6); this.snd('ticho', e.x, e.z, 0.95); break;
       case 'souzvuk': this.wave(e.x, y, e.z, 4.8, ROSE, 0.9); this.wave(e.x, y, e.z, 3.2, WHITE, 0.7, 0.7); for (let i = 0; i < 34; i++) { const a = R() * 6.28, r = Math.sqrt(R()) * 4.4; P.add(e.x + Math.sin(a) * r, y + 0.1, e.z + Math.cos(a) * r, 0, rr(1.4, 2.8), 0, rr(0.7, 1.3), 0.08, 0.03, i % 2 ? ROSE : WHITE, 1, 0); } this.light(e.x, e.z, 7, ROSE, 0.9, 0.9); this.snd('souzvuk', e.x, e.z, 1); break;
-      case 'zpev': for (let i = 0; i < 4; i++) P.add(e.x, y + 0.2, e.z, 0, 0, 0, 1.1, 0.8, 7, TEAL, 0.9, 3, { wait: i * 0.16 }); this.light(e.x, e.z, 11, TEAL, 1.2, 1); this.snd('zpevhlubin', e.x, e.z, 1.2); this.v.shakeAt(e.x, e.z, 0.22); break;
+      case 'zpev': for (let i = 0; i < 4; i++) P.add(e.x, y + 0.2, e.z, 0, 0, 0, 1.1, 0.8, 7, TEAL, 0.9, 3, { wait: i * 0.16 }); this.light(e.x, e.z, 11, TEAL, 1.2, 1); this.snd('zpevhlubin', e.x, e.z, 0.85); this.v.shakeAt(e.x, e.z, 0.22); break;
       case 'odpich': { const a = Math.atan2(e.x - e.ux, e.z - e.uz); for (let i = 0; i < 60; i++) { const s = rr(4, 11), q = a + rr(-0.2, 0.2); P.add(e.ux + Math.sin(a) * 1.6, this.h(e.ux, e.uz) + 1.6, e.uz + Math.cos(a) * 1.6, Math.sin(q) * s, rr(0, 1.5), Math.cos(q) * s, rr(0.5, 1), 0.2, 0.34, [4.4, 1.4, 0.2], 1, 0, { g: 6, wait: i * 0.008 }); } for (let i = 1; i < 7; i++) this.v.terrain.decal(e.ux + Math.sin(a) * (0.6 + i * 1.1), e.uz + Math.cos(a) * (0.6 + i * 1.1), 1.5, [0.8, 0, 0.3, 1]); this.light(e.ux + Math.sin(a) * 4, e.uz + Math.cos(a) * 4, 8, FIRE, 1.4, 1); this.snd('odpich', e.ux, e.uz, 1.2); this.v.shakeAt(e.ux, e.uz, 0.14); break; }
-      case 'finale': this.snd('finale', e.ux, e.uz, 1.3); this.light(e.ux, e.uz, 8, WHITE, 1, 0.8); break;
+      case 'finale': this.snd('finale', e.ux, e.uz, 0.75); this.light(e.ux, e.uz, 8, WHITE, 1, 0.8); break;
     }
   }
   e_death(e) { this.v.die(e); }

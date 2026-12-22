@@ -3,8 +3,8 @@ import { Builder } from '../dsl.js';
 import { glass, rose, violet, silver, tone, voice } from './chor.js';
 
 const S = Math.sin, C = Math.cos, PI = Math.PI;
-const stone = (m) => m.col('#78808e').mat({ e: 0, g: 0.4, t: 0, d: 1 });
-const base = (m, n, r, h = 0.2) => { stone(m).cyl(r, r * 0.96, h, n, 0.05); silver(m).at([0, h, 0], () => m.cyl(r * 0.9, r * 0.88, 0.05, n, 0.015)); tone(m, 0.32, '#ffd2ec').at([0, h * 0.55, 0], () => m.cyl(r * 1.004, r * 1.002, 0.02, n, 0)); };
+const stone = (m) => m.col('#606879').mat({ e: 0, g: 0.4, t: 0, d: 1 });
+const base = (m, n, r, h = 0.2) => { stone(m).cyl(r, r * 0.96, h, n, 0.05); silver(m).at([0, h, 0], () => m.cyl(r * 0.9, r * 0.88, 0.05, n, 0.015)); tone(m, 0.24, '#ffc0e4').at([0, h * 0.55, 0], () => m.cyl(r * 1.004, r * 1.002, 0.02, n, 0)); };
 /** Lomený oblouk v rovině XY: od (-w, 0) přes hrot (0, h) do (w, 0). */
 const arch = (w, h, n = 9) => { const p = []; for (let i = 0; i <= n; i++) { const t = i / n; p.push([-w * C(t * PI / 2) ** 0.8, h * S(t * PI / 2), 0]); } for (let i = n - 1; i >= 0; i--) p.push([-p[i][0], p[i][1], 0]); return p; };
 const spire = (m, x, y, z, r, h) => m.at([x, y, z], () => { glass(m).gem(6, r, 0, h, { r0: 1 }); silver(m).cyl(r * 1.15, r * 1.1, 0.07, 6, 0.015); tone(m, 0.9).at([0, h * 0.55, 0], () => m.gem(4, r * 0.28, 0.1, 0.12)); });

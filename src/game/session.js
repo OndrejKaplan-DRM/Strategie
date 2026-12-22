@@ -71,7 +71,7 @@ export class Session {
   }
   // ── portrét ──
   preparePortrait() { const L = this.hud.L, t = this.hud.porT; this.porOn = !!t; if (!t) { this.por.empty(this.p.faction, this.time); return; } this.por.setup(t, this.hud.porC, this.time, 'face', L.por.w / L.por.h, { anim: { hp: 1 } }); }
-  drawPortrait() { const p = this.hud.L.por; this.por.inset(p.x, p.y, p.w, p.h); }
+  drawPortrait() { if (this.app.state === 'end') return; const p = this.hud.L.por; this.por.inset(p.x, p.y, p.w, p.h); }
   applySet(id) { if (!this.V) return; const g = (k) => this.app.set.get(k); this.V.shakeK = g('otresy'); this.speed = g('rychlost'); this.V.barsAll = g('zdravi') === 'vsechny' ? 'all' : g('zdravi') === 'sel' ? 'sel' : ''; this.V.q.shadows = this.app.q.shadows; this.V.q.flora = this.app.q.flora; this.V.P.k = this.app.q.partK; if (id === 'klavesy' || id === '*') this.hud.bt.forEach((b) => { b.sig = ''; }); }
   resize() { this.hud?.resize(); }
   dispose() { this.mission?.dispose?.(); if (this.opened) { this.input.dispose(); this.hud.dispose(); this.V.dispose(); } document.body.dataset.cur = ''; }

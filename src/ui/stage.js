@@ -6,7 +6,7 @@ import { View } from '../gfx/view.js';
 import { rng, hyp } from '../core/math.js';
 
 const DEF = {
-  id: 'jeviste', name: '', w: 88, h: 76, sym: 1, seed: 71, biome: 'jantar', ground: 1, light: { dir: 0.12, period: 46, phase: 0.62, wave: 1.15, share: 0.46, soft: 0.05 },
+  id: 'jeviste', name: '', w: 88, h: 76, sym: 1, seed: 71, biome: 'jantar', ground: 1, light: { dir: 0.12, period: 46, phase: 0.08, wave: 1.15, share: 0.46, soft: 0.05 },
   shapes: [{ k: 'line', pts: [[-4, 14], [22, 15], [36, 9], [58, 10], [92, 17]], w: 8, lv: 2, n: 2 }, { k: 'line', pts: [[56, 4], [80, 6]], w: 5, lv: 3, n: 1.4 }, { k: 'blob', x: 74, z: 58, rx: 10, rz: 6, lv: 0, rot: -0.3, n: 1.8 }, { k: 'blob', x: 20, z: 60, rx: 8, rz: 5, lv: 2, n: 1.2 }],
   ramps: [], bases: [{ x: 60.5, z: 24.5, ang: -1.5, n: 7, w: 1 }], wells: [{ x: 39.5, z: 47.5 }], props: [{ t: 'skala', x: 47, z: 24, r: 1.5 }, { t: 'fulgurit', x: 70, z: 34, r: 1.2 }, { t: 'kost', x: 36, z: 30, r: 1.3, rot: 0.6 }, { t: 'fulgurit', x: 41, z: 21, r: 1 }], flora: 2600,
 };
@@ -25,8 +25,12 @@ export class Stage {
   frame(dt) {
     this.t += dt; const vit = this.app.vit; if (vit) return this.vitrina(dt, vit); this.acc += Math.min(dt, 0.12); let n = 0; while (this.acc >= DT && n < 4) { this.step(); this.acc -= DT; n++; } if (n === 4) this.acc = 0; const c = this.V.cam, a = innerWidth / innerHeight, off = a > 1.2 ? 5.4 : 0; c.x = 55 - off + Math.sin(this.t * 0.07) * 1.6; c.z = 37 + Math.sin(this.t * 0.053) * 1; c.yaw = Math.sin(this.t * 0.045) * 0.16; this.V.frame(dt, this.acc / DT); this.W.events.length = 0; this.V.render(); this.title();
   }
-  /** Poloha světla na nápisu odpovídá světlu ve scéně. */
-  title() { const el = this.app.menu?.logo; if (!el) return; const L = this.W.light, v = L.t / L.period + L.phase; let best = 9, bd = 1e9; for (let k = -2; k < 3; k++) { const s = (v - L.share / 2 + k) * L.wave - Math.floor(v) * L.wave, x = L.cx + L.dx * s, z = 40, p = this.V.project(x, 0, z), r = this.r || (this.r = el.getBoundingClientRect()), l = (p.x - r.left) / r.width; if (Math.abs(l - 0.5) < bd) { bd = Math.abs(l - 0.5); best = l; } } el.style.setProperty('--l', Math.max(-1, Math.min(2, best)).toFixed(3)); }
+  /** Nápis rozsvěcí skutečné světlo z krajiny za ním. */
+  title() {
+    const e = this.app.menu?.logo; if (!e || !e.isConnected) return; if (this.t - (this.tt || -1) < 0.06) return; this.tt = this.t; const r = this.r?.e === e ? this.r : (this.r = { e, b: e.getBoundingClientRect() }), b = r.b, L = this.W.light, N = 12, st = []; if (!b.width) return;
+    for (let i = 0; i <= N; i++) { const x = b.left + (b.width * i) / N, g = this.V.pick((x / innerWidth) * 2 - 1, 1 - ((b.top + b.height * 0.75) / innerHeight) * 2, 0), l = L.at(g.x, g.z), h = 4 * l * (1 - l), c = [[66, 80, 130], [255, 208, 126], [255, 246, 222]], q = [0, 1, 2].map((k) => Math.round(c[0][k] + (c[1][k] - c[0][k]) * l + (c[2][k] - c[1][k]) * h * 0.9 * l)); st.push(`rgb(${q}) ${((i / N) * 100).toFixed(0)}%`); }
+    e.style.backgroundImage = `linear-gradient(100deg, ${st.join(', ')})`;
+  }
   vitrina(dt, v) { const E = this.app.E, P = this.app.por, r = E.r; P.talk = 0; P.setup(v.type, v.color, this.t, 'full', E.W / E.H, { zoom: v.zoom || 1.7, anim: { v: v.walk ? 1 : 0, w: v.walk ? this.t * 7 : 0.6, k: v.hit ? (this.t * 0.7) % 1.6 > 1 ? -1 : (this.t * 0.7) % 1.6 : -1, prod: 1 } }); const c = P.cam; c.setViewOffset(E.W, E.H, innerWidth > 980 ? -E.W * 0.225 : 0, 0, E.W, E.H); c.updateProjectionMatrix(); r.setRenderTarget(E.main); r.info.reset(); r.setClearColor(0, 1); r.clear(true, true, true); P.studio(() => { r.render(P.scene, c); r.render(P.b.scene, c); }); c.clearViewOffset(); E.finish(); }
   dispose() { this.V.dispose(); }
 }

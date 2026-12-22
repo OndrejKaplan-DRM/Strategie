@@ -53,7 +53,7 @@ void main(){
 #ifdef CUT
   float cutGlow = 0.;
   if (vX.z > .5) {
-    if (vX.z < 1.5) { float y = vX.y; float e = y - vS.z + (h31(floor(vW * 5.)) - .5) * .5; if (e < 0.) discard; cutGlow = smoothstep(.55, 0., e); }
+    if (vX.z < 1.5) { float y = vX.y; float e = y - vS.z + (h31(floor(vW * 5.)) - .5) * .5; if (e < 0.) discard; cutGlow = smoothstep(.34, 0., e) * (.3 + .7 * smoothstep(.3, 1.5, y)); }
     else { float r = h31(floor(vW * 4.2)) * .8 + h31(floor(vW * 13.)) * .2; if (r > vX.y) discard; cutGlow = smoothstep(.13, 0., vX.y - r); }
   }
 #endif
@@ -81,7 +81,8 @@ void main(){
     c = alb * (lit * .34 + .05) + env * (.13 + .72 * fr) * (.5 + .5 * ao) + ir * alb * (.12 + fr * .6) * (.4 + vS.y * .8 + dot(vL, vec3(.3)));
   } else c += mix(uDarkSky, uDaySky, vS.y) * fr * (.18 + gl * .5) * ao;
   vec3 emc = mix(alb, sqrt(alb), .35);
-  c += emc * vM.r * vM.r * (2.6 + 1.5 * (1. - vS.y)) * vX.w;
+  // bledá záře se ve dne nesmí přepálit do běla
+  c += emc * vM.r * vM.r * (2.6 + 1.5 * (1. - vS.y)) * (1. - .62 * vS.y * smoothstep(.4, .85, dot(emc, vec3(.3, .55, .15)))) * vX.w;
 #ifdef CUT
   c += mix(vec3(4., 1.5, .35), mix(vec3(.3, 2.6, 2.), vec3(2.6, 2., 2.6), step(2.5, vX.z)), step(1.5, vX.z)) * cutGlow * cutGlow * 1.4;
 #endif

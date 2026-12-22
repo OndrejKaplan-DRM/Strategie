@@ -38,6 +38,7 @@ Hráč, soupeř i mise ovládají svět jedinou cestou, funkcí `command()`. Ulo
 
 ```
 node test/models.mjs                    # modely: síť, půdorysy, pózy
+node test/soubezne.mjs                  # načítání se souběžným překladem shaderů (jako Chrome na Windows)
 node test/mise.mjs vse 0,1,2 1,2        # celé tažení odehraje bot
 node tools/match.mjs hut chor zebra 2 5 # jedna partie soupeř proti soupeři
 node tools/serie.mjs hraz 1,2,3         # série pro vyvážení

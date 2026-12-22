@@ -22,17 +22,19 @@ const DOWN = /* glsl */`in vec2 vUv; out vec4 o; uniform sampler2D tA; uniform v
 void main(){ vec3 c = texture(tA, vUv + uPx * vec2(-.5, -.5)).rgb + texture(tA, vUv + uPx * vec2(.5, -.5)).rgb + texture(tA, vUv + uPx * vec2(-.5, .5)).rgb + texture(tA, vUv + uPx * vec2(.5, .5)).rgb; c *= .25; if (uThr > 0.) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(uThr, uThr + 1.2, l); c = min(c, vec3(9.)); } o = vec4(c, 1.); }`;
 const UP = /* glsl */`in vec2 vUv; out vec4 o; uniform sampler2D tA; uniform vec2 uPx; uniform float uK;
 void main(){ vec3 c = texture(tA, vUv).rgb * 4.; c += (texture(tA, vUv + uPx * vec2(-1., 0.)).rgb + texture(tA, vUv + uPx * vec2(1., 0.)).rgb + texture(tA, vUv + uPx * vec2(0., -1.)).rgb + texture(tA, vUv + uPx * vec2(0., 1.)).rgb) * 2.; c += texture(tA, vUv + uPx).rgb + texture(tA, vUv - uPx).rgb + texture(tA, vUv + uPx * vec2(1., -1.)).rgb + texture(tA, vUv + uPx * vec2(-1., 1.)).rgb; o = vec4(c / 16. * uK, 1.); }`;
-const FIN = /* glsl */`in vec2 vUv; out vec4 o; uniform sampler2D tA, tB; uniform vec2 uPx; uniform float uBloom, uAA, uVig, uTime, uFade, uHurt;
+const FIN = /* glsl */`in vec2 vUv; out vec4 o; uniform sampler2D tA, tB; uniform vec2 uPx; uniform float uBloom, uAA, uVig, uTime, uFade, uHurt, uSharp;
 vec3 tm(vec3 x){ x *= .92; return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
 vec3 S(vec2 u){ return texture(tA, u).rgb; } float L(vec3 c){ c = c / (1. + max(c.r, max(c.g, c.b))); return dot(c, vec3(.3, .59, .11)); }
 void main(){
   vec3 c = S(vUv);
   if (uAA > .5) {
-    float m = L(c), a = L(S(vUv + vec2(-uPx.x, -uPx.y))), b = L(S(vUv + vec2(uPx.x, -uPx.y))), d = L(S(vUv + vec2(-uPx.x, uPx.y))), e = L(S(vUv + uPx));
+    vec3 ca = S(vUv - uPx), cb = S(vUv + vec2(uPx.x, -uPx.y)), cd = S(vUv + vec2(-uPx.x, uPx.y)), ce = S(vUv + uPx); float m = L(c), a = L(ca), b = L(cb), d = L(cd), e = L(ce);
     float lo = min(m, min(min(a, b), min(d, e))), hi = max(m, max(max(a, b), max(d, e)));
-    if (hi - lo > max(.018, hi * .11)) {
+    if (hi - lo > max(.03, hi * .17)) {
       vec2 g = vec2(-((a + b) - (d + e)), (a + d) - (b + e)); float r = max((a + b + d + e) * .03125, .0078); g = clamp(g / (min(abs(g.x), abs(g.y)) + r), -8., 8.) * uPx;
       vec3 A = .5 * (S(vUv + g * (1. / 3. - .5)) + S(vUv + g * (2. / 3. - .5))), B = A * .5 + .25 * (S(vUv - g * .5) + S(vUv + g * .5)); float lb = L(B); c = lb < lo || lb > hi ? A : B;
+    } else {                                                            // mimo hrany doostřit kresbu povrchu
+      vec3 mn = min(c, min(min(ca, cb), min(cd, ce))), mx = max(c, max(max(ca, cb), max(cd, ce))), q = (mx - mn) * .3; c = clamp(c + (c - (ca + cb + cd + ce) * .25) * uSharp, max(mn - q, 0.), mx + q);
     }
   }
   c += texture(tB, vUv).rgb * uBloom; vec2 q = vUv - .5; c *= 1. - uVig * dot(q, q) * 1.25;
@@ -48,7 +50,7 @@ export class Engine {
     this.cam = new T.PerspectiveCamera(32, 1, 3, 220); this.cam.matrixWorldAutoUpdate = true;
     this.lm = new LightMap(o.lm || 192); this.ter = o.tex.ter; this.det = o.tex.det; U.uDet.value = this.det;
     this.bloom = 0.55; this.aa = 1; this.fade = 1; this.hurt = 0; this.scale = o.scale || 1; this.pDown = new Pass(DOWN, { tA: { value: null }, uPx: { value: new T.Vector2() }, uThr: { value: 0 } }); this.pUp = new Pass(UP, { tA: { value: null }, uPx: { value: new T.Vector2() }, uK: { value: 1 } }, { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor });
-    this.pFin = new Pass(FIN, { tA: { value: null }, tB: { value: null }, uPx: { value: new T.Vector2() }, uBloom: { value: 0.5 }, uAA: { value: 1 }, uVig: { value: 0.55 }, uFade: { value: 1 }, uHurt: { value: 0 } });
+    this.pFin = new Pass(FIN, { tA: { value: null }, tB: { value: null }, uPx: { value: new T.Vector2() }, uBloom: { value: 0.5 }, uAA: { value: 1 }, uVig: { value: 0.55 }, uFade: { value: 1 }, uHurt: { value: 0 }, uSharp: { value: 0.6 } });
     this.W = this.H = 0; this.gpuT = []; const gl = r.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); this.gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'neznámá';
   }
   /** Přeloží shadery scén souběžně a počká na ně, aby se nezasekl první snímek ani první stavba. step(podíl) hlásí průběh. */
@@ -66,7 +68,7 @@ export class Engine {
   toc() { if (this.tm?.on) { this.tm.on = false; this.r.getContext().endQuery(this.tq.TIME_ELAPSED_EXT); } }
   get passes() { return [this.lm.s, this.pDown.s, this.pUp.s, this.pFin.s]; }
   size(cssW, cssH, dpr = 1) {
-    const W = Math.max(2, Math.round(cssW * dpr * this.scale)), H = Math.max(2, Math.round(cssH * dpr * this.scale)); this.cssW = cssW; this.cssH = cssH; if (W === this.W && H === this.H) return; this.W = W; this.H = H;
+    const W = Math.max(2, Math.round(cssW * dpr * this.scale)), H = Math.max(2, Math.round(cssH * dpr * this.scale)); this.cssW = cssW; this.cssH = cssH; this.sharp = 0.45 + 0.9 * Math.max(0, 1 - W / (cssW * (window.devicePixelRatio || 1))); if (W === this.W && H === this.H) return; this.W = W; this.H = H;
     this.r.setPixelRatio(1); this.r.setSize(W, H, false); this.main?.dispose(); (this.mips || []).forEach((m) => m.dispose());
     this.main = new T.WebGLRenderTarget(W, H, { ...HDR, depthBuffer: true, stencilBuffer: true, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false });
     this.mips = []; let w = W >> 1, h = H >> 1; for (let i = 0; i < 5 && w > 8 && h > 8; i++) { this.mips.push(new T.WebGLRenderTarget(w, h, { ...HDR, depthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false })); w >>= 1; h >>= 1; }
@@ -80,7 +82,7 @@ export class Engine {
       this.mips.forEach((m, i) => { const u = this.pDown.m.uniforms; u.tA.value = src.texture; u.uPx.value.set(1 / src.width, 1 / src.height); u.uThr.value = i === 0 ? 1.15 : 0; this.pDown.draw(r, m); src = m; });
       for (let i = this.mips.length - 1; i > 0; i--) { const u = this.pUp.m.uniforms, s = this.mips[i]; u.tA.value = s.texture; u.uPx.value.set(1 / s.width, 1 / s.height); u.uK.value = 0.85; this.pUp.draw(r, this.mips[i - 1]); }
     }
-    const u = this.pFin.m.uniforms; u.tA.value = this.main.texture; u.tB.value = this.mips[0].texture; u.uPx.value.set(1 / this.W, 1 / this.H); u.uBloom.value = this.bloom; u.uAA.value = this.aa; u.uFade.value = this.fade; u.uHurt.value = this.hurt; this.pFin.draw(r, null);
+    const u = this.pFin.m.uniforms; u.tA.value = this.main.texture; u.tB.value = this.mips[0].texture; u.uPx.value.set(1 / this.W, 1 / this.H); u.uBloom.value = this.bloom * (this.glow ?? 1); u.uAA.value = this.aa; u.uSharp.value = this.sharp; u.uFade.value = this.fade; u.uHurt.value = this.hurt; this.pFin.draw(r, null);
   }
 }
 /** Přenese stav světla ze simulace do uniform. */

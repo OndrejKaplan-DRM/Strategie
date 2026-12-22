@@ -1,5 +1,9 @@
 # Změny
 
+## 1.0.4 (22. 12. 2026)
+
+- Ostřejší kresba povrchů, hlavně při sníženém rozlišení. Ve dne méně záře, jednotky v bitvě jsou čitelnější.
+
 ## 1.0.3 (22. 12. 2026)
 
 - Rozlišení obrazu se řídí skutečným časem grafické karty, trefí se napoprvé a příště se rovnou použije. Hra běží i bez grafické karty, jen s nejúspornějším obrazem.

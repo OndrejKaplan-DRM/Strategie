@@ -88,7 +88,7 @@ export class View {
     B.end(); this.B.update(dt); P.flush(); this.terrain.flush(dt); O.end(E.W, E.H, E.W / E.cssW); L.t = lt; if (this.fr % 240 === 0) for (const [id, s] of this.s) if (this.fr - s.frame > 900 && !W.ents.has(id)) this.s.delete(id);
   }
   render() {
-    const { E } = this, r = E.r; E.lm.draw(r); E.start(0x04050a); E.draw(this.batch.scene); E.draw(this.stat.scene); E.draw(this.terrain.scene); if (this.q.flora) E.draw(this.flora.scene); if (this.q.shadows) { E.draw(this.stat.shadow); E.draw(this.batch.shadow); } E.draw(this.terrain.water); E.draw(this.O.scene); E.draw(this.fxScene); if (this.ghostB) E.draw(this.ghostB.scene); E.draw(this.O.top); this.stats = { calls: r.info.render.calls, tris: r.info.render.triangles }; if (this.hook) this.hook(E); E.finish();
+    const { E } = this, r = E.r; E.glow = 1 - 0.42 * sat(1 - this.night); E.lm.draw(r); E.start(0x04050a); E.draw(this.batch.scene); E.draw(this.stat.scene); E.draw(this.terrain.scene); if (this.q.flora) E.draw(this.flora.scene); if (this.q.shadows) { E.draw(this.stat.shadow); E.draw(this.batch.shadow); } E.draw(this.terrain.water); E.draw(this.O.scene); E.draw(this.fxScene); if (this.ghostB) E.draw(this.ghostB.scene); E.draw(this.O.top); this.stats = { calls: r.info.render.calls, tris: r.info.render.triangles }; if (this.hook) this.hook(E); E.finish();
   }
   drawUnit(u, dt, al, t) {
     if (u.dead) return; const W = this.W; const mine = W.players[u.owner].team === this.team; if (!mine && !W.fog.sees(this.team, u) && !this.all) return; const x = lerp(u.px, u.x, al), z = lerp(u.pz, u.z, al), s = this.st(u); if (!this.near(x, z, u.r + 2.5)) { s.w += u.speed * dt * STRIDE(u.r); s.x = x; s.z = z; return; }

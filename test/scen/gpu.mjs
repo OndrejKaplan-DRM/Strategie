@@ -42,9 +42,13 @@ export default async (p, T) => {
     };
     skip('terénu', [V.terrain.scene]);
     skip('vody', [V.terrain.water]);
-    skip('jednotek a staveb', [V.batch.scene, V.stat.scene]);
+    skip('jednotek a staveb', [V.batch.scene]);
     skip('květeny', [V.flora.scene]);
-    skip('stínů', [V.stat.shadow, V.batch.shadow]);
+    const SD = E.sh.draw.bind(E.sh);
+    E.sh.draw = () => 0;
+    r['bez stínové mapy'] = t(() => V.render());
+    E.sh.draw = SD;
+    skip('kontaktního stínu', [V.ao.scene]);
     skip('efektů', [V.fxScene, V.O.scene, V.O.top]);
     const bl = E.bloom,
       aa = E.aa;

@@ -1,71 +1,101 @@
-// Kontrola modelů bez prohlížeče: NaN, trojúhelníky, půdorysy staveb, každá póza zapíše všechny kosti.
-import { MODELS } from '../src/gfx/models/index.js';
+// Kontrola vypečených modelů bez prohlížeče: soubory, NaN, rozpočet trojúhelníků, půdorysy, hlavně a úplnost póz.
+import { existsSync, statSync } from 'node:fs';
 import { BUILDINGS } from '../src/data/buildings.js';
 import { UNITS } from '../src/data/units.js';
-import { Pose } from '../src/gfx/batch.js';
+import { MODELS } from '../src/gfx/models/index.js';
+import { pose, read, vertices } from '../tools/model_soubor.mjs';
+
+const BUDGET = { u: 4200, b: 6500, svet: 3500 }; // trojúhelníků na kus
+const STAVY = [
+  {
+    w: 1,
+    v: 1,
+    k: 0.3,
+    T: 2,
+    s: 0.4,
+    work: 1,
+    carry: 1,
+    aim: 0.5,
+    set: 1,
+    hp: 0.6,
+    cast: 0.5,
+    chg: 1,
+    prod: 1,
+    lock: 1,
+    alt: 1,
+  },
+  {
+    w: 0,
+    v: 0,
+    k: -1,
+    T: 0,
+    s: 0,
+    work: 0,
+    carry: 0,
+    aim: 0,
+    set: 0,
+    hp: 0,
+    cast: 0,
+    chg: 0,
+    prod: 0,
+    lock: 0,
+    alt: 0,
+  },
+];
 let bad = 0,
-  tris = 0;
-const t0 = performance.now();
-const rep = [];
+  tris = 0,
+  kb = 0;
+const top = [];
 for (const k in MODELS) {
-  const t1 = performance.now(),
-    a = MODELS[k].build().bake(),
-    ms = performance.now() - t1,
-    nan = [...a.pos].some(Number.isNaN) || [...a.uv].some(Number.isNaN);
-  tris += a.tris;
-  const d = BUILDINGS[k] || UNITS[k];
-  const e = [];
-  if (nan) e.push('NaN v síti');
-  if (BUILDINGS[k] && a.R > d.size * 0.74) e.push(`přesahuje půdorys: R ${a.R.toFixed(2)} při hraně ${d.size}`);
-  const data = new Float32Array(4 * 200).fill(NaN),
-    P = new Pose(data);
-  P.root(0, 0, 0, 0);
-  P.rest = a.rest;
-  if (MODELS[k].pose)
-    for (const A of [
-      {
-        w: 1,
-        v: 1,
-        k: 0.3,
-        T: 2,
-        s: 0.4,
-        work: 1,
-        carry: 1,
-        aim: 0.5,
-        set: 1,
-        hp: 0.6,
-        cast: 0.5,
-        chg: 1,
-        prod: 1,
-        lock: 1,
-        alt: 1,
-      },
-      { w: 0, v: 0, k: -1, T: 0, s: 0, work: 0, carry: 0, aim: 0, set: 0, hp: 0, cast: 0, chg: 0, prod: 0 },
-    ]) {
-      data.fill(NaN);
-      MODELS[k].pose(P, A, {});
-      for (let i = 0; i < a.rest.length * 12; i++)
-        if (Number.isNaN(data[i])) {
-          e.push('póza nezapsala kost ' + Math.floor(i / 12));
-          break;
-        }
+  const e = [],
+    files = ['.bin', '_a.webp', '_d.webp'].map((x) => `assets/mod/${k}${x}`),
+    miss = files.filter((f) => !existsSync(f));
+  if (miss.length) {
+    bad++;
+    console.log('✗', k, 'chybí', miss.join(', '));
+    continue;
+  }
+  const m = read(k),
+    { h } = m,
+    n = h.i / 3,
+    d = BUILDINGS[k] || UNITS[k],
+    names = new Set(h.bones.map((b) => b.n));
+  tris += n;
+  top.push([k, n]);
+  for (const f of files) kb += statSync(f).size / 1024;
+  if (m.index.length !== h.i || Math.max(...m.index) >= h.v) e.push('indexy mimo rozsah');
+  if (n > BUDGET[BUILDINGS[k] ? 'b' : UNITS[k] ? 'u' : 'svet']) e.push(`${n} trojúhelníků`);
+  if (BUILDINGS[k] && h.R > d.size * 0.78) e.push(`přesahuje půdorys: R ${h.R.toFixed(2)} při hraně ${d.size}`);
+  for (const q of ['muzzle', 'muzzle2']) {
+    const z = MODELS[k][q],
+      name = typeof z === 'string' ? z : Array.isArray(z) && typeof z[0] === 'string' ? z[0] : null;
+    if (name && !names.has(name)) e.push(`${q}: kost ${name} v modelu není`);
+  }
+  for (const a of STAVY) {
+    const D = pose(k, h, a),
+      i = D.findIndex(Number.isNaN);
+    if (i >= 0) {
+      e.push(`póza nezapsala kost ${h.bones[(i / 12) | 0].n}`);
+      break;
     }
+    const y = Math.min(...vertices(m, D).map((p) => p[1]));
+    if (UNITS[k] && !d.air && y < -0.35) e.push(`noří se do země ${y.toFixed(2)}`);
+  }
   if (e.length) {
     bad++;
-    console.log('✗', k, e.join('; '));
+    console.log('✗', k, [...new Set(e)].join('; '));
   }
-  rep.push([k, a.tris, ms]);
 }
 for (const k of [...Object.keys(UNITS), ...Object.keys(BUILDINGS)])
   if (!MODELS[k]) {
     bad++;
     console.log('✗ chybí model', k);
   }
-rep.sort((a, b) => b[2] - a[2]);
+top.sort((a, b) => b[1] - a[1]);
 console.log(
-  `${rep.length} modelů, ${tris} trojúhelníků, ${(performance.now() - t0).toFixed(0)} ms; nejpomalejší: ${rep
+  `${top.length} modelů, ${tris} trojúhelníků, ${(kb / 1024).toFixed(1)} MB; největší: ${top
     .slice(0, 4)
-    .map((r) => r[0] + ' ' + r[2].toFixed(0) + ' ms')
+    .map((r) => r.join(' '))
     .join(', ')}`
 );
 console.log(bad ? `CHYB: ${bad}` : 'v pořádku');

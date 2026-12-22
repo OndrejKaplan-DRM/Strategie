@@ -30,7 +30,7 @@ Cycles pak zapeče jemnou do textur hrubé.
 python3 -I blender/stavba.py nytar kovar                      # zapeče do assets/mod (25–150 s na model, 2 jádra)
 python3 -I blender/stavba.py nytar --jemny --az=35 --el=38    # jen náhled jemné podoby → /tmp/nahled/nytar_hi.jpg
 sh blender/nahledy.sh /tmp/arch.jpg nytar topic kovar         # arch náhledů
-node tools/dev/fit.mjs > src/data/fit.js                      # po změně modelů: rámování ikon a portrétů
+node tools/fit.mjs > src/data/fit.js                      # po změně modelů: rámování ikon a portrétů
 ```
 
 ### Formát `assets/mod/<id>`

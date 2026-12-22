@@ -151,7 +151,20 @@ Partií 648, z toho 8 bez vítěze do 40 minut. Obvyklá délka 12 minut.
   začínali v sousedních rozích; proti sobě je to 27 z 53 a na Relé Lambda 26 z 48. Hra proto dva hráče na mapě pro čtyři staví proti sobě.
 - Počítač nehraje jako člověk: neumí číhat, obcházet ani přesně načasovat útok podle světla. Kdo to umí, bude mít s Benthosem a Plutonem
   víc než podíl v tabulce. Proti lidem zatím vyvážení nikdo neměřil.
-- Mise tažení se vyvažují zvlášť, tam rovnováha není cílem.
+
+## Tažení
+
+Mise se vyvažují zvlášť, rovnost národů v nich není cílem. Za hráče hraje jednoduchý bot (`test/mise.mjs`), který neumí schopnosti ani
+obcházení, takže je to spodní odhad pozorného hráče. Osm partií na misi a obtížnost, v závorce verze 2.0:
+
+| Mise | Lehká | Střední | Těžká |
+| --- | --- | --- | --- |
+| Zhasnutá pec | 8 (8) | 8 (8) | 8 (7) |
+| Čtyři světla | 8 (8) | 8 (8) | 4 (2) |
+| Jdi se světlem | 8 (8) | 8 (8) | 7 (8) |
+| Světlolom | 8 (8) | 8 (8) | 7 (6) |
+
+Nová čísla jednotek tedy tažení nerozbila. *Čtyři světla* na těžkou jsou záměrně nejtvrdší: útok proti času, vlny každých 78 vteřin.
 
 ## Co se kvůli číslům měnilo ve verzi 2.1
 
@@ -175,6 +188,6 @@ Partií 648, z toho 8 bez vítěze do 40 minut. Obvyklá délka 12 minut.
    `node tools/rane.mjs --hledej 300` zkouší změny, hodnotí všechny tři dvojice najednou a vypisuje každé zlepšení.
 2. Zapiš do `src/data/units.js` a pusť `node tools/duely.mjs`: přepočítá tabulku, podle které soupeř vybírá protiváhy.
 3. Přeměř všechny tři vrstvy (příkazy jsou v hlavičce `tools/vyvazeni.py`) a pusť `python3 tools/vyvazeni.py`, vloží tabulky sem.
-4. `npm test`, projdi boty tažení (`node test/mise.mjs pec 1 1` a další tři mise), zvedni `RULES` v `src/game/ukladani.js`.
+4. `npm test`, projdi boty tažení (`npm run tazeni`, asi minuta), zvedni `RULES` v `src/game/ukladani.js`.
 
 Slepé cesty jsou v deníku (`.std/journal.jsonl`) a v `docs/PREDAVKA_2026-12-22.md`.

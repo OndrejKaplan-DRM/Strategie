@@ -1,0 +1,18 @@
+{
+  "id": "pruzkum-1",
+  "kroky": [
+    {
+      "druh": "pruzkum",
+      "jmeno": "pruzkum",
+      "dotazy": {
+        "ucet": "/v1/user/subscription",
+        "modely": "/v1/models",
+        "hlasy": "/v2/voices?page_size=100",
+        "knihovna_cs": "/v1/shared-voices?page_size=100&language=cs",
+        "knihovna_postavy_en": "/v1/shared-voices?page_size=100&language=en&use_cases=characters_animation",
+        "knihovna_it": "/v1/shared-voices?page_size=100&language=it",
+        "knihovna_la": "/v1/shared-voices?page_size=100&language=la"
+      }
+    }
+  ]
+}

@@ -3,14 +3,24 @@ import { MAPS } from '../src/data/maps.js';
 import { buildMap } from '../src/sim/mapgen.js';
 import { World } from '../src/sim/world.js';
 import { AI } from '../src/sim/ai.js';
-export function play({ fs, map = 'hraz', diff = [2, 2], seed = 1, max = 30, verbose = false, style }) {
+export function play({
+  fs,
+  map = 'hraz',
+  diff = [2, 2],
+  seed = 1,
+  max = 30,
+  verbose = false,
+  style,
+  mista = false,
+  udalosti = false,
+}) {
   const m = buildMap(structuredClone(MAPS[map]));
   const W = new World(
     m,
     fs.map((f, i) => ({ faction: f, start: i })),
-    { seed, style }
+    { seed, style, mista, udalosti }
   );
-  W.ai = W.players.map((p, i) => new AI(W, p, diff[i] ?? diff[0]));
+  W.ai = W.players.filter((p) => !p.neutral).map((p, i) => new AI(W, p, diff[i] ?? diff[0]));
   const t0 = performance.now();
   let worst = 0,
     casts = {},
@@ -33,6 +43,7 @@ export function play({ fs, map = 'hraz', diff = [2, 2], seed = 1, max = 30, verb
         fmt(W.t) +
           ' | ' +
           W.players
+            .filter((p) => !p.neutral)
             .map(
               (p) =>
                 `${p.faction}(${p.ai.style},${p.ai.state}) J${p.J | 0} R${p.R | 0} z${p.supUsed}/${p.supMax} děl${p.count[p.F.worker] || 0} voj${W.armyValue(p.id)} zákl${W.builds.filter((b) => b.owner === p.id && b.def.hq && b.ready).length}` +
@@ -53,7 +64,7 @@ export function play({ fs, map = 'hraz', diff = [2, 2], seed = 1, max = 30, verb
   return { W, ms: performance.now() - t0, worst, casts, atk, log };
 }
 const fmt = (t) => `${(t / 60) | 0}:${String((t | 0) % 60).padStart(2, '0')}`;
-if (process.argv[1].endsWith('match.mjs')) {
+if (process.argv[1]?.endsWith('match.mjs')) {
   const [a = 'hut', b = 'priliv', map = 'hraz', diff = '2', seed = '1', max = '30'] = process.argv
     .slice(2)
     .filter((x) => !x.startsWith('-'));

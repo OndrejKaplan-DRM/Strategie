@@ -10,7 +10,7 @@ function graph(cv, W) {
     w = (cv.width = cv.clientWidth * d),
     h = (cv.height = cv.clientHeight * d),
     c = cv.getContext('2d'),
-    P = W.players,
+    P = W.players.filter((p) => !p.neutral),
     T = Math.max(1, ...P.flatMap((p) => p.stat.hist.map((q) => q.t))),
     M = Math.max(200, ...P.flatMap((p) => p.stat.hist.map((q) => q.a))) * 1.08,
     L = 46 * d,
@@ -133,6 +133,7 @@ export const MenuHra = {
     tb.innerHTML =
       `<tr><th>Hráč</th><th>Vyrobeno</th><th>Ztraceno</th><th>Zničeno</th><th>Zbořeno</th><th>Ruda</th><th>Voda</th></tr>` +
       W.players
+        .filter((p) => !p.neutral)
         .map(
           (p) =>
             `<tr><td style="color:${COLORS[p.color].hex}">${p.name}</td><td>${p.stat.made}</td><td>${p.stat.lost}</td><td>${p.stat.killed}</td><td>${p.stat.razed}</td><td>${Math.round(p.stat.J)}</td><td>${Math.round(p.stat.R)}</td></tr>`

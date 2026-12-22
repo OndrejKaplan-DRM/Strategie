@@ -11,6 +11,15 @@ export const PRIBEHY = {
       'Stavební divize měla postavit přístav a čekat na druhou loď. Žádná nepřiletěla. Lidé zůstali na povrchu, v mrazu, s jeřáby, vysokou pecí a jednou dílnou.',
     vyvoj:
       'Elektronika odešla během dvou generací, neměl ji kdo vyrobit. Zůstalo to, co jde opravit kladivem: litina, pára, písty a velké ráže. Co chybí na přesnosti, dohání Molot průměrem hlavně. Z divize se stal stát, kde má každý hodnost i normu a kde se nevyhazuje nic, ani vrak nepřítele.',
+    vetve: [
+      [
+        'Ráže',
+        'Obrovský výkon, horší přesnost: asi pětina ran jde vedle, zato zásah je znát.',
+        ['utok1', 'hlaven', 'trist', 'dalkomer'],
+      ],
+      ['Pancíř a opravy', 'Nejvíc vydrží a opravuje se přímo v poli.', ['pancir1', 'dilna', 'pist']],
+      ['Průmysl', 'Sériová výroba, z vraků je nový materiál.', ['serie', 'odpich']],
+    ],
     slabina: 'Těžkopádnost. Stroje jsou pomalé a rychlý nájezd na těžaře je zastihne na druhé straně mapy.',
   },
   priliv: {
@@ -19,6 +28,15 @@ export const PRIBEHY = {
       'Výzkumná stanice ležela na dně oceánu pod třemi kilometry ledu. Když shora přestaly chodit náhradní díly, došel nejdřív kyslík. Biologové věděli o tvorech z bezkyslíkatých pánví, kterým nechybí, a začali s úpravami u sebe.',
     vyvoj:
       'Od hlavonožců převzali přepisování RNA za běhu. Tělo se tak nepřizpůsobuje za tisíce let, ale za týdny. Od homolic mají jed, od ryb postranní čáru, od plžů z horkých vývěrů krunýř se sulfidy železa. Po dvaceti generacích se těla spojila do kolonie se společným nervovým systémem. Mluví latinou, kterou si biologové popisovali vzorky. Víc jim z lidí nezbylo.',
+    vetve: [
+      ['Jedy a enzymy', 'Proteiny místo střelného prachu: ochromit, rozložit, strávit.', ['utok1', 'jed', 'enzym']],
+      ['Smysly', 'Postranní čára, oko straška a vábnička. Chironex umí cizí smysly i ošálit.', ['cara']],
+      [
+        'Tělo',
+        'Bioadaptace: krunýř, krev i dýchání podle toho, co je zrovna potřeba.',
+        ['pancir1', 'proud', 'solna', 'anaer', 'hlas'],
+      ],
+    ],
     slabina: 'Světlo. Ve dne se rány nehojí a jednotlivé tělo vydrží málo.',
   },
   chor: {
@@ -27,6 +45,11 @@ export const PRIBEHY = {
       'Vrt měl dosáhnout pláště a zásobovat kolonii teplem. Dosáhl ho v den, kdy nahoře utichlo spojení. Šachta se zavřela a čtyřicet lidí zůstalo pod kůrou s energií, která nikdy nedojde, a bez cesty ven.',
     vyvoj:
       'Těla v tlaku a horku nevydržela, krystaly ano. Posádka je začala pěstovat z hmoty pláště a ukládat do nich mysl. Z perovskitu, kterého je v plášti nejvíc, vyrostly štíty, které se nabíjejí světlem. Z ringwooditu tekla voda. Trvalo čtyři sta let, než se provrtali zpátky. Na povrch vyšly mysli ve skle a mluví řečí palubních protokolů.',
+    vetve: [
+      ['Hlubinná těžba', 'Suroviny z pláště planety, nezávislé na ložiscích.', ['vrt', 'ringwood', 'seismo']],
+      ['Krystaly a světlo', 'Diamantová optika a perovskitové štíty.', ['utok1', 'lesk1', 'tah']],
+      ['Tlak a pole', 'Supravodiče, implozní jádra a nulové pole.', ['kvinta', 'imploze', 'partitura']],
+    ],
     slabina: 'Cena a tma. Každý stroj se pěstuje dlouho a bez světla zůstane štít prázdný.',
   },
 };

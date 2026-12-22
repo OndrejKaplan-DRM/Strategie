@@ -249,7 +249,14 @@ export function buildMap(def) {
       k = j * FW + i;
     return (hgt[k] * (1 - a) + hgt[k + 1] * a) * (1 - b) + (hgt[k + FW] * (1 - a) + hgt[k + FW + 1] * a) * b;
   };
+  const mista = (def.mista || []).flatMap((q, g) =>
+    imgs.map((f) => {
+      const [x, z] = f(q.x, q.z);
+      return { x, z, r: q.r || 4.5, g };
+    })
+  );
   return {
+    mista,
     id: def.id,
     name: def.name,
     def,

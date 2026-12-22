@@ -46,10 +46,12 @@ export class Session {
       noEnd: !!def,
       empty: !!def,
       cap: def?.cap,
+      mista: def ? !!def.map.mista : cfg.mista,
+      udalosti: !def && cfg.udalosti,
     }));
     this.p = W.players[this.me];
     W.ai = W.players
-      .filter((p) => !p.human && !this.players[p.id].noAI)
+      .filter((p) => !p.neutral && !p.human && !this.players[p.id].noAI)
       .map((p) => new AI(W, p, this.players[p.id].diff ?? 1));
     if (ms) {
       this.mission = ms;

@@ -1,6 +1,8 @@
 // Mlha války: viditelnost po týmech na mřížce polí, odhalování číhajících jednotek.
 import { hyp } from '../core/math.js';
 
+const CARA = 12,
+  SEISMO = 17; // dosah v polích
 const CIRC = [];
 function circle(r) {
   const k = Math.round(r * 2);
@@ -22,6 +24,7 @@ export class Fog {
       this.exp[t] = new Uint8Array(n);
     }
     this.ver = 0;
+    this.veil = new Uint8Array(n); // zahalená místa: dovnitř není vidět nikomu
   }
   sight(e) {
     const d = e.def,
@@ -30,10 +33,11 @@ export class Fog {
     if (e.kind === 'b' && !e.ready) s = Math.min(s, 4);
     if (d.f === 'chor') s *= 0.8 + 0.2 * l;
     else if (d.f === 'priliv') s *= 1 - 0.18 * l;
+    if (this.W.boure) s *= 0.62;
     return s;
   }
   update(first) {
-    const { W } = this,
+    const { W, veil } = this,
       { w, h, lev } = W.map;
     for (const t of W.teams) this.vis[t].fill(W.opt.reveal ? 1 : 0);
     const stampAt = (team, x, z, r, L, air) => {
@@ -47,7 +51,7 @@ export class Fog {
           Z = cz + c[i + 1];
         if (X < 0 || Z < 0 || X >= w || Z >= h) continue;
         const k = Z * w + X;
-        if (!air && lev[k] > L) continue;
+        if ((!air && lev[k] > L) || veil[k]) continue;
         v[k] = 1;
         ex[k] = 1;
       }
@@ -59,8 +63,39 @@ export class Fog {
         stampAt(p.team, e.x, e.z, this.sight(e), W.level(e.x, e.z), e.def.air || (e.kind === 'b' && e.def.light));
       }
     for (const z of W.zones) if (z.t === 'eye') stampAt(W.players[z.owner].team, z.x, z.z, z.r, 9, true);
+    this.otresy();
     this.ver++;
     if (W.tick % 8 === 0 || first) this.stealth();
+  }
+  /** Pohyb po zemi cítí i přes mlhu: Benthos kolem každého těla (postranní čára), Pluton kolem vrtů a věží (seismika). */
+  otresy() {
+    const { W } = this,
+      { w } = W.map;
+    for (const p of W.players) {
+      const c = p.tech.has('cara'),
+        q = p.tech.has('seismo');
+      if (!p.alive || (!c && !q)) continue;
+      const v = this.vis[p.team],
+        S = [];
+      if (c) for (const u of W.units) if (!u.dead && u.owner === p.id) S.push(u.x, u.z, CARA);
+      if (q)
+        for (const b of W.builds)
+          if (!b.dead && b.ready && b.owner === p.id && (b.def.hq || b.def.tower || b.def.light))
+            S.push(b.x, b.z, SEISMO);
+      for (const e of W.units) {
+        if (e.dead || e.def.air || e.speed < 0.7 || W.players[e.owner].team === p.team) continue;
+        const k = (e.z | 0) * w + (e.x | 0);
+        if (v[k]) continue;
+        for (let i = 0; i < S.length; i += 3) {
+          const dx = S[i] - e.x,
+            dz = S[i + 1] - e.z;
+          if (dx * dx + dz * dz < S[i + 2] * S[i + 2]) {
+            v[k] = 1;
+            break;
+          }
+        }
+      }
+    }
   }
   /** Číhání a mlha: hidden + bitová maska týmů, které jednotku přesto vidí. */
   stealth() {

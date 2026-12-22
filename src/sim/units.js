@@ -51,6 +51,7 @@ export function speedOf(W, u) {
   if (u.type === 'beran' && p.tech.has('pist')) s *= 1.15;
   if ((u.type === 'tenor' || u.type === 'fuga') && p.tech.has('kvinta')) s *= 1.15;
   if (u.slow > 0) s *= 0.55;
+  else if (u.jed > 0) s *= 0.72;
   return s;
 }
 const rad = (u) => Math.min(u.r, 0.49);

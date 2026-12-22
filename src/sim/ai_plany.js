@@ -25,7 +25,7 @@ export const DIFFS = [
     micro: 1,
     first: 270,
     wave: 16,
-    lab: 3,
+    lab: 5,
     bonus: 1,
     prod: 0.85,
   },
@@ -39,7 +39,7 @@ export const DIFFS = [
     micro: 2,
     first: 200,
     wave: 22,
-    lab: 9,
+    lab: 14,
     bonus: 1,
     prod: 1,
   },
@@ -53,7 +53,7 @@ export const DIFFS = [
     micro: 2,
     first: 180,
     wave: 24,
-    lab: 9,
+    lab: 14,
     bonus: 1.3,
     prod: 1,
   },
@@ -235,7 +235,7 @@ export const MIX = {
   ],
 };
 export const LAB = {
-  hut: ['hlaven', 'utok1', 'pist', 'pancir1', 'odpich'],
-  priliv: ['proud', 'utok1', 'pancir1', 'solna', 'hlas'],
-  chor: ['tah', 'utok1', 'kvinta', 'lesk1', 'partitura'],
+  hut: ['hlaven', 'utok1', 'trist', 'pancir1', 'dalkomer', 'odpich', 'pist', 'dilna', 'serie'],
+  priliv: ['proud', 'utok1', 'jed', 'pancir1', 'solna', 'hlas', 'anaer', 'enzym', 'cara'],
+  chor: ['tah', 'utok1', 'lesk1', 'kvinta', 'vrt', 'partitura', 'imploze', 'ringwood', 'seismo'],
 };

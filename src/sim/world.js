@@ -8,13 +8,15 @@ import { Light } from './light.js';
 import { stepUnits, setIdle, dropOrders } from './units.js';
 import { stepCombat, stepTower } from './combat.js';
 import { Fog } from './fog.js';
+import { stepMista, stepUdalosti, zalozMista } from './mista.js';
 
 export const DT = 0.05; // 20 kroků za sekundu
 const BUCKET = 4;
 export const WELL_DARK = 2.1,
   WELL_LIGHT = 0.52;
 export const TREE_MAX = 1100,
-  TREE_GROW = 0.42;
+  TREE_GROW = 0.42,
+  VRT = 1.1; // ruda za sekundu z jednoho hlubinného vrtu
 
 export class World {
   constructor(map, players, opt = {}) {
@@ -36,11 +38,18 @@ export class World {
     this.events = [];
     this.nextId = 1;
     this.over = null;
+    this.mista = [];
+    this.boure = 0;
     this.bw = Math.ceil(map.w / BUCKET);
     this.bh = Math.ceil(map.h / BUCKET);
     this.hash = Array.from({ length: this.bw * this.bh }, () => []);
+    // strážci zahalených míst patří nikomu: samostatný hráč, který nevyhrává, neprohrává a nikdo ho nevidí v přehledu
+    const mista = opt.mista ? map.mista || [] : [];
+    if (mista.length)
+      players = [...players, { name: 'Prastaří', faction: 'priliv', color: 5, team: 99, neutral: true }];
     this.players = players.map((p, i) => ({
       id: i,
+      neutral: !!p.neutral,
       name: p.name || 'Hráč ' + (i + 1),
       faction: p.faction,
       F: FACTIONS[p.faction],
@@ -56,7 +65,7 @@ export class World {
       up: { dmg: 0, armor: 0, lesk: 0 },
       tech: new Set(),
       done: {},
-      alive: true,
+      alive: !p.neutral,
       bonus: p.bonus ?? 1,
       stat: { made: 0, lost: 0, killed: 0, killVal: 0, lostVal: 0, builds: 0, razed: 0, J: 0, R: 0, hist: [] },
       alertT: -99,
@@ -66,7 +75,9 @@ export class World {
     this.fog = new Fog(this);
     for (const t of map.trees) this.addTree(t.x, t.z, t.amt);
     for (const w of map.wells) this.addWell(w.x, w.z);
-    if (!opt.empty) for (const p of this.players) this.spawnStart(p);
+    if (!opt.empty) for (const p of this.players) if (!p.neutral) this.spawnStart(p);
+    if (mista.length) zalozMista(this, mista);
+    this.ud = opt.udalosti ? { next: 190 + this.rand() * 80, akt: null, last: '' } : null;
     this.rehash();
     this.fog.update(true);
     this.recount();
@@ -275,6 +286,15 @@ export class World {
     if (b.ready) this.recount();
     return b;
   }
+  /** Přesune jednotku z obsazeného políčka na nejbližší volné. */
+  uvolni(u) {
+    const f = this.nav.nearestFree(u.x, u.z);
+    if (f >= 0) {
+      u.x = (f % this.map.w) + 0.5;
+      u.z = ((f / this.map.w) | 0) + 0.5;
+      u.navT = 0;
+    }
+  }
   /** Vystrčí jednotky z půdorysu nové stavby. */
   pushOut(b) {
     for (const u of this.units) {
@@ -349,7 +369,11 @@ export class World {
     this.stepBuildings();
     stepUnits(this, DT);
     stepCombat(this, DT);
-    if (this.tick % 4 === 0) this.fog.update();
+    if (this.tick % 4 === 0) {
+      if (this.mista.length) stepMista(this);
+      if (this.ud) stepUdalosti(this);
+      this.fog.update();
+    }
     this.cleanup();
     if (this.tick % 20 === 0) this.checkEnd();
     if (this.tick % 200 === 1) this.sample();
@@ -365,10 +389,19 @@ export class World {
         if (b.dead || !b.ready || !b.def.well) continue;
         const l = L.at(b.x, b.z),
           p = this.players[b.owner],
-          g = (WELL_DARK + (WELL_LIGHT - WELL_DARK) * l) * 0.5 * p.bonus;
+          g = (WELL_DARK + (WELL_LIGHT - WELL_DARK) * l) * 0.5 * p.bonus * (p.tech.has('ringwood') ? 1.25 : 1);
         p.R += g;
         p.stat.R += g;
         b.flow = g * 2;
+      }
+      // Pluton: vrt do pláště dává rudu i bez ložiska, nejvýš ze tří hlavních staveb
+      for (const p of this.players) {
+        if (!p.alive || !p.tech.has('vrt')) continue;
+        let n = 0;
+        for (const b of this.builds) if (b.owner === p.id && b.def.hq && b.ready && !b.dead && n < 3) n++;
+        const g = n * VRT * 0.5 * p.bonus;
+        p.J += g;
+        p.stat.J += g;
       }
     }
   }
@@ -438,7 +471,7 @@ export class World {
           }
           if (q.go) {
             b.block = false;
-            q.t += DT * (this.opt.fastBuild || 1);
+            q.t += DT * (this.opt.fastBuild || 1) * (p.tech.has('serie') ? 1.2 : 1);
             if (q.t >= q.total) {
               b.queue.shift();
               this.deliver(b, q.type);
@@ -634,13 +667,32 @@ export class World {
       by: by ? by.owner : -1,
       ent: e,
     });
-    const killer = by && by.owner >= 0 && by.owner !== e.owner ? this.players[by.owner] : null;
+    const killer =
+      by && by.owner >= 0 && by.owner !== e.owner && !this.players[by.owner].neutral ? this.players[by.owner] : null;
     if (e.kind === 'u') {
       p.stat.lost++;
       p.stat.lostVal += v;
       if (killer) {
         killer.stat.killed++;
         killer.stat.killVal += v;
+        // Benthos: enzymy rozloží padlého a živiny zahojí nejbližší těla
+        if (killer.tech.has('enzym')) {
+          let n = 0;
+          this.near(e.x, e.z, 4.5, (o) => {
+            if (
+              n < 5 &&
+              o.kind === 'u' &&
+              o.owner === killer.id &&
+              o.hp < o.hpMax &&
+              !o.posledni &&
+              o.def.tags.includes('tvor')
+            ) {
+              n++;
+              o.hp = Math.min(o.hpMax, o.hp + 6 + 5 * e.def.sup);
+            }
+          });
+          if (n) this.emit({ e: 'enzym', x: e.x, z: e.z });
+        }
       }
       dropOrders(this, e);
     } else {

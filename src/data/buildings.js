@@ -102,7 +102,7 @@ export const BUILDINGS = {
     cost: [125, 50],
     time: 34,
     req: ['kovarna'],
-    lab: ['utok1', 'pancir1', 'hlaven', 'pist', 'odpich'],
+    lab: ['utok1', 'hlaven', 'trist', 'dalkomer', 'pancir1', 'dilna', 'pist', 'serie', 'odpich'],
     h: 2.8,
     desc: 'Uzavřený vývojový blok. Vylepšení zbraní a strojů.',
   },
@@ -120,7 +120,8 @@ export const BUILDINGS = {
     tower: true,
     detector: true,
     h: 2.2,
-    w: { kind: 'proj', proj: 'nyt2', dmg: 17, range: 7.2, cd: 0.95, wind: 0.05, speed: 30, air: true },
+    w: { kind: 'proj', proj: 'nyt2', dmg: 21.5, mine: 0.2, range: 7.2, cd: 0.95, wind: 0.05, speed: 30, air: true },
+    trist: 0.9,
     desc: 'Obranná věž. Střílí na zem i do vzduchu a odhalí číhající.',
   },
   // příběhové stavby tažení
@@ -259,7 +260,7 @@ export const BUILDINGS = {
     cost: [125, 50],
     time: 34,
     req: ['lihen'],
-    lab: ['utok1', 'pancir1', 'proud', 'solna', 'hlas'],
+    lab: ['utok1', 'jed', 'enzym', 'cara', 'pancir1', 'proud', 'solna', 'anaer', 'hlas'],
     reef: 5,
     h: 2.2,
     desc: 'V její perle zrají vylepšení celé kolonie.',
@@ -391,7 +392,7 @@ export const BUILDINGS = {
     cost: [125, 50],
     time: 36,
     req: ['zkusebna'],
-    lab: ['utok1', 'lesk1', 'tah', 'kvinta', 'partitura'],
+    lab: ['vrt', 'ringwood', 'seismo', 'utok1', 'lesk1', 'tah', 'kvinta', 'imploze', 'partitura'],
     h: 3.2,
     desc: 'Lis s diamantovými čelistmi. V tlaku pláště tu vznikají lepší zbraně a štíty.',
   },
@@ -423,6 +424,83 @@ for (const k in BUILDINGS) {
 
 // Vylepšení. next = další stupeň téhož.
 export const UPGRADES = {
+  // Molot
+  trist: {
+    name: { hut: 'Tříštivá munice' },
+    cost: [125, 100],
+    time: 55,
+    desc: 'Střely Korditu a Bastionu zraní i nejbližší okolí cíle, granáty Megatonu mají o pětinu větší dosah výbuchu.',
+  },
+  dalkomer: {
+    name: { hut: 'Dálkoměr' },
+    cost: [100, 100],
+    time: 50,
+    desc: 'Rozptyl všech zbraní klesne na polovinu.',
+  },
+  dilna: {
+    name: { hut: 'Polní dílna' },
+    cost: [100, 75],
+    time: 45,
+    desc: 'Stroje, do kterých pět vteřin nikdo nestřílí, se samy opravují.',
+  },
+  serie: {
+    name: { hut: 'Sériová výroba' },
+    cost: [150, 75],
+    time: 55,
+    desc: 'Všechny stroje se vyrábějí o pětinu rychleji.',
+  },
+  // Benthos
+  jed: {
+    name: { priliv: 'Conotoxin' },
+    cost: [125, 75],
+    time: 50,
+    desc: 'Jed homolice blokuje nervové kanály. Koho zasáhne Diadema nebo Chauliodus, ten na 2,5 s hůř chodí i střílí. Strojům leptá vedení.',
+  },
+  enzym: {
+    name: { priliv: 'Hydrolasis' },
+    cost: [100, 75],
+    time: 45,
+    desc: 'Enzymy rozloží padlého nepřítele na živiny a pět nejbližších těl se trochu zahojí.',
+  },
+  cara: {
+    name: { priliv: 'Linea Lateralis' },
+    cost: [75, 75],
+    time: 40,
+    desc: 'Postranní čára cítí pohyb. Kdo jde po zemi do dvanácti polí od vašich těl, je vidět i v mlze.',
+  },
+  anaer: {
+    name: { priliv: 'Anaerobiosis' },
+    cost: [175, 150],
+    time: 70,
+    req: 'hlubina',
+    desc: 'Tělo vydrží bez kyslíku: pozemní tvorové bojují ještě dvě vteřiny po smrtelném zásahu.',
+  },
+  // Pluton
+  vrt: {
+    name: { chor: 'Mantle Bore' },
+    cost: [200, 100],
+    time: 70,
+    desc: 'Každý Deepcore, nejvýš tři, čerpá rudu přímo z pláště, i když jsou ložiska prázdná.',
+  },
+  ringwood: {
+    name: { chor: 'Ringwoodite' },
+    cost: [100, 50],
+    time: 45,
+    desc: 'Cryowell získá o čtvrtinu víc vody. Bere ji z minerálů pláště.',
+  },
+  seismo: {
+    name: { chor: 'Seismic Array' },
+    cost: [75, 75],
+    time: 40,
+    desc: 'Deepcore, Daystar a Focal Array cítí pohyb po zemi na sedmnáct polí i přes mlhu.',
+  },
+  imploze: {
+    name: { chor: 'Implosion Core' },
+    cost: [150, 125],
+    time: 60,
+    req: 'kur',
+    desc: 'Třetí pulz stroje Pulsar se zhroutí do sebe, stáhne lehčí jednotky k sobě a zraní je.',
+  },
   utok1: {
     name: { hut: 'Wolframové jádro', priliv: 'Radula', chor: 'Phase Alignment' },
     cost: [100, 75],
@@ -452,14 +530,14 @@ export const UPGRADES = {
     desc: 'Další 1 pancíře.',
   },
   lesk1: {
-    name: { chor: 'Reflex Shielding' },
+    name: { chor: 'Perovskite Shell' },
     cost: [100, 75],
     time: 55,
     next: 'lesk2',
     desc: 'Štíty všech jednotek jsou o 25 % silnější.',
   },
   lesk2: {
-    name: { chor: 'Reflex Shielding II' },
+    name: { chor: 'Perovskite Shell II' },
     cost: [175, 150],
     time: 80,
     prev: 'lesk1',
@@ -499,13 +577,13 @@ export const UPGRADES = {
     desc: 'Turritella může přivolat Ceta.',
   },
   tah: {
-    name: { chor: 'Extended Focus' },
+    name: { chor: 'Diamond Optics' },
     cost: [125, 75],
     time: 50,
     desc: 'Refractor dostřelí o 1,3 pole dál, Pulsar o 1.',
   },
   kvinta: {
-    name: { chor: 'Overdrive' },
+    name: { chor: 'Superconductor' },
     cost: [100, 75],
     time: 50,
     desc: 'Paragon a Slipstream jsou o 15 % rychlejší a za každý sražený cíl získají 20 štítu.',

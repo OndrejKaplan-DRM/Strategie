@@ -20,6 +20,7 @@ export function canPlace(W, p, type, cx, cz, ignore = 0) {
     for (let z = cz; z < cz + s; z++)
       for (let x = cx; x < cx + s; x++) {
         const i = z * w + x;
+        if (W.fog.veil[i]) return 'Tohle místo je zahalené.';
         if (W.nav.isBlocked(i) || !m.flat[i]) return 'Tady je terén nerovný nebo obsazený.';
         const h = m.lev[i];
         if (h < lo) lo = h;

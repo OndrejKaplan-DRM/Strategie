@@ -30,7 +30,9 @@ export function canHit(a, t) {
   return true;
 }
 export function targetable(W, a, t) {
-  return !W.ally(a.owner, t.owner) && t.owner >= 0 && canHit(a, t) && W.fog.sees(W.players[a.owner].team, t);
+  return (
+    !t.posledni && !W.ally(a.owner, t.owner) && t.owner >= 0 && canHit(a, t) && W.fog.sees(W.players[a.owner].team, t)
+  );
 }
 
 export function acquire(W, u, range, cur) {
@@ -283,11 +285,20 @@ function lineHit(W, u, x, z, sx, sz, L, width, fn) {
 }
 function shoot(W, u, t, w) {
   const d = hyp(t.x - u.x, t.z - u.z),
-    arty = w.kind === 'arty';
+    arty = w.kind === 'arty',
+    // Molot: velká ráže, malá přesnost. Dálkoměr rozptyl půlí.
+    kl = W.players[u.owner].tech.has('dalkomer') ? 0.5 : 1;
   // dělostřelectvo míří tam, kde cíl bude, ale jen zčásti
   const lead = arty && t.kind === 'u' ? Math.min(0.55, (d / w.speed) * 0.5) : 0;
-  const tx = t.x + (t.vx || 0) * lead,
+  let tx = t.x + (t.vx || 0) * lead,
     tz = t.z + (t.vz || 0) * lead;
+  const vedle = !!w.mine && W.rand() < w.mine * kl;
+  if (vedle || w.rozptyl) {
+    const a = W.rand() * 6.2832,
+      r = vedle ? t.r + 0.5 + W.rand() * 0.9 : w.rozptyl * kl * Math.min(1, d / w.range) * Math.sqrt(W.rand());
+    tx += Math.cos(a) * r;
+    tz += Math.sin(a) * r;
+  }
   const dur = w.kind === 'bomb' ? 0.55 : Math.max(0.05, d / w.speed);
   const s = {
     id: W.nextId++,
@@ -302,7 +313,8 @@ function shoot(W, u, t, w) {
     z0: u.z,
     tx,
     tz,
-    tid: arty || w.kind === 'bomb' ? 0 : t.id,
+    tid: arty || vedle || w.kind === 'bomb' ? 0 : t.id,
+    vedle,
     tAir: !!(t.def && t.def.air),
     t: 0,
     dur,
@@ -313,15 +325,15 @@ function shoot(W, u, t, w) {
     th: t.kind === 'b' ? t.def.h * 0.5 : 0.5,
   };
   if (w.kind === 'bomb') {
-    s.tx = u.x;
-    s.tz = u.z;
+    s.tx += u.x - t.x;
+    s.tz += u.z - t.z;
   }
   W.shots.push(s);
   W.emit({ e: 'shot', s });
 }
 /** Srazí poškození pancířem, štíty a leskem. */
 export function hurt(W, t, dmg, src, o = {}) {
-  if (t.dead || dmg <= 0 || t.inv) return;
+  if (t.dead || dmg <= 0 || t.inv || t.posledni) return;
   const p = W.players[t.owner];
   let d = dmg;
   if (
@@ -362,14 +374,36 @@ export function hurt(W, t, dmg, src, o = {}) {
     W.emit({ e: 'alert', owner: t.owner, x: t.x, z: t.z, kind: t.kind, worker: !!t.def.worker });
   }
   if (p.ai) p.ai.onHurt(t, src);
-  if (t.hp <= 0) W.kill(t, src);
+  // Benthos: konotoxin ochromí, anaerobní metabolismus nechá tělo chvíli bojovat i po smrtelném zásahu
+  if (
+    src &&
+    t.kind === 'u' &&
+    src.kind === 'u' &&
+    src.def.jed &&
+    src.owner >= 0 &&
+    W.players[src.owner].tech.has('jed')
+  )
+    t.jed = 2.5;
+  if (t.hp > 0) return;
+  if (t.kind === 'u' && t.def.tags.includes('tvor') && !t.def.worker && !t.def.air && p.tech.has('anaer')) {
+    t.hp = 1;
+    t.posledni = W.t + ANAER;
+    t.vrah = src ? src.id : 0;
+    W.emit({ e: 'anaer', id: t.id, x: t.x, z: t.z });
+  } else W.kill(t, src);
 }
+const ANAER = 2;
 
 export function stepCombat(W, dt) {
   // Příliv se hojí, Chór lesk, přebíjení
   for (const u of W.units) {
     if (u.dead) continue;
-    if (u.cd > 0) u.cd -= dt;
+    if (u.posledni && W.t >= u.posledni) {
+      W.kill(u, W.ents.get(u.vrah) || null);
+      continue;
+    }
+    if (u.jed > 0) u.jed -= dt;
+    if (u.cd > 0) u.cd -= u.jed > 0 ? dt * 0.78 : dt;
     if (W.tick % 4 === u.id % 4) {
       const f = u.def.f;
       let l = W.light.at(u.x, u.z);
@@ -377,7 +411,7 @@ export function stepCombat(W, dt) {
         u.lit = l < 0.5 && W.litBy(u.x, u.z, W.players[u.owner].team);
         if (u.lit) l = 1;
       }
-      if (f === 'priliv' && u.hp < u.hpMax && W.t - u.hurtT > 2.5) {
+      if (f === 'priliv' && u.hp < u.hpMax && W.t - u.hurtT > 2.5 && !u.posledni) {
         const so = W.players[u.owner].tech.has('solna'),
           k = l < 0.4 ? (so ? 2 : 1) : so ? 0.5 : 0;
         if (k) u.hp = Math.min(u.hpMax, u.hp + k * dt * 4 * (1.6 + u.hpMax * 0.012));
@@ -386,6 +420,8 @@ export function stepCombat(W, dt) {
         if (calm > 2.5 && (l > 0.5 || W.inBeacon(u)))
           u.lesk = Math.min(u.leskMax, u.lesk + dt * 4 * (6 + u.leskMax * 0.05));
       }
+      if (f === 'hut' && u.hp < u.hpMax && W.t - u.hurtT > 5 && W.players[u.owner].tech.has('dilna'))
+        u.hp = Math.min(u.hpMax, u.hp + dt * 4 * (1 + u.hpMax * 0.006));
       if (u.def.aura && W.tick % 20 === u.id % 20) {
         const a = u.def.aura;
         W.near(u.x, u.z, a.range, (e) => {
@@ -429,6 +465,7 @@ export function stepCombat(W, dt) {
           hurt(W, e, dmgOf(W, u, e, w.dmg + w.step * v.n), u, { ranged: 1 })
         );
         W.emit({ e: 'canon', id: u.id, x: u.x, z: u.z, sx: v.sx, sz: v.sz, len: L, n: v.n });
+        if (v.n === w.voices - 1 && W.players[u.owner].tech.has('imploze')) imploze(W, u, v, L);
         u.atkT = W.t;
         v.n++;
         v.t = 0.3;
@@ -502,12 +539,40 @@ export function stepCombat(W, dt) {
   }
   if (W.zones.some((z) => z.done)) W.zones = W.zones.filter((z) => !z.done);
 }
+/** Poslední pulz se na konci zhroutí do sebe: stáhne lehké jednotky k sobě a zraní je. */
+function imploze(W, u, v, L) {
+  let c = null,
+    bd = 1e9;
+  lineHit(W, u, u.x, u.z, v.sx, v.sz, L, u.def.w.width + 0.4, (e) => {
+    const d = Math.abs(hyp(e.x - u.x, e.z - u.z) - L * 0.75);
+    if (d < bd) {
+      bd = d;
+      c = e;
+    }
+  });
+  if (!c) return;
+  const x = c.x,
+    z = c.z;
+  W.near(x, z, 2, (e) => {
+    if (!foe(W, u, e) || (e.kind === 'u' && e.def.air)) return;
+    const d = hyp(e.x - x, e.z - z);
+    if (d > 2 + e.r) return;
+    hurt(W, e, dmgOf(W, u, e, 13), u, { ranged: 1 });
+    if (e.kind === 'u' && !e.dead && !e.def.tags.includes('obr') && d > 0.3) {
+      const k = Math.min(0.7, d * 0.4) / 0.2;
+      e.push = { x: ((x - e.x) / d) * k, z: ((z - e.z) / d) * k, t: 0.2 };
+    }
+  });
+  W.emit({ e: 'imploze', x, z, r: 2 });
+}
 function land(W, s) {
   const w = s.w,
-    src = W.ents.get(s.src) || s.ent;
+    src = W.ents.get(s.src) || s.ent,
+    T = W.players[s.owner].tech;
   const D = (e) => dmgOf(W, src, e, w.dmg);
   if (w.splash) {
-    W.near(s.tx, s.tz, w.splash, (e) => {
+    const R = w.splash * (T.has('trist') && src.type === 'houfnice' ? src.def.trist : 1);
+    W.near(s.tx, s.tz, R, (e) => {
       if (!foe(W, s, e)) return;
       const isAir = e.kind === 'u' && e.def.air;
       if (isAir && !w.air) return;
@@ -516,8 +581,8 @@ function land(W, s) {
         0,
         e.kind === 'b' ? edgeDist({ x: s.tx, z: s.tz, r: 0, kind: 'z' }, e) : hyp(e.x - s.tx, e.z - s.tz) - e.r
       );
-      if (d > w.splash) return;
-      hurt(W, e, D(e) * (d < w.splash * 0.4 ? 1 : 0.55), src, { ranged: 1 });
+      if (d > R) return;
+      hurt(W, e, D(e) * (d < R * 0.4 ? 1 : 0.55), src, { ranged: 1 });
       if (w.slow && e.kind === 'u' && !e.dead) e.slow = Math.max(e.slow, w.slow);
     });
     if (w.burn)
@@ -534,8 +599,30 @@ function land(W, s) {
         id: W.nextId++,
       });
   } else {
-    const t = W.get(s.tid);
+    let t = W.get(s.tid);
+    // rána vedle může trefit někoho jiného
+    if (s.vedle)
+      W.near(s.tx, s.tz, 0.5, (e) => {
+        if (
+          !t &&
+          foe(W, s, e) &&
+          !(e.kind === 'u' && !!e.def.air !== s.tAir) &&
+          hyp(e.x - s.tx, e.z - s.tz) < 0.35 + e.r
+        )
+          t = e;
+      });
     if (t) hurt(W, t, D(t), src, { ranged: 1 });
+    if (src.def.trist && T.has('trist'))
+      W.near(s.tx, s.tz, src.def.trist, (e) => {
+        if (
+          e !== t &&
+          foe(W, s, e) &&
+          e.kind === 'u' &&
+          !!e.def.air === s.tAir &&
+          hyp(e.x - s.tx, e.z - s.tz) < src.def.trist + e.r
+        )
+          hurt(W, e, D(e) * 0.4, src, { ranged: 1 });
+      });
   }
   W.emit({ e: 'land', proj: s.proj, x: s.tx, z: s.tz, air: s.tAir, r: w.splash || 0, tid: s.tid, owner: s.owner });
 }

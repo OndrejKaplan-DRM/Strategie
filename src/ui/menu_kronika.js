@@ -58,7 +58,7 @@ export const MenuKronika = {
         draw();
       };
       L.append(tb);
-      const us = Object.values(UNITS).filter((u) => u.f === K.f),
+      const us = Object.values(UNITS).filter((u) => u.f === K.f && !u.neutral),
         bs = Object.values(BUILDINGS).filter((u) => u.f === K.f),
         M = models(),
         need = K.rules ? ['majak'] : [...us, ...bs].map((u) => u.id);
@@ -119,7 +119,7 @@ export const MenuKronika = {
     draw();
   },
   pribeh(F, q) {
-    return `<h3>${F.name}</h3><div class="rl">${F.motto}</div><p>${q.jmeno}</p><h4>Původ</h4><p>${q.puvod}</p><h4>Vývoj</h4><p>${q.vyvoj}</p><h4>Čím se liší</h4>${F.traits.map(([a, b]) => `<p><b style="color:var(--ac)">${a}.</b> ${b}</p>`).join('')}<h4>Slabina</h4><p>${q.slabina}</p>`;
+    return `<h3>${F.name}</h3><div class="rl">${F.motto}</div><p>${q.jmeno}</p><h4>Původ</h4><p>${q.puvod}</p><h4>Vývoj</h4><p>${q.vyvoj}</p><h4>Čím se liší</h4>${F.traits.map(([a, b]) => `<p><b style="color:var(--ac)">${a}.</b> ${b}</p>`).join('')}<h4>Větve schopností</h4>${q.vetve.map(([a, b, l]) => `<p><b style="color:var(--ac)">${a}.</b> ${b}</p><ul class="vet">${l.map((x) => `<li>${icon(x)}<span><b>${UPGRADES[x].name[F.id]}</b> ${UPGRADES[x].desc}</span></li>`).join('')}</ul>`).join('')}<h4>Slabina</h4><p>${q.slabina}</p>`;
   },
   detail(u) {
     const w = u.w,

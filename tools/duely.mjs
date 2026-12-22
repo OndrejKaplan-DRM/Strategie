@@ -6,6 +6,7 @@ import { command } from '../src/sim/commands.js';
 import { buildMap } from '../src/sim/mapgen.js';
 const V = process.argv.includes('-v'),
   ids = Object.values(UNITS)
+    .filter((u) => !u.neutral)
     .filter((u) => u.w && !u.worker)
     .map((u) => u.id),
   def = {

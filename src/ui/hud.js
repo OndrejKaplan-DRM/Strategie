@@ -162,7 +162,13 @@ export class Hud {
       b = el('div', 'wbar');
     b.innerHTML =
       `<div class="seg">${[0.5, 1, 2, 4, 8].map((v) => `<button data-s="${v}" class="${v === S.wspeed ? 'on' : ''}">${String(v).replace('.', ',')}×</button>`).join('')}</div>` +
-      `<div class="seg">${this.W.players.map((p) => `<button data-p="${p.id}" class="${p.id === S.me ? 'on' : ''}"><i style="background:${COLORS[p.color].hex}"></i>${p.name}</button>`).join('')}</div>`;
+      `<div class="seg">${this.W.players
+        .filter((p) => !p.neutral)
+        .map(
+          (p) =>
+            `<button data-p="${p.id}" class="${p.id === S.me ? 'on' : ''}"><i style="background:${COLORS[p.color].hex}"></i>${p.name}</button>`
+        )
+        .join('')}</div>`;
     b.onclick = (e) => {
       const t = e.target.closest('button');
       if (!t) return;

@@ -57,6 +57,56 @@ export const AiVojsko = {
       .sort((a, b) => seen(a) - seen(b) || (a.start === undefined ? -1 : 1));
     return l[0] || null;
   },
+  /** Malá skupina prohlédne nejbližší zahalené místo. Co je uvnitř, soupeř neví. */
+  pruzkum(us) {
+    const { W, p } = this,
+      v = this.vyp;
+    if (v) {
+      const ids = v.ids.filter((id) => W.get(id));
+      if (v.m.open && !v.konec) {
+        v.konec = W.t + (v.m.k === 'hnizdo' ? 25 : 7);
+        const h = this.home,
+          d = hyp(h.x - v.m.x, h.z - v.m.z) || 1;
+        if (v.m.k === 'past')
+          this.cmd(ids, { t: 'move', x: v.m.x + ((h.x - v.m.x) / d) * 11, z: v.m.z + ((h.z - v.m.z) / d) * 11 });
+      }
+      if (!ids.length || (v.konec && W.t > v.konec) || W.t - v.t > 80) {
+        for (const id of v.ids) this.harass.delete(id);
+        this.vyp = null;
+        this.vypT = W.t + 45;
+      }
+      return;
+    }
+    if (W.t < (this.vypT ?? 130) || W.tick % 40 >= 10) return;
+    const bojove = us.filter((u) => u.def.w && !u.def.tags.includes('obr') && u.order.t === 'idle'),
+      sup = bojove.reduce((q, u) => q + u.def.sup, 0),
+      chci = 7 + Math.min(9, W.t / 70);
+    if (sup < chci * 1.4) return;
+    let m = null,
+      bd = 70;
+    for (const q of W.mista) {
+      if (q.open) continue;
+      const d = hyp(q.x - this.home.x, q.z - this.home.z);
+      let e = 1e9;
+      for (const o of W.players)
+        if (o.alive && !W.ally(o.id, p.id)) {
+          const s = W.map.starts[o.start];
+          e = Math.min(e, hyp(q.x - s.x, q.z - s.z));
+        }
+      if (d < e + 4 && d < bd) {
+        bd = d;
+        m = q;
+      }
+    }
+    if (!m) return;
+    let n = 0;
+    const l = bojove
+      .sort((a, b) => hyp(a.x - m.x, a.z - m.z) - hyp(b.x - m.x, b.z - m.z))
+      .filter((u) => (n += u.def.sup) <= chci + 1);
+    this.vyp = { ids: l.map((u) => u.id), m, t: W.t, konec: 0 };
+    for (const u of l) this.harass.add(u.id);
+    this.cmd(this.vyp.ids, { t: 'amove', x: m.x, z: m.z });
+  },
   army() {
     const { W, p, D } = this;
     if (!this.us) return;
@@ -186,6 +236,7 @@ export const AiVojsko = {
         this.ordT = 0;
       }
       if (D.micro > 1 && W.t > 240 && W.tick % 100 < 10) this.raid(us);
+      if (D.id > 0 && W.mista.length) this.pruzkum(us);
     } else if (mode === 'attack') {
       if (!us.length || pow < this.startPow * 0.2) {
         this.squad.clear();

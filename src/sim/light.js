@@ -14,6 +14,8 @@ export class Light {
     this.soft = o.soft;
     this.lock = o.lock ?? null; // pevné světlo pro misi: 0..1
     this.t = 0;
+    this.body = []; // místa s vlastním světlem: { x, z, r }
+    this.vypadek = null; // výpadek zrcadel: { v: na jaké světlo, k: jak moc }
     this.cx = map.w / 2;
     this.cz = map.h / 2;
   }
@@ -24,6 +26,16 @@ export class Light {
     return p - Math.floor(p);
   }
   at(x, z, t = this.t) {
+    let v = this.pas(x, z, t);
+    if (this.vypadek) v += (this.vypadek.v - v) * this.vypadek.k;
+    for (const b of this.body) {
+      const d = Math.hypot(x - b.x, z - b.z);
+      if (d < b.r) v = Math.max(v, 1 - smooth(b.r * 0.8, b.r, d));
+    }
+    return v;
+  }
+  /** Světlo samotného pásu, bez výpadků a místních zdrojů. */
+  pas(x, z, t = this.t) {
     if (this.lock !== null) return this.lock;
     const p = this.ph(x, z, t),
       s = this.soft;

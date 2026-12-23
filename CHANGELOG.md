@@ -1,5 +1,18 @@
 # Změny
 
+## 2.2.0 (23. 12. 2026)
+
+Hra mluví. Pravidla se nezměnila, uložené pozice a záznamy z verze 2.1 platí dál.
+
+- **Hlasy pro všechno:** 389 replik pro 24 druhů jednotek, tři poradce, postavy tažení a vypravěče, 31 různých hlasů. Molot mluví česky,
+  Benthos latinsky (zápisky biologů ze staré lodi), Pluton anglicky (palubní protokol). Poradci a příběh jsou česky u všech, protože na ně
+  hráč musí reagovat hned. Překlad cizích hlášek je dál v bublině.
+- **Každý národ zní jinak:** Molot z vysílačky a z reproduktorů strojů, Benthos z hloubky a přes šepot, Pluton jako mysl v krystalu.
+- **Nastavení → Řeč jednotek:** *Podle národa*, nebo *Česky* (pak mluví česky i Benthos a Pluton).
+- **Vypravěč** přečte zadání mise, tlačítkem u textu ho pustíš znovu.
+- **Rozhovory v misích** počkají, až postava domluví; poradce do příběhu nevstupuje.
+- Opravy: tři hlášky Plutonu volaly dělníka starým jménem, dva české překlady byly v mužském rodě pod ženským hlasem.
+
 ## 2.1.0 (22. 12. 2026)
 
 Schopnosti národů dostaly smysl, mapy tajemství a hra zvuk. Přibyl technický pohled, uložené pozice a vlastní hra s pravidly podle

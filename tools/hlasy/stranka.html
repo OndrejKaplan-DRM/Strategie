@@ -125,19 +125,19 @@
         color: #f4ece0;
         padding-block: 14px 16px;
       }
-      .pas > div {
+      .zah {
         display: flex;
         gap: 6px 12px;
         align-items: baseline;
         flex-wrap: wrap;
         margin-bottom: 10px;
       }
-      .pas > div span {
+      .zah span {
         opacity: 0.86;
       }
       .st {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
         gap: 8px;
       }
       .k {
@@ -221,6 +221,8 @@
       #list .o img {
         display: block;
         width: 100%;
+        height: auto;
+        aspect-ratio: 1;
         border-radius: 4px;
         background: #0c0908;
       }
@@ -383,7 +385,7 @@
     </style>
     <footer>
       <div class="r b">
-        <span id="co" role="status">Šipky přepínají postavy, mezerník zopakuje větu, X ji označí k přemluvení.</span>
+        <span id="co" role="status"></span>
         <button id="kop">Zkopírovat výběr</button>
         <textarea id="ven" hidden readonly aria-label="Výběr k ručnímu zkopírování"></textarea>
       </div>
@@ -399,6 +401,9 @@
         try {
           V = { ...V, ...JSON.parse(localStorage.getItem('dinferno-hlasy') || '{}') };
         } catch {}
+        $('co').textContent = matchMedia('(pointer: coarse)').matches
+          ? 'Křížek označí větu k přemluvení.'
+          : 'Šipky přepínají postavy, mezerník zopakuje větu, X ji označí k přemluvení.';
         const uloz = () => {
           try {
             localStorage.setItem('dinferno-hlasy', JSON.stringify(V));
@@ -413,7 +418,7 @@
 
         $('stena').innerHTML = NAROD.map(
           ([k, jm, popis]) =>
-            `<section class="pas b" style="background:var(--${k})"><div><h2>${jm}</h2><span>${popis}</span></div><div class="st">${ROLE.map((r, i) => (r.narod === k ? `<button class="k" data-k="${i}" title="${e(r.jm)}, ${e(r.co)}"><img src="${r.obr}" alt="" loading="lazy"><b>${e(r.jm)}</b></button>` : '')).join('')}</div></section>`
+            `<section class="pas b" style="background:var(--${k})"><div class="zah"><h2>${jm}</h2><span>${popis}</span></div><div class="st">${ROLE.map((r, i) => (r.narod === k ? `<button class="k" data-k="${i}" title="${e(r.jm)}, ${e(r.co)}"><img src="${r.obr}" alt="" loading="lazy"><b>${e(r.jm)}</b></button>` : '')).join('')}</div></section>`
         ).join('');
 
         const list = () => {

@@ -43,6 +43,25 @@
   flex-direction: column;
   min-height: 0;
 }
+.brief h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.brief .cist {
+  width: 1.7em;
+  height: 1.7em;
+  padding: 0.3em;
+  border: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+}
+.brief .cist:hover,
+.brief .cist:focus-visible {
+  opacity: 1;
+}
 .brief p {
   margin: 0 0 0.7em;
   line-height: 1.42;

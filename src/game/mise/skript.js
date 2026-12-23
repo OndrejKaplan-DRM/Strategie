@@ -238,8 +238,9 @@ export class Mission {
     }
     const [w, text] = TAZENI[k],
       c = POSTAVY[w];
-    this.cur = { k, t: 1.6 + text.length * 0.058 };
-    S.app.audio?.dialog(k);
+    const hlas = S.app.audio?.dialog(k),
+      cteni = 1.6 + text.length * 0.058;
+    this.cur = { k, t: hlas ? Math.min(cteni, hlas + 0.5) : cteni };
     S.hud.dialog({ ...c, text, more: this.q.length });
   }
   skip() {

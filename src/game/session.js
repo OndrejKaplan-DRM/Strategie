@@ -144,6 +144,7 @@ export class Session {
   begin() {
     const a = this.app;
     a.audio?.music('klid', this.p.faction, this.cfg.map);
+    if (this.mission) a.audio?.load('hlas_m' + (MISSIONS.indexOf(this.mission.def) + 1));
     if (this.mission) this.mission.intro();
     else if (this.nahrano) this.hud.banner(this.W.map.name, 'Pozice nahraná', 2);
     else if (this.watch) this.hud.banner(this.replaying ? 'Záznam' : 'Divák', this.title, 3);

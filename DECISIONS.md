@@ -69,7 +69,19 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
 - **22. 12. 2026 (K)** – Hodnost jednotky je jen čest a sílu nemění. Proč: odměna za zabíjení by posilovala toho, kdo už vyhrává, a rozhodila
   by vyvážení (nejvíc kolosy).
 
+- **23. 12. 2026 (O → K)** – Ondřej nechal volbu jazyka na mně („nevím, jestli v angličtině, v češtině, nebo i to, plus třeba v latině“).
+  Platí všechny tři: Molot česky, Benthos latinsky, Pluton anglicky, poradci, příběh a vypravěč česky. Proč: řeč patří k původu národa
+  a po dvou vteřinách se pozná, kdo mluví; co hráč musí pochopit hned, je česky. Pojistka: nastavení *Řeč jednotek → Česky*, nahrávky jsou
+  hotové v obou verzích. Zavrženo: všechno česky (národy splynou), všechno anglicky (nic pro českého hráče).
+- **23. 12. 2026 (K)** – Každý druh jednotky má vlastní hlas a národ vlastní zpracování; celá role se nahrává jedním dechem a teprve pak
+  stříhá. Proč: samotné „Rozumím.“ přečte model bez charakteru. Přehodnotit podle Ondřejova poslechu.
+
 ## Technika
+
+- **23. 12. 2026 (K)** – Nahrává GitHub Actions, protože klíč ElevenLabs je jen v tajných proměnných repa a sešna ho nemá vidět. Účet
+  (zůstatek, hlasy) se do veřejných logů nepíše, průzkum se šifruje klíčem sešny. Zavrženo: klíč v chatu nebo v souboru.
+- **23. 12. 2026 (K)** – Surové nahrávky jsou ve větvi `hlasy` (jako zvuky ve `zvuky`): změna efektů nestojí žádné kredity a hra má zálohu,
+  kdyby majitel hlas z knihovny stáhl.
 
 - **22. 12. 2026 (K)** – Uložená pozice je snímek celého světa v databázi prohlížeče, záznam zůstává seznamem rozkazů. Proč: přehrání dvaceti
   minut trvá na slabém notebooku desítky vteřin a hráč čeká. Zavrženo: jen snímek (nešel by z něj záznam), průběžné ukládání snímků za hry

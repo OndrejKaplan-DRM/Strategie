@@ -43,5 +43,5 @@ for l in L.strip().split('\n'):
     h,v=[q.strip() for q in l.split('|')]; n,mx=h.split(); mx=float(mx); q,ry,g,od,zp=vrstva(v); plan[n]=[q]; x=nac(q,ry,od,False); N=int(mx*SR); f=int(1.2*SR)
     if len(x)>N+f: t=np.linspace(0,np.pi/2,f)[:,None]; y=x[:N].copy(); y[:f]=x[:f]*np.sin(t)+x[N:N+f]*np.cos(t); x=y
     x*=min(10**(-20/20)/np.sqrt((x**2).mean()+1e-12),.89/np.abs(x).max()); pol.append((n,x,True))
-sm=slozit('smycky',pol,'112k',2); T=json.load(open(REPO+'assets/audio/tabulka.json')); json.dump({'zvuky':zv,'smycky':{k:v[0] for k,v in sm.items()},'hudba':T.get('hudba',{})},open(REPO+'assets/audio/tabulka.json','w'),separators=(',',':'))
+sm=slozit('smycky',pol,'112k',2); T=json.load(open(REPO+'assets/audio/tabulka.json')); json.dump({**T,'zvuky':zv,'smycky':{k:v[0] for k,v in sm.items()}},open(REPO+'assets/audio/tabulka.json','w'),separators=(',',':'))
 os.makedirs(REPO+'zvuky',exist_ok=True); json.dump(plan,open(REPO+'zvuky/hra.json','w'),ensure_ascii=False,indent=1); print('různých zvuků z databáze',len({q for v in plan.values() for q in v}))

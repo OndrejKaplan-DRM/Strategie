@@ -9,6 +9,7 @@ import pedalboard as pb
 import pyworld as pw
 
 SR = 44100
+JASNE = False  # sestav.py zapíná pro české verze jednotek
 rng = np.random.default_rng(11)
 db = lambda x: 10 ** (x / 20)
 
@@ -218,6 +219,9 @@ def voda(a, mira=.5):
 
 
 def bytost(a, pul=0, form=1.0, spod=-10, sept=-13, vd=.4, dl=1.4, mokro=.22, tlum=2600, chrapl=False, ocas=.7):
+    if JASNE:  # čeština: hráč čeká, že rozumí každému slovu
+        mokro, dl, vd, tlum = mokro * .6, dl * .8, vd * .6, max(tlum, 3000)
+        sept, spod = sept and sept - 3, spod and spod - 2
     x = na(a, -18)
     z = rb(x, pul).astype(np.float64) if chrapl and pul else (posun(x, pul, form) if pul or form != 1 else x)
     y = na(z, -18)
@@ -232,9 +236,10 @@ def bytost(a, pul=0, form=1.0, spod=-10, sept=-13, vd=.4, dl=1.4, mokro=.22, tlu
     return dozvuk(stlac(y, -20, 3), dl, tlum, mokro, .018, ocas)
 
 
-def roj(a, hlasu=((-4, 0, 0), (-1, .021, -3), (2, .043, -5), (4.5, .034, -7), (-8, .012, -6)), **k):
+def roj(a, hlasu=((-2, 0, 0), (-5, .012, -4), (1.5, .03, -7), (4.5, .022, -9), (-9, .008, -7)), **k):
     y = np.zeros(len(a) + int(.06 * SR))
     for p, d, g in hlasu:
+        g -= 3 * (JASNE and g < 0)
         v = rb(a, p).astype(np.float64) if p else a; i = int(d * SR); v = na(v, -18 + g); y[i:i + len(v)] += v
     return bytost(y, spod=None, sept=-12, vd=.3, dl=.9, mokro=.18, **k)
 
@@ -242,12 +247,12 @@ def roj(a, hlasu=((-4, 0, 0), (-1, .021, -3), (2, .043, -5), (4.5, .034, -7), (-
 def priliv(a, typ):
     if typ == 'poustevnik': return bytost(a, 2, 1, -12, None, .35, .7, .16, 2800, True)
     if typ == 'hejno': return roj(a)
-    if typ == 'jezovka': return bytost(a, -1, 1, -13, None, .25, 1.1, .24, 4200, True)
+    if typ == 'jezovka': return bytost(a, -1, 1, -14, None, .2, 1.0, .17, 4600, True)
     if typ == 'zelva': return bytost(a, -2.5, .9, -8, -15, .35, 1.8, .22, 1900)
-    if typ == 'pistolnice': return bytost(a, -1.5, .95, -9, -14, .4, 1.0, .18, 2600)
-    if typ == 'sirena': return bytost(a, 0, 1, -16, -9, .35, 1.9, .28, 4200)
+    if typ == 'pistolnice': return bytost(a, -1.5, .95, -10, -15, .3, .9, .15, 3000)
+    if typ == 'sirena': return bytost(a, 0, 1, -16, -11, .3, 1.7, .2, 4200)
     if typ == 'manta': return bytost(a, 1, 1.05, None, -8, .5, 1.6, .28, 4600)
-    if typ == 'leviatan': return bytost(a, -3, .86, -5, -17, .45, 2.8, .30, 1700, False, 1.3)
+    if typ == 'leviatan': return bytost(a, -2.5, .88, -6, -18, .35, 2.6, .22, 2100, False, 1.2)
     if typ in ('por', 'matka'): return bytost(a, -1.2, .96, -14, -14, .18, 1.2, .16, 3200, False, .5)
     if typ == 'legio': return roj(a, ((-3, 0, 0), (0, .016, -3), (2.5, .03, -7), (-7, .012, -8)))
     raise KeyError(typ)

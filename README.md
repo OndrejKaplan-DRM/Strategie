@@ -14,7 +14,7 @@ písečná bouře.
 
 Obsah: 24 jednotek, 24 staveb, 27 vylepšení ve třech větvích pro každý národ, tažení o 4 misích, vlastní hra na 7 mapách (týmy, čtyři druhy
 hry, zásoby a další pravidla), 4 úrovně soupeře, uložené pozice a záznamy partií, hudba, která se mění podle dění, a zvuky z vlastní
-databáze 1024 nahrávek.
+databáze 1024 nahrávek. Hra mluví: Molot česky, Benthos latinsky, Pluton anglicky, příběh a poradci česky.
 
 ## Jak si zahrát
 
@@ -64,7 +64,7 @@ npm run zkousky    # zkoušky ve skutečné stránce (potřebují Chrome a Playw
 | [CLAUDE.md](CLAUDE.md)                                                         | pravidla a paměť pro další sešny s AI, tady začni         |
 | [ARCHITECTURE.md](ARCHITECTURE.md)                                             | vrstvy kódu, pořadí snímku, sestavení                     |
 | [docs/GRAFIKA.md](docs/GRAFIKA.md)                                             | dílna: modely v Blenderu, zapékání, povrchy, oheň         |
-| [docs/ZVUK.md](docs/ZVUK.md)                                                   | databáze 1024 zvuků (větev `zvuky`), zvuky a hudba ve hře |
+| [docs/ZVUK.md](docs/ZVUK.md)                                                   | databáze 1024 zvuků (větev `zvuky`), hlasy a hudba ve hře |
 | [docs/VYVAZENI.md](docs/VYVAZENI.md)                                           | jak se měří a jak dopadlo vyvážení národů                 |
 | [docs/VYDANI.md](docs/VYDANI.md)                                               | jak vzniká program pro Windows, web a jeden soubor        |
 | [DECISIONS.md](DECISIONS.md), [CHANGELOG.md](CHANGELOG.md), [TODO.md](TODO.md) | rozhodnutí, změny, co dál                                 |
@@ -76,6 +76,6 @@ Windows.
 ## Autorství
 
 Zadání a kritika: Ondřej Kaplan. Kód, pravidla, modely, hudbu a texty vytvořila AI (Claude, vystupuje jako Kristína). Zvuky pocházejí
-od 347 autorů, kteří je dali k volnému použití (CC0), seznam je v [zvuky/katalog.csv](zvuky/katalog.csv). Hra sama zatím žádnou licenci
+od 347 autorů, kteří je dali k volnému použití (CC0), seznam je v [zvuky/katalog.csv](zvuky/katalog.csv). Hlasy vytvořil model Eleven v4 od ElevenLabs. Hra sama zatím žádnou licenci
 nemá, práva zůstávají autorovi; cizí části mají licence podle [CREDITS.md](CREDITS.md). Hra se StarCraftem inspiruje
 druhem a náladou, nic z něj nepřebírá.

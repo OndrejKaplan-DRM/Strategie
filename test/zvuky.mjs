@@ -1,6 +1,7 @@
 // Kontrola zvuků bez prohlížeče: každé jméno, které hra volá, musí být v tabulce, a naopak se nic nevozí zbytečně.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { repliky, soubor } from '../tools/hlasy/vypis.mjs';
 
 const T = JSON.parse(readFileSync('assets/audio/tabulka.json', 'utf8')),
   kod = (d) =>
@@ -32,8 +33,31 @@ for (const n of zna)
   if (!vola.has(n) && !jinak.test(n) && !src.includes(`'${n}'`)) bad.push(`${n} v tabulce je, ale hra ho nevolá`);
 for (const n of Object.keys(T.smycky)) if (!src.includes(`'${n}'`)) bad.push(`smyčku ${n} hra nepouští`);
 for (const n of Object.keys(T.hudba)) if (!existsSync(`assets/audio/hudba_${n}.mp3`)) bad.push(`chybí skladba ${n}`);
+// Hlasy: každá replika má nahrávku rozumné délky, nahrávka říká totéž co text a žádná nepřebývá po smazaném textu.
+const zni = JSON.parse(readFileSync('hlasy/namluveno.json', 'utf8'));
+let hlasu = 0;
+const zbyva = new Set(
+  Object.entries(T)
+    .filter(([f]) => f.startsWith('hlas_'))
+    .flatMap(([f, t]) => Object.keys(t).map((k) => `${f}/${k}`))
+);
+for (const r of repliky())
+  for (const cs of r.cesky ? [false, true] : [false]) {
+    const f = soubor(r, cs),
+      u = T[f]?.[r.id],
+      text = cs ? r.cesky : r.text;
+    zbyva.delete(`${f}/${r.id}`);
+    if (!u) bad.push(`${f}: chybí hlas ${r.id} „${text}“`);
+    else if (u[1] < 0.3 || u[1] > 2.4 + text.length * 0.13) bad.push(`${f}/${r.id} má ${u[1]} s na „${text}“`);
+    else if (zni[r.id + (cs ? '_cs' : '')] !== text)
+      bad.push(`${f}/${r.id}: text je „${text}“, nahrávka říká „${zni[r.id + (cs ? '_cs' : '')]}“`);
+    else hlasu++;
+  }
+for (const k of zbyva) bad.push(`${k}: nahrávka bez textu`);
+for (const f of Object.keys(T).filter((q) => q.startsWith('hlas_')))
+  if (!existsSync(`assets/audio/${f}.mp3`)) bad.push(`chybí soubor ${f}.mp3`);
 console.log(
-  `zvuky: ${zna.size} jmen, ${Object.values(T.zvuky).flat().length} úseků, hra volá ${vola.size}, chyb ${bad.length}`
+  `zvuky: ${zna.size} jmen, ${Object.values(T.zvuky).flat().length} úseků, hra volá ${vola.size}, hlasů ${hlasu}, chyb ${bad.length}`
 );
 for (const b of bad) console.log('✗', b);
 process.exit(bad.length ? 1 : 0);

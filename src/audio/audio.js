@@ -24,7 +24,7 @@ export class Audio_ {
     this.P = new Prostredi(this);
     this.lastV = {};
     this.say = null;
-    this.queue = [];
+    this.cte = null;
     this.clicks = { t: 0, n: 0, k: '' };
     this.stat = { play: 0, skip: 0, err: [] };
   }
@@ -73,7 +73,7 @@ export class Audio_ {
       this.H.state = '';
       this.music(s);
     }
-    if (this.fac) this.load('hlas_' + this.fac);
+    if (this.fac) this.hlasy(this.fac);
   }
   async load(n) {
     if (this.want[n] || !this.ctx || !TAB[n]) return this.want[n];
@@ -89,8 +89,12 @@ export class Audio_ {
       }));
   }
   volumes(set) {
-    if (set) for (const k in this.vol) this.vol[k] = set.get(k);
+    if (set) {
+      for (const k in this.vol) this.vol[k] = set.get(k);
+      this.cesky = set.get('rec') === 'cesky';
+    }
     if (!this.ctx) return;
+    if (this.cesky && this.fac) this.hlasy(this.fac);
     const t = this.ctx.currentTime,
       v = this.vol;
     this.master.gain.setTargetAtTime(v.hlasitost ** 1.5, t, 0.03);
@@ -201,6 +205,15 @@ export class Audio_ {
   }
 
   // ── hlasy ──
+  /** Soubor s hláškami jednotek: každý národ mluví svou řečí, v nastavení jde přepnout na češtinu. */
+  rec(f) {
+    return this.cesky && TAB[`hlas_${f}_cs`] ? `hlas_${f}_cs` : `hlas_${f}`;
+  }
+  /** Nachystá hlasy národa. Poradce je vždycky v základním souboru. */
+  hlasy(f) {
+    this.load('hlas_' + f);
+    return this.load(this.rec(f));
+  }
   speak(file, key, o = {}) {
     const s = TAB[file]?.[key];
     if (!s || !this.buf[file]) return false;
@@ -214,7 +227,7 @@ export class Audio_ {
       }
     }
     this.say = this.play(file, s, { bus: this.voc, vol: o.vol ?? 1, wait: o.wait || 0 });
-    if (this.say) Object.assign(this.say, { pri: o.pri || 0, start: t, key });
+    if (this.say) Object.assign(this.say, { pri: o.pri || 0, start: t, key, file });
     return !!this.say;
   }
   get busy() {
@@ -224,10 +237,9 @@ export class Audio_ {
   unit(e, kind, S) {
     if (!this.ctx) return;
     const d = e.def,
-      f = d.f;
-    if (!this.buf['hlas_' + f]) {
-      this.load('hlas_' + f);
-    }
+      f = d.f,
+      zdroj = this.rec(f);
+    if (!this.buf[zdroj]) this.hlasy(f);
     if (e.kind === 'b' || d.kind === 'b') {
       if (kind === 'vyber') {
         const n = { hut: 'polozit', priliv: 'zasad', chor: 'zaloz' }[f],
@@ -267,10 +279,10 @@ export class Audio_ {
     if (l.length > 1 && i === this.lastV[id]) i = (i + 1) % l.length;
     this.lastV[id] = i;
     if (kind === 'rozkaz' || kind === 'utok') this.ui('rozkaz');
-    if (!this.speak('hlas_' + f, `${e.type}_${k}${i}`)) this.ozva(f, k);
-    S?.hud?.bubble?.(l[i]);
+    if (!this.speak(zdroj, `${e.type}_${k}${i}`)) this.ozva(f, k);
+    S?.hud?.bubble?.(zdroj.endsWith('_cs') ? l[i].split('|').pop() : l[i]);
   }
-  /** Zvuk místo hlasu, dokud jednotka nemá nahrané hlášky. */
+  /** Zvuk místo hlasu, dokud se nahrávky nenačtou. */
   ozva(f, k) {
     if (!this.buf.zvuky || k === 'r' || k === 'u') return;
     const s = this.pick({ hut: 'cvak', priliv: 'bublina', chor: 'cink' }[f]);
@@ -286,14 +298,32 @@ export class Audio_ {
     if (!this.ctx) return;
     const go = () => this.speak('hlas_' + f, `por_${f}_${id}`, { pri: urgent ? 3 : 2, wait: urgent ? 0.45 : 0.05 });
     const b = this.busy;
-    if (b && b.pri >= 2 && !urgent) return;
+    if (b && (b.pri >= 4 || (b.pri >= 2 && !urgent))) return; // do příběhu poradce nemluví, stačí poplach a titulek
     go();
   }
-  /** Dialog z tažení. */
+  /** Replika z tažení. Vrátí délku v sekundách, nebo 0, když se nahrávka teprve načítá (pak začne, jakmile je tu). */
   dialog(key) {
-    return this.speak('hlas_tazeni', key, { pri: 4 });
+    const f = 'hlas_' + key.slice(0, 2);
+    this.ceka = null;
+    if (this.speak(f, key, { pri: 4 })) return TAB[f][key][1];
+    if (this.ctx && TAB[f]?.[key] && !this.buf[f]) {
+      this.ceka = key;
+      this.load(f)?.then(() => this.ceka === key && this.speak(f, key, { pri: 4 }));
+    }
+    return 0;
+  }
+  /** Vypravěč přečte zadání mise; bez klíčů zmlkne. Repliky jdou za sebou, další pustí `frame`. */
+  cti(soubor, klice = []) {
+    const b = this.busy;
+    if (b?.pri === 5) {
+      b.g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.06);
+      b.end = 0;
+    }
+    this.cte = klice.length && this.ctx ? { soubor, klice: [...klice] } : null;
+    if (this.cte) this.load(soubor);
   }
   dialogStop() {
+    this.ceka = null;
     const b = this.busy;
     if (b && b.pri === 4) {
       b.g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04);
@@ -306,7 +336,7 @@ export class Audio_ {
   music(state, f, mapa) {
     if (f) {
       this.fac = f;
-      if (this.ctx) this.load('hlas_' + f);
+      if (this.ctx) this.hlasy(f);
     }
     this.H.stav(state, f, mapa);
   }
@@ -332,7 +362,12 @@ export class Audio_ {
       this.talking += (clamp(Math.sqrt(e / 256) * 7, 0, 1) - this.talking) * Math.min(1, dt * 22);
     }
     const S = app.session,
-      play = app.state === 'game' && S?.opened;
+      play = app.state === 'game' && S?.opened,
+      z = this.cte;
+    if (z && this.buf[z.soubor] && !this.busy) {
+      if (z.klice.length) this.speak(z.soubor, z.klice.shift(), { pri: 5, wait: 0.25 });
+      else this.cte = null;
+    }
     const b = this.busy,
       dk = (b && b.pri >= 2 ? 0.5 : b ? 0.82 : 1) * (this.paused ? 0.4 : 1);
     this.duck += (dk - this.duck) * Math.min(1, dt * 5);

@@ -90,7 +90,7 @@ export const HLASKY = {
   pistolnice: {
     v: ['Tonabo.|Zahřmím.', 'Paratus sum.|Jsem připraven.', 'Aqua tacet.|Voda mlčí.'],
     r: ['Procul.|Zdálky.', 'Salio.|Skáču.', 'Iam illic.|Už jsem tam.'],
-    u: ['Tonitrus!|Hrom!', 'Rumpe!|Praskni!', 'Unda, feri!|Vlno, udeř!'],
+    u: ['Tonitrus!|Hrom!', 'Rumpe!|Roztrhni!', 'Unda, feri!|Vlno, udeř!'],
     z: ['Fulmen in aqua.|Blesk ve vodě.'],
     o: ['Audisne silentium?|Slyšíš to ticho?', 'Aures tege.|Zakryj si uši.'],
   },
@@ -116,12 +116,12 @@ export const HLASKY = {
     o: ['Pulvis es.|Jsi prach.', 'Cur me excitasti?|Proč jsi mě probudil?'],
   },
   stripek: {
-    v: ['Online.|Připojen.', 'Awaiting blueprint.|Čekám na plán.', 'Fragment ready.|Fragment připraven.'],
+    v: ['Online.|Spojení navázáno.', 'Awaiting blueprint.|Čekám na plán.', 'Splinter ready.|Splinter připraven.'],
     r: ['Relocating.|Přesun.', 'Confirmed.|Potvrzeno.', 'Path computed.|Trasa spočítána.'],
     u: ['Cutting.|Řežu.', 'Defence protocol.|Obranný protokol.'],
     s: ['Anchoring light.|Kotvím světlo.', 'Structure will compile.|Stavba se složí sama.'],
-    z: ['Fragment awake.|Fragment se probudil.'],
-    o: ['Repetition noted.|Opakování zaznamenáno.', 'I have counted your hesitations.|Spočítal jsem tvá zaváhání.'],
+    z: ['Splinter awake.|Splinter se probudil.'],
+    o: ['Repetition noted.|Opakování zaznamenáno.', 'I have counted your hesitations.|Tvá zaváhání mám spočítaná.'],
   },
   tenor: {
     v: ['Paragon stands ready.|Paragon je připraven.', 'Edge aligned.|Ostří srovnáno.', 'State the target.|Urči cíl.'],
@@ -302,7 +302,7 @@ export const PORADCI = {
     l: {
       start: 'Vrt je stabilní. Zadejte plán.',
       zakladna: 'Vrt je napadený!',
-      delnici: 'Ztrácíme fragmenty!',
+      delnici: 'Ztrácíme Splintery!',
       boj: 'Střet potvrzen.',
       zazemi: 'Kapacita vyčerpána. Postavte Daystar.',
       malorudy: 'Nedostatek rudy.',

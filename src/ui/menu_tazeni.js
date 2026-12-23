@@ -27,7 +27,14 @@ export const MenuTazeni = {
         0,
         MISSIONS.findIndex((m) => !done[m.id])
       );
-    let diff = store.get('tazeniObt', 1);
+    let diff = store.get('tazeniObt', 1),
+      cteno = -1;
+    // zadání čte vypravěč: samo jen napoprvé po výběru mise, pak na tlačítko
+    const cti = () =>
+      a.audio?.cti(
+        `hlas_m${cur + 1}`,
+        MISSIONS[cur].brief.map((_, i) => `m${cur + 1}z${i}`)
+      );
     const draw = () => {
       l.innerHTML = '';
       MISSIONS.forEach((m, i) => {
@@ -45,7 +52,7 @@ export const MenuTazeni = {
       });
       const m = MISSIONS[cur];
       B.className = `brief pan f-${m.f}`;
-      B.innerHTML = `<h2>${m.name}</h2><div class="scroll" style="flex:1;min-height:0">${m.brief.map((t) => `<p>${t}</p>`).join('')}<div class="mrow"><canvas class="mprev"></canvas><div><h2 style="font-size:1.2em">Úkoly</h2><ul>${m.goals.map((t) => `<li>${t}</li>`).join('')}</ul></div></div></div><div class="opt"><span>Obtížnost</span>${seg(
+      B.innerHTML = `<h2>${m.name}<button class="cist" aria-label="Přečíst zadání znovu" title="Přečíst zadání znovu">${icon('zvuk')}</button></h2><div class="scroll" style="flex:1;min-height:0">${m.brief.map((t) => `<p>${t}</p>`).join('')}<div class="mrow"><canvas class="mprev"></canvas><div><h2 style="font-size:1.2em">Úkoly</h2><ul>${m.goals.map((t) => `<li>${t}</li>`).join('')}</ul></div></div></div><div class="opt"><span>Obtížnost</span>${seg(
         [
           [0, 'Lehká'],
           [1, 'Střední'],
@@ -63,6 +70,11 @@ export const MenuTazeni = {
           new Light(q, { ...m.light, lock: m.light.lock ?? null }),
           m.marks
         );
+      }
+      B.querySelector('.cist').onclick = cti;
+      if (cteno !== cur && open(cur)) {
+        cteno = cur;
+        cti();
       }
       B.querySelector('.seg').onclick = (e) => {
         if (e.target.dataset.v) {

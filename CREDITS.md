@@ -23,6 +23,11 @@ druh hry (strategie v reálném čase, tři rozdílné strany).
 
 Hudba je zatím syntéza v `tools/audio`.
 
+### Hlasy
+
+Vytvořené modelem Eleven v4 od ElevenLabs (placený tarif Creator, který dovoluje i komerční použití), texty a zpracování jsou vlastní.
+Nejde o nahrávky herců. Hlasy z jejich veřejné knihovny: HoMar, Tomas, Ondřej – Deep and Raspy, Zdeněk, Honza Bílek, Michaela, Vladimír, Jakub – Deep, Katty, Jana, Radan, Alex – Deep, Resonant, Shadow Dweller, Matthew Schmitz – Hissing, Sable, Elettra, Corrado Noventa, Tosca, Aurelio, Luca Brasi – Deep, Hana, Eva – Futuristic Robot, Elon – Cold Android, Jessica Anne Bogart, Hydranaga, Sigma Centauri, Giles, Ian – Distorted Alien, Elariel X, Lukas, Erich. Nahrávky jsou součást hry, nejsou volně k použití jinde.
+
 ## Skeny povrchů a předmětů
 
 Povrchy modelů a země vznikly v Blenderu ze skenů skutečných materiálů. Ve hře nejsou skeny samotné, ale textury z nich vypečené.

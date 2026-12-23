@@ -17,6 +17,7 @@ const SADA = [
   ['technika', 1536, 864],
   ['hodnosti', 1536, 864],
   ['zvuk', 1280, 720],
+  ['hlasy', 1280, 720],
   ['preklad', 1536, 864],
   ['velikosti', 1536, 864],
   ['dotyk', 1180, 820, { TOUCH: '1' }],

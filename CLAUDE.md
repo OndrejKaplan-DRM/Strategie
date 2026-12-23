@@ -52,7 +52,9 @@ národa), `foto.mjs` (libovolná scéna), `bitva.mjs`, `efekty.mjs`, `titul.mjs`
 6. Vzhled posuzuj **ze snímku hry, ne z Blenderu**, a kriticky: co by Ondřej označil za hračku, je chyba.
 7. Změna čísla jednotky nebo výzkumu = přeměřit (`docs/VYVAZENI.md`), přegenerovat `src/data/vs.js` a zapsat výsledek. Od oka nic.
 8. Nová klávesa patří do registru `src/ui/ovladani.js`; obsluha, nápověda i kontrola kolizí se z něj berou samy (`test/klavesy.mjs`).
-9. Nové nastavení patří do `SCHEMA` v `src/core/settings.js`; nabídka, uložení i návrat k výchozímu vzniknou samy.
+9. Hlášky (`src/data/hlasy.js`, texty misí) jsou namluvené: změna slova znamená novou nahrávku (`docs/ZVUK.md`, část Hlasy), jinak
+   `test/zvuky.mjs` spadne. Klíč ElevenLabs je jen v tajných proměnných repa; nežádat o něj, nevypisovat. Před placenou dávkou říct cenu.
+10. Nové nastavení patří do `SCHEMA` v `src/core/settings.js`; nabídka, uložení i návrat k výchozímu vzniknou samy.
 
 ## Pasti, na kterých už někdo stál
 

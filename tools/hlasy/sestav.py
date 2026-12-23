@@ -34,6 +34,7 @@ def hlasitost(r):
 def uprav(q):
     vstup, vystup, nar, typ, cil = q
     a, sr = sf.read(vstup)
+    efekty.JASNE = Path(vstup).stem.endswith('_cs')
     efekty.rng = np.random.default_rng(int(hashlib.md5(Path(vstup).stem.encode()).hexdigest()[:8], 16))
     y = efekty.hotovo(efekty.NAROD[nar](a.astype(np.float64), typ), cil)
     sf.write(vystup, y, SR)
@@ -48,12 +49,14 @@ def main():
     M = Path(a.mezi); M.mkdir(parents=True, exist_ok=True)
     verze = hashlib.md5(Path(efekty.__file__).read_bytes()).hexdigest()
     najdi = lambda i: next((d for d in (Path(s) / 'cut' / f'{i}.wav' for s in reversed(a.slozky)) if d.exists()), None)
-    prace, plan = [], {}
+    texty = {str(Path(s)): json.loads((Path(s) / 'kontrola.json').read_text()) for s in a.slozky}  # co v nahrávce opravdu zazní
+    prace, plan, znelo = [], {}, {}
     for r in repliky():
         for cs in ('', '_cs') if r.get('cesky') else ('',):
             i = r['id'] + cs; v = najdi(i)
             if not v:
                 print('chybí nahrávka', i); continue
+            znelo[i] = texty[str(v.parent.parent)][i]['text']
             n, t = efekt(r)
             ot = hashlib.md5(v.read_bytes() + f'{verze}{n}{t}{hlasitost(r)}'.encode()).hexdigest()[:10]
             o = M / f'{i}.{ot}.wav'
@@ -80,6 +83,7 @@ def main():
         w.unlink(); T[soubor] = t
         print(f"{soubor}: {len(L)} replik, {cas:.0f} s, {(REPO / f'assets/audio/{soubor}.mp3').stat().st_size / 1024:.0f} kB")
     tj.write_text(json.dumps(T, separators=(',', ':')))
+    (REPO / 'hlasy/namluveno.json').write_text(json.dumps(znelo, ensure_ascii=False, indent=2) + '\n')
 
 
 if __name__ == '__main__':

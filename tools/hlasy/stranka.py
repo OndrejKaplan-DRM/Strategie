@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stránka na poslech hlasů: portréty, všechny repliky (soubory z assets/audio) a náhradní hlasy z obsazovacího kola.
 
-    python3 tools/hlasy/stranka.py <složka> [--ukazky <složka s cut/k_<role>_<n>_<q>.wav a obsazeni.json úkolu>]
+    python3 tools/hlasy/stranka.py <složka> [--ukazky <složka s cut/k_<role>_<n>_<q>.wav>] [--nahravky <složka s cut/>]
 
 Portréty bere ze <složka>/obr/<id>.webp (udělá je scénář test/scen/portrety.mjs). Výstup: index.html, audio/*.mp3, obr/*.webp.
 """
@@ -15,14 +15,15 @@ from davka import repliky, poradi
 from sestav import POSTAVA
 
 REPO, SR = Path(__file__).resolve().parents[2], 44100
+NAHRADNI = json.loads((Path(__file__).parent / 'nahradni.json').read_text())  # {role: [[hlas, jméno]]} z obsazovacího kola
 JEDNOTKY = json.loads(subprocess.run(['node', '-e', "import('./src/data/units.js').then(({UNITS})=>console.log(JSON.stringify(Object.values(UNITS).map(u=>[u.id,u.name,u.role]))))"], capture_output=True, check=True, cwd=REPO).stdout)
 JM = {i: (n, p) for i, n, p in JEDNOTKY}
 DALSI = {  # role: (jméno, čím je, národ, portrét)
-    'por_hut': ('Centrála', 'poradce Molotu', 'hut', 'pec'), 'berta': ('Velitelka Halden', 'tažení', 'hut', 'nytar'),
-    'rez': ('Konstruktér Voss', 'tažení', 'hut', 'topic5'), 'vypravec': ('Vypravěč', 'zadání misí', 'hut', 'svetlolom'),
-    'por_priliv': ('Mater, poradce', 'poradce Benthosu', 'priliv', 'utes'), 'matka': ('Mater', 'tažení', 'priliv', 'sirena'),
-    'hejno_t': ('Legio', 'tažení', 'priliv', 'hejno'), 'por_chor': ('Core', 'poradce Plutonu', 'chor', 'klenba'),
-    'ut': ('Seven', 'tažení', 'chor', 'kantor'),
+    'por_hut': ('Centrála', 'Hlášení pro hráče Molotu', 'hut', 'pec'), 'berta': ('Halden', 'Velitelka, příběh tažení', 'hut', 'nytar'),
+    'rez': ('Voss', 'Konstruktér, příběh tažení', 'hut', 'topic5'), 'vypravec': ('Vypravěč', 'Čte zadání misí', 'hut', 'brzda'),
+    'por_priliv': ('Mater', 'Hlášení pro hráče Benthosu', 'priliv', 'utes'), 'matka': ('Mater', 'Příběh tažení', 'priliv', 'sirena'),
+    'hejno_t': ('Legio', 'Příběh tažení', 'priliv', 'hejno'), 'por_chor': ('Core', 'Hlášení pro hráče Plutonu', 'chor', 'klenba'),
+    'ut': ('Seven', 'Příběh tažení', 'chor', 'kantor'),
 }
 NAROD = [['hut', 'Molot', 'mluví česky, přes vysílačku a reproduktory strojů'], ['priliv', 'Benthos', 'mluví latinsky, z hloubky a přes šepot'],
          ['chor', 'Pluton', 'mluví anglicky, mysl v krystalu']]
@@ -31,7 +32,7 @@ UKAZKA = {'por_priliv': 'mater', 'matka': 'mater', 'por_chor': 'core'}
 
 
 def main():
-    p = argparse.ArgumentParser(); p.add_argument('ven'); p.add_argument('--ukazky'); a = p.parse_args()
+    p = argparse.ArgumentParser(); p.add_argument('ven'); p.add_argument('--ukazky'); p.add_argument('--nahravky'); a = p.parse_args()
     O = Path(a.ven); (O / 'audio').mkdir(parents=True, exist_ok=True); (O / 'obr').mkdir(exist_ok=True)
     T = json.loads((REPO / 'assets/audio/tabulka.json').read_text())
     for f in O.glob('audio/*.mp3'): f.unlink()
@@ -53,11 +54,12 @@ def main():
             radky.append([r['id'], r['druh'] if jed else 'T' if r['narod'] == 'tazeni' else 'P', r['text'], r.get('cesky') or '', [f, *T[f][r['id']]], [f + '_cs', *cz] if cz else 0])
         alt = []
         u = UKAZKA.get(k, k)
-        if a.ukazky and (Path(a.ukazky) / 'obsazeni.json').exists():
-            kdo = json.loads((Path(a.ukazky) / 'hlasy.json').read_text())
+        if a.ukazky:
             muj = R.OBSAZENI[{'hejno_t': 'hejno_cs'}.get(k, k)]
-            for n, (vid, jmeno) in enumerate(kdo.get(u, [])):
-                W = [Path(a.ukazky) / f'cut/k_{u}_{n}_{q}.wav' for q in range(3)]
+            kdo = [(v, j, [Path(a.ukazky) / f'cut/k_{u}_{n}_{q}.wav' for q in range(3)]) for n, (v, j) in enumerate(NAHRADNI.get(u, []))]
+            if kdo and muj[0] not in [v for v, _, _ in kdo]:  # hlas vybraný až po obsazovacím kole: ukázka z hotových hlášek
+                kdo.insert(0, (muj[0], muj[1], [Path(a.nahravky) / f'cut/{k}_{d}0.wav' for d in 'vou']))
+            for vid, jmeno, W in kdo:
                 n_, t_ = POSTAVA[k] if k in POSTAVA else (nar, 'por' if k.startswith('por_') else k)
                 x = []
                 for w in W:

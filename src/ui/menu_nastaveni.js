@@ -4,7 +4,7 @@ import { el } from './hud.js';
 import { NAPOVEDA } from './ovladani.js';
 import { seg } from './spolecne.js';
 
-const CREDITS = `<h2>Z čeho je postavená</h2><p>Kreslí ji three.js (MIT). Stroje, tvorové i krajina jsou vymodelované pro tuhle hru, jejich povrchy jsou zapečené ze skenů skutečného kovu, kamene a hlíny ze sbírek Poly Haven a ambientCG (CC0). Písmo Grenze Gotisch a Alegreya Sans (SIL OFL). Hudba je složená pro tuhle hru a hrají ji nahrané nástroje z volné sbírky VSCO 2 Community Edition (CC0), ze stejné sbírky je i část úderů a tónů v boji. Zvuky natočily stovky lidí ze sbírek Freesound a OpenGameArt, kteří je dali k volnému použití (CC0); jejich seznam je v repozitáři hry.</p>`;
+const CREDITS = `<h2>Z čeho je postavená</h2><p>Kreslí ji three.js (MIT). Stroje, tvorové i krajina jsou vymodelované pro tuhle hru, jejich povrchy jsou zapečené ze skenů skutečného kovu, kamene a hlíny ze sbírek Poly Haven a ambientCG (CC0). Písmo Grenze Gotisch a Alegreya Sans (SIL OFL). Hudba je složená pro tuhle hru a hrají ji nahrané nástroje z volné sbírky VSCO 2 Community Edition (CC0), ze stejné sbírky je i část úderů a tónů v boji. Zvuky natočily stovky lidí ze sbírek Freesound a OpenGameArt, kteří je dali k volnému použití (CC0); jejich seznam je v repozitáři hry. Hlasy vytvořil model Eleven v4 od ElevenLabs, nejde o nahrávky herců.</p>`;
 
 /** Metody třídy Menu (this = nabídka). */
 export const MenuNastaveni = {

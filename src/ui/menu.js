@@ -31,6 +31,7 @@ export class Menu {
     this.kro = { f: 'hut', t: 'pribeh' };
   }
   open(name, arg) {
+    this.app.audio?.cti?.();
     this.name = name;
     this.app.vit = null;
     this.root.hidden = false;
@@ -44,6 +45,7 @@ export class Menu {
     (s.querySelector('[data-first]') || s.querySelector('button'))?.focus({ preventScroll: true });
   }
   close() {
+    this.app.audio?.cti?.();
     this.root.hidden = true;
     this.root.innerHTML = '';
     this.name = '';

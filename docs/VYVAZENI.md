@@ -159,10 +159,10 @@ obcházení, takže je to spodní odhad pozorného hráče. Osm partií na misi 
 
 | Mise | Lehká | Střední | Těžká |
 | --- | --- | --- | --- |
-| Zhasnutá pec | 8 (8) | 8 (8) | 8 (7) |
+| Studený start | 8 (8) | 8 (8) | 8 (7) |
 | Čtyři světla | 8 (8) | 8 (8) | 4 (2) |
-| Jdi se světlem | 8 (8) | 8 (8) | 7 (8) |
-| Světlolom | 8 (8) | 8 (8) | 7 (6) |
+| Rezonance | 8 (8) | 8 (8) | 7 (8) |
+| Zlom | 8 (8) | 8 (8) | 7 (6) |
 
 Nová čísla jednotek tedy tažení nerozbila. *Čtyři světla* na těžkou jsou záměrně nejtvrdší: útok proti času, vlny každých 78 vteřin.
 

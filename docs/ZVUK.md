@@ -9,6 +9,9 @@
 | Stránka na poslech s označováním | https://claude.ai/artifact/Kr4CLDiH9YqRfdeJbJpE77 |
 | Které zvuky z databáze hraje hra | `zvuky/hra.json`, zadání `tools/zvuk/hra_vyber.py` |
 | Hotové soubory hry | `assets/audio/zvuky.mp3` (mono), `smycky.mp3` (stereo), `tabulka.json` (výřezy a skladby) |
+| Hlasy ve hře: `hlas_<národ>`, `hlas_<národ>_cs` (jednotky česky), `hlas_m1`–`hlas_m4` (tažení) | `assets/audio`, výřezy v `tabulka.json` |
+| Hlasy bez efektů (surové nahrávky a časy znaků) | větev `hlasy` tohoto repa |
+| Stránka na poslech hlasů s označováním | __HLASY__ |
 | Hudba: 16 zadání pro Suno | `docs/HUDBA_SUNO.md`, stránka https://claude.ai/artifact/CkA6tP7C961nNFjbiymtA8 |
 | Příchozí skladby a nahrávky | `prijem/hudba`, `prijem/zvuk` |
 
@@ -52,5 +55,28 @@ pak `python3 tools/zvuk/hudba.py`.
 
 ## Hlasy
 
-Umělé hlasy z verze 1 jsou pryč, jednotky zatím odpovídají krátkým zvukem a text je v bublině. Texty jsou v `src/data/hlasy.js`
-(`originál|český překlad`). Čeká se na klíč ElevenLabs v tajných proměnných repa (`ELEVENLABS_API_KEY`), do chatu ani do repa nepatří.
+Mluví ElevenLabs, model Eleven v4. Molot česky, Benthos latinsky, Pluton anglicky, poradci, příběh a vypravěč česky; *Nastavení → Řeč
+jednotek* přepne i Benthos a Pluton do češtiny. Texty jsou v `src/data/hlasy.js` (`originál|český překlad`) a v misích, postup v `tools/hlasy`:
+
+1. `rezie.py`: obsazení (31 hlasů z knihovny), nálada každé hlášky a mluvené znění cizích jmen (Thermit → Termit).
+2. `davka.py [--jen role] [--id hláška,hláška] [--cesky]` složí `hlasy/ukol.json`. Jedna nahrávka = všechny hlášky role za sebou, protože
+   samotné slovo model přečte bez charakteru. Křik je na konci, jinak nakazí klidné věty za sebou.
+3. Push na `vyvoj` se změněným `hlasy/ukol.json` spustí `.github/workflows/hlasy.yml`. Klíč je jen v tajných proměnných repa
+   (`ELEVEN_API_KEY`), sešna ho nevidí a vidět nemá. Výsledek přijde do větve `hlasy-vystup`, příští běh ho přepíše.
+4. `kontrola.py <složka>` rozstříhá nahrávku podle časů znaků (`strih.py`) a každou hlášku přepíše zpátky na text (Whisper). `kontrola.py
+   --hra <výsledek>` totéž udělá s hotovými soubory po efektech.
+5. `sestav.py <složka> [<novější složka>]` přidá zpracování národa (`efekty.py`) a zabalí soubory hry.
+6. `stranka.py` a `test/scen/portrety.mjs` vyrobí stránku na poslech.
+
+| Národ | Zpracování |
+| --- | --- |
+| Molot | vysílačka a maska, u velkých strojů spodní oktáva a dozvuk haly |
+| Benthos | šeptaná vrstva s posunutými rezonancemi, hluboká vrstva, voda; Chauliodus mluví rojem |
+| Pluton | srovnaná výška tónu, sbor z vokodéru, rezonance skla |
+
+- Cena: 0,44 kreditu za znak u běžných hlasů, dražší mají sazbu 0,75 až 1,05. Všechno dohromady (zkoušky, obsazení, repliky, česká verze,
+  vypravěč) stálo 14 102 kreditů. Než pustíš dávku, řekni Ondřejovi číslo; ze stejného předplatného mluví i Soustava 200.
+- Přemluvit pár vět: `davka.py --id top_v1,top_u0 --semeno 8`, nahrát, rozstříhat do nové složky a dát ji `sestav.py` jako poslední.
+- Hlas může z knihovny zmizet, když ho majitel stáhne. Hotové nahrávky platí dál, proto jsou surové verze ve větvi `hlasy`.
+- `test/zvuky.mjs` hlídá, že nahrávku má každá hláška a že žádná nezůstala navíc. Změna textu v `hlasy.js` znamená novou nahrávku.
+- **Nikdo to zatím neposlouchal.** Srozumitelnost je ověřená přepisem, výraz a zvuk efektů rozhodne Ondřejův poslech.

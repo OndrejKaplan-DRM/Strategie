@@ -8,7 +8,13 @@ Dinferno je strategie v reálném čase: stavba základny, těžba, tři odlišn
 
 Windows ukážou modré okno, protože program nemá placený podpis: *Další informace → Přesto spustit*.
 
-**Co je nového ve verzi 2.1**
+**Co je nového ve verzi 2.2**
+
+- Hra mluví: 389 replik, 31 hlasů. Molot česky, Benthos latinsky, Pluton anglicky, poradci, příběh a vypravěč česky. Kdo chce, přepne
+  v nastavení všechno do češtiny.
+- Uložené hry a záznamy z verze 2.1 platí dál.
+
+**Verze 2.1**
 
 - Technický pohled na levém Altu: síť polí, siluety stran, dostřel a dohled všech jednotek a staveb.
 - Uložené pozice se jménem a obrázkem, otevřou se hned. Rychlé uložení F5 a F9, začít misi znovu, záchrana partie po pádu.

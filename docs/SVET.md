@@ -94,6 +94,19 @@ Každý národ je odpověď na jednu otázku: co jim po tom dni zbylo.
 | Létá na iontovém větru | Letadlo bez pohyblivých částí vzlétlo na [MIT v roce 2018](https://news.mit.edu/2018/first-ionic-wind-plane-no-moving-parts-1121). V čtyřikrát hustším vzduchu může mít stejný pohon až sedmnáctkrát větší tah na metr čtvereční. | Známý jev |
 | Stroje se samy opravují a kopírují | Nikdo takové nemá. Fyzika je nezakazuje, živé buňky to umějí. | Předpoklad |
 
+### Zvěř: utekla z chovů Benthosu
+
+Po krajině chodí i zvířata, která nikomu nepatří. Další předpoklad kvůli nim není potřeba, stačí ten o velkých tvorech.
+
+| Co se stalo | Proč to tak je | Jistota |
+| --- | --- | --- |
+| Zvířata žijí nahoře a nikdo je nehlídá | Utekla z chovů dírou, kterou Benthos protavil ledem, a zdivočela. Totéž udělali koně v Americe a králíci v Austrálii. | Známý jev |
+| Polykají krystaly iridia | Nemají čím žvýkat, potravu jim v žaludku drtí tvrdé kameny. Dělají to i pštrosi a krokodýli. Obroušené kameny vyvrhnou a hledají nové. | Známý jev |
+| Krotká chodí za tím, kdo je krmí | Tak začíná každé ochočení: zvíře si spojí místo a člověka s potravou. | Známý jev |
+| Houf uteče dřív, než je vidět, kdo jde | Členovci cítí chvění země nohama. Stroje Molotu dupou nejvíc, Pluton se vznáší a skoro ho necítí. | Známý jev |
+| Dravci jdou za světlem Plutonu | Světlo láká hmyz i mořské korýše. Kdo loví v noci, najde u světla kořist. | Známý jev |
+| Dravci nechávají Benthos na pokoji | Znají jeho pach z líhně. Podle pachu poznají své i mravenci. | Naše volba |
+
 ## Pro sociologa: válka bez padoucha
 
 Každý z tří národů se chová rozumně, a přesto z toho vyjde válka. Společenské vědy nemají zákony jako fyzika, jsou to tedy popsané sklony, ne nutnosti.

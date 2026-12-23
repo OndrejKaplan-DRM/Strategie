@@ -28,7 +28,7 @@ export default async (p, T) => {
     for (const q of [...app.poz.l]) await app.poz.smaz(q.id);
     localStorage.removeItem('dinferno.nouzova');
   });
-  await T.start({ fs: ['hut', 'priliv'], map: 'hraz' });
+  await T.start({ fs: ['hut', 'priliv'], map: 'hraz', zver: true });
   await T.sim(150);
   await T.js(() => {
     const S = app.session;
@@ -89,6 +89,19 @@ export default async (p, T) => {
     }, u1.t),
     'přepsaná je jen jedna a novější'
   );
+  // obydlená zem a zvěř se vrátí s pozicí: ochočené zvíře a vyšlapaná cesta přes půl mapy
+  const zem = () =>
+    T.js(() => {
+      const S = app.session,
+        q = (l) => l.reduce((n, a) => n + a.reduce((x, v) => x + v, 0), 0);
+      return { cesty: q(S.V.stopy.ces), zazemi: q(S.V.stopy.zak), stad: S.W.stada.length, moje: S.W.units.filter((u) => u.zv?.pan === 0).length }; // prettier-ignore
+    });
+  await T.js(() => {
+    const S = app.session;
+    for (let i = 4000; i < 4400; i++) S.V.stopy.ces[0][i] = 0.8;
+    S.W.units.find((u) => u.def.zver === 'krotka').zv.pan = 0;
+  });
+  const zemPred = await zem();
   // rychlé uložení a návrat klávesami
   await p.keyboard.press('F5');
   await p.waitForFunction(() => app.poz.seznam().some((q) => q.typ === 'rychla'), null, { timeout: 20000 });
@@ -98,6 +111,14 @@ export default async (p, T) => {
   await p.waitForFunction(() => app.busy, null, { timeout: 5000 });
   await hra();
   ok(Math.abs((await T.js(() => app.session.W.t)) - t5) < 4, 'F5 a F9 fungují');
+  const zemPo = await zem();
+  ok(
+    zemPred.cesty > 300 &&
+      Math.abs(zemPo.cesty - zemPred.cesty) < zemPred.cesty * 0.1 &&
+      zemPo.zazemi > zemPred.zazemi * 0.9,
+    `vyšlapaná zem je zpátky ${JSON.stringify([zemPred, zemPo])}`
+  );
+  ok(zemPo.stad === zemPred.stad && zemPred.stad > 0 && zemPo.moje >= 1, 'zvěř taky, i ochočená');
   // začít znovu se ptá a pak začne od nuly
   await T.js(() => app.pause());
   await klik('.nav button', 'Začít znovu');

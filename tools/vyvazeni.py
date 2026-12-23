@@ -12,7 +12,7 @@ DVOJICE = [('hut', 'priliv'), ('priliv', 'chor'), ('chor', 'hut')]
 MAPA = {'hraz': 'Přehrada Sigma', 'zrcadlo': 'Solné zrcadlo', 'zebra': 'Ossarium', 'kotel': 'Kaldera', 'acheron': 'Acheron',
         'lethe': 'Lethe', 'lambda': 'Relé Lambda'}
 STYL = {'vyrovnany': 'vyrovnané', 'spech': 'rychlý útok', 'hospodar': 'hospodářské'}
-PRVNI = {'hut': ('Kordit', 'Thermit'), 'priliv': ('Chauliodus', 'Diadema'), 'chor': ('Paragon', 'Vector')}
+PRVNI = {'hut': ('Kordit', 'Thermit'), 'priliv': ('Ocypode', 'Diadema'), 'chor': ('Paragon', 'Refractor')}
 SLOZENI = {'hut': ['pěchota', 'obrněnci', 'dělostřelba', 'obři', 'vzduch', 'protiletadlo', 'směs'],
            'priliv': ['roj', 'krunýře', 'výstřely', 'obři', 'vzduch', 'směs'],
            'chor': ['úder', 'paprsky', 'pulsary', 'obři', 'vzduch', 'směs']}

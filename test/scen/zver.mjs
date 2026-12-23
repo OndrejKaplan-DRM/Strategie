@@ -41,7 +41,12 @@ export default async (p, T) => {
       },
       [x, z, d]
     );
-    await p.screenshot({ path: `out/zver_${map}_${jm}${E.PRIP || ''}.jpg`, type: 'jpeg', quality: 90, timeout: 180000 });
+    await p.screenshot({
+      path: `out/zver_${map}_${jm}${E.PRIP || ''}.jpg`,
+      type: 'jpeg',
+      quality: 90,
+      timeout: 180000,
+    });
   };
   const videl = new Set();
   for (const s of stada) {

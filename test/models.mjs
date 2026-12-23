@@ -6,7 +6,9 @@ import { MODELS } from '../src/gfx/models/index.js';
 import { overlap, pose, read, rubem, vertices } from '../tools/model_soubor.mjs';
 
 const BUDGET = { u: 4200, b: 6500, svet: 3500, strazce: 5300 }; // trojúhelníků na kus
-const RUB = 0.01; // největší podíl obrazu, kde je shora vidět dovnitř dílu
+// největší podíl obrazu, kde je shora vidět dovnitř dílu; vrak má shozený pás, ten vnitřní stranu nemá schválně
+const RUB = 0.01,
+  RUB_KUS = { vrak: 0.03 };
 const STAVY = [
   {
     w: 1,
@@ -86,7 +88,7 @@ for (const k in MODELS) {
   }
   // útesy mají záda ve skále, tam je díra v pořádku
   const rub = /^utes\d/.test(k) ? 0 : rubem(m, vertices(m, pose(k, h, STAVY[1])));
-  if (rub > RUB) e.push(`${(rub * 100).toFixed(1)} % obrazu ukazuje rub (díra ve stěně)`);
+  if (rub > (RUB_KUS[k] || RUB)) e.push(`${(rub * 100).toFixed(1)} % obrazu ukazuje rub (díra ve stěně)`);
   if (e.length) {
     bad++;
     console.log('✗', k, [...new Set(e)].join('; '));

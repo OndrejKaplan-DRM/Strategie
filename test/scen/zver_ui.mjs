@@ -102,7 +102,10 @@ export default async (p, T) => {
   await T.wait(600);
   await klik(await T.js(() => window.ZV));
   await T.wait(500);
-  q = await T.js(() => ({ vyber: [...app.session.V.sel], text: document.querySelector('.info')?.textContent.slice(0, 160) }));
+  q = await T.js(() => ({
+    vyber: [...app.session.V.sel],
+    text: document.querySelector('.info')?.textContent.slice(0, 160),
+  }));
   ok(q.vyber.includes(await T.js(() => window.ZV)), 'ochočené zvíře jde vybrat a má kartu', q);
   await T.shot('zver_karta');
   await T.sim(40);

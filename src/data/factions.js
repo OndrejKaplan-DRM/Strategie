@@ -86,10 +86,14 @@ export const FACTIONS = {
     start: 6,
     utok: 0.18,
     prurazne: 0,
+    ohen: 1.5, // kolikrát rychleji oheň vyřadí štít
     glow: '#c3ccff',
     lead: 'Vrtná posádka uvězněná pod kůrou, která přenesla mysl do krystalu. Fyzika a chemie vysokých tlaků, suroviny z pláště planety.',
     traits: [
-      ['Perovskitový štít', 'Nabíjí se světlem. Ve tmě se neobnovuje.'],
+      [
+        'Perovskitový štít',
+        'Nabíjí se světlem, ve tmě se neobnovuje. Drží ho supravodivé cívky, takže oheň ho vyřadí o polovinu rychleji.',
+      ],
       ['Daystar', 'Svítí i v noci: štíty se v jeho kruhu nabíjejí kdykoli a Benthos v něm přijde o výhodu tmy.'],
       ['Materializace', 'Stavba se po založení složí sama, ve světle o polovinu rychleji.'],
       ['Těžba z pláště', 'Po výzkumu čerpá iridium přímo z hloubky. Když ložiska dojdou, Pluton těží dál.'],

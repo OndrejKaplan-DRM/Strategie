@@ -201,6 +201,9 @@ def hut(a, typ):
     if typ == 'vyhen': return vysilacka(obr(a), 70, 4600, 6, -37, (900, 3), .5, False)
     if typ == 'por': return na(vysilacka(a, 210, 6200, 4, -42, (2400, 3), .35), -18)
     if typ == 'berta': return vysilacka(a, 200, 5600, 4, -41, (2000, 2.5), .4)
+    if typ == 'vypravec':
+        y = pik(pasmo(na(a, -18), 55, 12000, 2), 150, 3, .8); y = pik(y, 3200, 1.5, .8).astype(np.float64)
+        return dozvuk(stlac(y, -22, 2.5), 1.3, 3000, .1, .02, .6)
     if typ == 'rez': return vysilacka(posun(a, -1, .95), 170, 5000, 7, -39, (1300, 3), .35)
     raise KeyError(typ)
 

@@ -55,7 +55,7 @@ def zapis(L, cesky=False):
         s = r['cesky'] if cesky else r['text']
         j = 'cs' if cesky or r['narod'] in ('hut', 'tazeni') or r['role'].startswith('por_') else {'priliv': 'la', 'chor': 'en'}[r['narod']]
         s, p = mluvene(s, j), pokyn(r)
-        if KRIK.search(p) and s.endswith('.') and not s.endswith('..'):
+        if KRIK.search(p) and 'quiet' not in p and s.endswith('.') and not s.endswith('..'):
             s = s[:-1] + '!'  # vykřičník pomáhá modelu křičet, titulek zůstává
         if '|' in p:
             a, b = p.split('|')
@@ -76,7 +76,7 @@ def ukol(jen=None, cesky=False, ids=None, semeno=7, jmeno='davka', strop=9000):
             continue
         if cesky and not r.get('cesky'):
             continue
-        k = f"{r['id'][:2]}_{r['role']}" if r['narod'] == 'tazeni' else r['role']
+        k = f"{r['id'][:2]}_{r['role']}" if r['narod'] == 'tazeni' and r['role'] != 'vypravec' else r['role']
         skup.setdefault(k, []).append(r)
     N = []
     for k, L in skup.items():

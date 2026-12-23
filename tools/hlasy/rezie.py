@@ -21,6 +21,7 @@ OBSAZENI = {
     'por_hut': ('7JbZPqJGWUfXXBim0T8U', 'Katty', {}),
     'berta': ('iEDNGgJB5s5IueXbbhCS', 'Jana', {}),
     'rez': ('Ds83HLxlalYdwK8IwqTu', 'Radan', {}),
+    'vypravec': ('4LBcBR6e10X5RU1Ehwbp', 'Alex – Deep, Resonant', {}),
     # ── Benthos ──
     'poustevnik': ('1zvnni6XluAvqQJWPf1M', 'Shadow Dweller', dict(v='shy, hoarse', r='muttering', s='hushed, reverent', z='awakening, hoarse', o='offended, hoarse', u='angry, growling')),
     'hejno': ('xYWUvKNK6zWCgsdAK7Wi', 'Matthew Schmitz – Hissing', dict(v='hissing, hungry', r='hissing, fast', z='hissing, awakening', o='sinister', u='snarling, shouting')),
@@ -62,10 +63,12 @@ TAZENI = {
     'm3a': 'calm, thoughtful', 'm3b': 'calm, firm', 'm3c': 'focused', 'm3d': 'quiet, awed', 'm3e': 'cold, arrogant', 'm3f': 'calm, sad', 'm3g': 'focused',
     'm3h': 'angry, commanding', 'm3i': 'grave',
     'm4a': 'bitter, tired', 'm4b': 'solemn', 'm4c': 'nostalgic, quiet', 'm4d': 'arrogant, wounded', 'm4e': 'cold, firm', 'm4f': 'shouting', 'm4g': 'urgent, calm',
+    'm1z0': 'deep, calm, ominous', 'm1z1': 'deep, calm', 'm2z0': 'deep, ominous', 'm2z1': 'deep, urgent', 'm3z0': 'deep, mysterious', 'm3z1': 'deep, grave',
+    'm4z0': 'deep, ominous', 'm4z1': 'deep, solemn, determined',
     'm4h': 'shouting, furious', 'm4i': 'awed, quiet', 'm4j': 'relieved, firm', 'm4k': 'shouting, urgent',
 }
 ZLOM = {'m1d': 'Všichni zpátky', 'm1i': 'Ale to světlo'}  # kde se nálada mění
 
 # Mluvené znění, když se liší od titulku (jen pro namlouvání).
-VYSLOVNOST_CS = [('Thermit', 'Termit'), ('Daystar', 'Dejstár'), ('Benthos', 'Bentos')]
+VYSLOVNOST_CS = [('Thermit', 'Termit'), ('Daystar', 'Dejstár'), ('Benthos', 'Bentos'), ('Seven,', 'Sevn,')]
 VYSLOVNOST_LA = [('Tenebrae', 'Tenebre'), ('Caelum', 'Celum'), ('caelum', 'celum'), ('Spinae', 'Spine')]

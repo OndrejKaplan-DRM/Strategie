@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hlasy Dinferno</title>
+    <meta
+      name="claude:search"
+      content="Obsazovací stěna strategie Dinferno: portréty jednotek, poradců a postav tažení. Kliknutím postava promluví a ukáže všechny své hlášky, náhradní hlasy jdou porovnat, nepovedené věty označit k přemluvení a výběr zkopírovat. Molot mluví česky, Benthos latinsky, Pluton anglicky."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@600&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#d8d4cb, #171310);
+        --ink: light-dark(#1a1511, #ebe4d8);
+        --deska: light-dark(#e9e5dd, #231d18);
+        --linka: light-dark(#a59e92, #4a4038);
+        --sur: light-dark(#a8261a, #ef6a52);
+        --tlum: light-dark(#51483f, #b8ab9b);
+        --hut: #5a2517;
+        --priliv: #0d3f45;
+        --chor: #2b3160;
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          500 16px/1.45 'Alegreya Sans',
+          'Segoe UI',
+          sans-serif;
+        overflow-x: clip;
+        padding-bottom: 84px;
+      }
+      .b {
+        padding-inline: max(16px, calc((100vw - 1240px) / 2));
+      }
+      h1,
+      h2,
+      h3 {
+        font:
+          600 44px/1.02 'Grenze Gotisch',
+          Georgia,
+          serif;
+        margin: 0;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 27px;
+      }
+      p {
+        margin: 0;
+        max-width: 66ch;
+      }
+      button,
+      input {
+        font:
+          700 16px/1.2 'Alegreya Sans',
+          sans-serif;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 2px;
+        box-shadow: 0 0 0 5px #000;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <style>
+      header {
+        padding-block: 26px 18px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 40px;
+        align-items: end;
+        justify-content: space-between;
+      }
+      header p {
+        margin-top: 8px;
+        color: var(--tlum);
+      }
+      .prep {
+        display: flex;
+        border: 2px solid var(--ink);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .prep button {
+        border: 0;
+        background: none;
+        min-height: 44px;
+        padding: 0 14px;
+      }
+      .prep button.on {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .pas {
+        color: #f4ece0;
+        padding-block: 14px 16px;
+      }
+      .pas > div {
+        display: flex;
+        gap: 6px 12px;
+        align-items: baseline;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .pas > div span {
+        opacity: 0.86;
+      }
+      .st {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+        gap: 8px;
+      }
+      .k {
+        position: relative;
+        display: grid;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        overflow: hidden;
+        background: #0c0908;
+        color: #f4ece0;
+        text-align: left;
+      }
+      .k img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        filter: saturate(0.85) brightness(0.86);
+        transition: filter 0.15s;
+      }
+      .k b {
+        font-size: 14px;
+        padding: 5px 7px 6px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .k:hover img,
+      .k.on img,
+      .k.hr img {
+        filter: none;
+      }
+      .k.on {
+        box-shadow:
+          0 0 0 3px #f4ece0,
+          0 0 0 5px #0c0908;
+      }
+      .k.hr b {
+        background: #f4ece0;
+        color: #0c0908;
+      }
+      .k i {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        min-width: 22px;
+        padding: 2px 6px;
+        border-radius: 11px;
+        background: #ef6a52;
+        color: #1a0d08;
+        font: 800 13px/1.35 'Alegreya Sans', sans-serif;
+        text-align: center;
+      }
+    </style>
+    <header class="b">
+      <div>
+        <h1>Kdo v Dinfernu mluví</h1>
+        <p>
+          __N__ replik, __R__ rolí. Klikni na postavu a promluví. Dole uvidíš všechno, co říká, a jak by zněl jiný hlas.
+        </p>
+      </div>
+      <div class="prep" id="rec" role="group" aria-label="Řeč jednotek">
+        <button data-r="0" class="on">Podle národa</button><button data-r="1">Jednotky česky</button>
+      </div>
+    </header>
+    <main id="stena"></main>
+
+    <style>
+      #list {
+        padding-block: 26px 40px;
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 26px 40px;
+        align-items: start;
+      }
+      #list .o {
+        position: sticky;
+        top: 16px;
+      }
+      #list .o img {
+        display: block;
+        width: 100%;
+        border-radius: 4px;
+        background: #0c0908;
+      }
+      #list .o h2 {
+        font-size: 38px;
+        margin-top: 12px;
+      }
+      #list .o p {
+        color: var(--tlum);
+        margin-top: 2px;
+      }
+      .alt {
+        display: grid;
+        gap: 6px;
+        margin-top: 14px;
+      }
+      .alt div {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px;
+      }
+      .alt button,
+      .vse {
+        min-height: 44px;
+        border: 1px solid var(--linka);
+        border-radius: 4px;
+        background: var(--deska);
+        padding: 6px 12px;
+        text-align: left;
+      }
+      .alt small {
+        display: block;
+        font-weight: 500;
+        font-size: 14px;
+        color: var(--tlum);
+      }
+      .alt .ch.on,
+      .vse {
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+      }
+      .vse {
+        width: 100%;
+        margin-top: 14px;
+        text-align: center;
+      }
+      .sk {
+        margin-bottom: 20px;
+      }
+      .sk h3 {
+        font:
+          800 17px/1.2 'Alegreya Sans',
+          sans-serif;
+        margin-bottom: 6px;
+      }
+      .l {
+        display: grid;
+        grid-template-columns: 1fr 48px;
+        border-top: 1px solid var(--linka);
+      }
+      .l:last-child {
+        border-bottom: 1px solid var(--linka);
+      }
+      .l button {
+        border: 0;
+        background: none;
+        min-height: 48px;
+        padding: 9px 10px;
+        text-align: left;
+        font-weight: 500;
+        font-size: 17px;
+      }
+      .l small {
+        display: block;
+        font-size: 15px;
+        color: var(--tlum);
+      }
+      .l.hr {
+        background: var(--deska);
+      }
+      .l.hr button:first-child {
+        color: var(--sur);
+        font-weight: 700;
+      }
+      .l .x {
+        text-align: center;
+        color: var(--tlum);
+        font-size: 19px;
+      }
+      .l.zle .x {
+        background: var(--sur);
+        color: light-dark(#fff, #1a0d08);
+      }
+      .l.zle button:first-child {
+        text-decoration: line-through;
+        text-decoration-thickness: 1px;
+      }
+      @media (max-width: 760px) {
+        h1 {
+          font-size: 36px;
+        }
+        #list {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        #list .o {
+          position: static;
+        }
+        #list .o .pt {
+          display: grid;
+          grid-template-columns: 110px 1fr;
+          gap: 0 14px;
+          align-items: center;
+        }
+        .st {
+          grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+        }
+        .k b {
+          font-size: 13px;
+          padding-inline: 5px;
+        }
+      }
+    </style>
+    <section id="list" class="b" aria-live="off"></section>
+
+    <style>
+      footer {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 3;
+        background: var(--ink);
+        color: var(--bg);
+        padding-block: 10px;
+      }
+      footer .r {
+        display: flex;
+        gap: 8px 18px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      #co {
+        flex: 1 1 240px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      footer button {
+        background: var(--bg);
+        color: var(--ink);
+        border: 0;
+        border-radius: 4px;
+        min-height: 44px;
+        padding: 0 16px;
+      }
+      #ven {
+        width: 100%;
+        min-height: 74px;
+        font: 500 15px/1.4 'Alegreya Sans', sans-serif;
+      }
+    </style>
+    <footer>
+      <div class="r b">
+        <span id="co" role="status">Šipky přepínají postavy, mezerník zopakuje větu, X ji označí k přemluvení.</span>
+        <button id="kop">Zkopírovat výběr</button>
+        <textarea id="ven" hidden readonly aria-label="Výběr k ručnímu zkopírování"></textarea>
+      </div>
+    </footer>
+    <script>
+      {
+        const ROLE = __ROLE__, // [{id, jm, co, narod, hlas, obr, radky:[[id, druh, text, preklad, [soubor,t,d], [soubor,t,d]|0]], alt:[[jmeno, t, d]]}]
+          NAROD = __NAROD__,
+          DRUH = __DRUH__;
+        const $ = (i) => document.getElementById(i),
+          e = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+        let V = { zle: {}, hlas: {} };
+        try {
+          V = { ...V, ...JSON.parse(localStorage.getItem('dinferno-hlasy') || '{}') };
+        } catch {}
+        const uloz = () => {
+          try {
+            localStorage.setItem('dinferno-hlasy', JSON.stringify(V));
+          } catch {}
+        };
+        let cs = 0,
+          ro = Math.max(0, ROLE.findIndex((r) => r.id === 'nytar')),
+          posl = null, // poslední věta: [role, index řádku] nebo null u ukázky jiného hlasu
+          rada = [];
+        const klic = (r, i) => r.radky[i][0] + (cs && r.radky[i][5] ? '_cs' : ''),
+          chyb = (r) => r.radky.filter((l) => V.zle[l[0]] || V.zle[l[0] + '_cs']).length + (V.hlas[r.id] ? 1 : 0);
+
+        $('stena').innerHTML = NAROD.map(
+          ([k, jm, popis]) =>
+            `<section class="pas b" style="background:var(--${k})"><div><h2>${jm}</h2><span>${popis}</span></div><div class="st">${ROLE.map((r, i) => (r.narod === k ? `<button class="k" data-k="${i}" title="${e(r.jm)}, ${e(r.co)}"><img src="${r.obr}" alt="" loading="lazy"><b>${e(r.jm)}</b></button>` : '')).join('')}</div></section>`
+        ).join('');
+
+        const list = () => {
+          const r = ROLE[ro];
+          let h = '',
+            d = '';
+          r.radky.forEach((l, i) => {
+            if (l[1] !== d) {
+              h += (d ? '</div>' : '') + `<div class="sk"><h3>${DRUH[l[1]] || 'Repliky'}</h3>`;
+              d = l[1];
+            }
+            const c = cs && l[5];
+            h += `<div class="l${V.zle[klic(r, i)] ? ' zle' : ''}" data-l="${i}"><button data-i="${i}">${e(c ? l[3] : l[2])}${l[3] && !c ? `<small>${e(l[3])}</small>` : ''}</button><button class="x" data-x="${i}" aria-label="Přemluvit tuhle větu" title="Přemluvit tuhle větu">✕</button></div>`;
+          });
+          const zv = V.hlas[r.id] || r.alt[0]?.[0];
+          $('list').innerHTML =
+            `<div class="o"><div class="pt"><img src="${r.obr}" alt="" width="224" height="224"><div><h2>${e(r.jm)}</h2><p>${e(r.co)}</p></div></div><button class="vse" data-vse="1">Přehrát všechno</button>${r.alt.length > 1 ? `<div class="alt" role="group" aria-label="Jiný hlas">${r.alt.map((a, n) => `<div><button data-a="${n}">Hlas ${'ABC'[n]}<small>${e(a[0])}${n ? '' : ', teď ve hře'}</small></button><button class="ch${zv === a[0] ? ' on' : ''}" data-ch="${n}" aria-pressed="${zv === a[0]}">${zv === a[0] ? 'Vybraný' : 'Chci tenhle'}</button></div>`).join('')}</div>` : ''}</div><div>${h}</div></div>`;
+          document.querySelectorAll('.k').forEach((b, i) => {
+            const q = +b.dataset.k,
+              n = chyb(ROLE[q]);
+            b.classList.toggle('on', q === ro);
+            b.querySelector('i')?.remove();
+            if (n) b.insertAdjacentHTML('beforeend', `<i>${n}</i>`);
+          });
+          const n = Object.values(V.zle).filter(Boolean).length,
+            m = Object.values(V.hlas).filter(Boolean).length;
+          $('kop').textContent = n + m ? `Zkopírovat výběr (${n + m})` : 'Zkopírovat výběr';
+        };
+
+        // zvuk: stejné soubory, které vozí hra
+        let ac,
+          src = null;
+        const buf = new Map();
+        const nacti = (f) => {
+          if (!buf.has(f))
+            buf.set(
+              f,
+              fetch('audio/' + f + '.mp3')
+                .then((r) => {
+                  if (!r.ok) throw 0;
+                  return r.arrayBuffer();
+                })
+                .then((b) => ac.decodeAudioData(b))
+            );
+          return buf.get(f);
+        };
+        let cislo = 0;
+        const pust = async ([f, t, d], co, k, konec) => {
+          ac ||= new (window.AudioContext || window.webkitAudioContext)();
+          ac.resume();
+          const me = ++cislo;
+          $('co').textContent = co;
+          try {
+            src?.stop();
+          } catch {}
+          let b;
+          try {
+            b = await nacti(f);
+          } catch {
+            buf.delete(f);
+            $('co').textContent = 'Zvuk se nepodařilo stáhnout. Zkus to znovu.';
+            return;
+          }
+          if (me !== cislo) return;
+          document.querySelectorAll('.k').forEach((q) => q.classList.toggle('hr', +q.dataset.k === ro));
+          document.querySelectorAll('.l').forEach((q) => q.classList.toggle('hr', +q.dataset.l === k));
+          const s = (src = ac.createBufferSource());
+          s.buffer = b;
+          s.connect(ac.destination);
+          s.start(0, Math.max(0, t - 0.004), d + 0.03);
+          s.onended = () => {
+            if (me !== cislo) return;
+            document.querySelectorAll('.hr').forEach((q) => q.classList.remove('hr'));
+            konec?.();
+          };
+        };
+        const rekni = (i, konec) => {
+          const r = ROLE[ro],
+            l = r.radky[i],
+            c = cs && l[5];
+          posl = [ro, i];
+          pust(c ? l[5] : l[4], `${r.jm}: ${c ? l[3] : l[2]}`, i, konec);
+        };
+        const vsechno = (i = 0) => {
+          if (i < ROLE[ro].radky.length)
+            rekni(i, () => {
+              document.querySelector(`[data-l="${i + 1}"]`)?.scrollIntoView({ block: 'nearest' });
+              setTimeout(() => posl && posl[0] === ro && posl[1] === i && vsechno(i + 1), 220);
+            });
+        };
+        const PRVNI = {};
+        const otevri = (i, mluv) => {
+          ro = (i + ROLE.length) % ROLE.length;
+          list();
+          if (mluv) {
+            const r = ROLE[ro],
+              n = (PRVNI[ro] = ((PRVNI[ro] ?? -1) + 1) % r.radky.length);
+            rekni(n);
+          }
+        };
+        const oznac = (i) => {
+          const k = klic(ROLE[ro], i);
+          if (V.zle[k]) delete V.zle[k];
+          else V.zle[k] = 1;
+          uloz();
+          list();
+        };
+        document.addEventListener('click', (v) => {
+          const b = v.target.closest('button');
+          if (!b) return;
+          const D = b.dataset;
+          if (D.k !== undefined) otevri(+D.k, true);
+          else if (D.i !== undefined) rekni(+D.i);
+          else if (D.x !== undefined) oznac(+D.x);
+          else if (D.vse) vsechno();
+          else if (D.a !== undefined) {
+            const a = ROLE[ro].alt[+D.a];
+            posl = null;
+            pust(['ukazky', a[1], a[2]], `${ROLE[ro].jm}, hlas ${'ABC'[+D.a]}: ${a[0]}`, -1);
+          } else if (D.ch !== undefined) {
+            const r = ROLE[ro];
+            if (+D.ch) V.hlas[r.id] = r.alt[+D.ch][0];
+            else delete V.hlas[r.id];
+            uloz();
+            list();
+          } else if (D.r !== undefined) {
+            cs = +D.r;
+            document.querySelectorAll('#rec button').forEach((q) => q.classList.toggle('on', +q.dataset.r === cs));
+            list();
+          }
+        });
+        $('kop').addEventListener('click', async () => {
+          const z = Object.keys(V.zle).filter((k) => V.zle[k]),
+            h = Object.entries(V.hlas).filter(([, x]) => x),
+            t =
+              z.length + h.length
+                ? `Hlasy: přemluvit ${z.join(', ') || 'nic'}. Jiný hlas: ${h.map(([k, x]) => `${ROLE.find((r) => r.id === k)?.jm} (${k}) → ${x}`).join(', ') || 'nikdo'}.`
+                : 'Hlasy: všechno v pořádku.';
+          try {
+            await navigator.clipboard.writeText(t);
+            $('co').textContent = 'Výběr je ve schránce, vlož ho do chatu.';
+          } catch {
+            $('ven').hidden = false;
+            $('ven').value = t;
+            $('ven').select();
+            $('co').textContent = 'Schránka nejde použít, zkopíruj text níž.';
+          }
+        });
+        document.addEventListener('keydown', (v) => {
+          if (v.target.matches('input,textarea') || v.ctrlKey || v.metaKey) return;
+          if (v.key === 'ArrowRight' || v.key === 'ArrowLeft') {
+            v.preventDefault();
+            otevri(ro + (v.key === 'ArrowRight' ? 1 : -1), true);
+          } else if (v.key === ' ' && posl && !v.target.closest('button')) {
+            v.preventDefault();
+            rekni(posl[1]);
+          } else if ((v.key === 'x' || v.key === 'X') && posl) oznac(posl[1]);
+        });
+        list();
+      }
+    </script>
+  </body>
+</html>

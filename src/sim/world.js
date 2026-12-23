@@ -9,6 +9,7 @@ import { Light } from './light.js';
 import { stepUnits } from './units.js';
 import { dropOrders } from './rozkazy.js';
 import { stepCombat } from './combat.js';
+import { stepPosadka, vystup } from './posadka.js';
 import { Fog } from './fog.js';
 import { stepMista, stepUdalosti, zalozMista } from './mista.js';
 import { HOSPODARSTVI } from './hospodarstvi.js';
@@ -29,6 +30,7 @@ export class World {
     this.light = new Light(map, opt.light);
     this.ents = new Map();
     this.units = [];
+    this.uvnitr = []; // kdo je právě v bunkru (viz posadka.js)
     this.builds = [];
     this.trees = [];
     this.wells = [];
@@ -271,6 +273,7 @@ export class World {
       born: this.t,
       det: 0,
     };
+    if (d.posadka) b.uv = [];
     if (b.ready) b.lesk = b.leskMax;
     this.builds.push(b);
     this.ents.set(b.id, b);
@@ -369,6 +372,7 @@ export class World {
     this.stepEconomy();
     this.stepBuildings();
     stepUnits(this, DT);
+    stepPosadka(this, DT);
     stepCombat(this, DT);
     if (this.tick % 4 === 0) {
       if (this.mista.length) stepMista(this);
@@ -424,12 +428,13 @@ export class World {
         for (const q of b.queue) if (q.kind === 'u' && q.go) p.supUsed += UNITS[q.type].sup;
       }
     }
-    for (const u of this.units)
-      if (!u.dead) {
-        const p = this.players[u.owner];
-        p.supUsed += u.def.sup;
-        p.count[u.type] = (p.count[u.type] || 0) + 1;
-      }
+    for (const l of [this.units, this.uvnitr])
+      for (const u of l)
+        if (!u.dead) {
+          const p = this.players[u.owner];
+          p.supUsed += u.def.sup;
+          p.count[u.type] = (p.count[u.type] || 0) + 1;
+        }
     for (const p of this.players) p.supMax = Math.min(p.supMax, p.cap);
   }
   /** Má hráč, co stavba nebo jednotka vyžaduje? Vrací název chybějící věci nebo ''. */
@@ -514,6 +519,7 @@ export class World {
         const w = this.ents.get(e.well);
         if (w) w.taken = 0;
       }
+      vystup(this, e);
     }
     if (
       by &&
@@ -574,7 +580,8 @@ export class World {
   }
   armyValue(id) {
     let v = 0;
-    for (const u of this.units) if (u.owner === id && !u.def.worker && !u.dead) v += u.def.cost[0] + u.def.cost[1];
+    for (const l of [this.units, this.uvnitr])
+      for (const u of l) if (u.owner === id && !u.def.worker && !u.dead) v += u.def.cost[0] + u.def.cost[1];
     return v;
   }
   sample() {

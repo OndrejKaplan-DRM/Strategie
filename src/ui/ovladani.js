@@ -24,6 +24,12 @@ export const KLAVESY = [
     jmeno: 'Levý Alt',
     popis: 'technický pohled: síť polí, siluety, dosahy (ťuknutí 3 s, podržení stále)',
   },
+  {
+    akce: 'misto',
+    kody: ['F3', 'F4', 'F6', 'F7'],
+    jmeno: 'F3 F4 F6 F7',
+    popis: 'skok na uložené místo mapy; se Shiftem místo uloží',
+  },
   { akce: 'rychleUloz', kody: ['F5'], jmeno: 'F5', popis: 'rychlé uložení' },
   { akce: 'rychleZpet', kody: ['F9'], jmeno: 'F9', popis: 'zpět na rychlé uložení' },
   { akce: 'ukazatel', kody: ['F8'], jmeno: 'F8', popis: 'ukazatel výkonu', jinde: true },

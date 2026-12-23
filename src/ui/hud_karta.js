@@ -7,6 +7,7 @@ import { abilityReady } from '../sim/schopnosti.js';
 import { SUROVINY, popisSuroviny } from '../data/suroviny.js';
 import { icon } from './icons.js';
 import { SLOT, keyLabel } from './ovladani.js';
+import { proPrst } from './zarizeni.js';
 
 export const HINT = {
   ruda: `<div class="tn" style="color:${SUROVINY.iridium.barva}">Iridium</div><div class="td">${popisSuroviny('iridium')}</div>`,
@@ -72,6 +73,25 @@ export const HudKarta = {
           name: 'Místo srazu',
           desc: 'Nové jednotky půjdou sem. Stačí i pravé tlačítko myši.',
           run: () => S.input.mode({ t: 'rally' }),
+        };
+      }
+      if (d.posadka) {
+        const n = sel.reduce((s, q) => s + (q.uv?.length || 0), 0);
+        out[0] = {
+          ic: 'nastup',
+          name: 'Obsadit',
+          desc: 'Dovnitř nastoupí nejbližší volné Kordity a Thermity. Vejdou se čtyři, střílejí ven o pole dál a nic je netrefí, dokud bunkr stojí.',
+          dis: n >= sel.length * d.posadka,
+          why: 'Je plná.',
+          run: () => S.input.obsad(sel.filter((q) => q.type === t)),
+        };
+        out[1] = {
+          ic: 'vystup',
+          name: 'Vystoupit',
+          desc: 'Celá posádka vyjde ven. Jednoho pustíš kliknutím na něj uprostřed desky.',
+          dis: !n,
+          why: 'Nikdo uvnitř není.',
+          run: () => cmd({ t: 'vystup' }),
         };
       }
       if (d.lab)
@@ -251,7 +271,7 @@ export const HudKarta = {
   tipText(t, html) {
     if (!html) return;
     const r = t.getBoundingClientRect();
-    this.tip.innerHTML = html;
+    this.tip.innerHTML = proPrst(html);
     this.tip.hidden = false;
     const w = this.tip.offsetWidth,
       h = this.tip.offsetHeight;

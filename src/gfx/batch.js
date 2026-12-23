@@ -154,7 +154,9 @@ export class Batch {
         uEmi: { value: m.def.emi ?? 7 },
         uEmD: { value: m.def.emiDen ?? 0.8 },
         uTk: { value: m.def.skala ? 2.78 : (m.def.tk ?? 1.4) },
-        uTon: { value: new T.Vector2(...(m.def.ton ?? (BUILDINGS[type] ? [0.06, 0] : [0.17, 0.6]))) }, // nádech barvy hráče, odstín studené oceli
+        uTon: {
+          value: new T.Vector2(...((m.puvodni ? null : m.def.ton) ?? (BUILDINGS[type] ? [0.06, 0] : [0.17, 0.6]))),
+        }, // nádech barvy hráče, odstín studené oceli
         ...this.uni,
       };
     const mk = (def, fs, o) => {

@@ -98,7 +98,7 @@ export class AI {
           z: b.z,
           type: b.type,
           hq: !!b.def.hq,
-          tower: !!b.def.tower,
+          tower: !!(b.def.tower || b.def.posadka),
           owner: b.owner,
           t: W.t,
         });

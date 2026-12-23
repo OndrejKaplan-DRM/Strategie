@@ -14,3 +14,23 @@ export function zarizeni(set, dotekl = false) {
   B.toggle('lezato', mob === 'lezato');
   return { dotyk, mob };
 }
+
+/** Rady jsou psané pro myš a klávesnici. Na dotyku se přeloží: žádné klávesy v závorkách, pravé tlačítko je prosté ťuknutí. */
+const PRSTEM = [
+  [/ \((?:[A-Z]|F\d{1,2})\)/g, ''],
+  [/Tažením vyber stroje Karbid, pravým tlačítkem klikni na/, 'Vyber stroje Karbid tlačítkem Rámeček a ťukni na'],
+  [/Vyber Karbid, B a pak W\./, 'Vyber Karbid, ťukni na kladivo a na Energoblok.'],
+  [/B a pak E, potom klikni/, 'Kladivo, Kondenzátor a potom ťukni'],
+  [/Vyber Arzenál, Q a W\. Pravým tlačítkem jim urči/, 'Vyber Arzenál a ťukni na stroje. Praporkem jim urči'],
+  [/Pošli sem dělníka pravým tlačítkem/, 'Vyber dělníka a ťukni sem'],
+  [/Další pošli pravým tlačítkem/, 'Další pošleš ťuknutím na bunkr'],
+  [/klikni na ni pravým tlačítkem/, 'ťukni na ni'],
+  [/ Stačí i pravé tlačítko myši\./, ''],
+  [/Mezerník pokračuje|P pokračuje/, 'Pokračuješ tlačítkem ▶'],
+  [/Kliknutí/g, 'Ťuknutí'],
+  [/kliknutí/g, 'ťuknutí'],
+  [/Klikni/g, 'Ťukni'],
+  [/klikni/g, 'ťukni'],
+];
+export const proPrst = (t) =>
+  t && document.body.classList.contains('dotyk') ? PRSTEM.reduce((s, [a, b]) => s.replace(a, b), t) : t;

@@ -44,6 +44,8 @@ export const KresliStavbu = {
     } else if (k > 0.2) s.sw = false;
     a.alt = s.alt2 ? 1 : 0;
     b.alt = s.alt2;
+    // kontrolky posádky vidí jen vlastní tým, soupeř počet nepozná
+    a.uv = b.uv && mine ? b.uv.length : 0;
     const V = {
       type: b.type,
       strana: this.strana(b),
@@ -58,7 +60,7 @@ export const KresliStavbu = {
         (this.place && b.owner === this.me ? 0.13 + 0.07 * Math.sin(this.time * 4) : 0),
       wave: this.time * 1.7 + b.seed * 9,
       anim: a,
-      glow: b.mute > 0 ? 0.1 : 1,
+      glow: b.mute > 0 ? 0.1 : b.uv && !(mine && b.uv.length) ? 0.32 : 1,
       post: (P, o) => {
         s.off = o;
       },

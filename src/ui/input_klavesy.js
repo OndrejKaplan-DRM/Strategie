@@ -3,6 +3,8 @@
 import { SCHEMA } from '../core/settings.js';
 import { SLOT, akceKlavesy } from './ovladani.js';
 
+const MISTA = ['F3', 'F4', 'F6', 'F7'];
+
 export const InputKlavesy = {
   // ── klávesnice ──
   keydown(e) {
@@ -58,6 +60,20 @@ export const InputKlavesy = {
   dalsiTyp(e) {
     this.S.hud.cycle(e.shiftKey ? -1 : 1);
     this.S.hud.refresh();
+  },
+  /** Čtyři místa na mapě: klávesa tam skočí, se Shiftem (nebo když je místo prázdné) uloží, kam se právě díváš. */
+  misto(e) {
+    const i = MISTA.indexOf(e.code),
+      l = (this.mista ||= []),
+      c = this.V.cam;
+    if (e.shiftKey || !l[i]) {
+      l[i] = { x: c.x, z: c.z, d: c.td };
+      this.S.hud.msg(`Místo ${i + 1} uloženo, vrátíš se klávesou ${e.code}.`);
+    } else {
+      this.jump(l[i]);
+      c.td = l[i].d;
+    }
+    this.S.app.audio?.ui('klik');
   },
   udalost() {
     this.S.lastEvent();
@@ -119,9 +135,12 @@ export const InputKlavesy = {
     this.S.hud.msg(`Skupina ${k}: ${this.groups[k].length}`);
   },
   recall(k) {
-    const l = (this.groups[k] || []).filter((i) => this.W.get(i));
-    if (!l.length) return;
-    this.groups[k] = l;
+    const vse = (this.groups[k] || []).filter((i) => this.W.get(i));
+    if (!vse.length) return;
+    this.groups[k] = vse;
+    // kdo sedí v bunkru, nejde vybrat; když tam jsou všichni, vybere se bunkr
+    const venku = vse.filter((i) => !this.W.get(i).v),
+      l = venku.length ? venku : [...new Set(vse.map((i) => this.W.get(i).v))];
     const n = performance.now(),
       dbl = this.lastG[0] === k && n - this.lastG[1] < 380;
     this.lastG = [k, n];

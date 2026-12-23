@@ -5,6 +5,8 @@ import { World } from '../src/sim/world.js';
 import { AI } from '../src/sim/ai.js';
 import { buildMap } from '../src/sim/mapgen.js';
 import { command } from '../src/sim/commands.js';
+import { canPlace, vyhrada } from '../src/sim/place.js';
+import { ozivni, sejmi } from '../src/game/snimek.js';
 
 let ok = 0;
 const bad = [],
@@ -168,6 +170,87 @@ for (const k of ['meteor', 'vypadek', 'boure']) {
     ).players[0].cap;
   zk('strop zázemí ve dvou je 120', strop('hraz', 2) === 120, strop('hraz', 2));
   zk('strop zázemí ve čtyřech je 90', strop('kotel', 4) === 90, strop('kotel', 4));
+}
+// bunkr: nástup, střelba ze střílen, ochrana posádky, výstup, zničení, uložení
+{
+  const W = svet('hut', 'priliv'),
+    b = W.addBuilding('kasemata', 0, 20, 18, 1),
+    N = Array.from({ length: 5 }, (_, i) => W.addUnit('nytar', 0, 18 + i, 24)),
+    ven = () => W.units.filter((u) => u.owner === 0 && !u.dead).length;
+  W.recount();
+  const zaz = W.players[0].supUsed;
+  zk('do bunkru jdou jen čtyři', command(W, 0, N.map((u) => u.id), { t: 'nastup', id: b.id }) && (bez(W, 12), b.uv.length === 4), b.uv.length); // prettier-ignore
+  zk('posádka není na mapě, ale do zázemí se počítá', ven() === 1 && (W.recount(), W.players[0].supUsed === zaz), `${ven()} ${W.players[0].supUsed}/${zaz}`); // prettier-ignore
+  zk('pátý se do plného bunkru nevejde', command(W, 0, [N.find((u) => !u.v).id], { t: 'nastup', id: b.id }) === false);
+  zk('posádku nejde rozkazem poslat pryč', command(W, 0, [b.uv[0].id], { t: 'move', x: 5, z: 5 }) !== false && b.uv.length === 4 && !b.uv[0].queue.length); // prettier-ignore
+  N.find((u) => !u.v).inv = true; // pátý jen počítá, kolik jich je venku
+  const c = W.addUnit('zelva', 1, b.x + b.size / 2 + 6.2 + 1, b.z);
+  Object.assign(c, { def: { ...c.def, w: null, speed: 0 }, hp: 900, hpMax: 900 });
+  const ud = bez(W, 6);
+  zk('z bunkru se střílí o pole dál', c.hp < 900 && ud.shot > 10, `${c.hp} ${ud.shot}`);
+  W.kill(c, null);
+  const t = Array.from({ length: 3 }, (_, i) => W.addUnit('pistolnice', 1, b.x + 5, b.z - 2 + i * 2)),
+    hp0 = b.hp;
+  for (const u of t) u.hp = u.hpMax = 4000;
+  command(W, 1, t.map((u) => u.id), { t: 'amove', x: b.x, z: b.z }); // prettier-ignore
+  bez(W, 6);
+  zk('nepřítel střílí do bunkru, ne do posádky', b.hp < hp0 && b.uv.every((u) => u.hp === u.hpMax), `${b.hp}/${hp0}`);
+  const X = ozivni(sejmi(W), W.map),
+    bx = X.get(b.id);
+  zk('uložená pozice zná posádku', bx.uv.length === 4 && bx.uv[0] === X.get(bx.uv[0].id) && X.uvnitr.length === 4);
+  command(W, 0, [b.id], { t: 'vystup', i: 1 });
+  zk('vystoupí jen vybraný', b.uv.length === 3 && ven() === 2);
+  for (const u of t) W.kill(u, null);
+  W.kill(b, null);
+  zk('po zničení bunkru posádka vyjde živá', ven() === 5 && !W.uvnitr.length && N.every((u) => !u.dead && !u.v && u.r === u.def.r), ven()); // prettier-ignore
+  zk(
+    'nikdo nezůstane ve zdi',
+    N.every((u) => !W.nav.isBlocked(W.nav.idx(u.x, u.z)))
+  );
+}
+// bunkr s plamenometem a místo srazu ve výrobně rovnou do bunkru
+{
+  const W = svet('hut', 'hut'),
+    b = W.addBuilding('kasemata', 0, 20, 18, 1),
+    k = W.addBuilding('kovarna', 0, 10, 18, 1);
+  W.addBuilding('pec', 0, 4, 28, 1);
+  W.recount();
+  Object.assign(W.players[0], { J: 999, R: 999 });
+  command(W, 0, [k.id], { t: 'rally', x: b.x, z: b.z, id: b.id });
+  command(W, 0, [k.id], { t: 'train', type: 'topic' });
+  bez(W, 40);
+  zk('nový stroj ze srazu nastoupí do bunkru', b.uv.length === 1, W.units.map((u) => `${u.type}:${u.order.t}`).join());
+  const c = W.addUnit('nytar', 1, b.x + b.size / 2 + 2.2, b.z);
+  Object.assign(c, { def: { ...c.def, w: null, speed: 0 } });
+  bez(W, 5);
+  zk('plamenomet z bunkru pálí', c.dead || c.hp < c.hpMax, c.hp);
+}
+// stavění: průduch ani ložisko nejde zazdít a do cesty dělníkům se dá stavět jen s varováním
+{
+  const W = new World(buildMap(structuredClone(MAPS.hraz)), [{ faction: 'hut', start: 0 }, { faction: 'priliv', start: 1 }], { seed: 1, noEnd: true, reveal: true }), // prettier-ignore
+    p = W.players[0],
+    hq = W.builds.find((q) => q.owner === 0 && q.def.hq),
+    w = W.wells.filter((q) => Math.hypot(q.x - hq.x, q.z - hq.z) < 14)[0];
+  p.J = 9999;
+  W.addBuilding('kovarna', 0, 40, 40, 1);
+  W.recount();
+  zk('na průduch jde jen jímka', !!canPlace(W, p, 'kotelna', w.cx, w.cz) && !canPlace(W, p, 'jimka', w.cx, w.cz), canPlace(W, p, 'jimka', w.cx, w.cz)); // prettier-ignore
+  let zak = 0,
+    var_ = 0,
+    vol = 0;
+  for (let z = -11; z <= 11; z++)
+    for (let x = -11; x <= 11; x++) {
+      const cx = Math.round(hq.x + x - 1.5),
+        cz = Math.round(hq.z + z - 1.5);
+      if (canPlace(W, p, 'kotelna', cx, cz)) zak++;
+      else if (vyhrada(W, p, 'kotelna', cx, cz)) var_++;
+      else vol++;
+    }
+  zk(
+    'kolem základny jsou zakázaná, oranžová i volná místa',
+    zak > 100 && var_ > 12 && vol > 60,
+    `${zak}/${var_}/${vol}`
+  );
 }
 console.log(`pravidla: ${ok} v pořádku, ${bad.length} chyb`);
 for (const b of bad) console.log('✗', b);

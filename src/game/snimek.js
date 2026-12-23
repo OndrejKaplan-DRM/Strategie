@@ -107,4 +107,8 @@ export const TVAR = 1;
 /** Stav světa k uložení, i s rozepsaným dějem mise. */
 export const sejmi = (W) => sbal(W, W.map, W.mission?.S || null);
 /** Svět ze snímku; mapa a sezení jsou ty, které si nová partie právě postavila. */
-export const ozivni = (stav, mapa, sezeni = null) => rozbal(stav, mapa, sezeni);
+export function ozivni(stav, mapa, sezeni = null) {
+  const W = rozbal(stav, mapa, sezeni);
+  W.uvnitr ||= []; // pozice z dob, kdy nebyly bunkry
+  return W;
+}

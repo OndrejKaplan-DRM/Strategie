@@ -22,6 +22,7 @@ export const MenuNastaveni = {
     const box = el('div', 'sets scroll');
     s.append(box);
     for (const d of SCHEMA) {
+      if (d.kdyz && !d.kdyz()) continue;
       if (d.sec) {
         box.append(el('h2', '', d.sec));
         box.lastChild.style.margin = '.7em 0 .2em';

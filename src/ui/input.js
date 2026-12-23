@@ -253,6 +253,31 @@ export class Input {
     const e = ids.length && this.W.get(ids[0]);
     if (e && !add) this.S.voice('vyber', ids);
   }
+  /** Místo srazu na ložisku pošle dělníky těžit, na vlastním bunkru pěší dovnitř. */
+  sraz(t) {
+    return t && (t.kind === 't' || (t.owner === this.S.me && t.def?.posadka)) ? t.id : 0;
+  }
+  /** Do bunkrů pošle nejbližší volné pěší stroje, které zrovna nebojují. */
+  obsad(bunkry) {
+    const { S, W } = this,
+      pouzit = new Set();
+    for (const b of bunkry) {
+      const l = W.units
+        .filter(
+          (u) =>
+            u.owner === S.me && u.def.pesi && !u.def.worker && !pouzit.has(u.id) && u.order.t !== 'nastup' && !u.dead
+        )
+        .sort((p, q) => hyp(p.x - b.x, p.z - b.z) - hyp(q.x - b.x, q.z - b.z))
+        .slice(0, b.def.posadka - b.uv.length);
+      for (const u of l) pouzit.add(u.id);
+      if (l.length)
+        S.cmdIds(
+          l.map((u) => u.id),
+          { t: 'nastup', id: b.id }
+        );
+      else S.hud.msg('Nemáš volné Kordity ani Thermity.', 'warn');
+    }
+  }
   /** Pravé tlačítko: rozkaz podle toho, co je pod kurzorem. */
   smart(g, t, e) {
     const S = this.S,
@@ -262,8 +287,13 @@ export class Input {
       bs = sel.filter((u) => u.kind === 'b' && u.def.train);
     if (!sel.length) return;
     if (!us.length) {
-      if (bs.length) {
-        S.cmd({ t: 'rally', x: g.x, z: g.z, id: t && t.kind === 't' ? t.id : 0 });
+      // bunkru se ukazuje cíl, výrobně místo srazu (i rovnou do bunkru)
+      if (t && t.owner >= 0 && !this.W.ally(t.owner, S.me) && sel.some((b) => b.uv?.length)) {
+        S.cmd({ t: 'attack', id: t.id });
+        this.V.mark(t.x, t.z, 'attack');
+        S.app.audio?.ui('rozkaz');
+      } else if (bs.length) {
+        S.cmd({ t: 'rally', x: g.x, z: g.z, id: this.sraz(t) });
         this.V.mark(g.x, g.z, 'move');
         S.app.audio?.ui('rozkaz');
       }
@@ -308,6 +338,19 @@ export class Input {
         }
         return;
       }
+    }
+    if (t && t.owner === S.me && t.def?.posadka && t.ready && us.some((u) => u.def.pesi && !u.def.worker)) {
+      const l = us.filter((u) => u.def.pesi && !u.def.worker);
+      if (
+        S.cmdIds(
+          l.map((u) => u.id),
+          { t: 'nastup', id: t.id, queue: q }
+        )
+      ) {
+        this.V.mark(t.x, t.z, 'move');
+        S.voice('rozkaz');
+      }
+      return;
     }
     if (t && t.owner === S.me && t.kind === 'b') {
       const k = us.filter((u) => u.type === 'kovar');
@@ -389,7 +432,7 @@ export class Input {
       this.V.mark(g.x, g.z, 'move');
       S.voice('rozkaz');
     } else if (m.t === 'rally') {
-      S.cmd({ t: 'rally', x: g.x, z: g.z, id: t && t.kind === 't' ? t.id : 0 });
+      S.cmd({ t: 'rally', x: g.x, z: g.z, id: this.sraz(t) });
       this.V.mark(g.x, g.z, 'move');
     } else if (m.t === 'repair') {
       if (t && t.owner === S.me) {

@@ -195,7 +195,9 @@ export class Touch {
       mine = p && p.owner === S.me;
     const fix =
       mine && p.kind === 'b' && (!p.ready || p.hp < p.hpMax) && [...I.V.sel].some((i) => I.W.get(i)?.type === 'kovar');
-    if (own && (!mine || fix)) return I.smart(g, p, f);
+    const doBunkru =
+      mine && p.def?.posadka && p.ready && [...I.V.sel].some((i) => I.W.get(i)?.def.pesi && !I.W.get(i).def.worker);
+    if (own && (!mine || fix || doBunkru)) return I.smart(g, p, f);
     I.drag = { x: t.clientX, y: t.clientY, on: false };
     I.up(f);
   }

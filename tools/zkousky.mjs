@@ -20,7 +20,12 @@ const SADA = [
   ['hlasy', 1280, 720],
   ['preklad', 1536, 864],
   ['velikosti', 1536, 864],
+  ['stavba', 1536, 864],
+  ['bunkr', 1536, 864],
+  ['ztraty', 1536, 864],
   ['dotyk', 1180, 820, { TOUCH: '1' }],
+  ['telefon', 390, 844, { TOUCH: '1', DPR: '2' }],
+  ['telefon', 844, 390, { TOUCH: '1', DPR: '2' }],
   ['cyklus', 1280, 720],
 ];
 const args = process.argv.slice(2),

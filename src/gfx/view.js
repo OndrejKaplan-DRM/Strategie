@@ -193,6 +193,14 @@ export class View {
   }
   /** Ústí zbraně podle poslední vykreslené pózy. */
   muzzle(e, alt = 0) {
+    if (e.v) {
+      // posádka střílí ze střílny na té straně bunkru, kam míří
+      const b = this.W.get(e.v) || e,
+        o = ((b.uv ? b.uv.indexOf(e) : 0) - 1.5) * 0.26,
+        x = Math.sin(e.face),
+        z = Math.cos(e.face);
+      return { x: b.x + x * 1.12 + z * o, y: this.W.map.heightAt(b.x, b.z) + 0.76, z: b.z + z * 1.12 - x * o };
+    }
     const s = this.s.get(e.id),
       d = MODELS[e.type],
       m = d?.muzzle;

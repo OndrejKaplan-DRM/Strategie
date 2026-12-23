@@ -12,6 +12,7 @@ import { MISSIONS } from './game/missions.js';
 import { Ukladani } from './game/ukladani.js';
 import { Stage } from './ui/stage.js';
 import { loadEnv } from './gfx/pbr.js';
+import { PUVODNI } from './gfx/models/index.js';
 import { loadFx } from './gfx/particles.js';
 import { Menu } from './ui/menu.js';
 import { LIGHT_OPT, VYCHOZI, ZASOBY } from './ui/menu_bitva.js';
@@ -84,6 +85,8 @@ class App {
     await idle(20);
     const M = models();
     M.small = this.quality.weak;
+    this.molot = this.set.get('molot');
+    if (this.molot === 'puvodni' && !window.__DATA) M.vymen(PUVODNI, true);
     await Promise.all([
       loadEnv(),
       loadFx(),
@@ -189,8 +192,25 @@ class App {
       if (this.stage) this.stage.r = null;
     }, 60);
   }
+  /** Druhý vzhled Molotu: modely se vymění, až když žádná bitva neběží. */
+  async vzhled() {
+    const v = this.set.get('molot');
+    if (v === this.molot || window.__DATA) return;
+    this.molot = v;
+    models().vymen(PUVODNI, v === 'puvodni');
+    await models().load(Stage.need());
+    this.por = new Portrait(this.E);
+    this.iconC = {};
+  }
   setting(id) {
     if (!this.quality) return;
+    if (id === 'molot' && this.state === 'menu')
+      this.fade(async () => {
+        this.stage?.dispose();
+        await this.vzhled();
+        this.stage = new Stage(this);
+        this.stage.frame(0.016);
+      });
     if (['*', 'kvalita', 'stiny', 'kvetena', 'zare', 'jas'].includes(id)) {
       if (id === 'kvalita') {
         this.quality.drop = 0;
@@ -320,6 +340,7 @@ class App {
         this.stage.dispose();
         this.stage = null;
       }
+      await this.vzhled();
       await idle();
       const S = (this.session = new Session(this, cfg, o));
       this.state = 'game';
@@ -407,6 +428,7 @@ class App {
       this.session?.dispose();
       this.session = null;
       this.menu.close();
+      await this.vzhled();
       await this.E.ground('plane');
       this.stage = new Stage(this);
       this.state = 'menu';

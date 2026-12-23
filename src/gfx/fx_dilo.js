@@ -100,6 +100,16 @@ export const FxDilo = {
     } else this.shards(e.x, y + 1.5, e.z, 26, 4);
     this.snd('hotovo_' + f, e.x, e.z, 0.8);
   },
+  /** Pěší stroj zmizí ve vratech bunkru, nebo z nich vyjde. */
+  e_nastup(e) {
+    this.dust(e.x, e.z, 5, 1.7);
+    this.snd('servo', e.x, e.z, 0.5, rr(0.85, 0.95));
+    this.snd('cvak', e.x, e.z, 0.6, 0.8);
+  },
+  e_vystup(e) {
+    this.dust(e.x, e.z, 6, 0.7);
+    this.snd('servo', e.x, e.z, 0.4, rr(1, 1.1));
+  },
   e_unit(e) {
     const y = this.h(e.x, e.z),
       f = this.ent(e.id)?.def.f;

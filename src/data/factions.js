@@ -15,7 +15,8 @@ export const FACTIONS = {
     air: 'dok',
     lab: 'rysovna',
     tower: 'baterie',
-    build: ['pec', 'kotelna', 'jimka', 'kovarna', 'valcovna', 'dok', 'rysovna', 'baterie'],
+    bunkr: 'kasemata',
+    build: ['pec', 'kotelna', 'jimka', 'kovarna', 'valcovna', 'dok', 'rysovna', 'baterie', 'kasemata'],
     start: 6,
     utok: 0.12, // o kolik zvedne poškození jeden stupeň výzkumu útoku
     prurazne: 1, // a kolik bodů pancíře k tomu střely proniknou

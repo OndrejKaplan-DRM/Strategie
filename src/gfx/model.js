@@ -63,11 +63,11 @@ function split(A, D) {
     }
   return { R, H, t0, t1, t2 };
 }
-async function loadOne(type, aniso, small) {
+async function loadOne(type, aniso, small, odkud = 'mod') {
   const [b, A, D] = await Promise.all([
-    data(`mod/${type}.bin`),
-    pixels(`mod/${type}_a.webp`),
-    pixels(`mod/${type}_d.webp`),
+    data(`${odkud}/${type}.bin`),
+    pixels(`${odkud}/${type}_a.webp`),
+    pixels(`${odkud}/${type}_d.webp`),
   ]);
   const hl = new DataView(b).getUint32(0, true),
     h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl))),
@@ -119,6 +119,15 @@ export class Models {
     this.wait = new Map();
     this.aniso = 4;
     this.small = false;
+    this.stare = new Set(); // co se má brát z původní sady vzhledu
+  }
+  /** Vymění vzhled vyjmenovaných druhů. Kdo je drží v rozehrané bitvě, drží je dál; nové se načtou při dalším load(). */
+  vymen(list, puvodni) {
+    this.stare = new Set(puvodni ? list : []);
+    for (const k of list) {
+      this.cache.delete(k);
+      this.wait.delete(k);
+    }
   }
   has(type) {
     return this.cache.has(type);
@@ -128,7 +137,8 @@ export class Models {
     const l = [...new Set(list)].filter((k) => this.defs[k] && !this.cache.has(k));
     let n = 0;
     const one = async (k) => {
-      const m = await loadOne(k, this.aniso, this.small).catch((e) => {
+      const puv = this.stare.has(k);
+      const m = await loadOne(k, this.aniso, this.small, puv ? 'mod_puvodni' : 'mod').catch((e) => {
         if (!__DEV__) throw e;
         console.info('náhradní model za', k);
         return loadOne('houfnice', this.aniso, true).then((q) => {
@@ -138,6 +148,7 @@ export class Models {
       });
       const d = (m.def = m.nahrada ? {} : this.defs[k]);
       m.pose = d.pose || null;
+      m.puvodni = puv;
       for (const q of ['muzzle', 'muzzle2']) {
         const z = d[q];
         if (typeof z === 'string') d[q] = m.bi[z];

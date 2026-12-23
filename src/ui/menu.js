@@ -154,7 +154,7 @@ export class Menu {
       el(
         'div',
         'foot',
-        `Verze ${a.version}${matchMedia('(any-pointer: fine)').matches ? '' : '<br><span class="tch">Nejlíp se hraje s myší a klávesnicí. Dotykem: ťuknutí vybírá a rozkazuje, prst posouvá, podržení vybírá skupinu.</span>'}`
+        `Verze ${a.version}${matchMedia('(any-pointer: fine)').matches ? '' : '<br><span class="tch">Dotykem: ťuknutí vybírá a rozkazuje, prst posouvá, dva prsty přibližují. Klávesy nahrazuje lišta tlačítek u okrajů. Nejlíp se ale hraje s myší.</span>'}`
       )
     );
   }

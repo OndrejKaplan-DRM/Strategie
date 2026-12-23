@@ -5,6 +5,7 @@ import { UPGRADES } from '../data/upgrades.js';
 import { hyp } from '../core/math.js';
 import { dropOrders, setIdle } from './rozkazy.js';
 import { canPlace } from './place.js';
+import { rozdel, volno, vystup } from './posadka.js';
 
 const give = (W, u, o, queue) => {
   if (queue && u.order.t !== 'idle') {
@@ -215,9 +216,10 @@ const PRIKAZY = {
   patrol: pochod,
   stop: zastav,
   hold: zastav,
-  attack({ W, us, c, q }) {
+  attack({ W, us, bs, c, q }) {
     const t = W.get(c.id);
     if (!t) return;
+    for (const b of bs) if (b.def.posadka) b.cil = t.id;
     for (const u of us)
       give(W, u, u.def.w ? { t: 'attack', id: t.id, lx: t.x, lz: t.z } : { t: 'follow', id: t.id }, q);
   },
@@ -237,6 +239,19 @@ const PRIKAZY = {
     if (!b) return;
     for (const u of us)
       if (u.type === 'kovar') give(W, u, { t: b.kind === 'b' && !b.ready ? 'construct' : 'repair', id: b.id }, q);
+  },
+  /** Pěší nastoupí do bunkru; na koho nezbude místo, ten se postaví před něj. */
+  nastup({ W, p, us, c, q }) {
+    const b = W.get(c.id);
+    if (!b || !b.def.posadka || b.owner !== p.id) return false;
+    if (!volno(b)) return ne(W, p, `${b.def.name} je plná.`);
+    const { dovnitr, zbytek } = rozdel(W, us, b);
+    for (const u of dovnitr) give(W, u, { t: 'nastup', id: b.id }, q);
+    if (zbytek.length) pochod({ W, us: zbytek, c: { t: 'move', x: b.x, z: b.z + b.size / 2 + 1.6 }, q });
+    return dovnitr.length > 0;
+  },
+  vystup({ W, bs, c }) {
+    for (const b of bs) vystup(W, b, c.i);
   },
   build: postav,
   cast({ W, us, c, q }) {
@@ -261,7 +276,7 @@ export function command(W, pid, ids, c) {
   const p = W.players[pid],
     prikaz = PRIKAZY[c.t];
   if (!p || !p.alive || !prikaz) return false;
-  const ents = ids.map((i) => W.get(i)).filter((e) => e && e.owner === pid),
+  const ents = ids.map((i) => W.get(i)).filter((e) => e && e.owner === pid && !e.v),
     us = ents.filter((e) => e.kind === 'u'),
     bs = ents.filter((e) => e.kind === 'b');
   return prikaz({ W, p, pid, ents, us, bs, c, q: !!c.queue }) !== false;

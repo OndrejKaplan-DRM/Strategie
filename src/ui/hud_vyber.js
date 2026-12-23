@@ -6,6 +6,7 @@ import { COLORS } from '../data/factions.js';
 import { weaponRange } from '../sim/combat.js';
 import { SUROVINY } from '../data/suroviny.js';
 import { icon } from './icons.js';
+import { proPrst } from './zarizeni.js';
 
 const TAGS = {
   lehky: 'lehký',
@@ -75,6 +76,18 @@ function fronta(H, e, p) {
       .join('');
   return `<div class="qu">${polozky}<div class="qn">${e.block ? '<b class="warn">Chybí zázemí</b>' : jmeno(q0)}${e.block ? '' : ` · ${Math.max(0, Math.ceil(q0.total - q0.t))} s`}</div></div>`;
 }
+/** Místa v bunkru: kdo je uvnitř, kliknutím vystoupí. */
+function posadka(H, e) {
+  const mist = e.def.posadka,
+    l = Array.from({ length: mist }, (_, i) => {
+      const u = e.uv[i];
+      return u
+        ? `<button class="q ps" data-v="${i}" title="${u.def.name}: vystoupit"><img src="${H.icons[u.type]}" alt=""><i style="width:${(u.hp / u.hpMax) * 100}%"></i></button>`
+        : '<span class="q ps volne"></span>';
+    }).join(''),
+    n = e.uv.length;
+  return `<div class="qu">${l}<div class="qn">${n ? `Posádka <b>${n} / ${mist}</b>${n < mist ? '. Další pošli pravým tlačítkem.' : ''}` : 'Prázdná. Vyber Kordity nebo Thermity a klikni na ni pravým tlačítkem.'}</div></div>`;
+}
 function jedno(H, e) {
   const { W } = H,
     d = e.def,
@@ -86,7 +99,8 @@ function jedno(H, e) {
     h += `<div class="ds">Staví se: <b>${Math.floor(e.prog * 100)} %</b>${d.f === 'hut' && !e.builders ? ' · čeká na Karbid' : ''}</div>`;
   h += udaje(W, e, p) + '</div>';
   if (e.kind === 'b' && e.ready && mine) {
-    if (e.queue.length) h += fronta(H, e, p);
+    if (d.posadka) h += posadka(H, e);
+    else if (e.queue.length) h += fronta(H, e, p);
     else if (d.well)
       h += `<div class="ds r2 vzdy">${SUROVINY.helium.name}: <b>+${num((e.flow || 0) * 60)}</b> za minutu<br>${W.light.at(e.x, e.z) > 0.5 ? 'Svítí na ni, jímá pomalu.' : 'Je tma, jímá naplno.'}${vylepseni(e, p)}</div>`;
     else h += `<div class="ds r2">${d.desc}${vylepseni(e, p)}</div>`;
@@ -107,7 +121,8 @@ function mnoho(H) {
     .join('')}</div>`;
 }
 /** HTML popisu toho, co je vybrané. */
-export function popisVyberu(H) {
+export const popisVyberu = (H) => proPrst(popis(H));
+function popis(H) {
   if (H.sel.length > 1) return mnoho(H);
   if (H.sel.length) return jedno(H, H.sel[0]);
   const r = H.V.selRes && H.W.get(H.V.selRes);
@@ -124,6 +139,12 @@ export function popisVyberu(H) {
 export function ovladejVyber(H) {
   H.info.addEventListener('mousedown', (ev) => {
     ev.preventDefault();
+    const v = ev.target.closest('[data-v]');
+    if (v) {
+      H.S.cmd({ t: 'vystup', i: +v.dataset.v });
+      H.sig = '';
+      return;
+    }
     const q = ev.target.closest('[data-q]'),
       m = ev.target.closest('[data-e]');
     if (q) {

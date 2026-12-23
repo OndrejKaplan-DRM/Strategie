@@ -5,6 +5,7 @@ import { edgeDist } from './combat.js';
 import { abilityReady } from './schopnosti.js';
 import { like, median, val, speedGuess } from './ai_odhad.js';
 import { poradi } from './druhy.js';
+import { volno } from './posadka.js';
 
 /** Metody třídy AI (this = soupeř). */
 export const AiVojsko = {
@@ -173,6 +174,23 @@ export const AiVojsko = {
     for (const u of l) this.harass.add(u.id);
     this.cmd(this.vyp.ids, { t: 'amove', x: m.x, z: m.z });
   },
+  /** Bunkry se obsadí pěšími, kteří zrovna stojí doma; dokud je vojska málo, nikdo se do nich nezavírá. */
+  posadky(doma, n) {
+    if (n < 9) return;
+    for (const b of this.bs) {
+      const m = volno(b) - doma.filter((u) => u.order.t === 'nastup' && u.order.id === b.id).length;
+      if (!(m > 0)) continue;
+      const l = doma
+        .filter((u) => u.def.pesi && u.order.t === 'idle' && hyp(u.x - b.x, u.z - b.z) < 26)
+        .sort((x, y) => hyp(x.x - b.x, x.z - b.z) - hyp(y.x - b.x, y.z - b.z))
+        .slice(0, m);
+      if (l.length)
+        this.cmd(
+          l.map((u) => u.id),
+          { t: 'nastup', id: b.id }
+        );
+    }
+  },
   army() {
     const { W, p, D } = this;
     if (!this.us) return;
@@ -251,6 +269,7 @@ export const AiVojsko = {
         idle.map((u) => u.id),
         { t: 'amove', x: r.x, z: r.z }
       );
+    if (W.tick % 40 < 10) this.posadky(mode === 'home' ? us : rest, us.length);
     if (mode === 'home') {
       const rush = this.style === 'spech' && this.waveN < 2 ? 0.58 : 1, // spěch nečeká na plné vojsko
         naskok = this.naskok(), // kdo na skóre prohrává, vyrazí dřív a na světlo nečeká; kdo vede, šetří vojsko
@@ -314,7 +333,8 @@ export const AiVojsko = {
       const e = this.enemiesNear(cx, cz, 13),
         ev =
           this.power(e.filter((q) => q.kind === 'u' && !q.def.worker)) +
-          e.filter((q) => q.kind === 'b' && q.def.tower && q.ready).length * 140;
+          e.filter((q) => q.kind === 'b' && q.def.tower && q.ready).length * 140 +
+          e.filter((q) => q.def.posadka && q.ready).length * 230; // kolik jich je uvnitř, soupeř neví, počítá se skoro plným
       const near = this.power(us.filter((u) => hyp(u.x - cx, u.z - cz) < 14));
       this.startPow = Math.max(this.startPow, pow);
       if (D.id > 0 && this.ws.length && ev > near * (D.id > 1 ? 1.6 : 2.2) && W.t - this.stateT > 6) {

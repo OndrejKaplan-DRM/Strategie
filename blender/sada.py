@@ -4,10 +4,14 @@ from dilna import *
 TYM = (.36, .36, .36)                                    # neutrální lak, který hra přebarví podle hráče
 
 
+PALETA = {}                                              # náhradní materiály druhé sady staveb (hut_c.py)
+
+
 class M:
     """Materiály Hutě (vznikají až při použití, aby se nepočítaly zbytečně). p = násobek velikosti plátů, 0 bez spár."""
     def __init__(s, p=1.): s.__dict__['p'] = p
     def __getattr__(s, k):
+        if k in PALETA: return PALETA[k]()
         p = s.p; f = dict(
             lak=lambda: lak((.105, .11, .1), .5, .45, .7, .5 * p), tmavy=lambda: lak((.05, .052, .052), .55, .4, .7, .42 * p, seed=2), tym=lambda: lak(TYM, .42, .32, .62, .62 * p, seed=1, team=1.),
             pisek=lambda: lak((.2, .165, .11), .5, .5, .75, .5 * p, seed=3), cerv=lambda: lak((.17, .045, .025), .5, .5, .7, .45 * p, seed=4), kuze=lambda: sken('Leather037', 2.2, (.2, .15, .11), .7, None, 0., .7), ocel=lambda: ocel('Metal053B', 1.3, (.62, .61, .6), .7), tm_ocel=lambda: ocel('Metal046A', 1.2, (.34, .33, .33), .75, .04), lit=lambda: ocel('Metal055A', 1.6, (.3, .29, .28), .7, .12, metal=.85),

@@ -343,6 +343,43 @@
   font-size: 13px;
 }
 
+/* při umisťování stavby je místo jen pro potvrzení */
+.umistuje .skup {
+  display: none;
+}
+/* nabídky na malé obrazovce: volby pod popisem, uložení v jednom sloupci */
+.stojato .set:has(.seg),
+.stojato .set:has(.rng) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35em;
+}
+.stojato .pzg {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.stojato .pzg .pzl {
+  order: 2;
+  flex: none;
+}
+.stojato .pzg .pzl .mlist {
+  flex: none;
+  max-height: none;
+}
+.stojato .nav button {
+  white-space: nowrap;
+}
+.stojato .nav button small {
+  white-space: normal;
+}
+.stojato .pzg .pzr {
+  flex: none;
+  overflow: visible;
+}
+.stojato .pzg .ob.velky {
+  height: 20vh;
+}
+
 /* na výšku: deska přes celou šířku, lišty nad ní */
 .stojato .lista.vpravo {
   right: 8px;
@@ -449,4 +486,9 @@
 .lezato .dlg {
   bottom: calc(var(--stred) + 8px);
   width: min(560px, 62vw);
+}
+
+/* klávesy v popisech na dotyku nemají smysl */
+.dotyk .tip kbd {
+  display: none;
 }

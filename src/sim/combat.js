@@ -14,6 +14,7 @@ export function edgeDist(a, b) {
 }
 /** Komu dálkoměr prodlouží dostřel. */
 const DALEKO = new Set(['houfnice', 'vyhen', 'baterie']);
+const STRILNA = 1;
 export function weaponRange(W, e) {
   const w = e.def.w;
   if (!w) return 0;
@@ -23,7 +24,7 @@ export function weaponRange(W, e) {
   if (DALEKO.has(e.type) && t.has('dalkomer')) r += 1;
   if (e.type === 'sopran' && t.has('tah')) r += 1.5;
   if (e.type === 'kanon' && t.has('tah')) r += 2;
-  return r;
+  return e.v ? r + STRILNA : r; // ze střílny bunkru se střílí dál
 }
 export function canHit(a, t) {
   const w = a.def.w;
@@ -48,7 +49,7 @@ export function acquire(W, u, range, cur) {
     if (d > range) return;
     if (w.min && d < w.min) return;
     let s = d;
-    if (e.kind === 'b') s += e.def.tower && e.ready ? 0.8 : 8;
+    if (e.kind === 'b') s += (e.def.tower && e.ready) || e.uv?.length ? 0.8 : 8;
     else {
       if (e.def.worker) s += 1.6;
       else if (!e.def.w) s += u.r < 0.7 ? 0.2 : 0.8;
@@ -207,15 +208,16 @@ export function strike(W, u, t) {
         });
       break;
     case 'cone': {
-      W.near(u.x, u.z, w.len + u.r, (e) => {
+      const len = w.len + (u.v ? STRILNA : 0);
+      W.near(u.x, u.z, len + u.r, (e) => {
         if (!foe(W, u, e) || (e.kind === 'u' && e.def.air)) return;
         const dd = edgeDist(u, e);
-        if (dd > w.len) return;
+        if (dd > len) return;
         const da = Math.abs(wrapA(Math.atan2(e.x - u.x, e.z - u.z) - a));
         if (da < w.arc + Math.atan2(e.r, hyp(e.x - u.x, e.z - u.z) + 0.01))
           hurt(W, e, e === t ? D(e) : D(e) * (w.bok ?? 1), u, { fire: 1 });
       });
-      W.emit({ e: 'flame', id: u.id, x: u.x, z: u.z, a, len: w.len });
+      W.emit({ e: 'flame', id: u.id, b: u.v, x: u.x, z: u.z, a, len });
       break;
     }
     case 'line': {
@@ -302,7 +304,11 @@ function shoot(W, u, t, w) {
     tx += Math.cos(a) * r;
     tz += Math.sin(a) * r;
   }
-  const dur = w.kind === 'bomb' ? 0.55 : Math.max(0.05, d / w.speed);
+  // z bunkru vyletí střela až ze střílny
+  const ven = u.v ? Math.min(u.r * 0.72, d * 0.6) : 0,
+    x0 = u.x + Math.sin(u.face) * ven,
+    z0 = u.z + Math.cos(u.face) * ven;
+  const dur = w.kind === 'bomb' ? 0.55 : Math.max(0.05, (d - ven) / w.speed);
   const s = {
     id: W.nextId++,
     proj: w.proj,
@@ -310,10 +316,11 @@ function shoot(W, u, t, w) {
     src: u.id,
     srcType: u.type,
     srcAir: !!u.def.air,
-    x: u.x,
-    z: u.z,
-    x0: u.x,
-    z0: u.z,
+    b: u.v || 0,
+    x: x0,
+    z: z0,
+    x0,
+    z0,
     tx,
     tz,
     tid: arty || vedle || w.kind === 'bomb' ? 0 : t.id,
@@ -375,12 +382,14 @@ export function hurt(W, t, dmg, src, o = {}) {
   }
   t.hp -= d;
   t.hurtT = W.t;
-  t.hitBy = src ? src.id : 0;
+  // na střelbu z bunkru se odpovídá bunkru
+  const kdo = src?.v ? W.get(src.v) || src : src;
+  t.hitBy = kdo ? kdo.id : 0;
   if (W.t - p.alertT > 9 && src && src.owner !== t.owner) {
     p.alertT = W.t;
     W.emit({ e: 'alert', owner: t.owner, x: t.x, z: t.z, kind: t.kind, worker: !!t.def.worker });
   }
-  if (p.ai) p.ai.onHurt(t, src);
+  if (p.ai) p.ai.onHurt(t, kdo);
   // Benthos: konotoxin ochromí, anaerobní metabolismus nechá tělo chvíli bojovat i po smrtelném zásahu
   if (
     src &&

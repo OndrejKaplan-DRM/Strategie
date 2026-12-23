@@ -15,6 +15,7 @@ import { zpravaSveta, strazSveta } from './zpravy_sveta.js';
 import { ozivni } from './snimek.js';
 import { Soutez } from './soutez.js';
 import { Ztraty } from './ztraty.js';
+import { proPrst } from '../ui/zarizeni.js';
 import { store } from '../core/settings.js';
 import { hyp } from '../core/math.js';
 
@@ -112,6 +113,7 @@ export class Session {
     if (this.kde) {
       Object.assign(this.V.cam, this.kde.cam, { td: this.kde.cam.d, gy: undefined });
       this.input.groups = structuredClone(this.kde.skupiny);
+      this.input.mista = structuredClone(this.kde.mista || []);
       for (const id of this.kde.duchy || []) if (this.W.get(id)) this.V.ghosts.set(id, { type: this.W.get(id).type });
     }
     this.opened = true;
@@ -119,7 +121,12 @@ export class Session {
   /** Kde se hráč dívá, jaké má skupiny a které cizí stavby už zná: patří k uložené pozici, ale ne do simulace. */
   kam() {
     const { x, z, d } = this.V.cam;
-    return { cam: { x, z, d }, skupiny: this.input.groups, duchy: [...this.V.ghosts.keys()] };
+    return {
+      cam: { x, z, d },
+      skupiny: this.input.groups,
+      mista: this.input.mista || [],
+      duchy: [...this.V.ghosts.keys()],
+    };
   }
   /** Obrázek bojiště do seznamu uložených her. */
   obrazek(w = 320) {
@@ -210,7 +217,7 @@ export class Session {
       h.className = 'hintl';
       this.hud.root.append(h);
     }
-    h.textContent = t || '';
+    h.textContent = proPrst(t) || '';
     h.className = `hintl ${druh}${t ? ' on' : ''}`;
   }
   poor(J) {
@@ -374,6 +381,12 @@ export class Session {
         break;
       case 'death':
         if (e.owner === me && !this.ended) this.ztraty.padl(e);
+        break;
+      case 'nastup':
+        if (e.owner === me && this.V.sel.delete(e.id)) hud.changed();
+        break;
+      case 'vystup':
+        if (e.owner === me) hud.changed();
         break;
       case 'alert':
         if (e.owner === me) {

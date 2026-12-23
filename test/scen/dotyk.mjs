@@ -57,9 +57,12 @@ export default async (p, T) => {
   const h = await at('hq');
   await tap(h[0], h[1]);
   ok((await sel())[0] === 'pec', 'ťuknutí vybere stavbu', await sel());
-  ok(await T.js(() => !!document.querySelector('.unsel')), 'přibylo tlačítko pro zrušení výběru');
+  ok(
+    await T.js(() => document.querySelector('.lb[data-l="zrus"]').offsetParent !== null),
+    'je vidět tlačítko pro zrušení výběru'
+  );
   const b = await T.js(() => {
-    const r = document.querySelector('.unsel').getBoundingClientRect();
+    const r = document.querySelector('.lb[data-l="zrus"]').getBoundingClientRect();
     return [r.left + r.width / 2, r.top + r.height / 2];
   });
   await tap(...b);
@@ -80,7 +83,7 @@ export default async (p, T) => {
   ok((await sel()).length >= 4, 'podržení a tažení vybere skupinu', await sel());
   await tap(560, 200);
   ok(
-    await T.js(() => app.session.W.units.filter((q) => q.type === 'nytar' && q.order.t === 'move').length >= 4),
+    await T.js(() => app.session.W.units.filter((q) => q.type === 'nytar' && q.order.t === 'amove').length >= 4),
     'ťuknutí na zem pošle skupinu'
   );
   const z0 = await T.js(() => app.session.V.cam.td);

@@ -125,6 +125,7 @@ export class Lista {
       b.children[2].textContent = l.length || '';
     }
     const p = S.V.place;
+    this.hud.root.classList.toggle('umistuje', !!p || !!I.m);
     this.po.hidden = !p && !I.m;
     this.ano.hidden = !p;
     this.ano.classList.toggle('nejde', !!p && !p.ok);

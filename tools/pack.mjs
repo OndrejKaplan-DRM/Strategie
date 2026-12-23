@@ -36,7 +36,7 @@ cpSync('src/index.html', `${out}/index.html`);
 cpSync('assets/audio', `${out}/audio`, { recursive: true, filter: (f) => !f.endsWith('.json') });
 
 // Grafika: modely, povrchy, odrazy a oheň. Binární soubory jdou jako base64 v .txt, protože .bin leckterý hostitel nepodá.
-for (const d of ['mod', 'zem', 'env', 'fx']) {
+for (const d of ['mod', 'mod_puvodni', 'zem', 'env', 'fx']) {
   const to = `${out}/g/${d}`,
     want = new Set();
   mkdirSync(to, { recursive: true });

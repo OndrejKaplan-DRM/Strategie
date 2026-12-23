@@ -9,7 +9,7 @@ import { SLOT, keyLabel } from './ovladani.js';
 import { popisVyberu, ovladejVyber, rank } from './hud_vyber.js';
 import { Minimap, Dial } from './minimap.js';
 import { Lista } from './lista.js';
-import { zarizeni } from './zarizeni.js';
+import { proPrst, zarizeni } from './zarizeni.js';
 
 export const el = (tag, cls, html) => {
   const e = document.createElement(tag);
@@ -159,7 +159,11 @@ export class Hud {
     put(this.mini, L.mapR);
     this.mini.width = this.mini.height = Math.round(L.map * dpr);
     put(this.porh, L.por);
-    Object.assign(this.sayE.style, { left: L.por.x + 'px', bottom: L.hC + 8 * L.s + 'px' });
+    // na dotyku jsou nad deskou skupiny, bublina jde nad ně
+    Object.assign(this.sayE.style, {
+      left: L.por.x + (L.mob === 'stojato' ? 56 : 0) + 'px',
+      bottom: L.hC + (Z.dotyk ? 54 : 8) * L.s + 'px',
+    });
     put(this.info, L.info);
     put(this.card, L.card, {
       gridTemplateColumns: `repeat(4, ${L.btn}px)`,
@@ -171,6 +175,8 @@ export class Hud {
   }
   // ── výběr ──
   get sel() {
+    // kdo nastoupil do bunkru, z výběru vypadne
+    for (const i of this.V.sel) if (this.W.get(i)?.v) this.V.sel.delete(i);
     return [...this.V.sel].map((i) => this.W.get(i)).filter(Boolean);
   }
   types() {
@@ -375,8 +381,9 @@ export class Hud {
 
   // ── hlášení ──
   /** kde = místo na mapě: kliknutím na zprávu tam skočí pohled. */
-  msg(text, kind = '', sec = 3.6, kde = null) {
-    const n = performance.now();
+  msg(rada, kind = '', sec = 3.6, kde = null) {
+    const n = performance.now(),
+      text = proPrst(rada);
     if (this.lastMsg[text] && n - this.lastMsg[text] < 2500) return;
     this.lastMsg[text] = n;
     const m = el('div', 'msg ' + kind);
@@ -409,7 +416,7 @@ export class Hud {
     const a = el('b'),
       b = el('span');
     a.textContent = title;
-    b.textContent = text || '';
+    b.textContent = proPrst(text) || '';
     this.big.append(a, b);
     this.big.hidden = false;
     this.big.dl = this.W.t + sec;
@@ -432,7 +439,7 @@ export class Hud {
     let tip = false;
     this.obj.innerHTML = l
       .map((o) => {
-        const t = o.tip && !o.done && !tip ? ((tip = true), `<small>${o.tip}</small>`) : '';
+        const t = o.tip && !o.done && !tip ? ((tip = true), `<small>${proPrst(o.tip)}</small>`) : '';
         return `<div class="o${o.done ? ' ok' : ''}${o.clock ? ' ck' : ''}${o.c ? ' sk' : ''}"${o.c ? ` style="--c:${o.c}"` : ''}><i></i><span>${o.text}${t}</span></div>`;
       })
       .join('');

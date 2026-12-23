@@ -5,6 +5,7 @@ import { DRUH, Ukladani } from '../game/ukladani.js';
 import { icon } from './icons.js';
 import { el } from './hud.js';
 import { seg, mmss } from './spolecne.js';
+import { proPrst } from './zarizeni.js';
 
 const OBT = ['Lehká', 'Střední', 'Těžká'];
 /** „dnes 21:05“, „včera 9:30“, „3. 12. 8:15“ */
@@ -157,7 +158,11 @@ export const MenuPozice = {
           R.append(el('div', 'ob velky', obraz(cur)), el('div', '', udaje(cur)));
         } else
           R.append(
-            el('p', 'dd', 'Uloží se celé bojiště, rozkazy i skupiny. Kliknutím na starší pozici vlevo ji přepíšeš.')
+            el(
+              'p',
+              'dd',
+              proPrst('Uloží se celé bojiště, rozkazy i skupiny. Kliknutím na starší pozici v seznamu ji přepíšeš.')
+            )
           );
         R.append(b);
         setTimeout(() => i.isConnected && (i.focus(), i.select()), 30);

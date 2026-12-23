@@ -283,6 +283,16 @@ export const HUT_P = {
       P.j(B.hlP, -0.04 + sin(t * 0.6) * 0.03, 0, 0, 1, 0, 0, a.alt ? -0.12 * r : 0);
     },
   },
+  kasemata: {
+    baked: true,
+    lamp: [0, 0.9, 3.2],
+    emi: 6,
+    emiDen: 1,
+    pose(P, a, v_, B) {
+      P.j(B.telo);
+      for (let i = 0; i < 4; i++) P.j(B['sv' + i], 0, 0, 0, i < (a.uv || 0) ? 1 + 0.04 * sin(a.T * 5 + i) : 0.001);
+    },
+  },
 };
 function atan(x, z) {
   return Math.atan2(x, z);

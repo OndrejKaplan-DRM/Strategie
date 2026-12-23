@@ -99,14 +99,15 @@ export const InputStavba = {
       hq: !!d.hq,
       cells: this.poleStavby(d, cx, cz, why ? NE : warn ? POZOR : ANO),
     });
+    const mimo = d.well && !W.wells.some((q) => q.cx === cx && q.cz === cz);
     S.hint(
-      why ||
+      (mimo ? 'Klikni na fialově svítící průduch, stavba se k němu přichytí sama.' : '') ||
+        why ||
         warn ||
-        (d.well ? 'Klikni na fialově svítící průduch' : '') ||
         (ideal
           ? 'Ideální místo pro hlavní stavbu'
           : `${d.name}: ${this.touch ? 'potvrď zeleným tlačítkem' : 'klikni na zelené pole. Shift staví dál, pravé tlačítko ruší'}`),
-      why ? 'ne' : warn ? 'pozor' : 'ano'
+      mimo ? 'pozor' : why ? 'ne' : warn ? 'pozor' : 'ano'
     );
   },
   /** Mřížka kolem kurzoru: kde se stavět dá, kde ne a kde by stavba překážela. Pod stavbou svítí pole naplno. */

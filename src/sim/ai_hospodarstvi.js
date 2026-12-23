@@ -90,6 +90,17 @@ export const AiHospodarstvi = {
     ) {
       if (this.construct(F.tower)) this.raids = 0;
     }
+    // bunkr na straně k nepříteli, když je kým ho obsadit
+    if (
+      F.bunkr &&
+      D.id > 0 &&
+      !danger &&
+      p.done[F.basic] &&
+      p.J > 220 &&
+      (p.count[UNITS.nytar.id] || 0) > 5 &&
+      this.bs.filter((b) => b.def.posadka).length < Math.min(D.id, hqs.length)
+    )
+      this.construct(F.bunkr);
     // výzkum
     if (D.lab && !danger)
       for (const b of this.bs)
@@ -228,6 +239,16 @@ export const AiHospodarstvi = {
       const w = this.freeWell();
       if (!w) return false;
       spot = { cx: w.cx, cz: w.cz };
+    } else if (d.posadka) {
+      const h = hqs[hqs.length - 1],
+        r = this.rallyPoint();
+      if (!h) return false;
+      spot = findSpot(W, p, type, h.x, h.z, this.R, {
+        min: 5,
+        max: 10,
+        want: 7,
+        score: (x, z) => 0.35 * hyp(x - r.x, z - r.z),
+      });
     } else if (d.tower) {
       const h = this.raidAt
         ? hqs.sort(

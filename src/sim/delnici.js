@@ -45,7 +45,7 @@ function nearestDrop(W, u) {
   return best;
 }
 /** Dojde až ke stavbě nebo ložisku; true, když už stojí vedle. */
-function goAdj(W, u, e, gap) {
+export function goAdj(W, u, e, gap) {
   if (edgeDist(u, e) <= gap) {
     u.dvx = u.dvz = 0;
     return true;

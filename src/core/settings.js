@@ -27,6 +27,18 @@ export const SCHEMA = [
     pct: true,
     tip: 'Zesvětlí hlavně noc a stíny, světlá místa nepřepálí.',
   },
+  {
+    id: 'molot',
+    name: 'Vzhled Molotu',
+    type: 'enum',
+    opts: [
+      ['barevny', 'Barevný'],
+      ['puvodni', 'Původní'],
+    ],
+    def: 'barevny',
+    tip: 'Barevný má každou stavbu a stroj jiný. Původní jednobarevná sada je schovaná tady; v rozehrané bitvě se projeví až v té další.',
+    kdyz: () => !globalThis.__DATA, // do jednoho souboru na flashku se druhá sada nevejde
+  },
   { id: 'zare', name: 'Záře', type: 'range', min: 0, max: 1, step: 0.1, def: 0.6, pct: true },
   {
     id: 'ukazatel',

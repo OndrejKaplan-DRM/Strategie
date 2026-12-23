@@ -124,6 +124,21 @@ export const BUILDINGS = {
     trist: 0.9,
     desc: 'Obranná věž. Střílí na zem i do vzduchu a odhalí číhající.',
   },
+  kasemata: {
+    f: 'hut',
+    name: 'Kasemata',
+    kod: 'S-19',
+    hp: 520,
+    armor: 3,
+    size: 3,
+    sight: 9,
+    cost: [100, 0],
+    time: 20,
+    req: ['kovarna'],
+    posadka: 4,
+    h: 1.9,
+    desc: 'Bunkr pro čtyři pěší stroje. Střílejí z něj o pole dál a nic je netrefí, dokud stojí.',
+  },
   // příběhové stavby tažení
   brzda: {
     f: 'hut',

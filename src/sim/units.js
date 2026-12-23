@@ -5,6 +5,7 @@ import { moveTo } from './pohyb.js';
 import { castAbility } from './schopnosti.js';
 import { autoRepair, doBuild, doConstruct, doGather, doRepair } from './delnici.js';
 import { canFight, next, setIdle, stuck } from './rozkazy.js';
+import { doNastup } from './posadka.js';
 import { telesa } from './telesa.js';
 
 function doIdle(W, u) {
@@ -165,6 +166,7 @@ const ROZKAZY = {
   build: doBuild,
   construct: doConstruct,
   repair: doRepair,
+  nastup: doNastup,
   cast(W, u, o) {
     if (castAbility(W, u, o)) next(W, u);
   },

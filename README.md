@@ -12,7 +12,7 @@ zrcadel na oběžné dráze. Před šesti sty lety tu přistála jedna loď, dne
 Mapy skrývají zahalená místa (opuštěné sklady, spící stroje, hnízdo, miny) a partii občas změní pád meteoritu, výpadek zrcadel nebo
 písečná bouře.
 
-Obsah: 24 jednotek, 24 staveb, 27 vylepšení ve třech větvích pro každý národ, tažení o 4 misích, vlastní hra na 7 mapách (týmy, čtyři druhy
+Obsah: 24 jednotek, 25 staveb, 27 vylepšení ve třech větvích pro každý národ, tažení o 4 misích, vlastní hra na 7 mapách (týmy, čtyři druhy
 hry, zásoby a další pravidla), 4 úrovně soupeře, uložené pozice a záznamy partií, hudba, která se mění podle dění, a zvuky z vlastní
 databáze 1024 nahrávek. Hra mluví: Molot česky, Benthos latinsky, Pluton anglicky, příběh a poradci česky.
 
@@ -36,13 +36,15 @@ informace → Přesto spustit_. Nároky: Windows 10 nebo 11 (64 bitů) a grafika
 | `A` a levé tlačítko             | útok s postupem                                                                           |
 | `Ctrl` + číslo, číslo           | uložit a vyvolat skupinu                                                                  |
 | `F2`, `H`, mezerník             | celé vojsko, hlavní stavba, poslední událost                                              |
+| `F3`, `F4`, `F6`, `F7`          | uložená místa kamery, se Shiftem uložit                                                   |
 | Kolečko, okraj obrazovky, šipky | přiblížení a posun                                                                        |
 | `Esc` / `P`                     | nabídka / zastavit čas                                                                    |
 | levý `Alt`                      | technický pohled: síť polí, siluety stran, dostřel a dohled (ťuknutí 3 s, podržení stále) |
 | `F5`, `F9`                      | rychlé uložení a návrat k němu; pojmenované pozice jsou v nabídce pod `Esc`               |
 | `F8`, `F11`                     | ukazatel výkonu, okno a celá obrazovka                                                    |
 
-Celý seznam je ve hře pod _O hře_.
+Celý seznam je ve hře pod _O hře_. Na telefonu a tabletu se hraje prsty: ťuknutí vybírá a posílá, prst posouvá, dva prsty přibližují
+a palcová lišta nahrazuje klávesy (celé vojsko, výběr rámečkem, dělník, skupiny).
 
 ![Technický pohled na obranu základny](docs/obr/technicky_pohled.jpg)
 

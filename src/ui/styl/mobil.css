@@ -492,3 +492,9 @@
 .dotyk .tip kbd {
   display: none;
 }
+/* divák nerozkazuje: zůstane jen skok na boj a dosahy */
+.hud.divak .lista.vpravo,
+.hud.divak .skup,
+.hud.divak .lb[data-l='zrus'] {
+  display: none;
+}

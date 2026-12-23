@@ -34,6 +34,21 @@ sh blender/nahledy.sh /tmp/arch.jpg nytar topic kovar         # arch náhledů
 node tools/fit.mjs > src/data/fit.js                      # po změně modelů: rámování ikon a portrétů
 ```
 
+### Čitelnost
+
+Měří ji `node tools/play.mjs test/scen/citelnost.mjs 1536 864` (devět minut, čtyři mapy, den i noc): podíl bodů kusu, které se od země kolem
+liší aspoň o 14 ΔE. Verze 2.2.1 → 2.3, průměr přes jednotky národa:
+
+| Mapa | Molot noc / den | Benthos noc / den | Pluton noc / den | Zdroje noc / den |
+| --- | --- | --- | --- | --- |
+| Přehrada Sigma | 26 → 68 / 54 → 74 | 30 → 62 / 60 → 76 | 50 → 72 / 80 → 87 | 27 → 64 / 38 → 82 |
+| Solné zrcadlo | 30 → 52 / 46 → 57 | 30 → 47 / 52 → 65 | 46 → 55 / 63 → 68 | 58 → 81 / 60 → 84 |
+| Ossarium | 20 → 65 / 55 → 73 | 26 → 71 / 62 → 77 | 49 → 79 / 82 → 86 | 17 → 62 / 40 → 82 |
+| Kaldera | 19 → 61 / 48 → 59 | 26 → 60 / 47 → 62 | 47 → 73 / 65 → 75 | 27 → 49 / 42 → 65 |
+
+Co pomohlo: tenká linka v barvě hráče (obal modelu roztažený o bod, vidět je jen mimo siluety), plech do studené oceli, sytý nátěr
+a v noci kaluž světla pod jednotkou. Co nepomohlo: samotné přisvícení, ve dne tmavý stroj přiblíží jasu země.
+
 ### Dvě sady Molotu
 
 Ondřej 23. 12. 2026: budovy lidí „ac se mi libi“ schovat a navrhnout „vzajemne jasne odlisitelne“, stroje „az priliz barvove sjednocene“.
@@ -42,6 +57,8 @@ a značku (`tabule`). Původní vypečené modely jsou v `assets/mod_puvodni` a 
 `stavba.py --puvodni <jméno>`. Do jednoho souboru (`offline.mjs`) se nevejdou, volba tam proto není.
 
 - Tenké desky, značky a malé díly natírej `barva()`, ne `lak()`: ten podle hran odírá barvu a z tenkého plechu zbude holá ocel.
+- Barva hráče na tenkých plechách (blatníky, lišty, křídla) je `tymova()`: `lak(TYM)` ji na nich odře a stroj zhnědne. Holá barva bez
+  špíny ale vypadá jako plastová hračka, proto `spina=.8`.
 - `g_lathe` uzavře konce otevřeného profilu: z prstence je plný disk. Prstenec dělá `m.tube` do kruhu nebo `mezikruzi()`.
 - Čistý chrom (kov 1) je ve hře skoro černý, protože odráží tmavou oblohu. `chrom()` má proto kov 0,5 a světlý základ.
 

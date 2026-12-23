@@ -8,7 +8,17 @@ Dinferno je strategie v reálném čase: stavba základny, těžba, tři odlišn
 
 Windows ukážou modré okno, protože program nemá placený podpis: *Další informace → Přesto spustit*.
 
-**Co je nového ve verzi 2.2**
+**Co je nového ve verzi 2.3**
+
+- Jednotky, stavby i zdroje jsou na mapě jasně vidět: obrys v barvě hráče, sytější nátěr, zářící krystaly iridia a fialové průduchy helia-3.
+- Stroje a stavby Molotu mají každý vlastní barvu, značku a výrazné díly.
+- Bunkr Kasemata pro čtyři pěší stroje a radar, který ukáže kus mapy kdekoli.
+- Při stavění svítí zelená, oranžová a červená pole, průduch nejde omylem zastavět.
+- Ztráty se hlásí a značí na malé mapě, místa kamery jde uložit na F3, F4, F6 a F7.
+- Telefon a tablet mají vlastní rozložení, tlačítko Menu a palcovou lištu.
+- Pravidla se změnila: záznamy starších verzí nejdou přehrát, uložené pozice platí dál.
+
+**Verze 2.2**
 
 - Hra mluví: 389 replik, 31 hlasů. Molot česky, Benthos latinsky, Pluton anglicky, poradci, příběh a vypravěč česky. Kdo chce, přepne
   v nastavení všechno do češtiny.

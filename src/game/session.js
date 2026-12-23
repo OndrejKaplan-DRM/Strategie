@@ -488,13 +488,20 @@ export class Session {
       tip('r', `Helium-3 jímá ${BUILDINGS[F.well].name}. Postav ${ACC[F.well]} na fialově svítící průduch.`);
     else if (p.J > 600 && W.t > 200) tip('j', 'Leží ti iridium. Přidej výrobnu nebo druhou základnu.');
     else
-      // tyhle dvě stačí jednou za život
-      for (const [k, od, t] of [
+      // tyhle stačí jednou za život
+      for (const [k, od, t, kdy] of [
         ['alt', 90, 'Levý Alt nebo tlačítko s okem na chvíli ukáže síť polí, dostřel a dohled všech jednotek.'],
         ['ulozit', 200, 'Klávesa F5 hru rychle uloží, F9 se k ní vrátí. Pojmenované pozice jsou v nabídce pod Esc.'],
+        [
+          'bunkr',
+          150,
+          'Útok na základnu zdrží Kasemata. Vejdou se do ní čtyři pěší a nic je netrefí, dokud stojí.',
+          'kovarna',
+        ],
+        ['radar', 60, 'Blok VX má radar: jednou za minutu ukáže kus mapy kdekoli, i to, co v něm číhá.', 'rysovna'],
       ]) {
         const videl = store.get('rady', {});
-        if (W.t > od && !videl[k] && tip(k, t)) {
+        if (W.t > od && !videl[k] && (!kdy || p.done[kdy]) && tip(k, t)) {
           store.set('rady', { ...videl, [k]: 1 });
           break;
         }
@@ -558,6 +565,7 @@ export const ACC = {
   dok: 'Aerodok',
   rysovna: 'Blok VX',
   baterie: 'Bastion',
+  kasemata: 'Kasematu',
   utes: 'Acroporu',
   polyp: 'Tubularii',
   vak: 'Physalii',

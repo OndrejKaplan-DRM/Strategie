@@ -30,10 +30,7 @@ export default async (p, T) => {
   ok(bt.includes('8×'), 'lišta diváka má rychlosti', bt.slice(0, 9));
   await T.js(() => [...document.querySelectorAll('.hud button')].find((b) => b.textContent.trim() === '8×').click());
   ok(await T.js(() => app.session.wspeed === 8), 'rychlost 8×');
-  await T.js(() => {
-    const b = [...document.querySelectorAll('.hud button')].filter((q) => q.textContent.trim().length > 2);
-    b[b.length - 1].click();
-  });
+  await T.js(() => document.querySelector('.wbar [data-p="1"]').click());
   await T.wait(600);
   ok(await T.js(() => app.session.me === 1), 'přepnutí na druhou stranu', await T.js(() => app.session.me));
   await T.shot('divak');

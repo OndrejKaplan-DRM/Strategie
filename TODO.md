@@ -24,7 +24,7 @@
 - [ ] Podle čísel z T460 doladit předvolby v `src/game/quality.js`.
 - [ ] Animace: přechody mezi postojem, chůzí a střelbou u Molotu, otřesy podvozků na nerovnostech.
 - [ ] Interiér dílen za vraty (teď jen žár), pohyblivé jeřáby v Aerodoku.
-- [ ] Soupeř ve vlastní hře: v *Závodě o rudu* hospodaří a v *Jatkách* podle skóre útočí dřív, nebo šetří vojsko. Neumí ale v závodě
+- [ ] Soupeř ve vlastní hře: v *Závodě o iridium* hospodaří a v *Jatkách* podle skóre útočí dřív, nebo šetří vojsko. Neumí ale v závodě
       cíleně ničit cizí těžbu ani v posledních minutách jatek ubránit náskok ústupem.
 - [ ] Standard B2, dlouhé funkce: `buildMap` (269 řádků), `drawUnit` (230), `bitva` v `menu_bitva.js` (225), `drawConsole` (215), `army` soupeře
       (202), `stepCombat` (143). Dělit, až se v nich bude něco měnit; simulaci hlídá shoda celých partií před a po (postup v lekcích).

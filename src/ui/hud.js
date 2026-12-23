@@ -210,6 +210,7 @@ export class Hud {
         for (const q of b.querySelectorAll('[data-s]')) q.classList.toggle('on', q === t);
       } else S.follow(+t.dataset.p);
     };
+    this.root.classList.add('divak');
     this.root.querySelector('.obj').replaceWith(b);
     this.obj = el('div');
   }

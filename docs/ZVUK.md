@@ -75,7 +75,7 @@ jednotek* přepne i Benthos a Pluton do češtiny. Texty jsou v `src/data/hlasy.
 | Pluton | srovnaná výška tónu, sbor z vokodéru, rezonance skla |
 
 - Cena: 0,44 kreditu za znak u běžných hlasů, dražší mají sazbu 0,75 až 1,05. Všechno dohromady (zkoušky, obsazení, repliky, česká verze,
-  vypravěč, výměna 14 hlasů) stálo 17 981 kreditů. Než pustíš dávku, řekni Ondřejovi číslo; ze stejného předplatného mluví i Soustava 200.
+  vypravěč, výměna 14 hlasů) stálo 17 981 kreditů, k tomu 18 vět pro verzi 2.3 (990 znaků, odhadem 500 kreditů). Než pustíš dávku, řekni Ondřejovi číslo; ze stejného předplatného mluví i Soustava 200.
 - Přemluvit pár vět: `davka.py --id top_v1,top_u0 --semeno 8`, nahrát, rozstříhat do nové složky a dát ji `sestav.py` jako poslední.
 - Hlas může z knihovny zmizet, když ho majitel stáhne. Hotové nahrávky platí dál, proto jsou surové verze ve větvi `hlasy`.
 - `test/zvuky.mjs` hlídá, že nahrávku má každá hláška, že žádná nezůstala navíc a že nahrávka říká totéž co text

@@ -41,7 +41,7 @@ export default async (p, T) => {
   ok(await T.js(() => document.querySelector('.vhp .go').disabled), 'všichni v jednom týmu: nejde spustit');
   await klik('.predv .pill', 'Dva na dva');
   await klik('.zal button', 'Pravidla');
-  await klik('.prav button', 'Závod o rudu');
+  await klik('.prav button', 'Závod o iridium');
   await klik('.prav button', 'Bohaté');
   await klik('.prav button', 'Trojnásobná');
   await klik('.prav button', '200');
@@ -80,7 +80,7 @@ export default async (p, T) => {
   await T.wait(1500);
   await T.shot('vl_4');
   ok(
-    await T.js(() => /Natěž první 8.000 rudy/.test(document.querySelector('.obj').textContent)),
+    await T.js(() => /Natěž první 8.000 iridia/.test(document.querySelector('.obj').textContent)),
     'úkol a stav jsou vlevo nahoře'
   );
   await T.js(() => {

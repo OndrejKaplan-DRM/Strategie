@@ -30,3 +30,10 @@
   `max-age=3600`, po výměně přišel nový soubor.
 - **Výměnu hlasu ověř otiskem mluvčího.** Id, stránka a nahrávka jsou tři místa, kde se dá splést; shoda s ukázkou, kterou člověk vybral,
   je 0,70–0,92, s ostatními pod 0,61. Rozsah: obsazování hlasů.
+- **Čitelnost dělá odstín a obrys, ne jas.** Zesvětlení kusů nic nezvedlo (54 → 48 %), nátěr v barvě hráče a linka ano (v noci 26 → 71 %).
+  U ostnatých tvarů linku ztenčit, jinak je slije do skvrny. Rozsah: hry shora. Důkaz: `test/scen/citelnost.mjs`, `docs/GRAFIKA.md`.
+- **Opotřebení hran sní barvu tenkým plechům.** Blatníky skončily jako holá ocel a stroj splynul se zemí; chtějí vlastní nátěr
+  (`tymova()` v `blender/hut_d.py`). Rozsah: zapékané modely strojů.
+- **Rovnováhu nesuď ze dvou map.** Tatáž pravidla: dvě mapy 58 % pro Molot, druhé dvě 40 %, dohromady 49 %. Důkaz: `docs/VYVAZENI.md`.
+- **Zkouška nesmí brát „poslední tlačítko“.** Nová lišta ji shodila; prvek hledej podle jména. Shoda okolností: ukázala i skutečnou vadu
+  (divák na telefonu viděl povely). Důkaz: `test/scen/divak.mjs`.

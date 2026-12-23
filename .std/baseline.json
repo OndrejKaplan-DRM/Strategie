@@ -1,6 +1,6 @@
 {
  "std_version": "1.3.0",
- "date": "2026-12-22T23:32",
+ "date": "2026-12-23T16:16",
  "stage": "S2",
  "eslint": false,
  "results": {
@@ -12,16 +12,16 @@
    }
   },
   "A2": {
-   "f": 1.0,
+   "f": 0.0,
    "values": {
-    "copies": 0
+    "copies": 48
    }
   },
   "A3": {
    "f": 1.0,
    "values": {
     "max_file_mb": 5.9,
-    "tree_mb": 79.7
+    "tree_mb": 101.2
    }
   },
   "A4": {
@@ -29,10 +29,10 @@
    "values": {
     "depth_code": 3,
     "depth_data": 2,
-    "dir_width": 47,
-    "asset_dir_width": 210,
+    "dir_width": 55,
+    "asset_dir_width": 213,
     "root_entries": 21,
-    "files": 553,
+    "files": 653,
     "nonportable_names": 0
    }
   },
@@ -53,8 +53,8 @@
   "B2": {
    "f": 0.0,
    "values": {
-    "max_fn_lines": 233,
-    "fns_over_soft": 33,
+    "max_fn_lines": 236,
+    "fns_over_soft": 38,
     "complex_per_kloc": null
    }
   },
@@ -87,7 +87,7 @@
   "C2": {
    "f": 0.0,
    "values": {
-    "shared_literals": 35,
+    "shared_literals": 39,
     "pi_literals": 0
    }
   },
@@ -192,9 +192,9 @@
   "F4": {
    "f": 0.0,
    "values": {
-    "entry_mb": 101.7,
-    "dist_mb": 791.6,
-    "dist_files": 1873
+    "entry_mb": 115.3,
+    "dist_mb": 1060.1,
+    "dist_files": 2519
    }
   },
   "F5": {
@@ -218,7 +218,7 @@
   "G3": {
    "f": 1.0,
    "values": {
-    "bugs_with_test_pct": 89
+    "bugs_with_test_pct": 86
    }
   },
   "G4": {
@@ -308,13 +308,13 @@
   "J3": {
    "f": 1.0,
    "values": {
-    "decisions": 14
+    "decisions": 28
    }
   },
   "J4": {
    "f": 1.0,
    "values": {
-    "unsummarized": 46
+    "unsummarized": 0
    }
   },
   "J5": {

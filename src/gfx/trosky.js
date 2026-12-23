@@ -268,7 +268,7 @@ export class Trosky {
   dily(c, dt) {
     const B = c.B,
       V = c.V,
-      ryba = c.type === 'hejno';
+      krab = c.type === 'hejno';
     for (let i = 0; i < c.n; i++) {
       const o = i * 12,
         q = i * 7,
@@ -283,11 +283,11 @@ export class Trosky {
         V[q] *= 0.5;
         V[q + 2] *= 0.5;
         V[q + 6] *= 0.45;
-        if (ryba && c.t < 2.6 && R() < dt * 14) {
-          V[q + 1] = rr(0.8, 1.8) * (1 - c.t / 3);
-          V[q + 6] = rr(-9, 9);
+        if (krab && c.t < 1.8 && R() < dt * 5) {
+          V[q + 1] = rr(0.3, 0.8) * (1 - c.t / 2);
+          V[q + 6] = rr(-6, 6);
         }
-      } // ryby na suchu sebou ještě mrskají
+      } // převrácení krabi ještě chvíli cukají nohama
       if (Math.abs(V[q + 6]) > 0.05) rot(B, o, V[q + 3], V[q + 4], V[q + 5], V[q + 6] * dt);
     }
     if (c.f === 'hut' && c.t < 4 && R() < dt * (c.t < 1 ? 5 : 1.6)) {

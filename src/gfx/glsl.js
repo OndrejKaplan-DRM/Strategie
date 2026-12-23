@@ -22,6 +22,8 @@ export const U = {
   uDaySky: { value: new T.Color().setRGB(0.5, 0.56, 0.68) },
   uDayGnd: { value: new T.Color().setRGB(0.24, 0.19, 0.14) },
   uMoon: { value: new T.Color().setRGB(0.5, 0.68, 1.02) },
+  uVyr: { value: new T.Vector4(0.02, 0.55, 0.6, 1) }, // výraznost jednotek a staveb: výplň ve dne, v noci, světlá hrana, nádech barvy hráče
+  uObr: { value: new T.Vector4(0, 0, 0.8, 0) }, // obrys: šířka v obraze (x, y), síla
 };
 /** Světlo, tma, mlha války. Používá se ve vertexových i fragmentových shaderech. */
 export const LIGHT = /* glsl */ `

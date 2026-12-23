@@ -64,12 +64,17 @@ export class Overlay {
     const q = new T.InstancedBufferGeometry();
     q.setAttribute('position', new T.BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), 2));
     q.setIndex([0, 2, 1, 0, 3, 2]);
-    this.ca = this.attr(q, 'aA', 700);
+    this.ca = this.attr(q, 'aA', 900);
     this.cells = new T.Mesh(
       q,
       mat(
-        `in vec2 position; in vec4 aA; uniform mat4 viewMatrix, projectionMatrix; uniform sampler2D uHgt; uniform vec4 uHgtR; out vec2 p; out float k; void main(){ vec2 w = aA.xy + position; p = position; k = aA.z; float y = texture(uHgt, (w - uHgtR.xy) * uHgtR.zw).r; gl_Position = projectionMatrix * viewMatrix * vec4(w.x, y + .06, w.y, 1.); }`,
-        `in vec2 p; in float k; out vec4 o; void main(){ vec2 e = min(p, 1. - p); float b = smoothstep(.09, .03, min(e.x, e.y)); vec3 c = k < .5 ? vec3(1.6, .16, .08) : k < 1.5 ? vec3(.25, 1.25, .45) : vec3(.12, .75, .72); float a = k < 1.5 ? .28 + b * .5 : .1 + b * .16; o = vec4(c * a, a * .5); }`,
+        `in vec2 position; in vec4 aA; uniform mat4 viewMatrix, projectionMatrix; uniform sampler2D uHgt; uniform vec4 uHgtR; out vec2 p; flat out vec2 k; void main(){ vec2 w = aA.xy + position; p = position; k = aA.zw; float y = texture(uHgt, (w - uHgtR.xy) * uHgtR.zw).r; gl_Position = projectionMatrix * viewMatrix * vec4(w.x, y + .06, w.y, 1.); }`,
+        // pole pro stavění: 0 nejde (křížek), 1 jde, 3 jde, ale škodí (šrafy), 4 vlastní stavba
+        `in vec2 p; flat in vec2 k; uniform float uTime; out vec4 o; void main(){ vec2 e = min(p, 1. - p); float b = smoothstep(.085, .03, min(e.x, e.y)), a = .3 + b * .5; vec3 c = vec3(.18, 1.35, .42);
+          if (k.x < .5) { c = vec3(1.9, .16, .07); a += smoothstep(.09, .03, min(abs(p.x - p.y), abs(p.x + p.y - 1.)) * .75) * .3 * step(.16, min(e.x, e.y)); }
+          else if (k.x > 3.5) { c = vec3(.5, .85, 1.3); a = .12 + b * .3; }
+          else if (k.x > 2.5) { c = vec3(1.8, .95, .08); a = .2 + b * .5 + .22 * step(.5, fract((p.x + p.y) * 2.)); }
+          a *= k.y * (k.y > .9 ? .85 + .15 * sin(uTime * 5.) : 1.); o = vec4(c * a, a * .55); }`,
         {},
         {
           transparent: true,
@@ -110,9 +115,9 @@ export class Overlay {
     this.ba.setXYZW(i, x, y, z, w);
     this.bb.setXYZW(i, hp, lesk, en, seg);
   }
-  cell(x, z, k) {
+  cell(x, z, k, a = 1) {
     if (this.nc >= this.ca.max) return;
-    this.ca.setXYZW(this.nc++, x, z, k, 0);
+    this.ca.setXYZW(this.nc++, x, z, k, a);
   }
   end(W, H, px) {
     this.uPx.value.set(W, H, px, 0);

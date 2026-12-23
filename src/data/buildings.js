@@ -15,7 +15,7 @@ export const BUILDINGS = {
     hq: true,
     train: ['kovar'],
     h: 5.2,
-    desc: 'Srdce základny. Taví rudu a vyrábí stroje Karbid.',
+    desc: 'Srdce základny. Taví iridium a vyrábí stroje Karbid.',
   },
   kotelna: {
     f: 'hut',
@@ -44,7 +44,7 @@ export const BUILDINGS = {
     time: 20,
     well: true,
     h: 2.4,
-    desc: 'Staví se na parní průduch. V chladu tmy sráží páru čtyřikrát rychleji než na světle.',
+    desc: 'Jímá helium-3 z průduchu. V chladu tmy srazí páru a oddělí ho čtyřikrát rychleji než na světle.',
   },
   kovarna: {
     f: 'hut',
@@ -169,7 +169,7 @@ export const BUILDINGS = {
     train: ['poustevnik'],
     reef: 11,
     h: 4.6,
-    desc: 'Srdce kolonie. Přijímá rudu, líhne dělníky Pagurus a rostou z ní další stavby.',
+    desc: 'Srdce kolonie. Přijímá iridium, líhne dělníky Pagurus a rostou z ní další stavby.',
   },
   polyp: {
     f: 'priliv',
@@ -199,7 +199,7 @@ export const BUILDINGS = {
     well: true,
     reef: 6,
     h: 2.4,
-    desc: 'Roste na parním průduchu. V chladu tmy sráží páru čtyřikrát rychleji než na světle.',
+    desc: 'Roste na průduchu a plní se heliem-3. V chladu tmy ho z páry oddělí čtyřikrát rychleji než na světle.',
   },
   lihen: {
     f: 'priliv',
@@ -215,7 +215,7 @@ export const BUILDINGS = {
     train: ['hejno', 'jezovka'],
     reef: 7,
     h: 3,
-    desc: 'Líhne hejna Chauliodus a střelce Diadema.',
+    desc: 'Líhne roje krabů Ocypode a střelce Diadema.',
   },
   hlubina: {
     f: 'priliv',
@@ -299,7 +299,7 @@ export const BUILDINGS = {
     hq: true,
     train: ['stripek'],
     h: 5.6,
-    desc: 'Ústí hlubinného vrtu a srdce základny. Přijímá rudu a pěstuje dělníky Splinter.',
+    desc: 'Ústí hlubinného vrtu a srdce základny. Přijímá iridium a pěstuje dělníky Splinter.',
   },
   majak: {
     f: 'chor',
@@ -330,7 +330,7 @@ export const BUILDINGS = {
     time: 21,
     well: true,
     h: 2.8,
-    desc: 'Staví se na parní průduch. V chladu tmy sráží páru čtyřikrát rychleji než na světle.',
+    desc: 'Jímá helium-3 z průduchu. V chladu tmy srazí páru a oddělí ho čtyřikrát rychleji než na světle.',
   },
   zkusebna: {
     f: 'chor',

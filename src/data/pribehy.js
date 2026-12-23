@@ -71,7 +71,7 @@ export const ZAZNAMY = {
   past: ['Miny', 'Někdo tu nechal dárek pro zvědavé.', 'cil'],
   meteor: [
     'Meteorit',
-    'Dinferno rozdrtilo svůj měsíc a jeho kusy ještě padají. Jsou plné rudy, ale nejdřív zabíjejí.',
+    'Dinferno rozdrtilo svůj měsíc a jeho kusy ještě padají. Jsou plné iridia, ale nejdřív zabíjejí.',
     'trist',
   ],
   vypadek: [

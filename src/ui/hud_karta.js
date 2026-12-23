@@ -4,12 +4,13 @@ import { BUILDINGS } from '../data/buildings.js';
 import { UPGRADES, popisVyzkumu } from '../data/upgrades.js';
 import { labItems } from '../sim/commands.js';
 import { abilityReady } from '../sim/schopnosti.js';
+import { SUROVINY, popisSuroviny } from '../data/suroviny.js';
 import { icon } from './icons.js';
 import { SLOT, keyLabel } from './ovladani.js';
 
 export const HINT = {
-  ruda: '<div class="tn">Ruda</div><div class="td">Těží ji dělníci z ložisek. Na slunci skála praská a odkrývá další.</div>',
-  voda: '<div class="tn">Voda</div><div class="td">Sráží se z páry v jímce na průduchu. Ve tmě čtyřikrát rychleji než na světle.</div>',
+  ruda: `<div class="tn" style="color:${SUROVINY.iridium.barva}">Iridium</div><div class="td">${popisSuroviny('iridium')}</div>`,
+  voda: `<div class="tn" style="color:${SUROVINY.helium.barva}">Helium-3</div><div class="td">${popisSuroviny('helium')}</div>`,
   zazemi:
     '<div class="tn">Zázemí</div><div class="td">Kolik vojska uživíš. Zvyšuje ho hlavní stavba a stavby zázemí.</div>',
   menu: '<div class="tn">Nabídka<kbd>Esc</kbd></div>',
@@ -151,7 +152,7 @@ export const HudKarta = {
       if (sel.some((u) => u.carry))
         out[2] = {
           ic: 'vratit',
-          name: 'Odnést rudu',
+          name: 'Odnést iridium',
           desc: 'Donese náklad do nejbližší hlavní stavby.',
           run: () => cmd({ t: 'return' }),
         };
@@ -279,8 +280,26 @@ export const HudKarta = {
     this.th = h;
     this.tipText(this.bt[i], h);
   },
+  /** Popisek zdroje u kurzoru: co to je a co s tím. */
+  najeti(t, x, y) {
+    const id = t ? t.id : 0;
+    if (id === this.najId) return;
+    this.najId = id;
+    if (!t) {
+      if (this.najT) this.hideTip();
+      this.najT = false;
+      return;
+    }
+    const s = t.kind === 't' ? SUROVINY.iridium : SUROVINY.helium;
+    this.najT = true;
+    this.tip.innerHTML = `<div class="tn" style="color:${s.barva}">${s.name}</div><div class="td">${t.kind === 't' ? `Zbývá ${Math.floor(t.amt)}. Dělníka sem pošleš pravým tlačítkem.` : `Postav na průduch ${BUILDINGS[this.p.F.well].name}.`}</div><div class="ts">${s.kcemu}</div>`;
+    this.tip.hidden = false;
+    this.tip.style.left = Math.max(8, Math.min(innerWidth - this.tip.offsetWidth - 8, x + 18)) + 'px';
+    this.tip.style.top = Math.max(8, y - this.tip.offsetHeight - 14) + 'px';
+  },
   hideTip() {
     this.tip.hidden = true;
+    this.najId = 0;
     this.tipI = undefined;
     this.th = '';
   },

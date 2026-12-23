@@ -1,6 +1,7 @@
 # Chór: černé sklo, tmavý titan a studené vnitřní světlo. Stroje, které znějí.
 from dilna import *
 from sada import TYM
+from svet import naklad
 
 
 class N:
@@ -92,7 +93,7 @@ def stripek():
     for s, k in (('L', 1), ('P', -1)):
         m.bone('ram' + s, 'telo', (k * .13, -.05, .06))
         if k > 0: m.ball(.035, n.titan2, lseg=6); m.tube([(0, 0, 0), (.07, -.06, .1), (.03, -.08, .22)], .019, n.titan, n=8, seg=10, lseg=5, ln=3); ladicka_(m, n.svetly, (.03, -.08, .2), .15, .028, .009, (PI / 2, 0, 0), 3); m.ball(.012, n.jadro, (.03, -.08, .29), lseg=4)
-    m.repeat('ramL', 'ramP', True); m.bone('naklad', 'telo', (0, -.12, .36)); m.scan('rock_07', .17, (0, -.05, 0), (0, .4, 0), lo=60, tint=(.62, .42, .33), sat=.5, val=.5); m.pec = dict(ext=.02, aod=.25); return m
+    m.repeat('ramL', 'ramP', True); m.bone('naklad', 'telo', (0, -.12, .36)); naklad(m, .075); m.pec = dict(ext=.02, aod=.25); return m
 
 
 def tenor():

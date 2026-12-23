@@ -11,7 +11,7 @@ import { el } from './hud.js';
 import { seg } from './spolecne.js';
 
 export const LIGHT_OPT = { mapa: undefined, rychle: { k: 0.55 }, svetlo: { lock: 1 }, tma: { lock: 0 } };
-/** Výchozí zásoby každého hráče: ruda, voda. */
+/** Výchozí zásoby každého hráče: iridium, helium. */
 export const ZASOBY = { bezne: [60, 0], bohate: [600, 200], valecne: [2500, 1000] };
 export const VYCHOZI = {
   map: 'hraz',
@@ -37,8 +37,8 @@ const PRAVIDLA = [
     'Zásoby na začátku',
     [
       ['bezne', 'Běžné', 'Každý začíná od nuly s hlavní stavbou a dělníky.'],
-      ['bohate', 'Bohaté', '600 rudy a 200 vody. Rozjezd se zkrátí asi o tři minuty.'],
-      ['valecne', 'Válečné', '2 500 rudy a 1 000 vody. Boj začne skoro hned.'],
+      ['bohate', 'Bohaté', '600 iridia a 200 helia. Rozjezd se zkrátí asi o tři minuty.'],
+      ['valecne', 'Válečné', '2 500 iridia a 1 000 helia. Boj začne skoro hned.'],
     ],
   ],
   [
@@ -47,7 +47,7 @@ const PRAVIDLA = [
     [
       [1, 'Běžná', 'Ložiska časem dojdou a je potřeba se rozšiřovat.'],
       [3, 'Trojnásobná', 'Základna vydrží celou bitvu.'],
-      [50, 'Nevyčerpatelná', 'Ruda nedojde nikdy, rozhoduje jen vojsko.'],
+      [50, 'Nevyčerpatelná', 'Iridium nedojde nikdy, rozhoduje jen vojsko.'],
     ],
   ],
   [
@@ -65,8 +65,8 @@ const PRAVIDLA = [
     [
       ['mapa', 'Podle mapy', 'Pás světla obejde mapu zhruba za tři a půl minuty.'],
       ['rychle', 'Rychlé střídání', 'Světlo se střídá dvakrát rychleji, než je zvykem.'],
-      ['svetlo', 'Trvalé světlo', 'Pluton má stále nabité štíty, Benthos se nehojí. Pára se sráží pomalu.'],
-      ['tma', 'Trvalá tma', 'Benthos je ve svém, Pluton závisí na Daystarech. Pára se sráží naplno.'],
+      ['svetlo', 'Trvalé světlo', 'Pluton má stále nabité štíty, Benthos se nehojí. Helia přitéká málo.'],
+      ['tma', 'Trvalá tma', 'Benthos je ve svém, Pluton závisí na Daystarech. Helium teče naplno.'],
     ],
   ],
   [

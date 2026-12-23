@@ -59,43 +59,46 @@ export const PRILIV_P = {
       void q;
     },
   },
+  // dvanáct krabů: každý má své místo v houfu, nohy běhají ve dvou střídavých skupinách
   hejno: {
     baked: true,
+    ton: [0.14, 0.35],
     pose(P, a, v_, B) {
       const t = a.T,
         v = a.v,
         n = max(1, Math.ceil(a.hp * 12)),
-        u = a.k < 0 ? 0 : sin(sat(a.k * 1.6) * PI);
-      P.j(B.stred, 0, 0, 0, 1, 0, sin(t * 1.1 + a.s * 6) * 0.03, 0);
+        u = a.k < 0 ? 0 : sin(sat(a.k * 1.7) * PI);
+      P.j(B.stred);
       for (let i = 0; i < 12; i++) {
         if (i >= n) {
           P.j(B['r' + i], 0, 0, 0, 0.001);
+          P.j(B['a' + i]);
+          P.j(B['b' + i]);
           continue;
         }
         const h = a.s * 9 + i * 2.399,
-          q = t * 1.7 + i * 0.5236,
-          R = 0.34 + 0.1 * sin(h * 3),
-          wx = sin(t * 2.3 + h) * 0.05,
-          wy = sin(t * 1.9 + h * 1.7) * 0.05,
-          x1 = ((i % 4) - 1.5) * 0.19 + wx,
-          z1 = (1 - Math.floor(i / 4)) * 0.27 + (i % 2) * 0.1 + sin(t * 1.4 + h) * 0.05,
-          y1 = (((i * 5) % 3) - 1) * 0.11 + wy,
-          x0 = sin(q) * R,
-          z0 = cos(q) * R,
-          f = max(v, u),
-          b = f * f * (3 - 2 * f);
-        let dy = q + PI / 2;
-        dy = Math.atan2(sin(dy), cos(dy));
+          rada = Math.floor(i / 4),
+          // v klidu se houf přelévá a každý se dívá jinam, v pochodu drží řady
+          x = ((i % 4) - 1.5) * 0.235 + (rada % 2) * 0.07 + sin(t * 0.7 + h * 3) * 0.05 * (1 - v * 0.6),
+          z = (1 - rada) * 0.27 + (i % 2) * 0.08 + cos(t * 0.6 + h * 2) * 0.05 * (1 - v * 0.6),
+          skok = u * (0.5 + 0.5 * sin(h * 5)),
+          beh = t * (4 + v * 17) + h * 2,
+          chod = max(v, 0.22 + 0.2 * sin(t * 0.9 + h), u * 0.8),
+          sm = sin(h * 7) * 1.5 + sin(t * 0.33 + h) * 0.8;
         P.j(
           B['r' + i],
-          u * 0.2 * (y1 > 0 ? 1 : -1) + sin(t * 3 + h) * 0.08,
-          lerp(dy, 0, b) + sin(t * (11 + v * 9) + h) * 0.17,
-          sin(t * 2 + h) * 0.2,
-          0.92 + (0.22 * ((i * 7) % 5)) / 5,
-          lerp(x0, x1 * (1 - u * 0.4), b),
-          lerp(wy + ((i % 3) - 1) * 0.12, y1, b),
-          lerp(z0, z1 + u * (0.32 + 0.1 * (i % 3)), b)
+          -skok * 0.35 + sin(beh * 0.5) * 0.04,
+          lerp(sm, sin(h * 4) * 0.35, max(v, u)) + sin(beh) * 0.05,
+          sin(beh + 1) * 0.05 * chod,
+          0.94 + (0.26 * ((i * 7) % 5)) / 5,
+          x * (1 - u * 0.25),
+          abs(sin(beh)) * 0.012 * chod + skok * 0.13,
+          z + skok * 0.2 + u * 0.08
         );
+        const k = sin(beh) * 0.34 * chod,
+          y = cos(beh) * 0.022 * chod;
+        P.j(B['a' + i], 0, k, 0, 1, 0, max(0, y), 0);
+        P.j(B['b' + i], 0, -k, 0, 1, 0, max(0, -y), 0);
       }
     },
   },

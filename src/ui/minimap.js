@@ -1,6 +1,7 @@
 // Minimapa: terén se kreslí jednou, světlo, mlha a jednotky desetkrát za sekundu.
 import { BIOMES } from '../data/biomes.js';
 import { COLORS } from '../data/factions.js';
+import { SUROVINY } from '../data/suroviny.js';
 
 const rgb = (h) => {
   const n = parseInt(h.slice(1), 16);
@@ -59,11 +60,11 @@ export function mapPreview(m, cv, S = 260, L = null, marks = null) {
   }
   const u = Math.max(1, k * 0.4);
   for (const t of m.trees) {
-    c.fillStyle = '#ffa626';
+    c.fillStyle = SUROVINY.iridium.barva;
     c.fillRect(t.x * k - u, t.z * k - u, u * 2, u * 2);
   }
   for (const t of m.wells) {
-    c.fillStyle = '#4fe0f0';
+    c.fillStyle = SUROVINY.helium.barva;
     c.beginPath();
     c.arc(t.x * k, t.z * k, u * 1.8, 0, 7);
     c.fill();
@@ -95,6 +96,7 @@ export class Minimap {
       w = m.w,
       h = m.h;
     this.pings = [];
+    this.krize = [];
     this.base = mapImage(m);
     this.fog = document.createElement('canvas');
     this.fog.width = w;
@@ -106,8 +108,17 @@ export class Minimap {
   ping(x, z, col = '#ff4430') {
     this.pings.push({ x, z, t: 0, col });
   }
+  /** Ztráta: kroužek a křížek, který na místě ještě chvíli zůstane. */
+  ztrata(x, z, velka) {
+    this.ping(x, z);
+    if (velka) this.ping(x, z, '#ffd0c4');
+    this.krize.push({ x, z, t: 0, velka });
+    if (this.krize.length > 40) this.krize.shift();
+  }
   draw(V, dt) {
     this.t += dt;
+    for (const p of this.krize) p.t += dt;
+    this.krize = this.krize.filter((p) => p.t < 7);
     for (const p of this.pings) p.t += dt;
     this.pings = this.pings.filter((p) => p.t < 2.4);
     const { c, W, cv } = this,
@@ -166,8 +177,9 @@ export class Minimap {
         c.fillRect(ox + x * k - r, oz + z * k - r, r * 2, r * 2);
       };
     this.mista(V);
-    for (const t of W.trees) if (E(t.cz * m.w + t.cx) && t.amt > 5) dot(t.x, t.z, Math.max(1, k * 0.55), '#ffa024');
-    for (const w of W.wells) if (!w.taken && E(w.cz * m.w + w.cx)) dot(w.x, w.z, k * 1.1, '#45d8e8');
+    for (const t of W.trees)
+      if (E(t.cz * m.w + t.cx) && t.amt > 5) dot(t.x, t.z, Math.max(1, k * 0.6), SUROVINY.iridium.barva);
+    for (const w of W.wells) if (!w.taken && E(w.cz * m.w + w.cx)) dot(w.x, w.z, k * 1.15, SUROVINY.helium.barva);
     for (const b of W.builds) {
       if (b.dead || !(V.all || W.fog.sees(team, b) || V.ghosts.has(b.id))) continue;
       const col = barva(b);
@@ -184,6 +196,29 @@ export class Minimap {
         Math.max(1.4, k * (u.r > 0.6 ? 0.85 : 0.6)),
         W.t - u.hurtT < 0.4 && Math.sin(this.t * 24) > 0 ? '#fff' : barva(u)
       );
+    }
+    for (const p of this.krize) {
+      const r = S * (p.velka ? 0.026 : 0.017),
+        x = ox + p.x * k,
+        z = oz + p.z * k,
+        kr = () => {
+          c.beginPath();
+          c.moveTo(x - r, z - r);
+          c.lineTo(x + r, z + r);
+          c.moveTo(x + r, z - r);
+          c.lineTo(x - r, z + r);
+          c.stroke();
+        };
+      c.globalAlpha = Math.min(1, (7 - p.t) / 2);
+      c.lineCap = 'round';
+      c.strokeStyle = '#000';
+      c.lineWidth = S / 42;
+      kr();
+      c.strokeStyle = '#ff5a40';
+      c.lineWidth = S / 75;
+      kr();
+      c.lineCap = 'butt';
+      c.globalAlpha = 1;
     }
     if (V.poly) {
       c.strokeStyle = '#fff';

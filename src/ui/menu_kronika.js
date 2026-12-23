@@ -6,6 +6,7 @@ import { FACTIONS, FACTION_IDS } from '../data/factions.js';
 import { UNITS, ABILITIES } from '../data/units.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { UPGRADES, popisVyzkumu } from '../data/upgrades.js';
+import { SUROVINY, popisSuroviny } from '../data/suroviny.js';
 import { VS } from '../data/vs.js';
 import { icon } from './icons.js';
 import { el } from './hud.js';
@@ -21,7 +22,16 @@ const TAGN = {
   stavba: 'stavba',
 };
 
-const RULES = `<h3>Inferno d</h3>${PLANETA.map((t) => `<p>${t}</p>`).join('')}<h3>Pravidla noční strany</h3><p>Nad planetou obíhá věnec zrcadel. Přes krajinu proto putuje pás světla a za ním tma. Nahoře uprostřed vidíš lištu: kde na mapě právě svítí a za jak dlouho se to u tebe změní.</p><p><b style="color:#ffd27a">Rudu</b> lámou dělníci v ložiskách. Na slunci skála praská a odkrývá další, i v těch skoro vytěžených.</p><p><b style="color:#7fe6f5">Voda</b> se sráží z páry na průduších. Ve tmě čtyřikrát rychleji než na světle.</p><p><b style="color:#ffb27a">Zázemí</b> určuje, kolik vojska uživíš.</p><p><b>Molot</b> světlo neřeší. <b>Benthos</b> se ve tmě hojí a zrychluje. <b>Pluton</b> si na světle nabíjí štíty a ve tmě mu je obnoví jen Daystar.</p><p>Kdy zaútočit, je proto stejně důležité jako čím. Na Pluton choď v noci, na Benthos ve dne.</p><h3>Zahalená místa</h3><p>Některá místa leží pod mlhou, kterou žádný průzkum neprohlédne. Co skrývají, zjistíš, až do nich někoho pošleš. Občas se změní i svět kolem: spadne meteorit, zrcadla se stočí jinam, přižene se bouře.</p>`;
+const RULES = `<h3>Inferno d</h3>${PLANETA.map((t) => `<p>${t}</p>`).join('')}<h3>Co se těží a proč</h3>${Object.entries(
+  SUROVINY
+)
+  .map(
+    ([k, s]) =>
+      `<div class="sur">${icon(s.ikona)}<p><b style="color:${s.barva}">${s.name}</b> ${popisSuroviny(k)}</p></div>`
+  )
+  .join(
+    ''
+  )}<h3>Pravidla noční strany</h3><p>Nad planetou obíhá věnec zrcadel. Přes krajinu proto putuje pás světla a za ním tma. Nahoře uprostřed vidíš lištu: kde na mapě právě svítí a za jak dlouho se to u tebe změní.</p><p><b style="color:#ffb27a">Zázemí</b> určuje, kolik vojska uživíš.</p><p><b>Molot</b> světlo neřeší. <b>Benthos</b> se ve tmě hojí a zrychluje. <b>Pluton</b> si na světle nabíjí štíty a ve tmě mu je obnoví jen Daystar.</p><p>Kdy zaútočit, je proto stejně důležité jako čím. Na Pluton choď v noci, na Benthos ve dne.</p><h3>Zahalená místa</h3><p>Některá místa leží pod mlhou, kterou žádný průzkum neprohlédne. Co skrývají, zjistíš, až do nich někoho pošleš. Občas se změní i svět kolem: spadne meteorit, zrcadla se stočí jinam, přižene se bouře.</p>`;
 /** Co už hráč na planetě potkal. */
 const zaznamy = () => {
   const O = store.get('objevy', {}),
@@ -165,12 +175,12 @@ export const MenuKronika = {
         w && ['Dostřel', w.range < 1 ? 'zblízka' : String(w.range).replace('.', ',')],
         w && ['Rána každých', String(w.cd).replace('.', ',') + ' s'],
         w && ['Na letce', w.air ? 'ano' : 'ne'],
-        ['Cena', `${u.cost[0]}${u.cost[1] ? ' + ' + u.cost[1] + ' vody' : ''}`],
+        ['Cena', `${u.cost[0]}${u.cost[1] ? ' + ' + u.cost[1] + ' helia' : ''}`],
         ['Čas', u.time + ' s'],
         u.sup && [u.kind === 'u' ? 'Zázemí' : 'Dává zázemí', u.sup],
       ].filter(Boolean);
     const v = VS[u.id];
-    return `<h3>${u.name}${u.kod ? ` <small class="kod">${u.kod}</small>` : ''}</h3><div class="rl">${u.role || (u.hq ? 'Hlavní stavba' : u.tower ? 'Obranná věž' : u.lab ? 'Výzkum' : u.train ? 'Výrobna' : u.well ? 'Sběr vody' : 'Zázemí')} <span style="color:var(--dim);font-weight:500">${(
+    return `<h3>${u.name}${u.kod ? ` <small class="kod">${u.kod}</small>` : ''}</h3><div class="rl">${u.role || (u.hq ? 'Hlavní stavba' : u.tower ? 'Obranná věž' : u.lab ? 'Výzkum' : u.train ? 'Výrobna' : u.well ? 'Jímání helia' : 'Zázemí')} <span style="color:var(--dim);font-weight:500">${(
       u.tags || []
     )
       .filter((t) => t !== 'stavba')

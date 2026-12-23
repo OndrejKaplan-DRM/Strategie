@@ -16,13 +16,14 @@ import {
   SKLO,
   PLECH,
   RUDA,
+  IRID,
   DUST,
   dim,
 } from './fx_barvy.js';
 
 /** Metody třídy FX (this = efekty). */
 export const FxDilo = {
-  /** Úder do ložiska: odštěpky rudy, prach a jiskra od krumpáče. */
+  /** Úder do ložiska: úlomky krystalů, prach a jiskra od krumpáče. */
   e_chip(e) {
     const y = this.h(e.x, e.z) + 0.5;
     for (let i = 0; i < 5; i++) {
@@ -40,12 +41,13 @@ export const FxDilo = {
         0.04,
         RUDA,
         1,
-        10,
+        4,
         { g: 10, spin: rr(-9, 9) }
       );
     }
+    this.P.add(e.x, y, e.z, 0, 0, 0, 0.3, 0.3, 0.75, IRID, 0.5, 0);
     this.P.add(e.x, y - 0.1, e.z, 0, 0.3, 0, 1, 0.16, 0.5, dim(DUST, 0.8), 0.3, 9, { d: 1 });
-    if (R() < 0.6) this.sparks(e.x, y, e.z, 3, 2.6, HOT, 0.25);
+    if (R() < 0.6) this.sparks(e.x, y, e.z, 3, 2.6, IRID, 0.25);
     if (this.v.near(e.x, e.z, 22)) this.snd('krumpac', e.x, e.z, 0.22, rr(0.9, 1.15));
   },
   e_scrap(e) {

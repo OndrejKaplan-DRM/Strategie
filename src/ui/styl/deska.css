@@ -181,6 +181,20 @@
 .ib:active {
   transform: scale(0.94);
 }
+.bmenu {
+  width: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding-right: 0.7em;
+  font-weight: 800;
+}
+.bmenu .ic {
+  width: calc(22px * var(--s));
+}
+.bcas {
+  display: none;
+}
 .ib b {
   position: absolute;
   right: -0.3em;

@@ -4,9 +4,11 @@ const { sqrt } = Math,
   jen = { baked: true },
   sk = { baked: true, skala: true };
 export const SVET_P = {
-  // skupiny krystalů mizí jedna po druhé, jak se ložisko vytěžuje
+  // trsy krystalů mizí jeden po druhém, jak se ložisko vytěžuje
   ruda: {
     baked: true,
+    emi: 5,
+    emiDen: 1.25,
     pose(P, a, v_, B) {
       P.j(B.telo);
       const h = a.hp * 7.2;
@@ -16,7 +18,7 @@ export const SVET_P = {
       }
     },
   },
-  pramen: { baked: true, emi: 5 },
+  pramen: { baked: true, emi: 5.5, emiDen: 0.85 },
   skala: sk,
   skala2: sk,
   skala3: sk,

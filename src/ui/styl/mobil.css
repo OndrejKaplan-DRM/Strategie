@@ -1,0 +1,452 @@
+/* Telefon a tablet: palcová lišta, skupiny, potvrzení stavby a deska na malou obrazovku */
+.lista,
+.skup,
+.potvrd {
+  display: none;
+}
+.dotyk .side,
+.dotyk .hud .groups {
+  display: none;
+}
+.dotyk .bcas {
+  display: block;
+}
+.dotyk .lista {
+  --t: calc(48px * var(--s));
+  position: absolute;
+  display: flex;
+  flex-direction: column-reverse;
+  flex-wrap: wrap-reverse;
+  gap: calc(6px * var(--s));
+  pointer-events: none;
+}
+.dotyk .lista.vlevo {
+  flex-wrap: wrap;
+}
+.lb,
+.sk {
+  position: relative;
+  pointer-events: auto;
+  width: var(--t);
+  height: var(--t);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  color: var(--bone);
+  background: var(--pan);
+  border: 1px solid var(--line);
+  border-radius: calc(10px * var(--s));
+  touch-action: none;
+}
+.lb .ic {
+  width: 52%;
+  height: 52%;
+}
+.lb span {
+  font: 700 max(9px, calc(9.5px * var(--s))) / 1.05 var(--txt);
+  text-align: center;
+  color: var(--dim);
+}
+.lb b {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  font-size: 0.82em;
+  font-weight: 800;
+  text-shadow: 0 0 4px #000;
+}
+.lb:active,
+.sk:active {
+  transform: scale(0.94);
+}
+.lb.on {
+  border-color: var(--ac);
+  background: color-mix(in srgb, var(--ac) 34%, #101218);
+}
+.lb.on span {
+  color: #fff;
+}
+.lb.sviti {
+  animation: pulse 1.6s infinite;
+}
+.dotyk .skup {
+  --t: calc(40px * var(--s));
+  position: absolute;
+  display: flex;
+  gap: calc(5px * var(--s));
+}
+.sk {
+  overflow: hidden;
+  border-radius: calc(8px * var(--s));
+}
+.sk b {
+  font-weight: 800;
+  color: var(--dim);
+}
+.sk img {
+  display: none;
+}
+.sk.plna img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sk.plna b {
+  position: absolute;
+  left: 3px;
+  top: -1px;
+  color: #fff;
+  text-shadow: 0 0 3px #000;
+}
+.sk span {
+  position: absolute;
+  right: 3px;
+  bottom: -1px;
+  font-weight: 800;
+  text-shadow: 0 0 3px #000;
+}
+.dotyk .potvrd {
+  position: absolute;
+  left: 50%;
+  bottom: calc(224px * var(--s));
+  transform: translateX(-50%);
+  display: flex;
+  gap: calc(12px * var(--s));
+  z-index: 6;
+}
+.potvrd button {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  height: calc(50px * var(--s));
+  padding: 0 calc(18px * var(--s));
+  font-weight: 800;
+  font-size: 1.12em;
+  color: #fff;
+  border-radius: calc(25px * var(--s));
+  border: 1px solid #fff4;
+  box-shadow: 0 4px 16px #000a;
+}
+.potvrd .ic {
+  width: 1.4em;
+  height: 1.4em;
+}
+.potvrd .ano {
+  background: #1f7a3a;
+}
+.potvrd .ano.nejde {
+  background: #4b2a24;
+  color: #d9a89a;
+}
+.potvrd .ne {
+  background: #6e2018;
+}
+.potvrd .ne .ic {
+  --ko: #fff;
+}
+
+/* tablet: lišty nad rohy desky */
+.dotyk .lista.vpravo {
+  right: calc(10px * var(--s));
+  bottom: calc(222px * var(--s));
+}
+.dotyk .lista.vlevo {
+  left: calc(10px * var(--s));
+  bottom: calc(258px * var(--s));
+}
+.dotyk .skup {
+  left: calc(72px * var(--s));
+  bottom: calc(258px * var(--s));
+}
+
+/* ── telefon ── */
+.mob .top {
+  flex-wrap: wrap;
+  padding: max(6px, env(safe-area-inset-top)) 6px 6px;
+  gap: 5px;
+}
+.mob .res {
+  order: 0;
+  flex: 1 1 100%;
+  gap: 5px;
+  justify-content: flex-start;
+}
+.mob .res .r {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 7px 0 5px;
+  font-size: 1.02em;
+}
+.mob .res .r i {
+  display: none;
+}
+.mob .res .rt {
+  flex: 0 0 auto;
+}
+.mob .res .ib {
+  flex: none;
+  height: 40px;
+  border-radius: 20px;
+}
+.mob .bcas {
+  width: 40px;
+  padding: 10px;
+}
+.mob .bmenu {
+  padding: 8px 13px 8px 10px;
+  font-size: 1.05em;
+  background: color-mix(in srgb, var(--ac) 30%, #101218);
+  border-color: var(--ac);
+}
+.mob .bmenu .ic {
+  width: 20px;
+}
+.mob .dialw {
+  order: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mob .dialt {
+  flex: none;
+  font-size: 0.8em;
+}
+.mob .dial {
+  flex: 1;
+  min-width: 0;
+  height: 16px;
+}
+.mob .obj {
+  order: 2;
+  flex: 1 1 100%;
+  max-width: none;
+  font-size: 0.86em;
+}
+.mob .legenda {
+  top: 96px;
+}
+.mob .info {
+  align-items: center;
+  padding: 4px 10px;
+  gap: 10px;
+}
+.mob .info .l {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0 10px;
+}
+.mob .info .nm {
+  font-size: 1.24em;
+  margin: 0;
+  grid-row: span 3;
+}
+.mob .info .nm small,
+.mob .info .st,
+.mob .info .hintb {
+  display: none;
+}
+.mob .info .b {
+  margin: 1px 0;
+}
+.mob .info .r2 {
+  display: none;
+}
+.mob .info .r2.vzdy,
+.mob .info .l > .ds {
+  display: block;
+  font-size: 0.86em;
+  line-height: 1.15;
+}
+.mob .info .qu {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.mob .qu .q {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+.mob .info .mul {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  pointer-events: auto;
+  touch-action: pan-x;
+}
+.mob .mul .m {
+  flex: none;
+}
+.mob .porh .pn {
+  display: none;
+}
+.mob .cb kbd {
+  display: none;
+}
+.mob .msgs {
+  left: 8px;
+  right: 74px;
+  top: 104px;
+  bottom: auto;
+}
+.mob .msg {
+  font-size: 0.96em;
+}
+.mob .subt {
+  max-width: 78%;
+  font-size: 1.02em;
+}
+.mob .hintl {
+  max-width: 92%;
+  white-space: normal;
+  text-align: center;
+  font-size: 0.98em;
+}
+.mob .big b {
+  font-size: calc(46px * var(--s));
+}
+.mob .big span {
+  font-size: 1.1em;
+}
+.mob .big {
+  top: 20%;
+  padding: 0 12px;
+}
+.mob .tip {
+  max-width: min(300px, 86vw);
+}
+.mob .dlg {
+  width: 94vw;
+  padding: 8px 10px;
+}
+.mob .dlg .dp {
+  width: 54px;
+  height: 54px;
+}
+.mob .dlg p {
+  font-size: 1em;
+  line-height: 1.22;
+}
+.mob .dlg .dn {
+  font-size: 0;
+}
+.mob .dlg .dn::after {
+  content: 'ťukni ›';
+  font-size: 13px;
+}
+
+/* na výšku: deska přes celou šířku, lišty nad ní */
+.stojato .lista.vpravo {
+  right: 8px;
+  bottom: calc(var(--deska) + 10px);
+}
+.stojato .lista.vlevo {
+  left: 8px;
+  bottom: calc(var(--deska) + 10px);
+}
+.stojato .skup {
+  left: 64px;
+  bottom: calc(var(--deska) + 10px);
+}
+.stojato .subt {
+  bottom: calc(var(--deska) + 64px);
+  max-width: 62%;
+}
+.stojato .hintl {
+  bottom: calc(var(--deska) + 122px);
+}
+.stojato .dlg {
+  bottom: calc(var(--deska) + 10px);
+}
+.stojato .potvrd {
+  bottom: calc(var(--deska) + 62px);
+}
+.stojato .say {
+  max-width: 60%;
+}
+
+/* na šířku: rohy s mapou a příkazy, mezi nimi nízký pruh */
+.lezato .top {
+  flex-wrap: nowrap;
+  padding: 5px max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+}
+.lezato .top::before {
+  height: 54px;
+}
+.lezato .res {
+  order: 2;
+  flex: 0 0 auto;
+}
+.lezato .dialw {
+  order: 1;
+  flex: 1 1 120px;
+  width: auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+.lezato .obj {
+  order: 0;
+  flex: 0 1 30%;
+}
+.lezato .obj:empty {
+  display: none;
+}
+.lezato .dial {
+  flex: none;
+  width: 100%;
+}
+.lezato .res .r {
+  min-height: 36px;
+}
+.lezato .res .ib {
+  height: 36px;
+}
+.lezato .lista {
+  --t: calc(44px * var(--s));
+  gap: 5px;
+}
+.lezato .lista.vpravo {
+  right: 8px;
+  bottom: calc(var(--pravy) + 6px);
+  height: calc(100vh - var(--pravy) - 56px);
+}
+.lezato .lista.vlevo {
+  left: 8px;
+  bottom: calc(var(--levy) + 6px);
+  height: calc(100vh - var(--levy) - 56px);
+}
+.lezato .skup {
+  --t: calc(36px * var(--s));
+  left: calc(var(--levys) + 8px);
+  bottom: calc(var(--stred) + 6px);
+}
+.lezato .msgs {
+  top: 54px;
+  left: 64px;
+}
+.lezato .subt {
+  bottom: calc(var(--stred) + 50px);
+  max-width: 50%;
+}
+.lezato .hintl {
+  bottom: calc(var(--stred) + 54px);
+}
+.lezato .potvrd {
+  bottom: calc(var(--stred) + 8px);
+}
+.lezato .potvrd button {
+  height: 44px;
+}
+.lezato .dlg {
+  bottom: calc(var(--stred) + 8px);
+  width: min(560px, 62vw);
+}

@@ -200,15 +200,22 @@ export const ICONS = {
     ).join(''),
   // lišta
   ruda:
-    p('M7 30 12 16 24 7l14 6 5 15-9 13H16z', 'fill="#5d4031"') +
-    p('M12 16 24 7l14 6-11 8z', 'fill="#c39a74"') +
-    p('M7 30l5-14 15 5-3 20h-8z', 'fill="#8a6148"') +
-    p('M27 21l11-8 5 15-9 13H24z', 'fill="#6d4a37"') +
-    p('M15 24l6 2-2 8-6-3z M31 24l5-3 1 7-5 4z M22 11l6 1-4 4-5-1z', 'fill="#ffb066"'),
+    // trs krystalů iridia: světlá a tmavá ploška na každém
+    p('M5 43 9 23l4-6 5 5 1 21z', 'fill="#1f7fb4"') +
+    p('M9 23l4-6v26H5z', 'fill="#8fe2ff"') +
+    p('M43 43l-3-15-5-5-4 6-1 14z', 'fill="#1b6fa1"') +
+    p('M35 23l-4 6-1 14h5z', 'fill="#7ad9ff"') +
+    p('M17 44V14l7-10 7 10v30z', 'fill="#2592cc"') +
+    p('M24 4l-7 10v30h7z', 'fill="#c4f1ff"') +
+    p('M24 4v40h3V9z', 'fill="#5fd4ff"'),
   voda:
-    p(drop(24, 3, 2.4), 'fill="#2b7fa6"') +
-    p('M24 12c5 7 10 13 10 20a10 10 0 0 1-10 10c5-8 5-20 0-30z', 'fill="#1c5c7e"') +
-    `<ellipse cx="18.500" cy="31" rx="3" ry="4.500" fill="#dff4ff" opacity=".85"/>`,
+    // jádro helia-3: dva protony, jeden neutron a dráhy elektronů
+    `<g fill="none" stroke="#b46cf0" stroke-width="2.600"><ellipse cx="24" cy="24" rx="21" ry="8.500" transform="rotate(32 24 24)"/><ellipse cx="24" cy="24" rx="21" ry="8.500" transform="rotate(-32 24 24)"/></g>` +
+    c(18.5, 27, 7, 'fill="#c45cff"') +
+    c(29.5, 27, 7, 'fill="#c45cff"') +
+    c(24, 18, 7, 'fill="#f6e9ff"') +
+    c(16.5, 25, 2.2, 'fill="#eac6ff"') +
+    c(27.5, 25, 2.2, 'fill="#eac6ff"'),
   zazemi:
     p('M24 5 44 22h-6v20H10V22H4z') +
     p('M24 41c-5 0-8-3-8-7 0-4.500 4-6 5-11 5 2 11 6 11 11 0 4-3 7-8 7z', A) +
@@ -223,6 +230,11 @@ export const ICONS = {
   vojsko: mir(g('translate(0 6) scale(.86)', blade)) + p('M24 3l3.500 6L24 15l-3.500-6z', A),
   menu: p('M8 13h32M8 24h32M8 35h32', S(4.6)),
   pauza: p('M13 9h8v30h-8zM27 9h8v30h-8z'),
+  ramecek:
+    p('M8 16V8h8M32 8h8v8M40 32v8h-8M16 40H8v-8', S(3.6)) +
+    p('M21 8h6M21 40h6M8 21v6M40 21v6', S(3.2)) +
+    c(24, 24, 5, A),
+  udalost: p('M24 5 44 41H4z', S(3.6)) + p('M24 18v11', SA(4.6)) + c(24, 35.5, 2.6, A),
   hrat: p('M14 7l27 17-27 17z'),
   slunce:
     c(24, 24, 9, A) + Array.from({ length: 8 }, (_, i) => g(`rotate(${i * 45} 24 24)`, p('M24 4v6', S(3.6)))).join(''),

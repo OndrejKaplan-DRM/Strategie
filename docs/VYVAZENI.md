@@ -30,7 +30,7 @@ o 10–15 % menší, takže za stejnou cenu musí být o něco silnější. O v�
 | Benthos – Pluton | **+0,14** | −0,09 |
 | Pluton – Molot | **+0,23** | +0,30 |
 
-**Molot proti Benthos** (řádek: podíl jednotky Kordit, zbytek Thermit; sloupec: podíl Chauliodus, zbytek Diadema)
+**Molot proti Benthos** (řádek: podíl jednotky Kordit, zbytek Thermit; sloupec: podíl Ocypode, zbytek Diadema)
 
 |  | 0 % | 25 % | 50 % | 75 % | 100 % |
 | --- | --- | --- | --- | --- | --- |
@@ -40,7 +40,7 @@ o 10–15 % menší, takže za stejnou cenu musí být o něco silnější. O v�
 | 75 % | +0,36 | +0,31 | +0,28 | +0,06 | −0,16 |
 | 100 % | +0,46 | +0,44 | +0,38 | +0,05 | −0,31 |
 
-**Benthos proti Pluton** (řádek: podíl jednotky Chauliodus, zbytek Diadema; sloupec: podíl Paragon, zbytek Vector)
+**Benthos proti Pluton** (řádek: podíl jednotky Ocypode, zbytek Diadema; sloupec: podíl Paragon, zbytek Vector)
 
 |  | 0 % | 25 % | 50 % | 75 % | 100 % |
 | --- | --- | --- | --- | --- | --- |

@@ -52,7 +52,10 @@ export const KresliStavbu = {
       z: b.z,
       yaw: 0,
       team: TEAM_RGB[W.players[b.owner].color],
-      flash: Math.max(0, 1 - (t - b.hurtT) * 8) * 0.16,
+      // při umisťování nové stavby se vlastní stavby jemně rozsvítí, ať je vidět, co kde stojí
+      flash:
+        Math.max(0, 1 - (t - b.hurtT) * 8) * 0.16 +
+        (this.place && b.owner === this.me ? 0.13 + 0.07 * Math.sin(this.time * 4) : 0),
       wave: this.time * 1.7 + b.seed * 9,
       anim: a,
       glow: b.mute > 0 ? 0.1 : 1,

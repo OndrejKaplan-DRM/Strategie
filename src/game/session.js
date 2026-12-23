@@ -14,6 +14,7 @@ import { MISSIONS, Mission } from './missions.js';
 import { zpravaSveta, strazSveta } from './zpravy_sveta.js';
 import { ozivni } from './snimek.js';
 import { Soutez } from './soutez.js';
+import { Ztraty } from './ztraty.js';
 import { store } from '../core/settings.js';
 import { hyp } from '../core/math.js';
 
@@ -106,6 +107,7 @@ export class Session {
       this.V.extra = (d) => this.mission.marks(d);
     }
     this.soutez = Soutez.pro(this);
+    this.ztraty = new Ztraty(this);
     if (def0(this)) this.hud.root.classList.add('nores');
     if (this.kde) {
       Object.assign(this.V.cam, this.kde.cam, { td: this.kde.cam.d, gy: undefined });
@@ -201,7 +203,7 @@ export class Session {
   }
 
   // ── hlasy a rady ──
-  hint(t) {
+  hint(t, druh = '') {
     let h = this.hintE;
     if (!h) {
       h = this.hintE = document.createElement('div');
@@ -209,10 +211,10 @@ export class Session {
       this.hud.root.append(h);
     }
     h.textContent = t || '';
-    h.classList.toggle('on', !!t);
+    h.className = `hintl ${druh}${t ? ' on' : ''}`;
   }
   poor(J) {
-    this.hud.msg(J ? 'Málo rudy.' : 'Málo vody.', 'warn');
+    this.hud.msg(J ? 'Málo iridia.' : 'Málo helia.', 'warn');
     this.app.audio?.ui('ne');
     this.say(J ? 'malorudy' : 'malovody', 14);
     const e = this.hud.root.querySelector(J ? '.rj' : '.rr').parentNode;
@@ -299,6 +301,7 @@ export class Session {
     const q = this.evq;
     this.evq = [];
     for (const e of q) this.on(e);
+    this.ztraty.snimek();
     this.hud.update(dt);
     if (run) this.ambient(dt);
     this.por.talk += ((this.app.audio?.talking || 0) - this.por.talk) * Math.min(1, dt * 14);
@@ -369,15 +372,21 @@ export class Session {
           }
         }
         break;
+      case 'death':
+        if (e.owner === me && !this.ended) this.ztraty.padl(e);
+        break;
       case 'alert':
         if (e.owner === me) {
           const near = hyp(e.x - this.V.cam.x, e.z - this.V.cam.z) < 17;
           hud.mm.ping(e.x, e.z);
           this.lastEv = e;
+          hud.lista.nova = true;
           if (!near) {
             hud.msg(
               e.kind === 'b' ? 'Útočí na základnu!' : e.worker ? 'Útočí na dělníky!' : 'Vojsko je v boji.',
-              'bad'
+              'bad',
+              3.6,
+              e
             );
             this.say(e.kind === 'b' ? 'zakladna' : e.worker ? 'delnici' : 'boj', 22);
           }
@@ -456,8 +465,8 @@ export class Session {
       tip('s', `Dochází zázemí. Postav ${ACC[F.supply]}: B a pak W.`);
     else if (w >= 9 && !p.done[F.basic] && p.J > 150) tip('b', `Čas na vojsko. Postav ${ACC[F.basic]}.`);
     else if (w >= 13 && !p.done[F.well])
-      tip('r', `Vodu sráží ${BUILDINGS[F.well].name}. Postav ${ACC[F.well]} na parní průduch.`);
-    else if (p.J > 600 && W.t > 200) tip('j', 'Leží ti ruda. Přidej výrobnu nebo druhou základnu.');
+      tip('r', `Helium-3 jímá ${BUILDINGS[F.well].name}. Postav ${ACC[F.well]} na fialově svítící průduch.`);
+    else if (p.J > 600 && W.t > 200) tip('j', 'Leží ti iridium. Přidej výrobnu nebo druhou základnu.');
     else
       // tyhle dvě stačí jednou za život
       for (const [k, od, t] of [
@@ -496,6 +505,8 @@ export class Session {
     this.V.q.shadows = this.app.q.shadows;
     this.V.q.flora = this.app.q.flora;
     this.V.P.k = this.app.q.partK;
+    this.V.obrys = g('obrys');
+    if (id === 'rozlozeni') this.resize();
     if (id === 'klavesy' || id === '*')
       this.hud.bt.forEach((b) => {
         b.sig = '';

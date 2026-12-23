@@ -1,6 +1,6 @@
 // Kreslení jedné jednotky: póza podle stavu simulace, výška letu, sklon podle terénu, kouř, prach a ukazatele.
 import { PAL } from './fx.js';
-import { TEAM_RGB } from './barvy.js';
+import { TEAM_RGB, TEAM_SVIT } from './barvy.js';
 import { clamp, lerp, lerpA, sat, smooth } from '../core/math.js';
 import { DT } from '../sim/world.js';
 import { pruzeni } from './pruzeni.js';
@@ -13,6 +13,10 @@ export const USCALE = (r) => clamp(1.36 - (r - 0.4) * 0.42, 1.04, 1.36);
 
 /** Metody třídy View (this = pohled). */
 export const KresliJednotku = {
+  /** Jak moc je v místě tma, 0 až 1. */
+  tmaU(x, z) {
+    return 1 - this.W.light.at(x, z);
+  },
   drawUnit(u, dt, al, t) {
     if (u.dead) return;
     const W = this.W;
@@ -130,9 +134,12 @@ export const KresliJednotku = {
       }
     }
     this.ao.add(x, z, u.r * 1.75 * (d.air ? 1.15 : 1), u.r * 1.75 * (d.air ? 1.15 : 1), yaw, d.air ? 0.3 : 0.72);
+    // poziční světlo: v noci kolem sebe každý vrhá kaluž světla v barvě svého hráče, takže je ho vidět i na tmavé zemi
     const g = GLOW[d.f],
-      q = 0.32 + (d.sup > 4 ? 0.8 : 0);
-    E.lm.add(x, z, u.r * 2.4 + 0.9, g[0] * q, g[1] * q, g[2] * q);
+      q = 0.32 + (d.sup > 4 ? 0.8 : 0),
+      c = TEAM_SVIT[W.players[u.owner].color],
+      n = 0.42 * this.tmaU(x, z);
+    E.lm.add(x, z, u.r * 2.2 + 1.15, g[0] * q + c[0] * n, g[1] * q + c[1] * n, g[2] * q + c[2] * n);
     if (u.lesk > 1 && t - (u.leskT || -9) < 0.3)
       this.O.ring(x, z, u.r + 0.32, 0.1, [0.7, 1.5, 1.9], (1 - (t - u.leskT) / 0.3) * 0.8);
     if (u.slow > 0 && Math.random() < dt * 6)

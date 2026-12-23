@@ -1,5 +1,6 @@
 # Příliv: tvorové z temné hlubiny. Mokrý krunýř, blány, zuby, vlastní světlo.
 from organika import *
+from svet import naklad
 
 
 def clanek(m, mat, b0, b1, r0, r1, bone=None, parent=None, vox=.011, lo=70, disp=None, k=.02, extra=None):
@@ -28,7 +29,7 @@ def poustevnik():
     m.mir(lambda k: m.tube([(.05, .09, .28), (.075, .17, .33), (.08, .21, .35)], .013, kr, n=8, seg=8, lseg=4, ln=3)); m.mir(lambda k: m.ball(.022, oko((1., .45, .08)), (.082, .22, .355), seg=16, lseg=6)); m.mir(lambda k: m.tube([(.03, .06, .3), (.12, .16, .5), (.3, .1, .66), (.44, .0, .66)], lambda t: .009 * (1 - t) + .002, kr, n=18, seg=6, lseg=3, ln=6)); [m.mir(lambda k: m.tube([(.02 + i * .022, .02, .28), (.03 + i * .024, -.06, .34), (.02 + i * .02, -.1, .31)], .009, kt, n=6, seg=7, lo=False)) for i in range(3)]
     # ulita ze skenu
     m.scan('lambis_shell', .86, (0, .0, -.22), (rad(-24), rad(180), 0), (1, 1, 1), lo=480, tint=(.62, .54, .48), sat=.75, val=.62, rough=None, wet=.35); m.box(.001, .001, .001, kr, (0, .1, -.2), lo=False, bev=0)
-    m.bone('naklad', 'telo', (0, .1, .46)); m.scan('rock_07', .2, (0, -.03, 0), (0, .4, 0), (1, .8, .8), lo=70, tint=(.62, .42, .33), sat=.5, val=.5)
+    m.bone('naklad', 'telo', (0, .1, .46)); naklad(m, .082)
     # klepeta
     for n, k, v in (('klP', -1, 1.32), ('klL', 1, .92)):
         m.bone(n, 'telo', (k * .13, .05, .2)); o = Org(m, .03); o.ko((0, 0, 0), (k * .12, .03, .08), .04 * v, .05 * v); o.ko((k * .12, .03, .08), (k * .14, .02, .16), .045 * v, .06 * v); o.hotovo(kr, .01, 80, lambda P, N: .006 * (sum3(P, 20) - .5))
@@ -39,14 +40,28 @@ def poustevnik():
     m.pec = dict(ext=.03, aod=.3); return m
 
 
+@cached
+def krab_krunyr(seed=0):
+    """Krunýř malého kraba: hřbet v barvě hráče, bledé okraje a břicho, tečkovaná kresba, mokrý lesk."""
+    g = G('krab'); o = (seed, 2 * seed, 3 * seed); nz = g.n('ShaderNodeSeparateXYZ'); g.l(g.n('ShaderNodeNewGeometry').outputs['Normal'], nz.inputs[0]); mid = g.noise(26., 5, .62, o); jem = g.noise(90., 3, .6, o); cav = g.ao(.03, False, 8); ed = g.edge(.01); hr = g.step(nz.outputs[2], .2, .55); c = g.mix(hr, (.42, .36, .27), g.mix(1., (.44, .44, .44), g.add(.55, g.mul(mid, .9)), 'MULTIPLY')); c = g.mix(g.mul(g.step(jem, .6, .7), .6), c, (.05, .04, .035)); c = g.mix(g.mul(ed, .6), c, (.62, .56, .44)); gm = g.step(cav, .92, .4); c = g.mix(g.mul(gm, .8), c, (.012, .01, .01))
+    return g.done(c, g.fmix(mid, .22, .44), 0., g.bump(g.add(g.mul(mid, .5), g.mul(jem, .3)), .7, .006, g.bevel(.004)), g.mul(hr, g.math('SUBTRACT', 1., g.mul(gm, .9))))
+
+
 def hejno():
-    """Hejno: dvanáct dravých hlubinných ryb s jehlovitými zuby. Jeden tvar, dvanáct kostí."""
-    m = Model('hejno', 320, zem=False); kz = kuze((.012, .018, .022), (.05, .055, .055), 3.2, .24, (.1, .9, 1.), .0, 1., 1); kt = kost((.62, .56, .44), 3.); m.bone('stred', None, (0, .62, 0)); m.bone('r0', 'stred', (0, 0, 0))
-    o = Org(m, .03); o.el((0, 0, .04), (.036, .052, .1)); o.sp([(0, 0, .02), (0, .004, -.1), (0, .0, -.2)], [.045, .026, .011], 8); o.el((0, .012, .115), (.03, .03, .055)); o.ko((0, -.032, .07), (0, -.038, .175), .018, .009); o.el((0, -.012, .16), (.022, .016, .06), minus=True, k=.01); o.hotovo(kz, .0062, 190, lambda P, N: .003 * (sum3(P, 34) - .5))
-    m.mir(lambda k: m.ball(.011, oko((.75, 1., .7)), (.026, .022, .115), seg=12, lseg=5)); zuby(m, kt, [(math.sin(t) * .019, -.002, .135 + math.cos(t) * .036) for t in np.linspace(-1.5, 1.5, 8)], .024, .0035, (0, -1, .1), 3, False); zuby(m, kt, [(math.sin(t) * .014, -.03, .135 + math.cos(t) * .034) for t in np.linspace(-1.4, 1.4, 7)], .026, .0035, (0, 1, .1), 3, False); [m.tube([(k * .017, .004, .16), (k * .019, -.04, .178)], lambda t: .0046 * (1 - t) + .0006, kt, seg=6, lseg=3) for k in (-1, 1)]
-    pl = kuze((.02, .03, .035), (.07, .08, .075), 4., .3, (.1, .9, 1.), .8, 0., 4); m.plate([(-.18, .0), (-.29, .085), (-.255, .01), (-.27, -.075)], .004, pl, (0, 0, 0), (0, -PI / 2, 0), bev=0); m.plate([(.06, .045), (-.02, .11), (-.05, .08), (-.09, .1), (-.1, .03)], .004, pl, (0, 0, 0), (0, -PI / 2, 0), bev=0); m.mir(lambda k: m.plate([(0, 0), (.09, -.05), (.085, -.09), (.0, -.045)], .004, pl, (.03, -.012, .05), (rad(80), 0, rad(-20)), bev=0))
-    for i in range(1, 12): m.bone(f'r{i}', 'stred', (0, 0, 0)); m.repeat('r0', f'r{i}')
-    m.pec = dict(ext=.014, aod=.12); return m
+    """Roj dvanácti krabů rychlonožců (Ocypode): hranatý krunýř, oči na stopkách, jedno klepeto větší. Jeden tvar, dvanáct těl po třech kostech."""
+    m = Model('hejno', 448, zem=False); kr = krab_krunyr(); nh = krunyr((.02, .017, .016), (.075, .055, .04), (.34, .27, .18), 4., .32, seed=3, bump=.6); kl = krunyr((.2, .15, .1), (.42, .33, .22), (.6, .52, .38), 4., .3, seed=5, bump=.7); m.bone('stred', None, (0, 0, 0)); m.bone('r0', 'stred', (0, .088, 0))
+    o = Org(m, .022); o.mir(lambda k: o.el((.024, 0, .002), (.05, .036, .058))); o.el((0, .006, .012), (.07, .034, .05)); o.mir(lambda k: o.ko((.052, .008, .048), (.03, -.012, .058), .016, .013)); o.hotovo(kr, .0055, 66, lambda P, N: .0016 * (sum3(P, 60) - .5))
+    m.mir(lambda k: m.tube([(.022, .02, .054), (.031, .052, .066)], .0062, nh, seg=7, lseg=3)); m.mir(lambda k: m.ball(.0135, oko((.9, .75, .5), .3), (.032, .063, .069), seg=12, lseg=4))
+    # klepeta: pravé velké, levé malé
+    for k, z in ((1, 1.35), (-1, .85)):
+        m.tube([(k * .05, -.004, .045), (k * .088, .012, .078), (k * .07, .006, .118)], .0125 * z, nh, n=9, seg=9, lseg=3, ln=3); o = Org(m, .012); o.el((k * .062, .008, .135), (.017 * z, .021 * z, .034 * z), (0, -k * .35, 0)); o.hotovo(kl, .005, 22)
+        for q, d in ((1, .012), (-1, -.008)): m.tube([(k * .056, .008 + d * z, .158), (k * (.056 - .004 * z), .012 + d * 1.9 * z, .158 + .024 * z), (k * (.05 - .012 * z), .01 + d * .5 * z, .158 + .046 * z)], lambda t: .0088 * z * (1 - t) + .0012, kl, n=8, seg=8, lseg=3, ln=2)
+    # nohy ve dvou skupinách, které se střídají
+    m.bone('a0', 'r0', (0, 0, 0)); N_ = [(.034, .85), (.01, 1.02), (-.016, 1.), (-.042, .88)]
+    def noha(k, i): z, L = N_[i]; u = (z - .0) * 1.5; m.tube([(k * .056, -.006, z), (k * (.056 + .058 * L), .034, z + u * .7), (k * (.056 + .1 * L), .012, z + u * 1.35), (k * (.056 + .132 * L), -.086, z + u * 1.8)], lambda t: .0098 * (1 - t) + .0022, nh, n=13, seg=8, lseg=3, ln=3)
+    [noha(k, i) for k in (1, -1) for i in range(4) if (i + (k > 0)) % 2]; m.bone('b0', 'r0', (0, 0, 0)); [noha(k, i) for k in (1, -1) for i in range(4) if (i + (k > 0)) % 2 == 0]
+    for i in range(1, 12): m.bone(f'r{i}', 'stred', (0, .088, 0)); m.repeat('r0', f'r{i}'); m.bone(f'a{i}', f'r{i}', (0, 0, 0)); m.repeat('a0', f'a{i}'); m.bone(f'b{i}', f'r{i}', (0, 0, 0)); m.repeat('b0', f'b{i}')
+    m.pec = dict(ext=.01, aod=.09); return m
 
 
 def jezovka():

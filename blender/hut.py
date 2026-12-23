@@ -1,5 +1,6 @@
 # Huť: těžké nýtované stroje.
 from sada import *
+from svet import naklad
 
 
 def houfnice():
@@ -127,7 +128,7 @@ def kovar():
     # korba na rudu
     with m.at((0, .1, -.2), (rad(-8), 0, 0)):
         m.plate([(-.19, 0), (.19, 0), (.235, .22), (-.235, .22)], .02, mt.vlnity, (0, 0, -.22), (rad(-12), 0, 0)); m.mir(lambda k: m.plate([(0, 0), (.2, 0), (.24, .22), (0, .2)], .018, mt.vlnity, (k * .21, 0, 0), (0, rad(-90) if k < 0 else rad(-90), 0))); m.box(.42, .02, .22, mt.tmavy, (0, 0, -.11), bev=.006); m.tube([(-.23, .21, .02), (-.24, .22, -.27), (.24, .22, -.27), (.23, .21, .02)], .013, mt.tm_ocel, seg=8, lseg=4)
-    m.bone('naklad', 'trup', (0, .22, -.32)); m.scan('rock_07', .4, (0, -.07, 0), (0, .4, 0), (1, .6, .62), lo=120, tint=(.62, .42, .33), sat=.5, val=.5)
+    m.bone('naklad', 'trup', (0, .22, -.32)); naklad(m, .125)
     # hydraulická sbíječka (pravá)
     m.bone('ramP', 'trup', (-.28, .17, .06)); m.cyl(.06, .06, .11, mt.tm_ocel, (-.055, 0, 0), (0, 0, -PI / 2), lseg=9); m.box(.075, .24, .09, mt.pisek, (0, -.09, .02), (rad(-14), 0, 0), top=(1, 1.3), bev=.02, lobev=.016); pist(m, mt, (-.052, .0, -.06), (-.052, -.17, .03), .017)
     m.bone('predP', 'ramP', (0, -.2, .05)); m.cyl(.048, .048, .11, mt.tm_ocel, (-.055, 0, 0), (0, 0, -PI / 2), lseg=8); m.box(.09, .1, .3, mt.tmavy, (0, 0, .13), bev=.02, lobev=.016); m.mir(lambda k: m.box(.012, .11, .28, mt.tym, (k * .05, 0, .13), bev=.005)); m.mir(lambda k: m.cyl(.012, .012, .2, mt.chrom, (k * .03, .06, .08), (PI / 2, 0, 0), lseg=4)); m.box(.1, .11, .03, mt.prouzky, (0, 0, .26), bev=.006, lo=False)

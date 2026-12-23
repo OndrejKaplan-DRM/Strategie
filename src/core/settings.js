@@ -77,6 +77,30 @@ export const SCHEMA = [
     ],
     def: 'zranene',
   },
+  {
+    id: 'obrys',
+    name: 'Obrys jednotek',
+    type: 'enum',
+    opts: [
+      [0, 'Žádný'],
+      [1.2, 'Jemný'],
+      [2, 'Výrazný'],
+    ],
+    def: 1.2,
+    tip: 'Linka v barvě hráče kolem jednotek a staveb, aby nesplynuly se zemí.',
+  },
+  {
+    id: 'rozlozeni',
+    name: 'Rozložení',
+    type: 'enum',
+    opts: [
+      ['auto', 'Samo'],
+      ['pocitac', 'Počítač'],
+      ['telefon', 'Telefon'],
+    ],
+    def: 'auto',
+    tip: 'Telefon má větší tlačítka a palcovou lištu místo kláves.',
+  },
   { id: 'okraj', name: 'Posun u okraje obrazovky', type: 'bool', def: true },
   { id: 'posun', name: 'Rychlost posunu', type: 'range', min: 0.4, max: 2, step: 0.1, def: 1, pct: true },
   {

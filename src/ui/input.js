@@ -1,11 +1,11 @@
 // Myš a klávesnice: výběr, rozkazy, režimy cílení, stavění, skupiny, posun kamery.
 import { BUILDINGS } from '../data/buildings.js';
 import { ABILITIES } from '../data/units.js';
-import { canPlace } from '../sim/place.js';
 import { clamp, hyp } from '../core/math.js';
 import { el } from './hud.js';
 import { Touch } from './touch.js';
 import { InputKlavesy } from './input_klavesy.js';
+import { InputStavba } from './input_stavba.js';
 
 export class Input {
   constructor(S) {
@@ -85,7 +85,8 @@ export class Input {
     on(window, 'mouseup', () => {
       this.mmDrag = false;
     });
-    new Touch(this);
+    const dotyk = new Touch(this);
+    if (document.body.classList.contains('dotyk')) dotyk.first();
   }
   dispose() {
     for (const f of this.off) f();
@@ -338,8 +339,10 @@ export class Input {
       S.voice('rozkaz');
       return;
     }
-    S.cmd({ t: 'move', x: g.x, z: g.z, queue: q });
-    this.V.mark(g.x, g.z, 'move');
+    // na dotyku jde vojsko na místo s útokem, dokud to hráč na palcové liště nevypne
+    const utoc = this.touch && S.hud.lista.utocne && us.some((u) => !u.def.worker);
+    S.cmd({ t: utoc ? 'amove' : 'move', x: g.x, z: g.z, queue: q });
+    this.V.mark(g.x, g.z, utoc ? 'attack' : 'move');
     S.voice('rozkaz');
   }
   // ── režimy ──
@@ -405,108 +408,6 @@ export class Input {
     }
     if (!q || m.t === 'rally') this.cancel(true);
   }
-  // ── stavění ──
-  startPlace(type) {
-    const S = this.S,
-      d = BUILDINGS[type],
-      p = S.p;
-    if (p.J < d.cost[0] || p.R < d.cost[1]) {
-      S.poor(p.J < d.cost[0]);
-      return;
-    }
-    let us = S.hud.sel.filter((u) => u.def.worker);
-    if (!us.length && !(p.faction === 'priliv' && !d.hq)) {
-      const w = this.freeWorker();
-      if (!w) {
-        S.hud.msg('Nemáš volného dělníka.', 'warn');
-        return;
-      }
-      this.V.sel.clear();
-      this.V.sel.add(w.id);
-      S.hud.changed();
-      us = [w];
-    }
-    this.cancel(true);
-    this.placing = type;
-    document.body.dataset.cur = 'place';
-    S.hint(d.well ? 'Klikni na parní průduch' : `Umísti: ${d.name} · Shift staví dál, pravé tlačítko ruší`);
-    this.updatePlace();
-  }
-  freeWorker() {
-    const c = this.V.cam;
-    return this.W.units
-      .filter((u) => !u.dead && u.owner === this.S.me && u.def.worker && ['gather', 'idle'].includes(u.order.t))
-      .sort(
-        (a, b) =>
-          (a.order.t === 'idle' ? -40 : 0) +
-          hyp(a.x - c.x, a.z - c.z) +
-          a.carry -
-          ((b.order.t === 'idle' ? -40 : 0) + hyp(b.x - c.x, b.z - c.z) + b.carry)
-      )[0];
-  }
-  updatePlace() {
-    const type = this.placing;
-    if (!type) return;
-    const d = BUILDINGS[type],
-      W = this.W,
-      s = d.size,
-      g = this.ground({ clientX: this.mx, clientY: this.my });
-    let cx = Math.round(g.x - s / 2),
-      cz = Math.round(g.z - s / 2);
-    if (d.well) {
-      const w = W.wells
-        .filter((q) => !q.taken)
-        .sort((a, b) => hyp(a.x - g.x, a.z - g.z) - hyp(b.x - g.x, b.z - g.z))[0];
-      if (w && hyp(w.x - g.x, w.z - g.z) < 4) {
-        cx = w.cx;
-        cz = w.cz;
-      }
-    }
-    const why = canPlace(W, this.S.p, type, cx, cz, [...this.V.sel][0] || 0),
-      cells = [],
-      m = W.map;
-    for (let z = cz; z < cz + s; z++)
-      for (let x = cx; x < cx + s; x++) {
-        if (x < 0 || z < 0 || x >= m.w || z >= m.h) continue;
-        const i = z * m.w + x;
-        cells.push([x, z, (W.nav.isBlocked(i) || !m.flat[i]) && !d.well ? 0 : why ? 0 : 1]);
-      }
-    if (this.S.p.faction === 'priliv' && !d.hq)
-      for (let z = cz - 5; z < cz + s + 5; z++)
-        for (let x = cx - 5; x < cx + s + 5; x++) {
-          if (x < 1 || z < 1 || x >= m.w - 1 || z >= m.h - 1 || (x >= cx && x < cx + s && z >= cz && z < cz + s))
-            continue;
-          if (
-            W.builds.some(
-              (b) =>
-                !b.dead &&
-                b.ready &&
-                b.owner === this.S.me &&
-                b.def.reef &&
-                hyp(b.x - x - 0.5, b.z - z - 0.5) < b.def.reef + s / 2 - 0.5
-            )
-          )
-            cells.push([x, z, 2]);
-        }
-    this.V.setPlace({ type, cx, cz, ok: !why, why, cells });
-  }
-  putBuilding(e) {
-    const p = this.V.place,
-      S = this.S;
-    if (!p) return;
-    if (!p.ok) {
-      S.hud.msg(p.why, 'warn');
-      S.app.audio?.ui('ne');
-      return;
-    }
-    const ok = S.cmd({ t: 'build', type: p.type, cx: p.cx, cz: p.cz, queue: e.shiftKey });
-    if (ok) {
-      S.app.audio?.ui('polozit');
-      S.voice('stavba');
-      const d = BUILDINGS[p.type];
-      if (!e.shiftKey || S.p.J < d.cost[0] || S.p.R < d.cost[1]) this.cancel(true);
-    }
-  }
   wheel(e) {
     if (!this.S.active()) return;
     const c = this.V.cam,
@@ -556,7 +457,8 @@ export class Input {
       this.hoverT = 0;
       const over = document.elementFromPoint(this.mx, this.my) === this.S.app.canvas;
       const t = over && !this.drag?.on ? this.V.pickEnt(this.mx, this.my) : null;
-      this.V.hover = t && t.owner !== undefined && t.kind !== 't' && t.kind !== 'w' ? t.id : 0;
+      this.V.hover = t ? t.id : 0;
+      this.S.hud.najeti(t && (t.kind === 't' || t.kind === 'w') ? t : null, this.mx, this.my);
       if (!this.m && !this.placing) {
         const own = [...this.V.sel].some((i) => {
           const u = this.W.get(i);
@@ -568,4 +470,4 @@ export class Input {
     }
   }
 }
-Object.assign(Input.prototype, InputKlavesy);
+Object.assign(Input.prototype, InputKlavesy, InputStavba);

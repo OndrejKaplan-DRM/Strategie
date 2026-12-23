@@ -1,6 +1,5 @@
 // Dotyk: ťuknutí vybírá a rozkazuje, prst posouvá, dva prsty přibližují, podržení a tažení je výběr rámečkem.
 import { clamp, hyp } from '../core/math.js';
-import { el } from './hud.js';
 
 const HOLD = 330,
   SLOP = 11;
@@ -28,19 +27,13 @@ export class Touch {
         if (e.touches[0]) I.jump(I.S.hud.mm.toWorld(e.touches[0]));
       });
   }
-  /** Při prvním dotyku se vypne posun u okraje a přibude tlačítko pro zrušení výběru. */
+  /** Při prvním dotyku se vypne posun u okraje a objeví se palcová lišta. */
   first() {
     if (this.on) return;
     this.on = true;
-    const I = this.I;
-    I.touch = true;
-    I.inside = false;
-    const b = (this.btn = el('button', 'ib unsel', '✕'));
-    b.setAttribute('aria-label', 'Zrušit výběr');
-    b.onclick = () => {
-      if (!I.cancel()) I.select([]);
-    };
-    I.S.hud.root.querySelector('.side').append(b);
+    this.I.touch = true;
+    this.I.inside = false;
+    this.I.S.hud.resize();
   }
   clear() {
     clearTimeout(this.tm);
@@ -73,7 +66,15 @@ export class Touch {
     this.st = { m: 'tap', t0: e.timeStamp, x: t.clientX, y: t.clientY, cx: I.V.cam.x, cz: I.V.cam.z };
     if (I.placing) {
       this.st.m = 'place';
-      this.ghost(t);
+      this.st.gx = I.mx;
+      this.st.gy = I.my;
+      return;
+    }
+    if (I.ramecek) {
+      this.st.m = 'box';
+      this.st.mv = true;
+      I.drag = { x: t.clientX, y: t.clientY, on: true };
+      this.box(t.clientX, t.clientY);
       return;
     }
     this.tm = setTimeout(() => {
@@ -84,10 +85,20 @@ export class Touch {
       this.box(this.st.x, this.st.y);
     }, HOLD);
   }
+  /** Náhled stavby se posouvá o tolik, o kolik prst, takže ho prst nezakrývá. U kraje obrazu se posune mapa. */
   ghost(t) {
-    this.I.mx = t.clientX;
-    this.I.my = t.clientY;
-    this.I.updatePlace();
+    const { I } = this,
+      s = this.st,
+      L = I.S.hud.L;
+    I.mx = clamp(s.gx + t.clientX - s.x, 30, innerWidth - 30);
+    I.my = clamp(s.gy + t.clientY - s.y, 60, innerHeight - L.hC - 30);
+    const c = I.V.cam,
+      k = c.d * 0.012;
+    if (I.mx <= 34) c.x -= k;
+    else if (I.mx >= innerWidth - 34) c.x += k;
+    if (I.my <= 66) c.z -= k;
+    else if (I.my >= innerHeight - L.hC - 36) c.z += k;
+    I.updatePlace();
   }
   box(x, y) {
     const d = this.I.drag,
@@ -160,11 +171,20 @@ export class Touch {
     if (s.m === 'box') {
       I.drag = { ...I.drag, on: true };
       I.up(f);
+      if (I.ramecek) {
+        I.ramecek = false;
+        S.hint('');
+        S.hud.lista.obnov();
+      }
       return;
     }
     if (s.m === 'place') {
-      this.ghost(t);
-      I.putBuilding(f);
+      // krátké ťuknutí náhled přenese pod prst, postaví až zelené tlačítko
+      if (hyp(t.clientX - s.x, t.clientY - s.y) < SLOP) {
+        I.mx = t.clientX;
+        I.my = t.clientY;
+        I.updatePlace();
+      }
       return;
     }
     if (s.m !== 'tap') return;

@@ -12,11 +12,11 @@ export const DRUHY = {
     ukol: 'Zboř soupeři hlavní stavby a svou ubraň',
   },
   ruda: {
-    name: 'Závod o rudu',
-    text: 'Vyhrává tým, který první natěží určené množství rudy. Bojovat se smí, ale samo o sobě to nestačí.',
+    name: 'Závod o iridium',
+    text: 'Vyhrává tým, který první natěží určené množství iridia. Bojovat se smí, ale samo o sobě to nestačí.',
     cile: [4000, 8000, 16000],
     popis: tis,
-    ukol: (c) => `Natěž první ${tis(c)} rudy`,
+    ukol: (c) => `Natěž první ${tis(c)} iridia`,
     skore: (p) => p.stat.J,
   },
   jatka: {

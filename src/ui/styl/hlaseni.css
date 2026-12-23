@@ -57,6 +57,15 @@
 .msg.out {
   opacity: 0;
 }
+/* zpráva s místem: kliknutím tam skočí pohled */
+.msg.kde {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.msg.kde:hover {
+  color: #fff;
+  background: rgba(60, 14, 8, 0.9);
+}
 .msg.ok {
   border-color: var(--ok);
 }
@@ -129,6 +138,27 @@
 }
 .hintl.on {
   opacity: 1;
+}
+/* při umisťování stavby: jde, jde ale škodí, nejde */
+.hintl.ano,
+.hintl.pozor,
+.hintl.ne {
+  padding: 0.24em 0.9em 0.28em;
+  border-radius: 1.2em;
+  background: rgba(5, 8, 10, 0.8);
+  border: 1px solid;
+}
+.hintl.ano {
+  color: #a9f7bd;
+  border-color: #3f9e5a;
+}
+.hintl.pozor {
+  color: #ffd98a;
+  border-color: #c78a1e;
+}
+.hintl.ne {
+  color: #ffb09c;
+  border-color: #c23a22;
 }
 .big {
   position: absolute;

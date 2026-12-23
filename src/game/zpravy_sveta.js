@@ -6,7 +6,7 @@ import { hyp } from '../core/math.js';
 const JANTAR = '#ffb040',
   MODRA = '#7fd8ff';
 const UDALOST = {
-  meteor: () => ['Padá meteorit', 'Dopad za 14 s. Kolem středu zabíjí, potom zůstane ložisko rudy.'],
+  meteor: () => ['Padá meteorit', 'Dopad za 14 s. Kolem středu zabíjí, potom zůstanou krystaly iridia.'],
   vypadek: (e) =>
     e.v
       ? ['Zrcadla se stočila k zemi', 'Příštích 26 s je všude plné světlo.']
@@ -44,7 +44,7 @@ export function zpravaSveta(S, e) {
       return true;
     }
     case 'dopad':
-      hud.msg('Meteorit dopadl. Zbylo po něm ložisko rudy.', 'ok');
+      hud.msg('Meteorit dopadl. Zbyly po něm krystaly iridia.', 'ok');
       hud.mm.ping(e.x, e.z, JANTAR);
       S.lastEv = e;
       return true;
@@ -66,7 +66,7 @@ export function zpravaSveta(S, e) {
       hud.msg(
         e.type
           ? `Opuštěné místo skrývalo spící ${UNITS[e.type].name}. Je tvoje.`
-          : `${e.k === 'hnizdo' ? 'Hnízdo je vyčištěné' : 'Opuštěný sklad'}: +${e.J} rudy, +${e.R} vody.`,
+          : `${e.k === 'hnizdo' ? 'Hnízdo je vyčištěné' : 'Opuštěný sklad'}: +${e.J} iridia, +${e.R} helia.`,
         'ok'
       );
       hud.mm.ping(e.x, e.z, MODRA);

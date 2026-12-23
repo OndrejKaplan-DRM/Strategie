@@ -15,12 +15,13 @@ import { KresliJednotku, AIR_Y } from './kresli_jednotku.js';
 import { KresliStavbu } from './kresli_stavbu.js';
 import { KresliStrely } from './kresli_strely.js';
 import { Rozmisteni } from './rozmisteni.js';
+import { KresliZdroje } from './kresli_zdroje.js';
 import { Mlhy } from './mlha.js';
 import { Trosky } from './trosky.js';
 import { MODELS } from './models/index.js';
 import { Contact } from './ao.js';
 import { BUILDINGS } from '../data/buildings.js';
-import { TAU, clamp, lerp, sat, smooth, hyp } from '../core/math.js';
+import { clamp, lerp, sat, smooth, hyp } from '../core/math.js';
 import { DT } from '../sim/world.js';
 import { VRAKY } from '../sim/mista.js';
 
@@ -59,6 +60,8 @@ export class View {
     this.cam = { x: W.map.w / 2, z: W.map.h / 2, d: 38, td: 38, sh: 0, yaw: 0, p: null };
     this.sel = new Set();
     this.hover = 0;
+    this.selRes = 0;
+    this.obrys = 1.2; // šířka obrysu jednotek v bodech, 0 vypnuto
     this.marks = [];
     this.place = null;
     this.shakeK = 1;
@@ -345,40 +348,7 @@ export class View {
     this.night = 1 - L.at(c.x, c.z);
     for (const b of W.builds) this.drawBuilding(b, dt, t);
     for (const u of W.units) this.drawUnit(u, dt, al, t);
-    for (const r of W.trees) {
-      if (!this.near(r.x, r.z, 2)) continue;
-      const k = clamp(r.amt / 1100, 0, 1.15),
-        y = W.map.heightAt(r.x, r.z);
-      B.add({
-        type: 'ruda',
-        x: r.x,
-        y: y - 0.04,
-        z: r.z,
-        yaw: r.seed * TAU,
-        s: 0.98 + r.seed * 0.24,
-        team: [1, 1, 1],
-        anim: { hp: k },
-      });
-      this.ao.add(r.x, r.z, 1.3, 1.3, 0, 0.55);
-    }
-    for (const w of W.wells) {
-      if (w.taken && this.W.ents.get(w.taken)?.ready) continue;
-      if (!this.near(w.x, w.z, 3)) continue;
-      const y = W.map.heightAt(w.x, w.z);
-      B.add({
-        type: 'pramen',
-        x: w.x,
-        y: y - 0.05,
-        z: w.z,
-        yaw: w.seed * 6,
-        team: [1, 1, 1],
-        anim: null,
-        glow: 0.75 + 0.25 * Math.sin(this.time * 1.7 + w.seed * 5),
-      });
-      this.ao.add(w.x, w.z, 2, 2, 0, 0.4);
-      E.lm.add(w.x, w.z, 1.6, 0.3, 0.1, 0.02);
-      this.vent(w.x, y + 0.5, w.z, dt);
-    }
+    this.zdroje(dt);
     this.mista(dt);
     this.drawShots(t);
     this.trosky.update(dt);
@@ -414,6 +384,11 @@ export class View {
     E.draw(this.ao.scene);
     if (this.q.flora) E.draw(this.flora.scene);
     E.draw(this.terrain.water);
+    if (this.obrys > 0) {
+      const k = (2 * this.obrys * E.H) / E.cssH;
+      U.uObr.value.set(k / E.W, k / E.H, 0.7, 0);
+      E.draw(this.batch.obrysy);
+    }
     E.draw(this.O.scene);
     E.draw(this.fxScene);
     if (this.ghostB) E.draw(this.ghostB.scene);
@@ -494,8 +469,9 @@ export class View {
     const p = this.place,
       d = BUILDINGS[p.type],
       G = this.ghost();
-    if (p.ok) this.ghostC.value.setRGB(0.45, 1.25, 0.6);
-    else this.ghostC.value.setRGB(1.6, 0.28, 0.16);
+    if (!p.ok) this.ghostC.value.setRGB(1.6, 0.28, 0.16);
+    else if (p.warn) this.ghostC.value.setRGB(1.5, 0.95, 0.22);
+    else this.ghostC.value.setRGB(0.45, 1.25, 0.6);
     G.begin();
     const x = p.cx + d.size / 2,
       z = p.cz + d.size / 2,
@@ -509,8 +485,8 @@ export class View {
       anim: { ...this.st({ id: -1, seed: 0.3 }).anim, hp: 1, T: this.time },
     });
     G.end();
-    this.E.lm.add(x, z, d.size * 1.3, ...(p.ok ? [0.12, 0.42, 0.16] : [0.5, 0.08, 0.04]));
-    for (const c of p.cells || []) this.O.cell(c[0], c[1], c[2]);
+    this.E.lm.add(x, z, d.size * 1.3, ...(!p.ok ? [0.5, 0.08, 0.04] : p.warn ? [0.5, 0.3, 0.06] : [0.12, 0.42, 0.16]));
+    for (const c of p.cells || []) this.O.cell(c[0], c[1], c[2], c[3]);
     if (d.w) this.O.ring(x, z, d.w.range + d.size / 2, 0.1, [1.5, 0.8, 0.3], 0.5, 1);
     if (d.light) this.O.ring(x, z, d.light, 0.12, [1.6, 1.2, 0.7], 0.55, 1);
   }
@@ -541,6 +517,7 @@ export class View {
       t.scene,
       t.shadow,
       this.batch.shadow,
+      this.batch.obrysy,
       this.ao.scene,
       this.flora.scene,
       t.water,
@@ -572,4 +549,4 @@ export class View {
     this.O.dispose();
   }
 }
-Object.assign(View.prototype, KresliJednotku, KresliStavbu, KresliStrely, Rozmisteni);
+Object.assign(View.prototype, KresliJednotku, KresliStavbu, KresliStrely, KresliZdroje, Rozmisteni);

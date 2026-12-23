@@ -135,7 +135,7 @@ export const MenuHra = {
     r.append(cv);
     m.append(r);
     tb.innerHTML =
-      `<tr><th>Hráč</th><th>Vyrobeno</th><th>Ztraceno</th><th>Zničeno</th><th>Zbořeno</th><th>Ruda</th><th>Voda</th></tr>` +
+      `<tr><th>Hráč</th><th>Vyrobeno</th><th>Ztraceno</th><th>Zničeno</th><th>Zbořeno</th><th>Iridium</th><th>Helium</th></tr>` +
       W.players
         .filter((p) => !p.neutral)
         .map(

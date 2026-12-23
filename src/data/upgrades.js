@@ -35,7 +35,7 @@ export const UPGRADES = {
     pro: ['jezovka', 'hejno'],
     cost: [125, 75],
     time: 50,
-    desc: 'Jed homolice blokuje nervové kanály. Koho zasáhne Diadema nebo Chauliodus, ten na 2,5 s hůř chodí i střílí. Strojům leptá vedení.',
+    desc: 'Jed homolice blokuje nervové kanály. Koho zasáhne Diadema nebo Ocypode, ten na 2,5 s hůř chodí i střílí. Strojům leptá vedení.',
   },
   enzym: {
     name: { priliv: 'Hydrolasis' },
@@ -65,14 +65,14 @@ export const UPGRADES = {
     pro: ['klenba'],
     cost: [200, 100],
     time: 70,
-    desc: 'Každý Deepcore, nejvýš tři, čerpá rudu přímo z pláště, i když jsou ložiska prázdná.',
+    desc: 'Každý Deepcore, nejvýš tři, čerpá iridium přímo z pláště, i když jsou ložiska prázdná.',
   },
   ringwood: {
     name: { chor: 'Ringwoodite' },
     pro: ['kalich'],
     cost: [100, 50],
     time: 45,
-    desc: 'Cryowell získá o čtvrtinu víc vody. Bere ji z minerálů pláště.',
+    desc: 'Cryowell získá o čtvrtinu víc helia: vrt ho uvolní i z minerálů pláště.',
   },
   seismo: {
     name: { chor: 'Seismic Array' },

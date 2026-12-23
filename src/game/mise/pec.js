@@ -13,7 +13,7 @@ export const M1 = {
   needBase: true,
   cam: [17, 55],
   brief: [
-    'Pás světla se opozdil. Závodu Delta kvůli tomu chladne Konvertor a senzory na východě hlásí ve vzduchu pohyb, který tam nemá co dělat.',
+    'Pás světla se opozdil. Závodu Delta kvůli tomu chladne Konvertor a senzory na východě hlásí u země pohyb, který tam nemá co dělat.',
     'Velitelka Halden tě provede základy: těžbou, stavěním, obranou i prvním útokem.',
   ],
   goals: ['Oprav Konvertor a rozjeď základnu', 'Ubraň se nočním nájezdům', 'Znič kolonii na severovýchodě'],
@@ -143,7 +143,11 @@ export const M1 = {
     if (M.t1 && W.t > M.t1 + 12 && !f.obr && !M.near(20, 48, 22, (u) => u.owner === 1).length && M.once('obr')) {
       M.done('obr');
       M.say('m1e', 'm1f');
-      M.goal('jim', 'Postav Kondenzátor na parním průduchu', 'B a pak E, potom klikni na průduch u ložiska.');
+      M.goal(
+        'jim',
+        'Postav Kondenzátor na heliovém průduchu',
+        'B a pak E, potom klikni na fialově svítící průduch u krystalů.'
+      );
       M.goal(
         'voj',
         'Shromáždi 10 Korditů a 2 Thermity',

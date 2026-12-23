@@ -101,11 +101,6 @@
 .rise {
   animation: rise 1.4s both;
 }
-.unsel {
-  font-weight: 800;
-  font-size: 1.2em;
-  padding: 0;
-}
 .foot .tch {
   color: var(--amber);
 }

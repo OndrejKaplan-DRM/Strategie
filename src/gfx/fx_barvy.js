@@ -10,7 +10,8 @@ export const FIRE = [3.6, 1.35, 0.26],
   AQUA = [0.34, 1.15, 1.6],
   ARC = [2.3, 1.9, 3.2],
   VIOLET = [1.2, 0.85, 2.7],
-  AMBER = [3, 1.5, 0.3];
+  AMBER = [3, 1.5, 0.3],
+  IRID = [0.7, 2.6, 4.2];
 // … a barvy hmoty, na kterou teprve dopadá světlo.
 export const SMOKE = [0.09, 0.082, 0.078],
   STEAM = [0.74, 0.75, 0.77],
@@ -18,7 +19,7 @@ export const SMOKE = [0.09, 0.082, 0.078],
   VODA = [0.12, 0.19, 0.23],
   SKLO = [0.3, 0.3, 0.36],
   PLECH = [0.12, 0.115, 0.11],
-  RUDA = [0.2, 0.075, 0.035];
+  RUDA = [0.16, 0.62, 0.95]; // úlomky krystalů iridia
 export const DUST = [0.34, 0.27, 0.19];
 export const PAL = {
   FIRE,
@@ -37,5 +38,6 @@ export const PAL = {
   SKLO,
   PLECH,
   RUDA,
+  IRID,
 };
 export const dim = (c, k) => [c[0] * k, c[1] * k, c[2] * k];

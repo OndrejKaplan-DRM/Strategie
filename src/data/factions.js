@@ -27,7 +27,7 @@ export const FACTIONS = {
       ['Těžká montáž', 'Stavbu musí postavit Karbid. Víc strojů staví rychleji a umějí i opravovat.'],
       [
         'Hutní mistři',
-        'Konvertor vytaví z každého nákladu rudy o 6 % víc. Solenoid sbírá po bitvě vraky a vrací je do výroby.',
+        'Konvertor vytaví z každého nákladu iridia o 6 % víc. Solenoid sbírá po bitvě vraky a vrací je do výroby.',
       ],
       ['Hrubá síla', 'Asi pětina ran jde vedle. Kde dopadnou, tam zasáhnou všechno kolem.'],
     ],
@@ -88,7 +88,7 @@ export const FACTIONS = {
       ['Perovskitový štít', 'Nabíjí se světlem. Ve tmě se neobnovuje.'],
       ['Daystar', 'Svítí i v noci: štíty se v jeho kruhu nabíjejí kdykoli a Benthos v něm přijde o výhodu tmy.'],
       ['Materializace', 'Stavba se po založení složí sama, ve světle o polovinu rychleji.'],
-      ['Těžba z pláště', 'Po výzkumu čerpá rudu přímo z hloubky. Když ložiska dojdou, Pluton těží dál.'],
+      ['Těžba z pláště', 'Po výzkumu čerpá iridium přímo z hloubky. Když ložiska dojdou, Pluton těží dál.'],
     ],
   },
 };

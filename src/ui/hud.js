@@ -8,6 +8,8 @@ import { HudKarta, HINT } from './hud_karta.js';
 import { SLOT, keyLabel } from './ovladani.js';
 import { popisVyberu, ovladejVyber, rank } from './hud_vyber.js';
 import { Minimap, Dial } from './minimap.js';
+import { Lista } from './lista.js';
+import { zarizeni } from './zarizeni.js';
 
 export const el = (tag, cls, html) => {
   const e = document.createElement(tag);
@@ -36,7 +38,7 @@ export class Hud {
     const r = (this.root = el('div', 'hud f-' + this.f));
     r.innerHTML = `<canvas class="deck"></canvas>
       <div class="top"><div class="obj"></div><div class="dialw"><div class="dialt"><span class="dl"></span></div><canvas class="dial" width="400" height="30"></canvas></div>
-        <div class="res"><div class="r" data-tip="ruda">${icon('ruda')}<b class="rj">0</b><i class="ij"></i></div><div class="r" data-tip="voda">${icon('voda')}<b class="rr">0</b><i class="ir"></i></div><div class="r rs" data-tip="zazemi">${icon('zazemi')}<b class="rz">0/0</b></div><div class="r rt"><b class="clock">0:00</b></div><button class="ib bmenu" data-tip="menu">${icon('menu')}</button></div></div>
+        <div class="res"><div class="r" data-tip="ruda">${icon('ruda')}<b class="rj">0</b><i class="ij"></i></div><div class="r" data-tip="voda">${icon('voda')}<b class="rr">0</b><i class="ir"></i></div><div class="r rs" data-tip="zazemi">${icon('zazemi')}<b class="rz">0/0</b></div><div class="r rt"><b class="clock">0:00</b></div><button class="ib bcas" aria-label="Zastavit čas">${icon('pauza')}</button><button class="ib bmenu" data-tip="menu">${icon('menu')}<span>Menu</span></button></div></div>
       <div class="side"><button class="ib idle" data-tip="necinny">${icon('necinny')}<b></b></button><button class="ib army" data-tip="vojsko">${icon('vojsko')}<b></b></button><button class="ib tech" data-tip="technika">${icon('technika')}</button></div>
       <div class="blk bl"></div><div class="blk bc"></div><div class="blk br"></div><canvas class="mini"></canvas><div class="porh"><span class="pn"></span></div><div class="info"></div><div class="card"></div><div class="groups"></div><div class="msgs" aria-live="polite"></div><div class="subt"></div><div class="say"></div><div class="dlg" hidden></div><div class="legenda"><span class="lm">tvoje</span><span class="ln">nepřítel</span><i class="plna"></i>dostřel<i class="car"></i>dohled</div><div class="tip" hidden></div><div class="big" hidden></div>`;
     S.app.ui.append(r);
@@ -73,6 +75,8 @@ export class Hud {
     this.mm = new Minimap(this.mini, this.W);
     this.dial = new Dial(q('.dial'), this.W);
     q('.bmenu').onclick = () => S.app.pause();
+    q('.bcas').onclick = () => S.togglePause();
+    this.lista = new Lista(this);
     this.idleB.onclick = () => S.input.nextIdle();
     this.armyB.onclick = () => S.input.selectArmy();
     // technický pohled: ťuknutí i podržení myší a prstem jako klávesou
@@ -89,18 +93,22 @@ export class Hud {
       b.tabIndex = -1;
       b.onclick = (e) => {
         e.preventDefault();
+        if (b.dlouhe) return (b.dlouhe = false);
         this.press(i, e.shiftKey);
         b.blur();
       };
-      b.onmouseenter = () => this.showTip(i);
+      b.onmouseenter = () => {
+        if (!S.input?.touch) this.showTip(i);
+      };
       b.onmouseleave = () => this.hideTip();
+      this.podrz(b, i);
       this.card.append(b);
       this.bt.push(b);
     }
     if (S.watch) this.watchBar();
     r.addEventListener('mouseover', (e) => {
       const t = e.target.closest('[data-tip]');
-      if (t) this.tipText(t, HINT[t.dataset.tip]);
+      if (t && !(S.input?.touch && t.dataset.tip === 'menu')) this.tipText(t, HINT[t.dataset.tip]);
     });
     r.addEventListener('mouseout', (e) => {
       if (e.target.closest('[data-tip]')) this.hideTip();
@@ -108,14 +116,41 @@ export class Hud {
     ovladejVyber(this);
     this.resize();
   }
+  /** Na dotyku nahradí najetí myší podržení prstu: ukáže popis příkazu a nespustí ho. */
+  podrz(b, i) {
+    let tm = 0;
+    b.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      b.dlouhe = false;
+      tm = setTimeout(() => {
+        b.dlouhe = true;
+        this.showTip(i);
+      }, 420);
+    });
+    for (const n of ['pointerup', 'pointerleave', 'pointercancel'])
+      b.addEventListener(n, () => {
+        clearTimeout(tm);
+        if (b.dlouhe) setTimeout(() => this.hideTip(), 1600);
+      });
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
   resize() {
+    const Z = zarizeni(this.S.app.set, this.S.input?.touch);
     const W = innerWidth,
       H = innerHeight,
-      L = (this.L = layout(W, H)),
+      L = (this.L = layout(W, H, Z.mob)),
       dpr = Math.min(2, devicePixelRatio || 1);
     drawConsole(this.deck, this.f, L, dpr);
     const put = (e, r, more = {}) =>
       Object.assign(e.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', ...more });
+    for (const [k, v] of [
+      ['--deska', L.hC],
+      ['--levy', L.hL],
+      ['--pravy', L.hR],
+      ['--stred', L.hC],
+      ['--levys', L.left],
+    ])
+      this.root.style.setProperty(k, v + 'px');
     this.root.style.setProperty('--s', L.s);
     this.deck.style.top = H - L.height + 'px';
     put(this.root.querySelector('.bl'), { x: 0, y: H - L.hL, w: L.left, h: L.hL });
@@ -300,6 +335,7 @@ export class Hud {
     set(this.armyB.lastChild, army || '');
     this.refresh();
     this.groups_();
+    this.lista.obnov(idle, army);
     if (this.big.dl && W.t > this.big.dl) {
       this.big.hidden = true;
       this.big.dl = 0;
@@ -338,12 +374,18 @@ export class Hud {
   }
 
   // ── hlášení ──
-  msg(text, kind = '', sec = 3.6) {
+  /** kde = místo na mapě: kliknutím na zprávu tam skočí pohled. */
+  msg(text, kind = '', sec = 3.6, kde = null) {
     const n = performance.now();
     if (this.lastMsg[text] && n - this.lastMsg[text] < 2500) return;
     this.lastMsg[text] = n;
     const m = el('div', 'msg ' + kind);
     m.textContent = text;
+    if (kde) {
+      const { x, z } = kde;
+      m.classList.add('kde');
+      m.onclick = () => this.S.input.jump({ x, z: z + 2 });
+    }
     this.msgs.append(m);
     while (this.msgs.children.length > 4) this.msgs.firstChild.remove();
     setTimeout(() => m.classList.add('out'), sec * 1000);

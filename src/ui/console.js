@@ -1,7 +1,49 @@
 // Spodní deska ovládání: každý národ má vlastní, kreslí se jednou na plátno.
 import { rng, clamp } from '../core/math.js';
 
-export function layout(W, H) {
+/** Deska na telefonu: na výšku přes celou šířku (výběr nahoře, mapa a příkazy pod ním), na šířku jen rohy a nízký pruh. */
+function mobil(W, H, mob) {
+  const st = mob === 'stojato',
+    s = clamp(st ? W / 400 : H / 400, 0.8, 1.25),
+    pad = Math.round(8 * s),
+    gap = Math.round(5 * s),
+    map = Math.round(st ? W * 0.29 : Math.min(H * 0.33, 150)),
+    btn = st ? Math.floor((W - pad * 3 - gap * 3 - map) / 4) : Math.round(Math.max(44, H * 0.118)),
+    cw = btn * 4 + gap * 3,
+    ch = btn * 3 + gap * 2,
+    vys = Math.round(52 * s),
+    left = map + pad * 2,
+    right = cw + pad * 2,
+    cele = ch + pad * 2 + vys + gap * 2,
+    hL = st ? cele : map + pad * 2,
+    hR = st ? cele : ch + pad * 2,
+    hC = st ? cele : vys + pad * 2,
+    pw = st ? Math.max(40, ch - map - gap * 2) : vys;
+  return {
+    s,
+    W,
+    H,
+    map,
+    btn,
+    gap,
+    pad,
+    left,
+    right,
+    hL,
+    hR,
+    hC,
+    mob,
+    height: Math.max(hL, hR) + Math.round(14 * s),
+    por: st ? { x: pad, y: H - pad - ch, w: pw, h: pw } : { x: left + pad, y: H - pad - vys, w: vys, h: vys },
+    info: st
+      ? { x: pad, y: H - pad - ch - gap * 2 - vys, w: W - pad * 2, h: vys }
+      : { x: left + pad * 2 + vys, y: H - pad - vys, w: Math.max(90, W - left - right - vys - pad * 4), h: vys },
+    mapR: { x: pad, y: H - map - pad, w: map, h: map },
+    card: { x: W - right + pad, y: H - ch - pad, w: cw, h: ch },
+  };
+}
+export function layout(W, H, mob = '') {
+  if (mob) return mobil(W, H, mob);
   const s = clamp(Math.min(W / 1480, H / 800), 0.62, 1.5),
     map = Math.round(206 * s),
     btn = Math.round(56 * s),
@@ -52,6 +94,24 @@ function outline(c, f, L, o) {
     p = (x, y) => c.lineTo(x, y);
   c.beginPath();
   c.moveTo(-9, o.y(H) + 9);
+  if (L.mob) {
+    // telefon: rovná hrana, na šířku se zkosenými přechody mezi rohy a pruhem
+    p(-9, yL - b);
+    if (L.mob === 'lezato') {
+      p(left - 8 * s, yL - b);
+      p(xl, yL + 10 * s - b);
+      p(xl, yC - 8 * s - b);
+      p(xl + 8 * s, yC - b);
+      p(xr - 8 * s, yC - b);
+      p(xr, yC - 8 * s - b);
+      p(xr, yR + 10 * s - b);
+      p(W - right + 8 * s, yR - b);
+    }
+    p(W + 9, yR - b);
+    p(W + 9, o.y(H) + 9);
+    c.closePath();
+    return;
+  }
   p(-9, yL + 10 * s - b);
   if (f === 'hut') {
     p(16 * s, yL - b);
@@ -297,7 +357,7 @@ export function drawConsole(cv, f, L, dpr) {
   slot(L.mapR.x, L.mapR.y, L.map, L.map, rad);
   slot(L.card.x, L.card.y, L.card.w, L.card.h, rad * 0.7);
   slot(L.por.x, L.por.y, L.por.w, L.por.h, rad, true);
-  if (L.info.w > 120) slot(L.info.x, L.info.y, L.info.w, L.info.h, rad * 0.8);
+  if (L.info.w > 80) slot(L.info.x, L.info.y, L.info.w, L.info.h, rad * 0.8);
   const nail = (x, y, r = 3.4 * s) => {
     y -= y0;
     if (f === 'hut') {
@@ -328,6 +388,7 @@ export function drawConsole(cv, f, L, dpr) {
       c.fill();
     }
   };
+  if (L.mob) return;
   for (const q of [L.mapR, L.card])
     for (const [x, y] of [
       [q.x - 8 * s, q.y - 8 * s],

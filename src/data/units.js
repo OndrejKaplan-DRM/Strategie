@@ -1,5 +1,5 @@
 // Jednotky. Jediný zdroj pravdy pro pravidla, ceny i texty.
-// cost: [ruda, voda], time: s, sup: zázemí, r: poloměr v polích, w: zbraň.
+// cost: [iridium, helium], time: s, sup: zázemí, r: poloměr v polích, w: zbraň.
 // Zbraň: kind melee|cone|proj|beam|arty|bomb|line|multi, dmg, bonus {štítek: navíc}, range, cd, wind (náprah), air (umí na vzdušné), ground.
 export const UNITS = {
   // ───────────── HUŤ ─────────────
@@ -19,7 +19,7 @@ export const UNITS = {
     worker: true,
     tags: ['lehky', 'stroj'],
     w: { kind: 'melee', dmg: 5, range: 0.35, cd: 1.2, wind: 0.3 },
-    desc: 'Těží rudu, staví a svářečkou opravuje. Na jedné stavbě jich může pracovat víc.',
+    desc: 'Těží iridium, staví a svářečkou opravuje. Na jedné stavbě jich může pracovat víc.',
   },
   nytar: {
     f: 'hut',
@@ -225,12 +225,12 @@ export const UNITS = {
     worker: true,
     tags: ['lehky', 'tvor'],
     w: { kind: 'melee', dmg: 5, range: 0.35, cd: 1.2, wind: 0.3 },
-    desc: 'Krab, který v klepetech drtí a nosí rudu. Umí zasadit novou Acroporu, ostatní stavby rostou samy.',
+    desc: 'Krab, který v klepetech drtí a nosí krystaly iridia. Umí zasadit novou Acroporu, ostatní stavby rostou samy.',
   },
   hejno: {
     f: 'priliv',
-    name: 'Chauliodus',
-    kod: 'Chauliodus legio',
+    name: 'Ocypode',
+    kod: 'Ocypode legio',
     role: 'Útočník zblízka',
     hp: 77,
     armor: 0,
@@ -243,7 +243,7 @@ export const UNITS = {
     tags: ['lehky', 'tvor'],
     w: { kind: 'melee', dmg: 8, range: 0.45, cd: 0.62, wind: 0.1 },
     jed: true,
-    desc: 'Dvanáct hlubinných dravců, jedna vůle. Rychlé a levné hejno, které řídne se zdravím.',
+    desc: 'Dvanáct krabů rychlonožců, jedna vůle. Nejrychlejší korýši oceánu vylézají na souš za tmy. Roj řídne se zdravím.',
   },
   jezovka: {
     f: 'priliv',

@@ -4,6 +4,7 @@ import { BUILDINGS } from '../data/buildings.js';
 import { UPGRADES, prospiva, popisVyzkumu } from '../data/upgrades.js';
 import { COLORS } from '../data/factions.js';
 import { weaponRange } from '../sim/combat.js';
+import { SUROVINY } from '../data/suroviny.js';
 import { icon } from './icons.js';
 
 const TAGS = {
@@ -87,7 +88,7 @@ function jedno(H, e) {
   if (e.kind === 'b' && e.ready && mine) {
     if (e.queue.length) h += fronta(H, e, p);
     else if (d.well)
-      h += `<div class="ds r2">Voda: <b>+${num((e.flow || 0) * 60)}</b> za minutu<br>${W.light.at(e.x, e.z) > 0.5 ? 'Svítí na ni, sbírá pomalu.' : 'Je tma, sbírá naplno.'}${vylepseni(e, p)}</div>`;
+      h += `<div class="ds r2 vzdy">${SUROVINY.helium.name}: <b>+${num((e.flow || 0) * 60)}</b> za minutu<br>${W.light.at(e.x, e.z) > 0.5 ? 'Svítí na ni, jímá pomalu.' : 'Je tma, jímá naplno.'}${vylepseni(e, p)}</div>`;
     else h += `<div class="ds r2">${d.desc}${vylepseni(e, p)}</div>`;
   } else if (e.kind === 'u')
     h += `<div class="ds r2">${d.desc}<div class="tg">${d.tags.map((q) => TAGS[q]).join(' · ')}</div>${mine ? vylepseni(e, p) : ''}</div>`;
@@ -111,9 +112,13 @@ export function popisVyberu(H) {
   if (H.sel.length) return jedno(H, H.sel[0]);
   const r = H.V.selRes && H.W.get(H.V.selRes);
   if (!r) return `<div class="hintb">${H.p.F.motto}</div>`;
-  return r.kind === 't'
-    ? `<div class="nm">Ložisko rudy</div><div class="ds">Zbývá <b>${Math.floor(r.amt)}</b> rudy. Na slunci skála praská a odkrývá další, i když je ložisko skoro vytěžené.</div>`
-    : `<div class="nm">Parní průduch</div><div class="ds">Postav na něm ${BUILDINGS[H.p.F.well].name.toLowerCase()}. V chladu tmy sráží páru čtyřikrát rychleji než na světle.</div>`;
+  const k = r.kind === 't' ? 'iridium' : 'helium',
+    s = SUROVINY[k],
+    jak =
+      k === 'iridium'
+        ? `Zbývá <b>${Math.floor(r.amt)}</b>. Pošli sem dělníka pravým tlačítkem, dál nosí sám.`
+        : `Postav na něj <b>${BUILDINGS[H.p.F.well].name}</b> (${BUILDINGS[H.p.F.well].cost[0]} iridia). Pak už teče samo.`;
+  return `<div class="l"><div class="nm" style="color:${s.barva}">${icon(s.ikona)} ${k === 'iridium' ? 'Krystaly iridia' : 'Heliový průduch'}</div><div class="ds">${jak}</div></div><div class="ds r2">${s.co}<br><b>K čemu:</b> ${s.kcemu}</div>`;
 }
 /** Kliknutí do panelu výběru: zrušit položku fronty, vybrat jednotku, Ctrl celý druh, Shift vyřadit. */
 export function ovladejVyber(H) {

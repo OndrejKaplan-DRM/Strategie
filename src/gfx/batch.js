@@ -3,6 +3,8 @@ import * as T from 'three';
 import { mat, LIGHT, FOGF } from './glsl.js';
 import { PBR, STIN, SHK, LDIR } from './pbr.js';
 import { Pose } from './pose.js';
+import { UNITS } from '../data/units.js';
+import { BUILDINGS } from '../data/buildings.js';
 
 export const TW = 1024;
 const VS = /* glsl */ `
@@ -11,8 +13,10 @@ uniform sampler2D uBones; uniform int uBase, uStride; uniform mat4 viewMatrix, p
 ${LIGHT}${FOGF}${SHK}${LDIR}
 #ifdef MASKA
 flat out float vSt;
+#elif defined(OBRYS)
+uniform vec4 uObr; flat out vec4 vO;
 #else
-out vec3 vW, vN, vSc, vSh, vL, vLd; out vec4 vT, vS; out vec2 vUv; flat out vec3 vTeam; flat out vec4 vX; out float vH;
+out vec3 vW, vN, vSc, vSh, vL, vLd; out vec4 vT, vS; out vec2 vUv; flat out vec3 vTeam; flat out vec4 vX; flat out float vZiv; out float vH;
 #endif
 vec4 tx(int i){ return texelFetch(uBones, ivec2(i & ${TW - 1}, i >> 10), 0); }
 void main(){
@@ -23,10 +27,13 @@ void main(){
 #endif
 #ifdef SHADOW
   vX = vec4(h1.a, h2.yzw); vW = w; vH = w.y - h0.y; vec3 q = shPos(w, vec3(0.)); gl_Position = vec4(q.xy * 2. - 1., (q.z + .0022) * 2. - 1., 1.); if (fogAt(h0.xz).r < .05 && uFogOn > .5) gl_Position = vec4(2., 2., 2., 1.);
+#elif defined(OBRYS)
+  vec3 n_ = mat3(viewMatrix) * vec3(dot(r0.xyz, aNor.xyz), dot(r1.xyz, aNor.xyz), dot(r2.xyz, aNor.xyz)); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); gl_Position.xy += n_.xy / max(length(n_.xy), 1e-4) * uObr.xy * gl_Position.w;
+  float d_ = sunAt(h0.xz); vO = vec4(h1.rgb / max(max(h1.r, h1.g), max(h1.b, .01)) * mix(.8, 1.7, d_), uObr.z); if (h0.a < .5 || fogAt(h0.xz).g < .05) gl_Position = vec4(2., 2., 2., 1.);
 #elif defined(MASKA)
   vSt = h0.a; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); if (h0.a < .5 || fogAt(h0.xz).g < .05) gl_Position = vec4(2., 2., 2., 1.);
 #else
-  vN = vec3(dot(r0.xyz, aNor.xyz), dot(r1.xyz, aNor.xyz), dot(r2.xyz, aNor.xyz)); vT = vec4(dot(r0.xyz, aTan.xyz), dot(r1.xyz, aTan.xyz), dot(r2.xyz, aTan.xyz), aNor.w); vUv = aUv; vTeam = h1.rgb; vX = vec4(h1.a, h2.yzw); vW = w; vH = w.y - h0.y;
+  vN = vec3(dot(r0.xyz, aNor.xyz), dot(r1.xyz, aNor.xyz), dot(r2.xyz, aNor.xyz)); vT = vec4(dot(r0.xyz, aTan.xyz), dot(r1.xyz, aTan.xyz), dot(r2.xyz, aTan.xyz), aNor.w); vUv = aUv; vTeam = h1.rgb; vX = vec4(h1.a, h2.yzw); vZiv = step(.5, h0.a); vW = w; vH = w.y - h0.y;
   vec3 sd = sunDir(w.xz); vS = vec4(sd, sunAt(w.xz)); vSc = sunCol(sd.y); vSh = shPos(w, normalize(vN)); vLd = ldir(w.xz, vL); vL *= smoothstep(6., 0., vH - 1.);
   gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); if (fogAt(h0.xz).g < .05) gl_Position = vec4(2., 2., 2., 1.);
 #endif
@@ -47,10 +54,20 @@ float rez(vec3 w, float h, vec4 x){
   if (r > x.y) discard; return smoothstep(.07, 0., x.y - r);
 }
 `;
+// Jednotky a stavby musí vystoupit ze země v každé krajině i v noci. Rozhoduje odstín, ne jas: celý stroj dostane shora nádech barvy hráče,
+// k tomu světlou hranu a v noci měkké světlo od kamery. Krajina (vZiv = 0) nic z toho nedostane.
+const VYSTUP = /* glsl */ `
+vec3 vystup(vec3 N, vec3 V, vec3 alb, vec3 team, float nater, float ao, float day){
+  float nv = max(dot(N, V), 0.), kl = .5 + .5 * dot(N, vec3(-.33, .82, .47)), hrana = pow(1. - nv, 2.4) * smoothstep(-.35, .45, N.y) * (.35 + .65 * ao);
+  vec3 lem = mix(mix(vec3(.5, .62, .85), vec3(1., .93, .82), day), team * 1.3, .5);
+  return alb * (kl * kl * ao * mix(uVyr.y, uVyr.x, day) + nater * mix(.5, .25, day)) + lem * hrana * uVyr.z * mix(.5, .9, day);
+}
+`;
 const FS = /* glsl */ `
-in vec3 vW, vN, vSc, vSh, vL, vLd; in vec4 vT, vS; in vec2 vUv; flat in vec3 vTeam; flat in vec4 vX; in float vH; out vec4 o;
+in vec3 vW, vN, vSc, vSh, vL, vLd; in vec4 vT, vS; in vec2 vUv; flat in vec3 vTeam; flat in vec4 vX; flat in float vZiv; in float vH; out vec4 o;
 ${LIGHT}${FOGF}${SHK}${STIN}${PBR}${CUTF}
-uniform sampler2D uT0, uT1, uT2; uniform float uGain, uEmi, uEmD, uTk;
+uniform sampler2D uT0, uT1, uT2; uniform float uGain, uEmi, uEmD, uTk; uniform vec2 uTon; uniform vec4 uVyr;
+${VYSTUP}
 #ifdef GHOST
 uniform vec3 uGhost;
 #endif
@@ -63,7 +80,9 @@ void main(){
 #ifdef GHOST
   float f = pow(1. - abs(dot(N, V)), 1.4), l = smoothstep(.42, .5, abs(fract(vW.y * 2.2 - uTime * .5) - .5)) * .22, q = max(dot(N, normalize(vec3(.4, .8, .3))), 0.); o = vec4(uGhost * (.12 + q * .42 + f * 1.1 + l) + dot(a.rgb, vec3(.3, .5, .2)) * uGhost * 1.2, .66);
 #else
-  vec3 alb = a.rgb, tc = mix(vec3(dot(vTeam, vec3(.3, .55, .15))), vTeam, .86); alb = mix(alb, alb * uTk * tc, e.g); float me = a.a, ro = b.b, ao = b.a; float uhel = max(-vX.x, 0.); alb *= 1. - uhel; ro = mix(ro, .92, uhel * .7);
+  float nat = vZiv > .5 ? smoothstep(.04, .5, e.g) : e.g; vec3 alb = a.rgb, tc = mix(vec3(dot(vTeam, vec3(.3, .55, .15))), vTeam, mix(.86, 1., vZiv)); alb = mix(alb, alb * uTk * tc * (1. + .45 * vZiv), nat); vec3 jas = vTeam / max(max(vTeam.r, vTeam.g), max(vTeam.b, .01));
+  if (vZiv > .5) { float l = dot(alb, vec3(.3, .55, .15)), k = uVyr.w * (1. - nat) * (1. - min(e.r * 1.6, 1.)); alb = mix(alb, l * vec3(.84, .96, 1.14), uTon.y * k); alb = mix(alb, (l + .012) * mix(vec3(dot(jas, vec3(.3, .55, .15))), jas, .9) * 1.75, uTon.x * k * smoothstep(-.1, .8, N.y)); }
+  float me = a.a, ro = b.b, ao = b.a; float uhel = max(-vX.x, 0.); alb *= 1. - uhel; ro = mix(ro, .92, uhel * .7);
 #ifdef CUT
   if (kos) { alb = vec3(.085, .08, .075); me = .85; ro = .5; ao = 1.; e.r = 0.; }
 #endif
@@ -71,7 +90,7 @@ void main(){
   float dv = dot(fwidth(N), vec3(1.)); ro = min(1., ro + dv * dv * .12);
 #endif
   vec3 c = svit(N, V, alb, ro, me, ao, vS, vSc, stin(vSh), vL, vLd);
-  c += alb * e.r * e.r * uEmi * vX.w * mix(1., uEmD, vS.w);
+  c += alb * e.r * e.r * uEmi * vX.w * mix(1., uEmD, vS.w); if (vZiv > .5) c += vystup(N, V, alb, jas, nat, ao, vS.w);
 #ifdef CUT
   c += mix(vec3(14., 6., 2.), mix(vec3(.05, .42, .36), vec3(2., 1.9, 2.8), step(2.5, vX.z)), step(1.5, vX.z)) * hot * hot;
 #endif
@@ -82,6 +101,9 @@ const FS_STIN = /* glsl */ `uniform float uTime; flat in vec4 vX; in vec3 vW; in
 
 // siluety technického pohledu: červený kanál moje, zelený nepřítel, modrý spojenec a ostatní
 const FS_MASKA = `flat in float vSt; out vec4 o; void main(){ o = vec4(vSt < 1.5, abs(vSt - 3.) < .5, abs(vSt - 2.) < .5 || vSt > 3.5, 1.); }`;
+
+// obrys v barvě hráče: obálka modelu roztažená o bod až dva, vidět je jen mimo siluety (hlídá šablona hloubky)
+const FS_OBRYS = `flat in vec4 vO; out vec4 o; void main(){ o = vec4(vO.rgb * vO.a, vO.a); }`;
 
 export class Batch {
   constructor(models, o = {}) {
@@ -97,7 +119,12 @@ export class Batch {
     this.scene = new T.Scene();
     this.shadow = new T.Scene();
     this.maska = new T.Scene();
-    this.scene.matrixWorldAutoUpdate = this.shadow.matrixWorldAutoUpdate = this.maska.matrixWorldAutoUpdate = false;
+    this.obrysy = new T.Scene();
+    this.scene.matrixWorldAutoUpdate =
+      this.shadow.matrixWorldAutoUpdate =
+      this.maska.matrixWorldAutoUpdate =
+      this.obrysy.matrixWorldAutoUpdate =
+        false;
     this.lists = new Map();
     this.ent = new Map();
     this.uni = o.uniforms || {};
@@ -127,6 +154,7 @@ export class Batch {
         uEmi: { value: m.def.emi ?? 7 },
         uEmD: { value: m.def.emiDen ?? 0.8 },
         uTk: { value: m.def.skala ? 2.78 : (m.def.tk ?? 1.4) },
+        uTon: { value: new T.Vector2(...(m.def.ton ?? (BUILDINGS[type] ? [0.06, 0] : [0.17, 0.6]))) }, // nádech barvy hráče, odstín studené oceli
         ...this.uni,
       };
     const mk = (def, fs, o) => {
@@ -159,7 +187,9 @@ export class Batch {
       };
       this.scene.add(e.pre, e.a);
     } else {
-      e = { m, a: mk('', FS, {}), c: mk('#define CUT\n', FS, { side: T.DoubleSide }) };
+      const zivy = this.siluety && !!(UNITS[type] || BUILDINGS[type]),
+        sablona = zivy ? { stencilWrite: true, stencilRef: 1, stencilZPass: T.ReplaceStencilOp } : {};
+      e = { m, a: mk('', FS, sablona), c: mk('#define CUT\n', FS, { side: T.DoubleSide, ...sablona }) };
       this.scene.add(e.a, e.c);
       if (this.shadows) {
         e.s = mk('#define SHADOW\n', FS_STIN, { side: T.DoubleSide });
@@ -169,6 +199,21 @@ export class Batch {
         e.t = mk('#define MASKA\n', FS_MASKA, { side: T.DoubleSide, depthTest: false, depthWrite: false });
         this.maska.add(e.t);
       }
+      if (zivy) {
+        e.o = mk('#define OBRYS\n', FS_OBRYS, {
+          side: T.BackSide,
+          transparent: true,
+          depthWrite: false,
+          blending: T.CustomBlending,
+          blendSrc: T.OneFactor,
+          blendDst: T.OneMinusSrcAlphaFactor,
+          stencilWrite: true,
+          stencilWriteMask: 0,
+          stencilRef: 1,
+          stencilFunc: T.NotEqualStencilFunc,
+        });
+        this.obrysy.add(e.o);
+      }
     }
     this.ent.set(type, e);
     return e;
@@ -177,7 +222,7 @@ export class Batch {
   dispose() {
     this.tex.dispose();
     for (const e of this.ent.values())
-      for (const q of [e.a, e.c, e.s, e.t, e.pre]) {
+      for (const q of [e.a, e.c, e.s, e.t, e.o, e.pre]) {
         if (!q) continue;
         q.geometry.attributes = {};
         q.geometry.index = null;
@@ -234,7 +279,7 @@ export class Batch {
         n = N + C;
       if (!n) {
         const e = this.ent.get(type);
-        if (e) for (const q of [e.a, e.c, e.s, e.t, e.pre]) if (q) q.visible = false;
+        if (e) for (const q of [e.a, e.c, e.s, e.t, e.o, e.pre]) if (q) q.visible = false;
         continue;
       }
       const e = this.meshes(type),
@@ -243,6 +288,7 @@ export class Batch {
         e.a.visible = e.c.visible = false;
         if (e.s) e.s.visible = false;
         if (e.t) e.t.visible = false;
+        if (e.o) e.o.visible = false;
         continue;
       }
       run(e.a, o, N);
@@ -253,6 +299,7 @@ export class Batch {
       }
       if (e.s) run(e.s, o, n);
       if (e.t) run(e.t, o, n);
+      if (e.o) run(e.o, o, N);
       for (const v of l.n) {
         this.put(v, e, o * 4);
         o += st;

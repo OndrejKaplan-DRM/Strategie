@@ -15,7 +15,7 @@ export const M4 = {
   sub: 'Tři národy proti Gyrostatu',
   needBase: true,
   brief: [
-    'V Kaldeře stojí Gyrostat Omega, stroj, který drží zrcadla na místě. Voss pod ním láme rudu, kterou věčné slunce drolí ze skály.',
+    'V Kaldeře stojí Gyrostat Omega, stroj, který drží zrcadla na místě. Voss pod ním láme iridium, které věčné slunce drolí ze skály.',
     'Molot, Benthos i Pluton mají po šesti stech letech jeden plán: dobýt kráter, Gyrostat rozbít a udržet to místo, dokud se zrcadla znovu neroztočí.',
   ],
   goals: ['Znič Gyrostat Omega', 'Udrž kráter, než se zrcadla rozběhnou'],

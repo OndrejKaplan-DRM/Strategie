@@ -1,32 +1,151 @@
 {
- "kovar": [["1wQPdhjeIgkiT1YTFpF4", "HoMar - Friendly"], ["uDacAqQFeaEgizFMEiSl", "Stepan Bezec - Mature and Serious"], ["9OYSTw2TCCg2wyE2GaOb", "Ales"]],
- "nytar": [["f225Nmo9MdjZXT8PTUL6", "Tomas - Steady and reliable"], ["wNYzYiprejHCPi4voSeA", "Karel - Czech Broadcast Reporter"], ["vJgbDlz9CHkac60MKS9e", "Martin - Calm, Confident, Professional"]],
- "topic": [["nCmK9bolkZa2wzrAjnEe", "Ondřej - Deep and Raspy Narrator"], ["A4QaWrc6j9wnj1l191pm", "Jiri - Deep, Reflective and Husky"], ["2im21EYjqLQN0QCvr398", "Pavel Mlynář"]],
- "beran": [["vP4R9CqQI4q0HlVrXJWj", "Zdeněk - Strong and Deep"], ["W8tF78AOlKZXoQ5I4JAm", "Matej - Energetic and spirited"], ["c5wGNSgf2u7tCzp10h9T", "Jakub - Deep and resonant"]],
- "houfnice": [["kOWmvbNszhdJeaeyEzJB", "Honza Bílek"], ["74AN1miXRSagO1nasQXA", "Romáro"], ["th1tvW1UMSnasFH7w7ZW", "Tomáš Nikl"]],
- "magnet": [["SZXidiHhq5QYe3jRboSZ", "Anet - Low, Soft and Conversational"], ["mRIjyrAJVCSOEK5tjUFq", "Michaela"], ["7JbZPqJGWUfXXBim0T8U", "Katty - Energetic and Trustworthy"]],
- "vzducholod": [["vW8wPdqNoAOj8LRVwoVb", "Vladimír - Documentary"], ["jkvvAerr12ZKAeEkKcVp", "Chroust - Deep Narrator"], ["4LBcBR6e10X5RU1Ehwbp", "Alex - Informative, Deep, Resonant"]],
- "vyhen": [["bfy52CN42mIGk4Q8TZV5", "Jakub - Deep manly movie"], ["NHv5TpkohJlOhwlTCzJk", "Pawel - Cinematic, Deep and Confident"], ["dVvEFB74vOggPTM3SGlY", "Chocho"]],
- "por_hut": [["7JbZPqJGWUfXXBim0T8U", "Katty - Energetic and Trustworthy"], ["Nr9bRiFsgPeaoVggMD2V", "Marketa - Czech Female Voice"], ["kIlcjzuo6CyT7P5qkQYg", "hlas z tvého účtu"]],
- "berta": [["iEDNGgJB5s5IueXbbhCS", "Jana"], ["euwLQkcrNloJcqW5i9Mz", "hlas z tvého účtu"], ["cjDdmfVUe8VozmpZQVUC", "Monica - Slow, Steady and Clean"]],
- "rez": [["Ds83HLxlalYdwK8IwqTu", "Radan - Deep"], ["eqq8WgtBRP5bj6X669PV", "Petr - Czech Male | Natural"], ["Q16Hf1Sk644IbyStCac3", "Nabucandesar - Audiobook Narrator"]],
- "poustevnik": [["1zvnni6XluAvqQJWPf1M", "Shadow Dweller"], ["S6IG86nD1tto3EaTNiJN", "Luca - Dull, Confident and Competent"], ["507tTFX0IPtqFzGd1CAL", "Rusty Malone"]],
- "hejno": [["xYWUvKNK6zWCgsdAK7Wi", "Matthew Schmitz - Hissing and Sinister"], ["QzD8JR9v8A4kqCDL8XD4", "Gorex - Vicious & Hungry"], ["zauh4pbY6h1ZRErsRiAJ", "Valf - Goblin, Raspy, Fantasy Monster"]],
- "jezovka": [["K6KRVs22TnYrWj88xYhe", "Olga - ASMR & Whispering"], ["RO2BvjCY3XHTRsIYByXn", "Sable - Whisper & ASMR"], ["aSErrNA1YEDI076ZwOX1", "Chiara - Husky and Intimate"]],
- "zelva": [["G0q9AYE8QsarSbMtaIEu", "Elettra - Mature actress"], ["QQpLisLueobAksl21CaK", "Vanna Isaia - Raspy, Creaky and Smoky"], ["WBx2xtRDpmU1asfKMKai", "Beatrice - Old and Experienced Woman"]],
- "pistolnice": [["ByVILX2H5wPAwDiNVKAR", "Jimmy - Plummy, Theatrical and Lively"], ["J098KweijcPPrlgo1irz", "Corrado Noventa - Mature, Deep and Rough"], ["ts9siqBZkKbGEMralWeB", "Marcello - Dynamic deep expressive male voice"]],
- "sirena": [["fNmw8sukfGuvWVOp33Ge", "Tosca - Mature, Whispery and Seductive"], ["CiwzbDpaN3pQXjTgx3ML", "Aida - Sultry, Deep and Silky"], ["BMLpHVZqLTDQfQalqMJJ", "Morgaine - Deep, Dark & Dramatic Female"]],
- "manta": [["M5mITjm8KFJFc03w0SfY", "Aurelio - Warm, Deep & Breathy Narrator"], ["XaXO3jDm0fAd9aCZy5yN", "Elena V. - Warm Storyteller"], ["JfjzwHPmCw6p6fdGVt4Y", "Luca Brasi - Intimate and Weighty"]],
- "leviatan": [["vfaqCOvlrKi4Zp7C2IAm", "Malyx - Echoey, Menacing and Deep Demon"], ["wXvR48IpOq9HACltTmt7", "Dante - Growly and Menacing Monster"], ["rgL0xVDlz05Kid06YUgx", "Luca Brasi - Deep, Profound and Low"]],
- "mater": [["e6RzI8kmgjn6nh36K9J3", "Kami - Warm, Velvety and Soothing"], ["2qbJHyAaz7tHCfVZS6z3", "Hana - Feminine and Reassuring"], ["5X9RNTolMyrt8ydmPsWe", "Nikol - Charismatic, Mystical, Warm"]],
- "stripek": [["weA4Q36twV5kwSaTEL0Q", "Eva - Futuristic Robot Helper"], ["ZEcx3Wdpj4EvM8PltzHY", "Retro Robot"], ["ee2pDOfqzj2pBerZvUCH", "Rocco - Mechanical and Robotic"]],
- "tenor": [["OLapzOL4GdEnp4VnFKYr", "Aragorn - Deep, Cinematic"], ["h1K1TprdvtRaF85PAeFm", "Ike - Robotic and Metallic"], ["V33LkP9pVLdcjeB2y5Na", "Maverick - Commanding and Powerful"], ["nPijfmaNgvm5OSN4xM8H", "Elon - Cold Android"]],
- "sopran": [["Qbw4VpyUrHEG7NigKzty", "Kristen – Cold Evil Queen Villain"], ["flHkNRp1BlvT73UL6gyz", "Jessica Anne Bogart - Eloquent Villain"], ["LgUbwisMonprbdDRIOUm", "Victoria - Elegant & Dark Aristocrat"]],
- "fuga": [["jAUCvi11wHjVRQNQdT4W", "Hydranaga - Sovereign Duality"], ["3JAKMU02E7A7EJ2c1wSw", "Zara - Haughty and Villainous"]],
- "kanon": [["bAq8AI9QURijOtmeFFqT", "Sigma Centauri - AI Robot"], ["Nagtyt9MktF8AWSgjotJ", "Danny - Deep, Monotone and Robotic"]],
- "flazolet": [["Qnp3tqhQHIbPOCt45v0T", "Giles - Aristocratic British Narrator"], ["EaCGZNIZYoLgxVzmLOPI", "David - Airline Captain"], ["3Drdg7QWqr45nZmYpXRP", "Posh - A British Woman"]],
- "kantor": [["D2jw4N9m4xePLTQ3IHjU", "Ian - Strange and Distorted Alien"], ["36vXZVpHB6kztsgZIQYZ", "Aurora - Resonant, wise"], ["8JCUMl9Ev0c6NwL19LvI", "Alistair - Wizened Storyteller"]],
- "requiem": [["ksryVoNAGZT8GxWCTiVm", "Elariel X - Epic Queen Ethereal"], ["d3qrd1ge6zWDvUxIeXiH", "Final Boss - All Powerful Villain"], ["HNSF1CTQmub252yhXROX", "God - Deep, Powerful and Authoritative"]],
- "core": [["nc9b7RT3BfcdfXYGv9uO", "Lukas - Calm, Neutral and Educational"], ["6cRTgsxIM2vjQneUzTWb", "Jordan - Steady & creative storyteller"], ["YGC6ZJiKMRyw4pLwsjIq", "Chris - Calm and Professional"]],
- "ut": [["Fpj3lp9mRnYq6RZpHq9D", "Erich - Calm"], ["ldAghHa0sbrFzmtJkg4g", "Filip - Czech Audiobook Narrator"], ["A4QaWrc6j9wnj1l191pm", "Jiri - Deep, Reflective and Husky"]]
+  "kovar": [
+    ["1wQPdhjeIgkiT1YTFpF4", "HoMar - Friendly"],
+    ["uDacAqQFeaEgizFMEiSl", "Stepan Bezec - Mature and Serious"],
+    ["9OYSTw2TCCg2wyE2GaOb", "Ales"]
+  ],
+  "nytar": [
+    ["f225Nmo9MdjZXT8PTUL6", "Tomas - Steady and reliable"],
+    ["wNYzYiprejHCPi4voSeA", "Karel - Czech Broadcast Reporter"],
+    ["vJgbDlz9CHkac60MKS9e", "Martin - Calm, Confident, Professional"]
+  ],
+  "topic": [
+    ["nCmK9bolkZa2wzrAjnEe", "Ondřej - Deep and Raspy Narrator"],
+    ["A4QaWrc6j9wnj1l191pm", "Jiri - Deep, Reflective and Husky"],
+    ["2im21EYjqLQN0QCvr398", "Pavel Mlynář"]
+  ],
+  "beran": [
+    ["vP4R9CqQI4q0HlVrXJWj", "Zdeněk - Strong and Deep"],
+    ["W8tF78AOlKZXoQ5I4JAm", "Matej - Energetic and spirited"],
+    ["c5wGNSgf2u7tCzp10h9T", "Jakub - Deep and resonant"]
+  ],
+  "houfnice": [
+    ["kOWmvbNszhdJeaeyEzJB", "Honza Bílek"],
+    ["74AN1miXRSagO1nasQXA", "Romáro"],
+    ["th1tvW1UMSnasFH7w7ZW", "Tomáš Nikl"]
+  ],
+  "magnet": [
+    ["SZXidiHhq5QYe3jRboSZ", "Anet - Low, Soft and Conversational"],
+    ["mRIjyrAJVCSOEK5tjUFq", "Michaela"],
+    ["7JbZPqJGWUfXXBim0T8U", "Katty - Energetic and Trustworthy"]
+  ],
+  "vzducholod": [
+    ["vW8wPdqNoAOj8LRVwoVb", "Vladimír - Documentary"],
+    ["jkvvAerr12ZKAeEkKcVp", "Chroust - Deep Narrator"],
+    ["4LBcBR6e10X5RU1Ehwbp", "Alex - Informative, Deep, Resonant"]
+  ],
+  "vyhen": [
+    ["bfy52CN42mIGk4Q8TZV5", "Jakub - Deep manly movie"],
+    ["NHv5TpkohJlOhwlTCzJk", "Pawel - Cinematic, Deep and Confident"],
+    ["dVvEFB74vOggPTM3SGlY", "Chocho"]
+  ],
+  "por_hut": [
+    ["7JbZPqJGWUfXXBim0T8U", "Katty - Energetic and Trustworthy"],
+    ["Nr9bRiFsgPeaoVggMD2V", "Marketa - Czech Female Voice"],
+    ["kIlcjzuo6CyT7P5qkQYg", "hlas z tvého účtu"]
+  ],
+  "berta": [
+    ["iEDNGgJB5s5IueXbbhCS", "Jana"],
+    ["euwLQkcrNloJcqW5i9Mz", "hlas z tvého účtu"],
+    ["cjDdmfVUe8VozmpZQVUC", "Monica - Slow, Steady and Clean"]
+  ],
+  "rez": [
+    ["Ds83HLxlalYdwK8IwqTu", "Radan - Deep"],
+    ["eqq8WgtBRP5bj6X669PV", "Petr - Czech Male | Natural"],
+    ["Q16Hf1Sk644IbyStCac3", "Nabucandesar - Audiobook Narrator"]
+  ],
+  "poustevnik": [
+    ["1zvnni6XluAvqQJWPf1M", "Shadow Dweller"],
+    ["S6IG86nD1tto3EaTNiJN", "Luca - Dull, Confident and Competent"],
+    ["507tTFX0IPtqFzGd1CAL", "Rusty Malone"]
+  ],
+  "hejno": [
+    ["xYWUvKNK6zWCgsdAK7Wi", "Matthew Schmitz - Hissing and Sinister"],
+    ["QzD8JR9v8A4kqCDL8XD4", "Gorex - Vicious & Hungry"],
+    ["zauh4pbY6h1ZRErsRiAJ", "Valf - Goblin, Raspy, Fantasy Monster"]
+  ],
+  "jezovka": [
+    ["K6KRVs22TnYrWj88xYhe", "Olga - ASMR & Whispering"],
+    ["RO2BvjCY3XHTRsIYByXn", "Sable - Whisper & ASMR"],
+    ["aSErrNA1YEDI076ZwOX1", "Chiara - Husky and Intimate"]
+  ],
+  "zelva": [
+    ["G0q9AYE8QsarSbMtaIEu", "Elettra - Mature actress"],
+    ["QQpLisLueobAksl21CaK", "Vanna Isaia - Raspy, Creaky and Smoky"],
+    ["WBx2xtRDpmU1asfKMKai", "Beatrice - Old and Experienced Woman"]
+  ],
+  "pistolnice": [
+    ["ByVILX2H5wPAwDiNVKAR", "Jimmy - Plummy, Theatrical and Lively"],
+    ["J098KweijcPPrlgo1irz", "Corrado Noventa - Mature, Deep and Rough"],
+    ["ts9siqBZkKbGEMralWeB", "Marcello - Dynamic deep expressive male voice"]
+  ],
+  "sirena": [
+    ["fNmw8sukfGuvWVOp33Ge", "Tosca - Mature, Whispery and Seductive"],
+    ["CiwzbDpaN3pQXjTgx3ML", "Aida - Sultry, Deep and Silky"],
+    ["BMLpHVZqLTDQfQalqMJJ", "Morgaine - Deep, Dark & Dramatic Female"]
+  ],
+  "manta": [
+    ["M5mITjm8KFJFc03w0SfY", "Aurelio - Warm, Deep & Breathy Narrator"],
+    ["XaXO3jDm0fAd9aCZy5yN", "Elena V. - Warm Storyteller"],
+    ["JfjzwHPmCw6p6fdGVt4Y", "Luca Brasi - Intimate and Weighty"]
+  ],
+  "leviatan": [
+    ["vfaqCOvlrKi4Zp7C2IAm", "Malyx - Echoey, Menacing and Deep Demon"],
+    ["wXvR48IpOq9HACltTmt7", "Dante - Growly and Menacing Monster"],
+    ["rgL0xVDlz05Kid06YUgx", "Luca Brasi - Deep, Profound and Low"]
+  ],
+  "mater": [
+    ["e6RzI8kmgjn6nh36K9J3", "Kami - Warm, Velvety and Soothing"],
+    ["2qbJHyAaz7tHCfVZS6z3", "Hana - Feminine and Reassuring"],
+    ["5X9RNTolMyrt8ydmPsWe", "Nikol - Charismatic, Mystical, Warm"]
+  ],
+  "stripek": [
+    ["weA4Q36twV5kwSaTEL0Q", "Eva - Futuristic Robot Helper"],
+    ["ZEcx3Wdpj4EvM8PltzHY", "Retro Robot"],
+    ["ee2pDOfqzj2pBerZvUCH", "Rocco - Mechanical and Robotic"]
+  ],
+  "tenor": [
+    ["OLapzOL4GdEnp4VnFKYr", "Aragorn - Deep, Cinematic"],
+    ["h1K1TprdvtRaF85PAeFm", "Ike - Robotic and Metallic"],
+    ["V33LkP9pVLdcjeB2y5Na", "Maverick - Commanding and Powerful"],
+    ["nPijfmaNgvm5OSN4xM8H", "Elon - Cold Android"]
+  ],
+  "sopran": [
+    ["Qbw4VpyUrHEG7NigKzty", "Kristen – Cold Evil Queen Villain"],
+    ["flHkNRp1BlvT73UL6gyz", "Jessica Anne Bogart - Eloquent Villain"],
+    ["LgUbwisMonprbdDRIOUm", "Victoria - Elegant & Dark Aristocrat"]
+  ],
+  "fuga": [
+    ["jAUCvi11wHjVRQNQdT4W", "Hydranaga - Sovereign Duality"],
+    ["3JAKMU02E7A7EJ2c1wSw", "Zara - Haughty and Villainous"]
+  ],
+  "kanon": [
+    ["bAq8AI9QURijOtmeFFqT", "Sigma Centauri - AI Robot"],
+    ["Nagtyt9MktF8AWSgjotJ", "Danny - Deep, Monotone and Robotic"]
+  ],
+  "flazolet": [
+    ["Qnp3tqhQHIbPOCt45v0T", "Giles - Aristocratic British Narrator"],
+    ["EaCGZNIZYoLgxVzmLOPI", "David - Airline Captain"],
+    ["3Drdg7QWqr45nZmYpXRP", "Posh - A British Woman"]
+  ],
+  "kantor": [
+    ["D2jw4N9m4xePLTQ3IHjU", "Ian - Strange and Distorted Alien"],
+    ["36vXZVpHB6kztsgZIQYZ", "Aurora - Resonant, wise"],
+    ["8JCUMl9Ev0c6NwL19LvI", "Alistair - Wizened Storyteller"]
+  ],
+  "requiem": [
+    ["ksryVoNAGZT8GxWCTiVm", "Elariel X - Epic Queen Ethereal"],
+    ["d3qrd1ge6zWDvUxIeXiH", "Final Boss - All Powerful Villain"],
+    ["HNSF1CTQmub252yhXROX", "God - Deep, Powerful and Authoritative"]
+  ],
+  "core": [
+    ["nc9b7RT3BfcdfXYGv9uO", "Lukas - Calm, Neutral and Educational"],
+    ["6cRTgsxIM2vjQneUzTWb", "Jordan - Steady & creative storyteller"],
+    ["YGC6ZJiKMRyw4pLwsjIq", "Chris - Calm and Professional"]
+  ],
+  "ut": [
+    ["Fpj3lp9mRnYq6RZpHq9D", "Erich - Calm"],
+    ["ldAghHa0sbrFzmtJkg4g", "Filip - Czech Audiobook Narrator"],
+    ["A4QaWrc6j9wnj1l191pm", "Jiri - Deep, Reflective and Husky"]
+  ]
 }

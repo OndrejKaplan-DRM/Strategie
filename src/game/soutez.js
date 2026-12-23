@@ -1,4 +1,4 @@
-// Volná hra s cílem (závod o rudu, jatka, náhlá smrt): úkol a stav v levém horním rohu, hlášení o vedení a věta na konec.
+// Volná hra s cílem (závod o iridium, jatka, náhlá smrt): úkol a stav v levém horním rohu, hlášení o vedení a věta na konec.
 import { DRUHY, poradi } from '../sim/druhy.js';
 import { COLORS } from '../data/factions.js';
 
@@ -65,7 +65,7 @@ export class Soutez {
     if (druh === 'srdce') return vyhra ? 'Srdce soupeřovy základny padlo.' : 'Tvoje poslední hlavní stavba padla.';
     if (!por.length) return '';
     if (druh === 'ruda')
-      return vyhra ? `První jsi natěžil ${tis(cil)} rudy.` : `${tis(cil)} rudy má první ${this.jmeno(por[0])}.`;
+      return vyhra ? `První jsi natěžil ${tis(cil)} iridia.` : `${tis(cil)} iridia má první ${this.jmeno(por[0])}.`;
     return por.map((t) => `${this.jmeno(t)} ${tis(t.skore)}`).join(', ') + '.';
   }
 }

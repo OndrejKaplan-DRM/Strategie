@@ -71,7 +71,7 @@ jednotek* přepne i Benthos a Pluton do češtiny. Texty jsou v `src/data/hlasy.
 | Národ | Zpracování |
 | --- | --- |
 | Molot | vysílačka a maska, u velkých strojů spodní oktáva a dozvuk haly |
-| Benthos | šeptaná vrstva s posunutými rezonancemi, hluboká vrstva, voda; Chauliodus mluví rojem |
+| Benthos | šeptaná vrstva s posunutými rezonancemi, hluboká vrstva, voda; Ocypode mluví rojem |
 | Pluton | srovnaná výška tónu, sbor z vokodéru, rezonance skla |
 
 - Cena: 0,44 kreditu za znak u běžných hlasů, dražší mají sazbu 0,75 až 1,05. Všechno dohromady (zkoušky, obsazení, repliky, česká verze,

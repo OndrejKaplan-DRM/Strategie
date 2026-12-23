@@ -1,12 +1,17 @@
 // Dlouhé bitvy plných vojsk: stejný rozpočet, posily po vlnách, pohyb světla, výzkum. Pro každou dvojici národů spočítá
-// tabulku složení × složení a z ní cenu hry (co získá strana, která si složení vybírá nejlíp, jak to jde; 0 = rovnováha).
-// node tools/vojska.mjs [hut-priliv|…|vse] [--rychle] [--json soubor]
+// tabulku složení × složení, z ní cenu hry (co získá strana, která si složení vybírá nejlíp, jak to jde; 0 = rovnováha)
+// a ke každému vojsku nejlepší odpověď soupeře. Vojsko bez odpovědi by bylo univerzální.
+// node tools/vojska.mjs [hut-priliv|…|vse] [--rychle] [--vic 3] [--json soubor] [--uprav '{"kanon.w.dmg":15}']
+// --vic opakuje každou podmínku s jiným semínkem; jedna bitva má rozptyl kolem 0,4, políčko z devíti bitev tedy 0,13.
 import { writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
+import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads';
 import { UNITS } from '../src/data/units.js';
 import { World } from '../src/sim/world.js';
 import { AI } from '../src/sim/ai.js';
 import { command } from '../src/sim/commands.js';
 import { buildMap } from '../src/sim/mapgen.js';
+import { uprav } from './uprava.mjs';
 
 export const SLOZENI = {
   hut: {
@@ -146,7 +151,7 @@ export function bitva(
   return (ztr[1] - ztr[0]) / Math.max(1, ztr[0] + ztr[1]);
 }
 /** Cena maticové hry a nejlepší směsi obou stran (fiktivní hra). */
-export function cenaHry(M) {
+export function cenaHry(M, N = 40000) {
   const a = M.length,
     b = M[0].length,
     x = new Float64Array(a),
@@ -154,7 +159,6 @@ export function cenaHry(M) {
     U = new Float64Array(a),
     V = new Float64Array(b);
   let i = 0;
-  const N = 40000;
   for (let k = 0; k < N; k++) {
     x[i]++;
     for (let j = 0; j < b; j++) V[j] += M[i][j];
@@ -167,48 +171,158 @@ export function cenaHry(M) {
   }
   return { v: (Math.max(...U) + Math.min(...V)) / 2 / N, x: [...x].map((q) => q / N), y: [...y].map((q) => q / N) };
 }
-if (process.argv[1]?.endsWith('vojska.mjs')) {
-  const arg = process.argv.slice(2).filter((q) => !q.startsWith('--')),
-    R = process.argv.includes('--rychle'),
-    J = process.argv.indexOf('--json'),
-    dv = !arg[0] || arg[0] === 'vse' ? ['hut-priliv', 'priliv-chor', 'chor-hut'] : arg[0].split(','),
-    out = {};
-  for (const d of dv) {
-    const [f, g] = d.split('-'),
-      A = Object.entries(SLOZENI[f]),
-      B = Object.entries(SLOZENI[g]),
-      t0 = performance.now(),
-      poT = [0, 0, 0],
-      nT = [0, 0, 0];
-    const M = A.map(([, a]) =>
-      B.map(([, b]) => {
-        let s = 0,
-          n = 0;
-        for (const tech of R ? [0, 2] : [0, 1, 2])
-          for (const faze of R ? [0.15] : [0, 0.33, 0.66]) {
-            const obr = (n + (faze > 0.5)) % 2,
-              v = obr ? -bitva(g, b, f, a, { tech, faze, sem: 3 + n }) : bitva(f, a, g, b, { tech, faze, sem: 3 + n });
-            s += v;
-            poT[tech] += v;
-            nT[tech]++;
-            n++;
-          }
-        return s / n;
+const POD = (rychle) => {
+  const l = [];
+  for (const tech of rychle ? [0, 2] : [0, 1, 2])
+    for (const faze of rychle ? [0.15] : [0, 0.33, 0.66]) l.push([tech, faze]);
+  return l;
+};
+/** Odehraje úkoly ze společného seznamu; výsledky a čítač jsou ve sdílené paměti, takže se vlákna dělí rovnoměrně. */
+function odehraj({ ukoly, vysl, citac }) {
+  const V = new Float32Array(vysl),
+    C = new Int32Array(citac);
+  for (let k; (k = Atomics.add(C, 0, 1)) < ukoly.length;) {
+    const [f, a, g, b, tech, faze, sem, obr] = ukoly[k],
+      A = SLOZENI[f][a],
+      B = SLOZENI[g][b];
+    V[k] = obr ? -bitva(g, B, f, A, { tech, faze, sem }) : bitva(f, A, g, B, { tech, faze, sem });
+  }
+}
+/** Porovná dvojice národů; vrátí pro každou tabulku, směrodatnou chybu políčka, cenu hry a odpovědi. */
+export async function porovnej(
+  dvojice,
+  { rychle = false, vic = 1, jader = availableParallelism(), argv = [], jen = () => true } = {}
+) {
+  const ukoly = [],
+    kam = [],
+    P = POD(rychle);
+  for (const d of dvojice) {
+    const [f, g] = d.split('-');
+    Object.keys(SLOZENI[f]).forEach((a, i) =>
+      Object.keys(SLOZENI[g]).forEach((b, j) => {
+        if (!jen(f, a, g, b)) return;
+        for (let n = 0; n < P.length * vic; n++) {
+          const [tech, faze] = P[n % P.length],
+            kolo = Math.floor(n / P.length);
+          ukoly.push([f, a, g, b, tech, faze, 3 + n + 31 * kolo, (n + kolo + (faze > 0.5)) % 2]);
+          kam.push([d, i, j, tech]);
+        }
       })
     );
-    const h = cenaHry(M),
-      pr = M.flat().reduce((a, b) => a + b, 0) / M.length / M[0].length;
-    out[d] = { M, ...h, prumer: pr, tech: poT.map((v, i) => (nT[i] ? v / nT[i] : null)) };
+  }
+  const vysl = new SharedArrayBuffer(4 * ukoly.length),
+    citac = new SharedArrayBuffer(4),
+    data = { ukoly, vysl, citac };
+  await Promise.all(
+    Array.from(
+      { length: jader },
+      () =>
+        new Promise((ok, chyba) => {
+          const w = new Worker(new URL(import.meta.url), { workerData: { vojska: data }, argv });
+          w.on('message', ok);
+          w.on('error', chyba);
+        })
+    )
+  );
+  const V = new Float32Array(vysl),
+    out = {};
+  for (const d of dvojice) {
+    const [f, g] = d.split('-'),
+      a = Object.keys(SLOZENI[f]),
+      b = Object.keys(SLOZENI[g]),
+      S = a.map(() => b.map(() => [])),
+      poT = [[], [], []];
+    kam.forEach(([q, i, j, tech], k) => {
+      if (q !== d) return;
+      S[i][j].push(V[k]);
+      poT[tech].push(V[k]);
+    });
+    const pr = (l) => l.reduce((x, y) => x + y, 0) / l.length,
+      M = S.map((r) => r.map(pr));
+    if (S.flat().some((l) => !l.length)) {
+      out[d] = { M }; // jen část tabulky, cena hry z ní spočítat nejde
+      continue;
+    }
+    const roz = pr(S.flat().map((l) => l.reduce((x, y) => x + (y - pr(l)) ** 2, 0) / Math.max(1, l.length - 1)));
+    out[d] = {
+      M,
+      chyba: Math.sqrt(roz / S[0][0].length),
+      ...cenaHry(M),
+      prumer: pr(M.flat()),
+      tech: poT.map((l) => (l.length ? pr(l) : null)),
+      odpovedi: odpovedi(f, a, g, b, M),
+    };
+  }
+  return out;
+}
+/** Ke každému vojsku nejlepší odpověď soupeře a kolik na ní soupeř získá (záporné číslo: i nejlepší odpověď prohrává). */
+function odpovedi(f, a, g, b, M) {
+  const o = [];
+  a.forEach((k, i) => {
+    const j = b.map((_, q) => q).sort((x, y) => M[i][x] - M[i][y])[0];
+    o.push({
+      kdo: f,
+      slozeni: k,
+      proti: g,
+      odpoved: b[j],
+      zisk: -M[i][j],
+      prumer: M[i].reduce((x, y) => x + y, 0) / b.length,
+    });
+  });
+  b.forEach((k, j) => {
+    const i = a.map((_, q) => q).sort((x, y) => M[y][j] - M[x][j])[0];
+    o.push({
+      kdo: g,
+      slozeni: k,
+      proti: f,
+      odpoved: a[i],
+      zisk: M[i][j],
+      prumer: -M.reduce((x, r) => x + r[j], 0) / a.length,
+    });
+  });
+  return o;
+}
+if (!isMainThread && workerData?.vojska) {
+  uprav();
+  odehraj(workerData.vojska);
+  parentPort.postMessage('hotovo');
+} else if (isMainThread && process.argv[1]?.endsWith('vojska.mjs')) {
+  const U = process.argv.indexOf('--uprav'),
+    argv = U < 0 ? [] : process.argv.slice(U, U + 2),
+    zmeny = uprav(),
+    cislo = (jm, jinak) => {
+      const i = process.argv.indexOf(jm);
+      return i < 0 ? jinak : process.argv.splice(i, 2)[1];
+    },
+    json = cislo('--json', ''),
+    vic = +cislo('--vic', 1),
+    jader = +cislo('--jader', availableParallelism()),
+    rychle = process.argv.includes('--rychle'),
+    arg = process.argv.slice(2).find((q) => !q.startsWith('--')),
+    dv = !arg || arg === 'vse' ? ['hut-priliv', 'priliv-chor', 'chor-hut'] : arg.split(','),
+    t0 = performance.now();
+  if (zmeny) console.log('zkušebně:', zmeny);
+  const out = await porovnej(dv, { rychle, vic, jader, argv });
+  for (const d of dv) {
+    const [f, g] = d.split('-'),
+      h = out[d],
+      b = Object.keys(SLOZENI[g]);
     console.log(
-      `\n${d}: cena hry ${h.v.toFixed(3)} (kladná = lepší ${f}), průměr ${pr.toFixed(3)}, podle výzkumu ${out[d].tech.map((v) => (v === null ? '-' : v.toFixed(2))).join(' / ')}, ${((performance.now() - t0) / 1000).toFixed(0)} s`
+      `\n${d}: cena hry ${h.v.toFixed(3)} (kladná = lepší ${f}), průměr ${h.prumer.toFixed(3)}, podle výzkumu ${h.tech.map((v) => (v === null ? '-' : v.toFixed(2))).join(' / ')}, chyba políčka ${h.chyba.toFixed(2)}`
     );
-    console.log(''.padEnd(13) + B.map(([k]) => k.padStart(12)).join(''));
-    M.forEach((r, i) =>
+    console.log(''.padEnd(13) + b.map((k) => k.padStart(12)).join(''));
+    Object.keys(SLOZENI[f]).forEach((k, i) =>
       console.log(
-        A[i][0].padEnd(13) + r.map((v) => v.toFixed(2).padStart(12)).join('') + '  ' + (h.x[i] * 100).toFixed(0) + ' %'
+        k.padEnd(13) + h.M[i].map((v) => v.toFixed(2).padStart(12)).join('') + '  ' + (h.x[i] * 100).toFixed(0) + ' %'
       )
     );
     console.log(''.padEnd(13) + h.y.map((v) => ((v * 100).toFixed(0) + ' %').padStart(12)).join(''));
+    for (const o of h.odpovedi)
+      if (o.zisk < 0.2)
+        console.log(
+          `  bez jasné odpovědi: ${o.kdo} ${o.slozeni} (průměr ${o.prumer.toFixed(2)}), nejlíp ${o.proti} ${o.odpoved} ${o.zisk.toFixed(2)}`
+        );
   }
-  if (J > 0) writeFileSync(process.argv[J + 1], JSON.stringify(out));
+  console.log(`\n${((performance.now() - t0) / 1000).toFixed(0)} s`);
+  if (json) writeFileSync(json, JSON.stringify(out));
 }

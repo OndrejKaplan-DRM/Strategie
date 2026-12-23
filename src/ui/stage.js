@@ -123,7 +123,7 @@ export class Stage {
         if (b.def.train) b.queue.push({ kind: 'u', type: b.def.train[0], t: 0, total: 1e9, go: true, cost: [0, 0] });
       }
     });
-    for (const b of W.builds) this.V.ground(b, true);
+    for (const b of W.builds) this.V.ground(b);
     W.nav.refresh();
     W.recount();
     for (let i = 0; i < 3; i++) for (let k = 0; k < 7; k++) this.spawn(i, true);

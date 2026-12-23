@@ -67,7 +67,7 @@ export const InputPaluba = {
         : { t: m.t, x: g.x, z: g.z, queue };
     if (!this.S.cmd(c)) return m.t === 'naloz';
     this.V.mark(t && c.id ? t.x : g.x, t && c.id ? t.z : g.z, 'move');
-    this.S.voice('rozkaz');
+    this.S.voice(m.t === 'vyloz' ? 'utok' : 'rozkaz'); // u transportérů je „útok“ povel k výsadku
     return true;
   },
   /** Kurzor v režimu Vysadit: zákaz tam, kde pod strojem není kam. */

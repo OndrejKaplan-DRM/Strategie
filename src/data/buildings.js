@@ -153,7 +153,7 @@ export const BUILDINGS = {
     time: 1,
     h: 6.4,
     story: true,
-    desc: 'Rezův stroj. Drží zrcadla na místě a světlo nad jedinou šachtou.',
+    desc: 'Vossův stroj. Drží zrcadla na místě a světlo nad jedinou šachtou.',
   },
   ladicka: {
     f: 'chor',

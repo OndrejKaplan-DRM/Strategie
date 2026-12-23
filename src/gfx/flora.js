@@ -71,8 +71,8 @@ const KIND = {
     }
   },
 };
-const VS = /* glsl */ `in vec3 position; in vec4 aA; in vec4 iP; in vec2 iR; uniform mat4 viewMatrix, projectionMatrix; uniform vec3 uA, uB; ${LIGHT}${FOGF}${SHK}${STIN} out vec3 c;
-void main(){ if (iP.w < .01) { gl_Position = vec4(9.); return; } vec3 q = position; float cr = cos(iR.x), sr = sin(iR.x); q.xz = mat2(cr, -sr, sr, cr) * q.xz; q *= iP.w; vec2 w = vec2(sin(uTime * 1.6 + iP.x * .6 + iP.z * .3), cos(uTime * 1.2 + iP.z * .5)) * .5 + .4 * vec2(sin(uTime * 3.4 + iP.x * 2.)); q.xz += w * aA.z * iP.w;
+const VS = /* glsl */ `in vec3 position; in vec4 aA; in vec4 iP; in vec2 iR; uniform mat4 viewMatrix, projectionMatrix; uniform vec3 uA, uB; uniform sampler2D uStop; ${LIGHT}${FOGF}${SHK}${STIN} out vec3 c;
+void main(){ if (iP.w < .01) { gl_Position = vec4(9.); return; } float zs = dot(texture(uStop, iP.xz / uMap).rgb, vec3(1.)); if (zs > .5) { gl_Position = vec4(9.); return; } vec3 q = position * (1. - smoothstep(.12, .5, zs)); float cr = cos(iR.x), sr = sin(iR.x); q.xz = mat2(cr, -sr, sr, cr) * q.xz; q *= iP.w; vec2 w = vec2(sin(uTime * 1.6 + iP.x * .6 + iP.z * .3), cos(uTime * 1.2 + iP.z * .5)) * .5 + .4 * vec2(sin(uTime * 3.4 + iP.x * 2.)); q.xz += w * aA.z * iP.w;
   vec3 W = iP.xyz + q; float a = aA.x - iR.x; vec3 N = normalize(vec3(sin(a) * (1. - aA.y * .8), aA.y, cos(a) * (1. - aA.y * .8))); float day = sunAt(iP.xz); vec3 sd = sunDir(iP.xz); bool dn = day > .5; vec3 L = dn ? sd : normalize(MOON), Lc = dn ? sunCol(sd.y) * smoothstep(.5, 1., day) : uMoon * smoothstep(.5, 0., day);
   vec3 alb = mix(uA, uB, clamp(aA.w, 0., 1.)) * (.7 + .6 * iR.y); float up = N.y * .5 + .5, sh = stin(shPos(W + vec3(0., .04, 0.), vec3(0.))); c = alb * (mix(mix(uDarkGnd, uDarkSky, up), mix(uDayGnd, uDaySky, up), day) * (.45 + .55 * smoothstep(0., .16, position.y)) + Lc * max(dot(N, L), 0.) * sh + lmAt(iP.xz) * .7);
   vec2 fg = fogAt(iP.xz); c *= clamp(fg.g * .36 + fg.r * .7, 0., 1.); gl_Position = projectionMatrix * viewMatrix * vec4(W, 1.); if (fg.g < .1) gl_Position = vec4(2., 2., 2., 1.); }`;

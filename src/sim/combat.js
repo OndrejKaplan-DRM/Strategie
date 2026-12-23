@@ -306,9 +306,11 @@ export function hurt(W, t, dmg, src, o = {}) {
     d = Math.max(0.5, d - Math.max(0, brneni - (q ? q.F.prurazne * q.up.dmg : 0)));
   }
   if (t.lesk > 0) {
-    const a = Math.min(t.lesk, d);
+    // štít drží supravodivá cívka: horko ji vyřadí rychleji než náraz
+    const k = o.fire ? p.F.ohen || 1 : 1,
+      a = Math.min(t.lesk, d * k);
     t.lesk -= a;
-    d -= a;
+    d -= a / k;
     if (a > 0) t.leskT = W.t;
   }
   t.hp -= d;

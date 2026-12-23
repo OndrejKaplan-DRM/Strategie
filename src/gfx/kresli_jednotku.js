@@ -251,14 +251,6 @@ export const KresliJednotku = {
         9,
         { d: 1 }
       );
-    // vyšlapané a vyjeté cesty: každý krok zem trochu utuží, kde se chodí pořád, vznikne pěšina
-    if (!d.air && s.v > 0.4 && !hid) {
-      s.cesta = (s.cesta ?? u.seed * 6) + sp * dt;
-      if (s.cesta > 6) {
-        s.cesta = 0;
-        this.terrain.stopa(x, z, 0.2 + u.r * 0.55, u.r);
-      }
-    }
     if (u.hp < u.hpMax * 0.35 && d.f !== 'priliv' && Math.random() < dt * 4)
       this.fx.smoke(x, s.gy + s.alt + s.H * 0.7, z, 1, 0.3 + u.r * 0.2, PAL.SMOKE, 1.1, 1.2, 0.4);
     const sel = this.sel.has(u.id),

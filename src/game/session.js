@@ -33,6 +33,7 @@ export class Session {
     // Pozice z verze s jinými čísly pokračuje dál, ale od začátku už ji z rozkazů přehrát nejde.
     this.odRozkazu = o.odRozkazu !== false;
     this.kde = o.replay ? null : o.kam;
+    this.zem = o.stav ? o.zem : null; // vyšlapané cesty z uložené pozice
     this.replaying = !!o.replay;
     this.watch = !!cfg.watch || this.replaying;
     this.me = 0;
@@ -110,6 +111,7 @@ export class Session {
     this.soutez = Soutez.pro(this);
     this.ztraty = new Ztraty(this);
     if (def0(this)) this.hud.root.classList.add('nores');
+    if (this.zem) this.V.stopy.obnov(this.zem);
     if (this.kde) {
       Object.assign(this.V.cam, this.kde.cam, { td: this.kde.cam.d, gy: undefined });
       this.input.groups = structuredClone(this.kde.skupiny);
@@ -499,6 +501,12 @@ export class Session {
           'kovarna',
         ],
         ['radar', 60, 'Blok VX má radar: jednou za minutu ukáže kus mapy kdekoli, i to, co v něm číhá.', 'rysovna'],
+        [
+          'transport',
+          60,
+          `${BUILDINGS[F.air].name} vyrábí i transportér ${UNITS[F.nosic].name}. Pošli do něj vojsko pravým tlačítkem a vysaď ho nepříteli za zády.`,
+          F.air,
+        ],
       ]) {
         const videl = store.get('rady', {});
         if (W.t > od && !videl[k] && (!kdy || p.done[kdy]) && tip(k, t)) {

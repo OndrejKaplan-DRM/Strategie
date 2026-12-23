@@ -14,6 +14,7 @@ export const U = {
   uLm: { value: null },
   uLmR: { value: new T.Vector4(0, 0, 1 / 64, 1 / 64) },
   uHgt: { value: null },
+  uStop: { value: null }, // obydlená zem: díl Molotu, Benthosu a Plutonu
   uHgtR: { value: new T.Vector4(0, 0, 1, 1) },
   uSunA: { value: new T.Color().setRGB(3.5, 1.5, 0.55) },
   uSunB: { value: new T.Color().setRGB(3.7, 3.25, 2.65) },

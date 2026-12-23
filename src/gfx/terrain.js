@@ -21,8 +21,8 @@ void main(){ vW = position; vN = aNor; vec3 d = sunDir(position.xz); vS = vec4(d
 const FS = /* glsl */ `
 in vec3 vW, vN, vSc, vSh, vLd, vL; in vec4 vS; out vec4 o;
 ${LIGHT}${FOGF}${SHK}${STIN}${PBR}
-uniform sampler2DArray uZA, uZD; uniform sampler2D uCtl, uDec; uniform vec4 uMer, uMer2; uniform float uWat;
-// vrstvy: 0 základ, 1 druhá, 2 krusta, 3 skála, 4 suť, 5 útes Přílivu, 6 struska Hutě
+uniform sampler2DArray uZA, uZD, uNA, uND; uniform sampler2D uCtl, uDec, uStop; uniform vec4 uMer, uMer2; uniform float uWat;
+// vrstvy krajiny: 0 základ, 1 druhá, 2 krusta, 3 skála, 4 suť, 5 struska; vrstvy národů: 0 panely Molotu, 1 biofilm Benthosu, 2 sklo Plutonu
 void main(){
   vec2 p = vW.xz, m = p / uMap;
   // mlha nejdřív: neprozkoumané místo je jen tma a zbytek výpočtu se ušetří
@@ -35,16 +35,23 @@ void main(){
   vec4 A = mix(texture(uZA, vec3(u0, 0.)), texture(uZA, vec3(uf, 0.)), mk), D = mix(texture(uZD, vec3(u0, 0.)), texture(uZD, vec3(uf, 0.)), mk);
   #define VRSTVA(l, uv, w, k) if (w > .015) { vec4 a_ = texture(uZA, vec3(uv, l)), d_ = texture(uZD, vec3(uv, l)); float q_ = smoothstep(-k, k, w * 2. - 1. + (a_.a - A.a) * .9); A = mix(A, a_, q_); D = mix(D, d_, q_); }
   VRSTVA(1., p * uMer.y, ctl.r, .22) VRSTVA(2., p * uMer.z, ctl.b, .2) VRSTVA(4., p * uMer2.x, ctl.g, .3)
-  float sl = clamp(dec.b, 0., 1.), rf = clamp(dec.g, 0., 1.); VRSTVA(6., p * uMer2.z, sl, .25)
+  float sl = clamp(dec.b, 0., 1.); VRSTVA(5., p * uMer2.z, sl, .25)
+  // obydlená zem: nejdřív jen ušlapaná (bez kamínků, v tónu národa), pak vydlážděná. Je klidnější než okolí, aby na ní vynikly jednotky.
+  vec3 zs = texture(uStop, m).rgb; float zw = zs.r + zs.g + zs.b, zu = 0.;
+  if (zw > .012) {
+    zu = smoothstep(.05, .42, zw + (A.a - .5) * .16 + (ctl.a - .5) * .12); vec3 ton = (zs.r * vec3(.058, .049, .042) + zs.g * vec3(.036, .055, .053) + zs.b * vec3(.082, .086, .104)) / zw;
+    D.rg = mix(D.rg, vec2(.5), zu * .7); D.b = mix(D.b, (zs.r * .84 + zs.g * .4 + zs.b * .62) / zw, zu * .8); A.rgb = mix(A.rgb, ton * (.55 + .9 * A.a), zu * .8);
+    float zm = max(zs.r, max(zs.g, zs.b)), zq = smoothstep(.44, .82, zm);
+    if (zq > .015) { float l = zs.r >= zm ? 0. : zs.g >= zm ? 1. : 2.; vec2 uv = p * (l == 1. ? 1. / 7. : 1. / 8.); vec4 a_ = texture(uNA, vec3(uv, l)), d_ = texture(uND, vec3(uv, l)); float q_ = smoothstep(-.24, .24, zq * 2. - 1. + (a_.a - A.a) * .85); A = mix(A, a_, q_); D = mix(D, d_, q_); }
+  }
   vec3 N; vec2 n2 = D.rg * 2. - 1.;
   if (steep > .01) {
     vec2 t = abs(Ng.x) > abs(Ng.z) ? vec2(0., sign(Ng.x)) : vec2(-sign(Ng.z), 0.); vec2 uv = vec2(dot(p, t), -vW.y * 1.15) * uMer.w; vec4 a_ = texture(uZA, vec3(uv, 3.)), d_ = texture(uZD, vec3(uv, 3.)), a2 = texture(uZA, vec3(uv * .37 + .2, 3.)); a_.rgb *= .55 + a2.a * .9;
     float q = smoothstep(-.2, .2, steep * 2. - 1. + (a_.a - A.a) * .5); A = mix(A, a_, q); vec2 r = d_.rg * 2. - 1.; D = mix(D, d_, q); vec3 nr = normalize(Ng + (vec3(t.x, 0., t.y) * r.x + vec3(0., 1., 0.) * r.y) * 1.5); N = normalize(mix(normalize(Ng + vec3(n2.x, 0., -n2.y) * 1.25), nr, q));
   } else N = normalize(Ng + vec3(n2.x, 0., -n2.y) * 1.25);
-  vec3 alb = A.rgb * (.36 + 1. * ctl.a); float h = A.a, ro = D.b, ao = mix(.5, 1., smoothstep(0., .6, h)) * (.72 + .28 * smoothstep(.2, .55, ctl.a)), me = 0.;
+  vec3 alb = A.rgb * mix(.36 + ctl.a, .8 + .24 * ctl.a, zu * .8); float h = A.a, ro = D.b, ao = mix(.5, 1., smoothstep(0., .6, h)) * (.72 + .28 * smoothstep(.2, .55, ctl.a)), me = 0.;
   float wet = smoothstep(-.42, -.95, vW.y) * uWat; alb *= 1. - wet * .55; ro = mix(ro, .22, wet * .8);
   vec3 em = vec3(0.);
-  if (rf > .02) { vec4 a_ = texture(uZA, vec3(p * uMer2.y, 5.)), d_ = texture(uZD, vec3(p * uMer2.y, 5.)); float q = smoothstep(.3, .55, rf + (a_.a - h) * .45); alb = mix(alb, a_.rgb * vec3(.6, .5, .46), q); ro = mix(ro, .3 + d_.b * .4, q); vec2 r = d_.rg * 2. - 1.; N = normalize(mix(N, normalize(Ng + vec3(r.x, 0., -r.y) * 2.4), q)); ao *= mix(1., .55 + .45 * a_.a, q); em = vec3(.0, .2, .17) * q * smoothstep(.62, .95, a_.a) * (.55 + .45 * sin(uTime * 1.1 + p.x * .7 + p.y * .5)) * (1. - vS.w * .85); }
   alb = mix(alb, alb * .12 + .003, clamp(dec.r, 0., 1.) * .88); ro = mix(ro, .93, clamp(dec.r, 0., 1.) * .7);
   vec3 V = normalize(uCam - vW), c = svit(N, V, alb, ro, me, ao, vS, vSc, stin(vSh), vL, vLd) + em;
   float zh = dec.a * smoothstep(.42, .85, 1. - h + (dec.a - .5) * .35); c += mix(vec3(2.6, .22, .02), vec3(6., 1.7, .22), zh) * zh * zh * (.85 + .15 * sin(uTime * 2.3 + p.x * 2. + p.y));
@@ -78,9 +85,13 @@ void main(){
 }`;
 
 /** Načte vrstvy země jedné krajiny do dvou polí textur. */
-export async function loadGround(bio, size = 1024, aniso = 4) {
-  const L = [...bio.zem, 'ulita', 'struska'],
-    P = await Promise.all(L.flatMap((n) => [pixels(`zem/${n}_a.webp`), pixels(`zem/${n}_d.webp`)])),
+export async function loadGround(bio, aniso = 4) {
+  return vrstvy([...bio.zem, 'struska'], aniso);
+}
+/** Povrchy obydlené země tří národů, společné pro všechny krajiny. */
+export const loadNarody = (aniso = 4) => vrstvy(['panely', 'povlak', 'sklo'], aniso);
+async function vrstvy(L, aniso) {
+  const P = await Promise.all(L.flatMap((n) => [pixels(`zem/${n}_a.webp`), pixels(`zem/${n}_d.webp`)])),
     S = P[0].w,
     n = S * S * 4,
     A = new Uint8Array(n * L.length),
@@ -149,7 +160,7 @@ function waterGeo(m, y) {
   return g;
 }
 export class Terrain {
-  constructor(renderer, map, ground) {
+  constructor(renderer, map, ground, narody) {
     this.map = map;
     this.r = renderer;
     const { w, h } = map,
@@ -190,12 +201,13 @@ export class Terrain {
     renderer.clear();
     renderer.setRenderTarget(null);
     this.decQ = [];
-    this.trQ = [];
     this.decPass();
     const tx = { uZA: { value: ground.A }, uZD: { value: ground.D } },
+      nr = { uNA: { value: narody.A }, uND: { value: narody.D } },
       k = bio.mer.map((v) => 1 / v);
     this.m = mat(VS, FS, {
       ...tx,
+      ...nr,
       uCtl: { value: this.ctl },
       uDec: { value: this.decRT.texture },
       uMer: { value: new T.Vector4(k[0], k[1], k[2], k[3]) },
@@ -462,7 +474,7 @@ export class Terrain {
     this.decS = new T.Scene();
     this.decS.add(this.decMesh);
     this.decC = new T.Camera();
-    // zavátí: saze a pěšiny (kanál R) prach pomalu zakrývá, asi za sedm minut
+    // zavátí: saze (kanál R) prach pomalu zakrývá, asi za sedm minut
     this.zavej = new Pass(
       'out vec4 o; void main(){ o = vec4(.96, 1., 1., 1.); }',
       {},
@@ -489,21 +501,12 @@ export class Terrain {
       }
     );
   }
-  /** Otisk: x, z, poloměr, [saze, útes, struska, žár]. */
+  /** Otisk: x, z, poloměr, [saze, volné, struska, žár]. */
   decal(x, z, r, v) {
     this.decQ.push([x, z, r, Math.random() * TAU, ...v]);
   }
-  /** Našlápnutá zem: posílá se v dávkách, ať se kvůli ní nepřepíná cíl kreslení každý snímek. */
-  stopa(x, z, r, k) {
-    if (this.trQ.length < 512) this.trQ.push([x, z, r, Math.random() * TAU, 0.006 + k * 0.006, 0, 0, 0]);
-  }
   flush(dt) {
-    this.trT = (this.trT || 0) + dt;
     this.zavT = (this.zavT || 0) + dt;
-    if (this.trT > 0.6) {
-      this.trT = 0;
-      this.decQ.push(...this.trQ.splice(0));
-    }
     this.coolT = (this.coolT || 0) + dt;
     const hot = this.coolT > 0.25;
     if (!this.decQ.length && !(hot && this.hotUntil > performance.now())) return;

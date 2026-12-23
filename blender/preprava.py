@@ -13,27 +13,52 @@ def dural_(seed=0):
     return ocel('Metal038', 1.3, (.66, .68, .7), .62, .1, metal=.4, seed=seed)
 
 
+def tram(m, mat, a, b, w, h, top=(1, 1), **k):
+    """Nosník z bodu a do b: w = šířka v rovině XY, h = hloubka v ose Z, top = zúžení na konci b. Vrátí matici, ve které osa y běží po nosníku."""
+    a, b = Vector(a), Vector(b); d = b - a; q = Vector((0, 1, 0)).rotation_difference(d.normalized()).to_matrix().to_4x4(); M_ = T(a) @ q; m.st.append(m.st[-1] @ M_)
+    m.box(w, d.length, h, mat, (0, d.length / 2, 0), top=top, **k); m.st.pop(); return M_, d.length
+
+
 def dural():
-    """Dural: vlnitý duralový trup se zadní rampou, čtyři velké vrtule v prstencích v barvě hráče, kabina a lyžiny."""
-    m, mt = Model('dural', 1152, zem=False), M(1.); m.bone('telo'); du, tm, ty = dural_(), nat((.05, .053, .06), .45, .3, .6, 4)(), tymova(.75, 2); zl = b(ZLUTA, .3, .4, 2); bi = b(BILA, .3, .35, 4)
+    """Dural: vlnitý duralový trup se zadní rampou. Čtyři mohutné rotory nesou nosníky, které stoupají z hřbetu nad trup; listy zasahují nad střechu. Levou a pravou stranu spojuje most, přední a zadní rotor hřídel."""
+    m, mt = Model('dural', 1152, zem=False), M(1.); m.bone('telo'); du, tm, ty = dural_(), nat((.05, .053, .06), .45, .3, .6, 4)(), tymova(.75, 2); zl = b(ZLUTA, .3, .4, 2); bi = b(BILA, .3, .35, 4); tz = tymova(.45, 5)
     tr = [(-.35, -.3), (.35, -.3), (.42, -.22), (.42, .15), (.3, .33), (-.3, .33), (-.42, .15), (-.42, -.22)]; vet = lambda k: [(x * k, .015 + (y - .015) * k) for x, y in tr]
     m.plate(tr, 1.72, du, (0, 0, -.12), bev=.03, lobev=.026)
     # vlny plechu, žebra a pásy v barvě hráče
     [m.box(.016, .02, 1.66, du, (x, .331, -.12), bev=.006, lo=False) for x in np.arange(-.272, .28, .034)]; m.mir(lambda k: [m.box(.02, .016, 1.66, du, (.421, y, -.12), bev=.006, lo=False) for y in np.arange(-.195, .14, .034)]); m.mir(lambda k: [m.box(.02, .016, 1.66, du, (.42 - .12 * t, .15 + .18 * t, -.12), (0, 0, rad(56)), bev=.006, lo=False) for t in (.2, .36, .52, .68, .84)])
     for z in (-.95, -.32, .3, .71): m.plate(vet(1.035), .045, tm, (0, 0, z), bev=.008, lo=z in (-.95, .71)); [m.rivets([(x, .345, z + a) for x in np.linspace(-.27, .27, 9)], .0075, mt.tm_ocel) for a in (-.014, .014)]
-    for z, d in ((.5, .26), (-.63, .3)): m.plate(vet(1.028), d, ty, (0, 0, z), bev=.006, lobev=0)
+    m.plate(vet(1.028), .5, ty, (0, 0, -.02), bev=.006, lobev=0)
     # kabina: zkosený nos, čelní sklo, světla
     nos = [(.7, -.3), (1.08, -.29), (1.27, -.19), (1.31, -.06), (1.2, .08), (1.0, .29), (.7, .325)]; m.plate(nos, .7, tm, r=(0, -PI / 2, 0), bev=.05, lobev=.04); m.plate([(.72, -.27), (1.06, -.26), (1.22, -.17), (1.25, -.07), (1.17, .05), (.98, .05), (.72, .05)], .745, du, r=(0, -PI / 2, 0), bev=.03, lobev=.024)
     with m.at((0, .185, 1.108), (rad(-43), 0, 0)): m.box(.6, .21, .02, mt.sklo, bev=0); [m.box(.018, .23, .03, tm, (x, 0, .004), bev=.004, lo=False) for x in (-.3, -.1, .1, .3)]; m.box(.64, .018, .03, tm, (0, -.11, .004), bev=.004, lo=False)
     m.mir(lambda k: m.plate([(.76, .09), (1.1, .09), (.97, .24), (.76, .26)], .012, mt.sklo, (.354, 0, 0), (0, -PI / 2, 0), bev=0, lo=False)); m.box(.56, .07, .02, mt.prouzky, (0, -.12, 1.297), (rad(8), 0, 0), bev=.004, lo=False); m.mir(lambda k: lampa(m, mt, (.2, -.24, 1.2), (.55, 0, 0), .055, lseg=7)); m.box(.5, .035, .2, zl, (0, .312, .86), (rad(3), 0, 0), bev=.006, lo=False)
-    # záď: tmavý nákladový prostor, stříška a boky, dvě směrovky
-    m.box(.72, .56, .03, mt.vnitrek, (0, .0, -.975), bev=0, lobev=0); m.mir(lambda k: m.plate([(-.96, -.3), (-.96, .33), (-1.3, .33), (-1.32, .2)], .05, du, (.375, 0, 0), (0, -PI / 2, 0), bev=.012)); m.box(.76, .04, .38, du, (0, .315, -1.14), bev=.012, lobev=.0); m.mir(lambda k: m.plate([(-1.32, .3), (-.86, .3), (-1.02, .7), (-1.34, .78)], .035, ty, (.36, 0, 0), (0, -PI / 2, 0), bev=.01)); m.box(.72, .04, .15, ty, (0, .73, -1.22), (rad(-6), 0, 0), bev=.01)
-    # střecha: poklopy, čísla, anténa, větráky
-    m.text('8', .3, bi, (0, .343, -.04), (-PI / 2, 0, 0), .004); m.cyl(.105, .105, .03, tm, (0, .33, .14 - .47), seg=28, lseg=8); m.tube([(-.05, .372, -.33), (.05, .372, -.33)], .01, mt.ocel, seg=8, lo=False); [m.box(.09, .03, .12, tm, (x, .34, -.82), bev=.006, lo=False) for x in (-.18, 0, .18)]; m.tube([(.2, .33, .93), (.2, .62, .86)], .007, tm, seg=6, lseg=3)
+    # záď: tmavý nákladový prostor, stříška, boky a dvě nízké směrovky pod rovinou zadních rotorů
+    m.box(.72, .56, .03, mt.vnitrek, (0, .0, -.975), bev=0, lobev=0); m.mir(lambda k: m.plate([(-.96, -.3), (-.96, .33), (-1.3, .33), (-1.32, .2)], .05, du, (.375, 0, 0), (0, -PI / 2, 0), bev=.012)); m.box(.76, .04, .38, du, (0, .315, -1.14), bev=.012, lobev=.0); m.mir(lambda k: m.plate([(-1.32, .3), (-.98, .3), (-1.24, .53), (-1.44, .56)], .04, ty, (.36, 0, 0), (0, -PI / 2, 0), bev=.01)); m.box(.72, .035, .14, ty, (0, .535, -1.36), (rad(-6), 0, 0), bev=.01)
+    # střecha mezi mosty: číslo, poklop, anténa
+    m.text('8', .3, bi, (0, .345, -.06), (-PI / 2, 0, 0), .004); m.cyl(.09, .09, .03, tm, (0, .33, .37), seg=28, lseg=8); m.tube([(-.045, .368, .37), (.045, .368, .37)], .01, mt.ocel, seg=8, lo=False); m.tube([(.0, .33, .98), (.0, .52, .9)], .007, tm, seg=6, lseg=3)
     # lyžiny
     def lyz(k):
         m.tube([(.4, -.47, -.95), (.4, -.48, .0), (.4, -.47, .8), (.4, -.38, 1.02)], .026, mt.tm_ocel, n=14, ln=4, seg=10, lseg=5); [m.tube([(.33, -.28, z), (.4, -.47, z + .04)], .02, tm, seg=8, lseg=4) for z in (-.7, .0, .6)]
     m.mir(lyz); m.box(.12, .1, .16, tm, (0, -.34, .1), bev=.012, lo=False)
+    # nosníky: z hřbetu nahoru a ven k motorům, pod nimi vzpěra a píst; příčný most drží levou a pravou stranu pohromadě
+    X, KDE = .76, ((.37, .64), (.47, -.72))
+    for y, z in KDE:
+        m.box(.72, .09, .2, tm, (0, .36, z), bev=.014, lobev=.012); m.box(.5, .02, .12, zl if z > 0 else ty, (0, .412, z), bev=.005, lo=False); [m.rivets([(x, .41, z + a) for x in np.linspace(-.32, .32, 11)], .009, mt.tm_ocel) for a in (-.082, .082)]
+        def bok(k, y=y, z=z):
+            Q, L = tram(m, tm, (.3, .3, z), (X, y + .06, z), .15, .19, (.8, .84), bev=.016, lobev=.014)
+            with m.at():
+                m.st[-1] = m.st[-1] @ Q
+                for a, r in ((.15, .042), (.27, .036), (.375, .03)):
+                    for q in (-1, 1): m.cyl(r + .012, r + .012, .012, mt.tm_ocel, (0, a, q * .0925 - .006), (PI / 2, 0, 0), seg=26, bev=.003, lo=False); m.cyl(r, r, .016, mt.cerna, (0, a, q * .0925 - .008), (PI / 2, 0, 0), seg=24, bev=0, lo=False)
+                m.box(.012, L * .8, .13, ty, (-.076, L * .46, 0), bev=.004, lo=False)
+            m.tube([(.41, -.12, z), (X - .05, y - .1, z)], .034, tm, seg=12, lseg=5); m.box(.06, .16, .16, tm, (.425, -.12, z), bev=.012, lo=False); pist(m, mt, (.4, .08, z + .1), (X - .06, y - .02, z + .09), .026, .5, lseg=5)
+        m.mir(bok)
+    # spojovací hřídel předního a zadního rotoru: když jeden motor zhasne, točí ho druhý
+    def hridel(k):
+        a, c = Vector((X, KDE[0][0] + .02, KDE[0][1] - .1)), Vector((X, KDE[1][0] + .02, KDE[1][1] + .1)); m.tube([a, c], .036, tm, seg=14, lseg=6)
+        for t in (.12, .5, .88): q = a.lerp(c, t); m.cyl(.055, .055, .05, mt.tm_ocel, (q.x, q.y, q.z - .025), (PI / 2, 0, 0), seg=18, lseg=6, lo=t == .5)
+        m.tube([a.lerp(c, .5) + Vector((0, -.02, 0)), (.41, .1, a.lerp(c, .5).z)], .022, tm, seg=10, lseg=4)
+    m.mir(hridel)
     # osm kontrolek po hranách střechy: objímky v těle, světlo je vlastní kost
     for i in range(8):
         k, z = (1 if i % 2 else -1), .34 - (i // 2) * .3; q = (k * .335, .29, z); m.use('telo'); m.cyl(.05, .044, .03, tm, q, (0, 0, -k * .6), seg=20, lseg=7)
@@ -42,21 +67,28 @@ def dural():
     # rampa: závěs dole, žebrovaná uvnitř, výstražné pruhy zvenku
     m.bone('rampa', 'telo', (0, -.29, -.975)); u = math.atan2(.35, .49)
     with m.at((0, 0, 0), (-u, 0, 0)): m.box(.7, .59, .035, du, (0, .295, 0), bev=.008); m.box(.7, .1, .012, mt.prouzky, (0, .53, -.022), bev=.002, lo=False); m.box(.5, .24, .01, ty, (0, .29, -.022), bev=.002, lo=False); [m.box(.62, .022, .016, tm, (0, .08 + i * .085, .024), bev=.004, lo=False) for i in range(6)]
-    # vrtule v prstenci: jedna vymodelovaná, ostatní zrcadlené
-    P_ = ((1, 1), (-1, 1), (1, -1), (-1, -1))
+    # motory: jeden vymodelovaný, ostatní zrcadlené. Soudek turbíny, kryt v barvě hráče, sání vpředu, dva výfuky ven, převodovka nahoře
+    P_ = ((1, 0), (-1, 0), (1, 1), (-1, 1))
     for i, (k, l) in enumerate(P_):
-        m.bone(f'mot{i}', 'telo', (k * .865, .13, l * .7))
-        if i: m.repeat('mot0', f'mot{i}', (k, 1, l)); continue
-        pr = [(-1, -.9), (-.3, -1), (.8, -.75), (1, -.2), (1, .55), (.55, .95), (-.35, 1), (-1, .8)]; prsten(m, ty, .425, .05, prof=pr, k=(.72, 2.), lseg=18, seg=72); prsten(m, chrom(), .418, .02, (0, .1, 0), k=(1., .5), seg=72, lo=False); prsten(m, mt.prouzky, .458, .012, (0, -.055, 0), k=(.5, 2.4), seg=72, lo=False); m.rivets([(math.sin(t) * .464, .03, math.cos(t) * .464) for t in np.linspace(0, 2 * PI, 29)[:-1]], .009, mt.tm_ocel)
-        for q in (0, PI / 2): m.box(.8, .04, .05, tm, (0, -.055, 0), (0, q + PI / 4, 0), bev=.008)
-        m.lathe([(0, -.24), (.05, -.225), (.085, -.17), (.095, -.06), (.07, .015), (0, .02)], tm, lprof=[(0, -.24), (.085, -.17), (.09, -.04), (0, .02)], seg=30, lseg=8); obruc(m, zl, .094, -.11, -.07, seg=30); vyfuk(m, mt, (.06, -.16, -.05), .024, .12, (rad(-120), 0, 0), mat=chrom(), klapka=False, lseg=5); m.box(.16, .12, .2, tm, (-.4, -.06, 0), bev=.02, lobev=.016)
+        m.bone(f'mot{i}', 'telo', (k * X, KDE[l][0], KDE[l][1]))
+        if i: m.repeat('mot0', f'mot{i}', k < 0); continue
+        m.lathe([(0, -.27), (.06, -.265), (.1, -.23), (.125, -.17), (.13, -.12), (.15, -.1), (.155, .08), (.13, .105), (.115, .15), (.085, .2), (.062, .235), (.062, .27), (0, .27)], tm, lprof=[(0, -.27), (.11, -.21), (.153, -.1), (.153, .08), (.07, .22), (.06, .27)], seg=34, lseg=9)
+        m.lathe([(.16, -.085), (.172, -.075), (.172, .05), (.16, .062)], ty, lprof=[(.166, -.085), (.172, .055)], seg=40, lseg=9); obruc(m, zl, .1735, -.075, -.045, seg=40); [m.lathe([(.128, y), (.15, y + .004), (.15, y + .012), (.128, y + .016)], mt.tm_ocel, seg=34, lo=False) for y in np.arange(-.2, -.11, .024)]
+        [m.box(.012, .07, .02, tm, (math.sin(t) * .173, 0, math.cos(t) * .173), (0, t, 0), bev=.003, lo=False) for t in np.linspace(0, 2 * PI, 13)[:-1]]
+        with m.at((0, -.01, .15), (PI / 2, 0, 0)): m.lathe([(.05, 0), (.072, .012), (.08, .05), (.07, .058), (.058, .035), (0, .03)], chrom(), lprof=[(.075, 0), (.078, .055), (0, .035)], seg=28, lseg=7); m.cyl(.056, .056, .006, mt.cerna, (0, .034, 0), seg=24, bev=0, lo=False); [m.box(.1, .006, .006, mt.tm_ocel, (0, .042, 0), (0, q, 0), bev=0, lo=False) for q in (0, PI / 3, 2 * PI / 3)]
+        [vyfuk(m, mt, (.09, -.1 + a, -.09), .036, .2, (rad(-72), rad(-38), 0), mat=mt.rez, klapka=False, lseg=5) for a in (0, .085)]
+        m.rivets([(math.sin(t) * .118, .148, math.cos(t) * .118) for t in np.linspace(0, 2 * PI, 13)[:-1]], .011, mt.tm_ocel)
+    # rotor: pět širokých listů na mohutné hlavě, žluté konce
     for i, (k, l) in enumerate(P_):
-        m.bone(f'vrt{i}', f'mot{i}', (0, .035, 0))
-        if i: m.repeat('vrt0', f'vrt{i}', k * l < 0); continue
-        m.lathe([(.055, 0), (.055, .03), (.03, .06), (0, .065)], chrom(), seg=22, lseg=7)
-        for q in np.linspace(0, 2 * PI, 5)[:-1]:
-            with m.at((0, .02, 0), (PI / 2, q, 0)):
-                with m.at((0, 0, 0), (0, .32, 0)): m.plate([(-.026, .03), (.03, .03), (.052, .16), (.046, .37), (-.02, .37), (-.036, .18)], .013, nb((.3, .31, .32), .4, 6)(), bev=.003); m.box(.07, .05, .016, zl, (.012, .342, 0), bev=.002, lo=False)
+        m.bone(f'vrt{i}', f'mot{i}', (0, .285, 0))
+        if i: m.repeat('vrt0', f'vrt{i}', (k < 0) != (l > 0)); continue
+        m.lathe([(.095, -.03), (.105, -.02), (.105, .02), (.08, .035), (.066, .06), (.03, .078), (0, .08)], mt.tm_ocel, lprof=[(.1, -.03), (.1, .025), (.05, .07), (0, .08)], seg=30, lseg=8); m.cyl(.03, .024, .03, zl, (0, .075, 0), seg=16, lo=False)
+        for q in np.linspace(0, 2 * PI, 6)[:-1]:
+            with m.at((0, 0, 0), (0, q, 0)):
+                m.box(.07, .05, .13, tm, (0, 0, .125), bev=.01, lo=False); [m.cyl(.012, .012, .066, chrom(), (a, -.033, .16), seg=10, lo=False) for a in (-.018, .018)]
+                with m.at((0, .004, 0), (0, 0, rad(15))):
+                    with m.at((0, 0, 0), (PI / 2, 0, 0)): m.plate([(-.03, .15), (.034, .15), (.076, .26), (.086, .42), (.074, .6), (.03, .635), (-.046, .635), (-.056, .42), (-.05, .26)], .022, nb((.2, .205, .215), .35, 6)(), bev=.006)
+                    m.box(.128, .0265, .055, zl, (.012, 0, .565), bev=.003, lo=False); m.box(.132, .0262, .018, mt.cerna, (.013, 0, .525), bev=.002, lo=False)
     m.pec = dict(ext=.03, aod=.5); return m
 
 

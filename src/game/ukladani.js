@@ -106,6 +106,7 @@ export class Ukladani {
     if (typ !== 'zaznam') {
       if (!document.hidden) m.obr = S.obrazek();
       data.stav = sejmi(S.W);
+      data.zem = S.V.stopy.stav();
       m.tvar = TVAR;
     }
     return this.zapis(m, data);
@@ -181,6 +182,7 @@ export class Ukladani {
         to: m.tick,
         stav: zaznam ? null : d.stav,
         kam: d.kam,
+        zem: d.zem,
         odRozkazu,
         replay: zaznam,
         // pokračování samočinné pozice je tatáž partie; z ručně uložené se odvíjí nová, aby si navzájem nepřepisovaly uložení

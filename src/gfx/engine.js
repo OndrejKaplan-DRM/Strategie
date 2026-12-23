@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { mat, U, Pass, AGX } from './glsl.js';
 import { ShadowMap } from './shadow.js';
-import { loadGround } from './terrain.js';
+import { loadGround, loadNarody } from './terrain.js';
 import { BIOMES } from '../data/biomes.js';
 
 const HDR = { type: T.UnsignedInt101111Type, format: T.RGBFormat };
@@ -235,7 +235,9 @@ export class Engine {
         v.D.dispose();
         G.delete(k);
       }
-      G.set(b, await loadGround(BIOMES[b], 1024, 4));
+      const [g, n] = await Promise.all([loadGround(BIOMES[b]), (this.narody ||= loadNarody())]);
+      this.zemN = n;
+      G.set(b, g);
     }
     return G.get(b);
   }

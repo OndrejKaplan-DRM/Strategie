@@ -189,6 +189,7 @@ export const HUT_P = {
   },
   dural: {
     baked: true,
+    mer: 1.12, // osm míst uvnitř musí být vidět i na velikosti
     pose(P, a, v_, B) {
       const t = a.T,
         o = a.otev || 0;
@@ -205,8 +206,9 @@ export const HUT_P = {
       P.j(B.rampa, -1.35 * o, 0, 0);
       for (let i = 0; i < 4; i++) {
         const k = i % 2 ? -1 : 1;
-        P.j(B['mot' + i], a.v * 0.3 + sin(t * 0.8 + i) * 0.02, 0, sin(t * 0.5 + i * 2) * 0.02 * k);
-        P.j(B['vrt' + i], 0, t * 27 * (i === 0 || i === 3 ? 1 : -1), 0);
+        // motory se za letu skloní dopředu, při dosedání mírně dozadu; velké listy se točí pomalu, aby bylo vidět, jak jsou mohutné
+        P.j(B['mot' + i], a.v * 0.2 - o * 0.06 + sin(t * 0.8 + i) * 0.015, 0, sin(t * 0.5 + i * 2) * 0.015 * k);
+        P.j(B['vrt' + i], 0, t * 15 * (i === 0 || i === 3 ? 1 : -1) + i * 0.4, 0);
       }
       svetla(P, B, a);
     },

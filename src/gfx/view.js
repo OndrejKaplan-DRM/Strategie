@@ -4,6 +4,7 @@ import { U } from './glsl.js';
 import { setLight } from './engine.js';
 import { Models } from './model.js';
 import { Batch } from './batch.js';
+import { Stopy } from './stopy.js';
 import { Terrain } from './terrain.js';
 import { Flora } from './flora.js';
 import { Particles, Beams } from './particles.js';
@@ -40,7 +41,8 @@ export class View {
     this.time = 0;
     this.audio = o.audio || null;
     this.q = { flora: true, shadows: true, ...(o.q || {}) };
-    this.terrain = new Terrain(E.r, W.map, E.gnd.get(W.map.biome));
+    this.terrain = new Terrain(E.r, W.map, E.gnd.get(W.map.biome), E.zemN);
+    this.stopy = new Stopy(W);
     this.flora = new Flora(W.map, this.terrain.bio);
     this.models = models();
     this.batch = new Batch(this.models, { rows: 96, siluety: true });
@@ -71,7 +73,8 @@ export class View {
     this.props();
     if (this.all) this.terrain.revealAll();
     else this.terrain.updateFog(W.fog, this.team, 0, true);
-    for (const b of W.builds) this.ground(b, true);
+    this.stopy.ukaz(1);
+    for (const b of W.builds) this.ground(b);
     for (const w of W.wells) this.flora.clear(w.cx, w.cz, 3, 3);
     for (const t of W.trees) this.flora.clear(t.cx, t.cz, 1, 1);
     this.lodT = 0;
@@ -109,18 +112,8 @@ export class View {
     if (W.mista.length) l.push('sklad', 'zrcadlo', 'hnizdo', 'strazce', ...Object.values(VRAKY).flat());
     return [...new Set(l)].filter((k) => MODELS[k]);
   }
-  /** Otisk pod stavbou: struska, útes, skelný prach. */
-  ground(b, quick) {
-    const s = b.def.size,
-      f = b.def.f,
-      v = f === 'hut' ? [0, 0, 0.62, 0] : f === 'priliv' ? [0, 0.62, 0, 0] : [0, 0, 0.2, 0];
-    for (let i = 0; i < (quick ? 3 : 2); i++)
-      this.terrain.decal(
-        b.x + (Math.random() - 0.5) * s * 0.4,
-        b.z + (Math.random() - 0.5) * s * 0.4,
-        s * (f === 'priliv' ? 0.95 : 0.78),
-        v
-      );
+  /** Pod stavbou nic neroste. Zem kolem ní mění Stopy. */
+  ground(b) {
     this.flora.clear(b.cx, b.cz, b.size, b.size);
   }
   st(e) {
@@ -346,6 +339,8 @@ export class View {
     setLight(L);
     this.updateCam(camDt);
     if (!this.all) this.terrain.updateFog(W.fog, this.team, dt);
+    this.stopy.krok();
+    this.stopy.ukaz(dt, this.all ? null : W.fog.vis[this.team]);
     const c = this.cam;
     E.lm.begin(c.x, c.z - 2, clamp(c.d * 1.9, 40, 104));
     O.begin();
@@ -548,6 +543,7 @@ export class View {
   dispose() {
     this.tech.dispose();
     this.terrain.dispose();
+    this.stopy.dispose();
     this.flora.dispose();
     this.batch.dispose();
     this.ghostB?.dispose();

@@ -24,6 +24,7 @@ const PRSTEM = [
   [/Vyber Arzenál, Q a W\. Pravým tlačítkem jim urči/, 'Vyber Arzenál a ťukni na stroje. Praporkem jim urči'],
   [/Pošli sem dělníka pravým tlačítkem/, 'Vyber dělníka a ťukni sem'],
   [/Další pošli pravým tlačítkem/, 'Další vyber a ťukni sem'],
+  [/Pošli do něj vojsko pravým tlačítkem/, 'Vyber vojsko a ťukni na něj'],
   [/klikni na (ni|něj) pravým tlačítkem/, 'ťukni na $1'],
   [/ Stačí i pravé tlačítko myši\./, ''],
   [/Mezerník pokračuje|P pokračuje/, 'Pokračuješ tlačítkem ▶'],

@@ -1,10 +1,10 @@
 // Portréty jednotek a hlavních staveb pro stránku s hlasy: VEN=<složka> → <id>.webp (druhá barva má číslo na konci)
 import { mkdirSync, writeFileSync } from 'node:fs';
 const CO = [
-  [0, 'kovar nytar topic beran houfnice magnet vzducholod vyhen pec brzda'],
+  [0, 'kovar nytar topic beran houfnice magnet vzducholod dural vyhen pec brzda'],
   [5, 'topic'],
-  [1, 'poustevnik hejno jezovka zelva pistolnice sirena manta leviatan utes'],
-  [4, 'stripek tenor sopran fuga kanon flazolet kantor requiem klenba'],
+  [1, 'poustevnik hejno jezovka zelva pistolnice sirena manta nautilus leviatan utes'],
+  [4, 'stripek tenor sopran fuga kanon flazolet tesseract kantor requiem klenba'],
 ];
 export default async (p, T) => {
   const ven = process.env.VEN || 'out/hlasy/obr';

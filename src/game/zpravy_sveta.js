@@ -27,6 +27,19 @@ function objev(S, k) {
   store.set('objevy', O);
   S.hud.msg('Nový záznam v Kronice.', '');
 }
+/** Nepřítel vysadil vojsko u hráčovy stavby: hláška, značka a hlas poradce, nejvýš jednou za 25 vteřin. */
+function vysadek(S, e) {
+  const { W, me, p } = S;
+  if (e.owner === me || W.ally(e.owner, me) || !W.ents.get(e.b)?.def.naklad || W.t < (S.vysT || 0)) return;
+  if (!W.fog.seesCell(p.team, e.x, e.z)) return;
+  if (!W.builds.some((b) => !b.dead && b.owner === me && hyp(b.x - e.x, b.z - e.z) < 16)) return;
+  S.vysT = W.t + 25;
+  S.lastEv = e;
+  S.hud.msg('Nepřítel vysazuje u základny!', 'bad', 4, e);
+  S.hud.mm.ping(e.x, e.z);
+  S.hud.lista.nova = true;
+  S.say('vysadek', 20);
+}
 /** Zpracuje událost světa; S = partie. */
 export function zpravaSveta(S, e) {
   const { hud, me } = S;
@@ -72,6 +85,9 @@ export function zpravaSveta(S, e) {
       hud.mm.ping(e.x, e.z, MODRA);
       S.say('nalez', 1);
       return true;
+    case 'vystup':
+      vysadek(S, e);
+      return false; // o vlastní výstup se stará partie sama
     default:
       return false;
   }

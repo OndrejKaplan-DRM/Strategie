@@ -238,9 +238,11 @@ export class Mission {
     }
     const [w, text] = TAZENI[k],
       c = POSTAVY[w];
-    const hlas = S.app.audio?.dialog(k),
-      cteni = 1.6 + text.length * 0.058;
-    this.cur = { k, t: hlas ? Math.min(cteni, hlas + 0.5) : cteni };
+    // bez hlasu čas na přečtení, s hlasem tak dlouho, dokud postava nedomluví
+    this.cur = { k, t: 1.6 + text.length * 0.058 };
+    S.app.audio?.dialog(k, (s) => {
+      if (this.cur?.k === k) this.cur.t = s + 0.5;
+    });
     S.hud.dialog({ ...c, text, more: this.q.length });
   }
   skip() {

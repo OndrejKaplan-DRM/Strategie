@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ElevenLabs z GitHub Actions: jediné místo, kde se používá klíč (tajná proměnná repa).
 
-    python3 tools/hlasy/eleven.py hlasy/ukol.json vystup
+    python3 tools/hlasy/eleven.py zvuky/hlasy/ukol.json vystup
 
 Úkol je seznam kroků. `pruzkum` ověří klíč a vypíše účet, modely a hlasy; výsledek je zašifrovaný veřejným klíčem sešny,
 protože repo i záznamy běhů jsou veřejné. `namluvit` udělá nahrávky podle seznamu replik. Klíč se nikdy nevypisuje.
@@ -10,11 +10,11 @@ import base64, json, os, subprocess, sys, time, urllib.error, urllib.parse, urll
 from pathlib import Path
 
 API = 'https://api.elevenlabs.io'
-JMENA = ['ELEVENLABS_API_KEY', 'ELEVENLABS_KEY', 'ELEVENLABS', 'ELEVEN_LABS_API_KEY', 'ELEVENLABS_API', 'ELEVEN_API_KEY', 'XI_API_KEY']
+JMENA = ['ELEVEN_API_KEY']
 
 
 def klic():
-    """Najde klíč pod některým z obvyklých jmen. Vrací (jméno, hodnota); hodnota se nesmí nikam zapsat."""
+    """Klíč z tajných proměnných repa. Vrací (jméno, hodnota); hodnota se nesmí nikam zapsat."""
     for j in JMENA:
         v = (os.environ.get(j) or '').strip()
         if v:

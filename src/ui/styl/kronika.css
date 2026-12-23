@@ -143,6 +143,16 @@
   margin: 0;
   color: var(--hi);
 }
+.cd2 .hlaska {
+  font-style: italic;
+}
+.cd2 .hlaska:empty {
+  display: none;
+}
+.cd2 .hlaska small {
+  font-style: normal;
+  color: var(--dim);
+}
 .cd2 .rl {
   color: var(--ac);
   font-weight: 800;

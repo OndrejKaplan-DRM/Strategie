@@ -34,7 +34,7 @@ for (const n of zna)
 for (const n of Object.keys(T.smycky)) if (!src.includes(`'${n}'`)) bad.push(`smyčku ${n} hra nepouští`);
 for (const n of Object.keys(T.hudba)) if (!existsSync(`assets/audio/hudba_${n}.mp3`)) bad.push(`chybí skladba ${n}`);
 // Hlasy: každá replika má nahrávku rozumné délky, nahrávka říká totéž co text a žádná nepřebývá po smazaném textu.
-const zni = JSON.parse(readFileSync('hlasy/namluveno.json', 'utf8'));
+const zni = JSON.parse(readFileSync('zvuky/hlasy/namluveno.json', 'utf8'));
 let hlasu = 0;
 const zbyva = new Set(
   Object.entries(T)

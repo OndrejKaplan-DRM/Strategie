@@ -1,10 +1,10 @@
 # Hlasy z ElevenLabs. Klíč je tajná proměnná repa a používá ho jen tenhle běh; výsledky jdou do větve hlasy-vystup.
-# Spustí se změnou hlasy/ukol.json ve větvi vyvoj, nebo ručně: Actions → Hlasy → Run workflow.
+# Spustí se změnou zvuky/hlasy/ukol.json ve větvi vyvoj, nebo ručně: Actions → Hlasy → Run workflow.
 name: Hlasy
 on:
   push:
     branches: [vyvoj]
-    paths: [hlasy/ukol.json]
+    paths: [zvuky/hlasy/ukol.json]
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,14 +18,8 @@ jobs:
       - uses: actions/checkout@v5
       - name: Úkol
         env:
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          ELEVENLABS_KEY: ${{ secrets.ELEVENLABS_KEY }}
-          ELEVENLABS: ${{ secrets.ELEVENLABS }}
-          ELEVEN_LABS_API_KEY: ${{ secrets.ELEVEN_LABS_API_KEY }}
-          ELEVENLABS_API: ${{ secrets.ELEVENLABS_API }}
           ELEVEN_API_KEY: ${{ secrets.ELEVEN_API_KEY }}
-          XI_API_KEY: ${{ secrets.XI_API_KEY }}
-        run: python3 tools/hlasy/eleven.py hlasy/ukol.json /tmp/vystup
+        run: python3 tools/hlasy/eleven.py zvuky/hlasy/ukol.json /tmp/vystup
       - name: Výsledky do větve hlasy-vystup
         if: always()
         run: |

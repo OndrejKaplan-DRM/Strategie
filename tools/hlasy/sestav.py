@@ -83,7 +83,7 @@ def main():
         w.unlink(); T[soubor] = t
         print(f"{soubor}: {len(L)} replik, {cas:.0f} s, {(REPO / f'assets/audio/{soubor}.mp3').stat().st_size / 1024:.0f} kB")
     tj.write_text(json.dumps(T, separators=(',', ':')))
-    (REPO / 'hlasy/namluveno.json').write_text(json.dumps(znelo, ensure_ascii=False, indent=2) + '\n')
+    (REPO / 'zvuky/hlasy/namluveno.json').write_text(json.dumps(znelo, ensure_ascii=False, indent=2) + '\n')
 
 
 if __name__ == '__main__':

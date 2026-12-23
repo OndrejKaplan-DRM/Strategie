@@ -76,6 +76,6 @@ Windows.
 ## Autorství
 
 Zadání a kritika: Ondřej Kaplan. Kód, pravidla, modely, hudbu a texty vytvořila AI (Claude, vystupuje jako Kristína). Zvuky pocházejí
-od 347 autorů, kteří je dali k volnému použití (CC0), seznam je v [zvuky/katalog.csv](zvuky/katalog.csv). Hlasy vytvořil model Eleven v4 od ElevenLabs. Hra sama zatím žádnou licenci
-nemá, práva zůstávají autorovi; cizí části mají licence podle [CREDITS.md](CREDITS.md). Hra se StarCraftem inspiruje
-druhem a náladou, nic z něj nepřebírá.
+od 347 autorů, kteří je dali k volnému použití (CC0), seznam je v [zvuky/katalog.csv](zvuky/katalog.csv). Hlasy vytvořil model
+Eleven v4 od ElevenLabs. Hra sama zatím žádnou licenci nemá, práva zůstávají autorovi; cizí části mají licence podle
+[CREDITS.md](CREDITS.md). Hra se StarCraftem inspiruje druhem a náladou, nic z něj nepřebírá.

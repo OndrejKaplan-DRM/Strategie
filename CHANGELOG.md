@@ -11,6 +11,7 @@ Hra mluví. Pravidla se nezměnila, uložené pozice a záznamy z verze 2.1 plat
 - **Nastavení → Řeč jednotek:** *Podle národa*, nebo *Česky* (pak mluví česky i Benthos a Pluton).
 - **Vypravěč** přečte zadání mise, tlačítkem u textu ho pustíš znovu.
 - **Rozhovory v misích** počkají, až postava domluví; poradce do příběhu nevstupuje.
+- **Kronika:** jednotka se po kliknutí představí a její věta zůstane pod jménem i s překladem.
 - Opravy: tři hlášky Plutonu volaly dělníka starým jménem, dva české překlady byly v mužském rodě pod ženským hlasem.
 
 ## 2.1.0 (22. 12. 2026)

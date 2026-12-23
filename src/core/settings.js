@@ -40,7 +40,7 @@ export const SCHEMA = [
   { id: 'hlasitost', name: 'Celková hlasitost', type: 'range', min: 0, max: 1, step: 0.05, def: 0.8, pct: true },
   { id: 'hudba', name: 'Hudba', type: 'range', min: 0, max: 1, step: 0.05, def: 0.6, pct: true },
   { id: 'zvuky', name: 'Zvuky', type: 'range', min: 0, max: 1, step: 0.05, def: 0.85, pct: true },
-  { id: 'hlasy', name: 'Hlasy jednotek', type: 'range', min: 0, max: 1, step: 0.05, def: 0.9, pct: true },
+  { id: 'hlasy', name: 'Hlasy', type: 'range', min: 0, max: 1, step: 0.05, def: 0.9, pct: true },
   {
     id: 'rec',
     name: 'Řeč jednotek',
@@ -50,7 +50,7 @@ export const SCHEMA = [
       ['cesky', 'Česky'],
     ],
     def: 'vlastni',
-    tip: 'Molot mluví česky, Benthos latinsky, Pluton anglicky. Překlad je v bublině. Poradci a příběh jsou vždy česky.',
+    tip: 'Molot česky, Benthos latinsky, Pluton anglicky (překlad je v bublině). Příběh vždy česky.',
   },
   { id: 'titulky', name: 'Titulky', type: 'bool', def: true },
   { sec: 'Hra' },

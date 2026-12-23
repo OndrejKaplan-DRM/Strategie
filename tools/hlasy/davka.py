@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Složí úkol pro namluvení z replik (vypis.mjs) a režie (rezie.py).
 
-    python3 tools/hlasy/davka.py [--jen role,role] [--cesky] [--id a,b,c] [--semeno 7] > hlasy/ukol.json
+    python3 tools/hlasy/davka.py [--jen role,role] [--cesky] [--id a,b,c] [--semeno 7] > zvuky/hlasy/ukol.json
 
 Jedna nahrávka = všechny hlášky jedné role za sebou: hlas drží charakter a krátká slova mají kontext. Rozstříhá je strih.py
 podle časů znaků. --id udělá jen vybrané repliky (opravy), --cesky překlady jednotek Benthosu a Plutonu.

@@ -11,7 +11,7 @@
 | Hotové soubory hry | `assets/audio/zvuky.mp3` (mono), `smycky.mp3` (stereo), `tabulka.json` (výřezy a skladby) |
 | Hlasy ve hře: `hlas_<národ>`, `hlas_<národ>_cs` (jednotky česky), `hlas_m1`–`hlas_m4` (tažení) | `assets/audio`, výřezy v `tabulka.json` |
 | Hlasy bez efektů (surové nahrávky a časy znaků) | větev `hlasy` tohoto repa |
-| Stránka na poslech hlasů s označováním | __HLASY__ |
+| Stránka na poslech hlasů s označováním | https://claude.ai/artifact/HRTnxXohr9ZtbFpYi6Wr5o |
 | Hudba: 16 zadání pro Suno | `docs/HUDBA_SUNO.md`, stránka https://claude.ai/artifact/CkA6tP7C961nNFjbiymtA8 |
 | Příchozí skladby a nahrávky | `prijem/hudba`, `prijem/zvuk` |
 
@@ -59,9 +59,9 @@ Mluví ElevenLabs, model Eleven v4. Molot česky, Benthos latinsky, Pluton angli
 jednotek* přepne i Benthos a Pluton do češtiny. Texty jsou v `src/data/hlasy.js` (`originál|český překlad`) a v misích, postup v `tools/hlasy`:
 
 1. `rezie.py`: obsazení (31 hlasů z knihovny), nálada každé hlášky a mluvené znění cizích jmen (Thermit → Termit).
-2. `davka.py [--jen role] [--id hláška,hláška] [--cesky]` složí `hlasy/ukol.json`. Jedna nahrávka = všechny hlášky role za sebou, protože
+2. `davka.py [--jen role] [--id hláška,hláška] [--cesky]` složí `zvuky/hlasy/ukol.json`. Jedna nahrávka = všechny hlášky role za sebou, protože
    samotné slovo model přečte bez charakteru. Křik je na konci, jinak nakazí klidné věty za sebou.
-3. Push na `vyvoj` se změněným `hlasy/ukol.json` spustí `.github/workflows/hlasy.yml`. Klíč je jen v tajných proměnných repa
+3. Push na `vyvoj` se změněným `zvuky/hlasy/ukol.json` spustí `.github/workflows/hlasy.yml`. Klíč je jen v tajných proměnných repa
    (`ELEVEN_API_KEY`), sešna ho nevidí a vidět nemá. Výsledek přijde do větve `hlasy-vystup`, příští běh ho přepíše.
 4. `kontrola.py <složka>` rozstříhá nahrávku podle časů znaků (`strih.py`) a každou hlášku přepíše zpátky na text (Whisper). `kontrola.py
    --hra <výsledek>` totéž udělá s hotovými soubory po efektech.
@@ -78,5 +78,7 @@ jednotek* přepne i Benthos a Pluton do češtiny. Texty jsou v `src/data/hlasy.
   vypravěč) stálo 14 102 kreditů. Než pustíš dávku, řekni Ondřejovi číslo; ze stejného předplatného mluví i Soustava 200.
 - Přemluvit pár vět: `davka.py --id top_v1,top_u0 --semeno 8`, nahrát, rozstříhat do nové složky a dát ji `sestav.py` jako poslední.
 - Hlas může z knihovny zmizet, když ho majitel stáhne. Hotové nahrávky platí dál, proto jsou surové verze ve větvi `hlasy`.
-- `test/zvuky.mjs` hlídá, že nahrávku má každá hláška a že žádná nezůstala navíc. Změna textu v `hlasy.js` znamená novou nahrávku.
+- `test/zvuky.mjs` hlídá, že nahrávku má každá hláška, že žádná nezůstala navíc a že nahrávka říká totéž co text
+  (`zvuky/hlasy/namluveno.json`). Změna textu v `hlasy.js` nebo v zadání mise proto znamená novou nahrávku.
+- České verze Benthosu mají slabší ozvěnu a šepot (`JASNE` v `efekty.py`): hráč u nich čeká, že rozumí každému slovu.
 - **Nikdo to zatím neposlouchal.** Srozumitelnost je ověřená přepisem, výraz a zvuk efektů rozhodne Ondřejův poslech.

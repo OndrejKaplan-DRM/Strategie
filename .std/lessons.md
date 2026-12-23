@@ -19,3 +19,9 @@
   hry s ukládáním, myslet na to od začátku. Důkaz: `src/game/snimek.js`, `test/snimek.mjs`.
 - **Sjednocený obrys mnoha kruhů** kresli jako pole vzdáleností se směsí „větší vyhrává“ a čáru dej tam, kde je nula. Žádné počítání
   průniků, 400 dosahů za jeden průchod. Rozsah: dosahy, zóny, dohled. Důkaz: `src/gfx/technika.js`.
+- **Hlas pro krátké hlášky nahrávej po rolích, ne po větách.** Celá role jedním dechem, pokyn k náladě mezi odstavci, křik až na konec, střih
+  podle časů znaků. Rozsah: ElevenLabs v4. Důkaz: 575 vět z 53 nahrávek, žádná k předělání.
+- **Srozumitelnost měř až po efektech.** Suché nahrávce rozuměl přepis všude, po ozvěně a šepotu osmi českým větám ne. Kontrola hotových
+  souborů hry trvá deset minut a řekne, kde ubrat. Rozsah: všude, kde se hlas zpracovává. Důkaz: `tools/hlasy/kontrola.py --hra`.
+- **Klíč, který sešna nesmí vidět, patří do tajných proměnných repa** a práci s ním dělá Actions: úkol tam jde commitem, výsledek zpátky
+  větví. Údaje z účtu šifruj, logy veřejného repa čte kdokoli.

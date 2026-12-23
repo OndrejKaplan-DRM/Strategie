@@ -2,6 +2,8 @@
 """Rozstříhá nahrávky na repliky a každou ověří přepisem. python3 -I tools/hlasy/kontrola.py <složka nahrávek> [--bez-prepisu]
 Druhý režim ověří, jestli je rozumět hotovým souborům hry i po efektech: kontrola.py --hra <vysledek.json> [--jen-spatne] [hlas_hut hlas_chor …]
 
+S --bez-prepisu jen stříhá a dřívější výsledky přepisu nechá být (nahrávky z větve `hlasy`).
+
 Výstup <složka>/cut/<id>.wav a <složka>/kontrola.json: {id: {s, f0, hnr, rms, shoda, slyseno, text}}.
 Přepisuje se celá dávka najednou (časy slov rozdělí slova do replik), jinak by to trvalo hodinu.
 """
@@ -41,6 +43,7 @@ def main(slozka, prepis=True):
             for (z, k), i, u in zip(H, ids, U):
                 p = D / 'cut' / f'{i}.wav'
                 sf.write(p, a[int(z * SR):int(k * SR)], SR)
+                if not prepis and i in vysl: continue  # jen střih; co v nahrávce zazní, je ověřené z dřívějška
                 m = usi.mereni(p)
                 r = T[i[:-3] if cesky else i]
                 m['text'] = r['cesky'] if cesky else r['text']

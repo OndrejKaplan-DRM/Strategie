@@ -25,6 +25,7 @@ export class Audio_ {
     this.lastV = {};
     this.say = null;
     this.cte = null;
+    this.hlasy_ = [];
     this.clicks = { t: 0, n: 0, k: '' };
     this.stat = { play: 0, skip: 0, err: [] };
   }
@@ -76,6 +77,7 @@ export class Audio_ {
     if (this.fac) this.hlasy(this.fac);
   }
   async load(n) {
+    if (this.ctx && TAB[n] && n.startsWith('hlas_')) this.uvolni(n);
     if (this.want[n] || !this.ctx || !TAB[n]) return this.want[n];
     return (this.want[n] = asset(n + '.mp3')
       .then((a) => this.ctx.decodeAudioData(a))
@@ -87,6 +89,18 @@ export class Audio_ {
         this.stat.err.push(n + ': ' + e.message);
         this.want[n] = null;
       }));
+  }
+  /** Rozbalené hlasy zaberou až 40 MB na soubor. V paměti zůstanou čtyři naposledy chtěné a vždycky ty, za které hráč hraje. */
+  uvolni(n) {
+    const L = (this.hlasy_ = this.hlasy_.filter((x) => x !== n)),
+      nech = ['hlas_' + this.fac, this.rec(this.fac)];
+    for (const x of L.slice(0, Math.max(0, L.length - 3)))
+      if (!nech.includes(x)) {
+        L.splice(L.indexOf(x), 1);
+        delete this.buf[x];
+        this.want[x] = null;
+      }
+    L.push(n);
   }
   volumes(set) {
     if (set) {
@@ -301,16 +315,18 @@ export class Audio_ {
     if (b && (b.pri >= 4 || (b.pri >= 2 && !urgent))) return; // do příběhu poradce nemluví, stačí poplach a titulek
     go();
   }
-  /** Replika z tažení. Vrátí délku v sekundách, nebo 0, když se nahrávka teprve načítá (pak začne, jakmile je tu). */
-  dialog(key) {
-    const f = 'hlas_' + key.slice(0, 2);
+  /** Replika z tažení. `zacala(délka)` zavolá, až hlas opravdu začne (soubor se může teprve načítat); u ztlumených hlasů ne. */
+  dialog(key, zacala) {
+    const f = 'hlas_' + key.slice(0, 2),
+      rekni = () => {
+        this.ceka = null;
+        if (this.speak(f, key, { pri: 4 }) && this.vol.hlasy * this.vol.hlasitost > 0) zacala?.(TAB[f][key][1]);
+      };
     this.ceka = null;
-    if (this.speak(f, key, { pri: 4 })) return TAB[f][key][1];
-    if (this.ctx && TAB[f]?.[key] && !this.buf[f]) {
-      this.ceka = key;
-      this.load(f)?.then(() => this.ceka === key && this.speak(f, key, { pri: 4 }));
-    }
-    return 0;
+    if (!this.ctx || !TAB[f]?.[key]) return;
+    if (this.buf[f]) return rekni();
+    this.ceka = key;
+    this.load(f)?.then(() => this.ceka === key && rekni());
   }
   /** Vypravěč přečte zadání mise; bez klíčů zmlkne. Repliky jdou za sebou, další pustí `frame`. */
   cti(soubor, klice = []) {

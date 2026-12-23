@@ -93,6 +93,16 @@ export const MenuKronika = {
       }
       const col = { hut: 0, priliv: 1, chor: 4 }[K.f],
         ic = a.iconsFor(col);
+      // jednotka se představí a její věta zůstane pod jménem i s překladem
+      const mluv = (t) => {
+        const bubble = (r) => {
+          const [o, c] = r.split('|'),
+            e = L.querySelector('.hlaska');
+          e?.replaceChildren(`„${o}“ `, c ? el('small', '', c) : '');
+        };
+        if (UNITS[t]) a.audio?.unit({ type: t, def: UNITS[t] }, 'vyber', { hud: { bubble } });
+      };
+      a.audio?.hlasy(K.f);
       const gr = (l) => {
         const e = el(
           'div',
@@ -110,7 +120,7 @@ export const MenuKronika = {
             K.t = b.dataset.t;
             a.audio?.ui('klik');
             draw();
-            if (UNITS[K.t]) a.audio?.unit({ type: K.t, def: UNITS[K.t] }, 'vyber', null);
+            mluv(K.t);
           }
         };
         return e;
@@ -167,6 +177,6 @@ export const MenuKronika = {
       .map((t) => TAGN[t])
       .join(
         ', '
-      )}</span></div><p>${u.desc}</p><div class="cst">${st.map(([k, q]) => `<i>${k}</i><b>${q}</b>`).join('')}</div>${(u.abil || []).map((x) => `<p style="margin-top:.6em"><b style="color:var(--ac)">${ABILITIES[x].name}.</b> ${ABILITIES[x].desc}</p>`).join('')}${v ? `<div class="vs">${v.g.length ? `<div><b>Silný proti:</b> ${v.g.map((t) => UNITS[t].name).join(', ')}</div>` : ''}${v.b.length ? `<div><b class="n">Pozor na:</b> ${v.b.map((t) => UNITS[t].name).join(', ')}</div>` : ''}</div>` : ''}${u.lab ? `<p style="margin-top:.6em">${u.lab.map((x) => `<b style="color:var(--ac)">${UPGRADES[x].name[u.f]}.</b> ${popisVyzkumu(x, u.f)}`).join('<br>')}</p>` : ''}`;
+      )}</span></div><p class="hlaska"></p><p>${u.desc}</p><div class="cst">${st.map(([k, q]) => `<i>${k}</i><b>${q}</b>`).join('')}</div>${(u.abil || []).map((x) => `<p style="margin-top:.6em"><b style="color:var(--ac)">${ABILITIES[x].name}.</b> ${ABILITIES[x].desc}</p>`).join('')}${v ? `<div class="vs">${v.g.length ? `<div><b>Silný proti:</b> ${v.g.map((t) => UNITS[t].name).join(', ')}</div>` : ''}${v.b.length ? `<div><b class="n">Pozor na:</b> ${v.b.map((t) => UNITS[t].name).join(', ')}</div>` : ''}</div>` : ''}${u.lab ? `<p style="margin-top:.6em">${u.lab.map((x) => `<b style="color:var(--ac)">${UPGRADES[x].name[u.f]}.</b> ${popisVyzkumu(x, u.f)}`).join('<br>')}</p>` : ''}`;
   },
 };

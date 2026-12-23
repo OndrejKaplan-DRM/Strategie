@@ -1,1 +1,22 @@
-{ "id": "nic", "kroky": [] }
+{
+  "id": "davka",
+  "kroky": [
+    {
+      "druh": "namluvit",
+      "jmeno": "davka",
+      "strop": 9000,
+      "repliky": [
+        {
+          "id": "m1_berta",
+          "hlas": "euwLQkcrNloJcqW5i9Mz",
+          "text": "[encouraged] Tlak stoupá. Potřebujeme víc strojů. Označte Konvertor a objednejte další Karbidy, iridium si najdou sami.",
+          "radky": [
+            "m1b"
+          ],
+          "semeno": 7,
+          "jazyk": "cs"
+        }
+      ]
+    }
+  ]
+}

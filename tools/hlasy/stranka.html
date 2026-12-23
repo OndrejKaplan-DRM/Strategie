@@ -189,7 +189,9 @@
         border-radius: 11px;
         background: #ef6a52;
         color: #1a0d08;
-        font: 800 13px/1.35 'Alegreya Sans', sans-serif;
+        font:
+          800 13px/1.35 'Alegreya Sans',
+          sans-serif;
         text-align: center;
       }
     </style>
@@ -380,7 +382,9 @@
       #ven {
         width: 100%;
         min-height: 74px;
-        font: 500 15px/1.4 'Alegreya Sans', sans-serif;
+        font:
+          500 15px/1.4 'Alegreya Sans',
+          sans-serif;
       }
     </style>
     <footer>
@@ -396,7 +400,8 @@
           NAROD = __NAROD__,
           DRUH = __DRUH__;
         const $ = (i) => document.getElementById(i),
-          e = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+          e = (s) =>
+            String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
         let V = { zle: {}, hlas: {} };
         try {
           V = { ...V, ...JSON.parse(localStorage.getItem('dinferno-hlasy') || '{}') };
@@ -404,13 +409,18 @@
         $('co').textContent = matchMedia('(pointer: coarse)').matches
           ? 'Křížek označí větu k přemluvení.'
           : 'Šipky přepínají postavy, mezerník zopakuje větu, X ji označí k přemluvení.';
+        // co už je ve hře, není změna: starý výběr z minulé verze stránky se sám smaže
+        for (const r of ROLE) if (V.hlas[r.id] && V.hlas[r.id] === r.alt[0]?.[0]) delete V.hlas[r.id];
         const uloz = () => {
           try {
             localStorage.setItem('dinferno-hlasy', JSON.stringify(V));
           } catch {}
         };
         let cs = 0,
-          ro = Math.max(0, ROLE.findIndex((r) => r.id === 'nytar')),
+          ro = Math.max(
+            0,
+            ROLE.findIndex((r) => r.id === 'nytar')
+          ),
           posl = null, // poslední věta: [role, index řádku] nebo null u ukázky jiného hlasu
           rada = [];
         const klic = (r, i) => r.radky[i][0] + (cs && r.radky[i][5] ? '_cs' : ''),

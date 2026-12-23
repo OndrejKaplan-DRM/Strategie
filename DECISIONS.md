@@ -74,7 +74,9 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
   a po dvou vteřinách se pozná, kdo mluví; co hráč musí pochopit hned, je česky. Pojistka: nastavení *Řeč jednotek → Česky*, nahrávky jsou
   hotové v obou verzích. Zavrženo: všechno česky (národy splynou), všechno anglicky (nic pro českého hráče).
 - **23. 12. 2026 (K)** – Každý druh jednotky má vlastní hlas a národ vlastní zpracování; celá role se nahrává jedním dechem a teprve pak
-  stříhá. Proč: samotné „Rozumím.“ přečte model bez charakteru. Přehodnotit podle Ondřejova poslechu.
+  stříhá. Proč: samotné „Rozumím.“ přečte model bez charakteru.
+- **23. 12. 2026 (O)** – Obsazení hlasů po poslechu: 14 rolí dostalo jiný hlas, ostatní zůstaly, žádná věta se nevrací k přemluvení. Jména jsou
+  v `tools/hlasy/rezie.py`. **(K)** Mater má hlas vybraný pro hlášení i v příběhu, je to jedna postava.
 
 ## Technika
 

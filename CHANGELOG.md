@@ -1,5 +1,10 @@
 # Změny
 
+## 2.2.1 (23. 12. 2026)
+
+- **Nové obsazení podle poslechu:** 14 rolí mluví jiným hlasem (Karbid, Kordit, Thermit, Megaton, Solenoid, Aerostat, Tokamak, Pagurus,
+  Paragon, všichni tři poradci, v příběhu Halden, Voss a Mater). Texty i pravidla jsou stejné.
+
 ## 2.2.0 (23. 12. 2026)
 
 Hra mluví. Pravidla se nezměnila, uložené pozice a záznamy z verze 2.1 platí dál.

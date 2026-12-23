@@ -58,7 +58,7 @@ pak `python3 tools/zvuk/hudba.py`.
 Mluví ElevenLabs, model Eleven v4. Molot česky, Benthos latinsky, Pluton anglicky, poradci, příběh a vypravěč česky; *Nastavení → Řeč
 jednotek* přepne i Benthos a Pluton do češtiny. Texty jsou v `src/data/hlasy.js` (`originál|český překlad`) a v misích, postup v `tools/hlasy`:
 
-1. `rezie.py`: obsazení (31 hlasů z knihovny), nálada každé hlášky a mluvené znění cizích jmen (Thermit → Termit).
+1. `rezie.py`: obsazení (31 hlasů, jeden z nich z Ondřejova účtu), nálada každé hlášky a mluvené znění cizích jmen (Thermit → Termit).
 2. `davka.py [--jen role] [--id hláška,hláška] [--cesky]` složí `zvuky/hlasy/ukol.json`. Jedna nahrávka = všechny hlášky role za sebou, protože
    samotné slovo model přečte bez charakteru. Křik je na konci, jinak nakazí klidné věty za sebou.
 3. Push na `vyvoj` se změněným `zvuky/hlasy/ukol.json` spustí `.github/workflows/hlasy.yml`. Klíč je jen v tajných proměnných repa
@@ -75,10 +75,12 @@ jednotek* přepne i Benthos a Pluton do češtiny. Texty jsou v `src/data/hlasy.
 | Pluton | srovnaná výška tónu, sbor z vokodéru, rezonance skla |
 
 - Cena: 0,44 kreditu za znak u běžných hlasů, dražší mají sazbu 0,75 až 1,05. Všechno dohromady (zkoušky, obsazení, repliky, česká verze,
-  vypravěč) stálo 14 102 kreditů. Než pustíš dávku, řekni Ondřejovi číslo; ze stejného předplatného mluví i Soustava 200.
+  vypravěč, výměna 14 hlasů) stálo 17 981 kreditů. Než pustíš dávku, řekni Ondřejovi číslo; ze stejného předplatného mluví i Soustava 200.
 - Přemluvit pár vět: `davka.py --id top_v1,top_u0 --semeno 8`, nahrát, rozstříhat do nové složky a dát ji `sestav.py` jako poslední.
 - Hlas může z knihovny zmizet, když ho majitel stáhne. Hotové nahrávky platí dál, proto jsou surové verze ve větvi `hlasy`.
 - `test/zvuky.mjs` hlídá, že nahrávku má každá hláška, že žádná nezůstala navíc a že nahrávka říká totéž co text
   (`zvuky/hlasy/namluveno.json`). Změna textu v `hlasy.js` nebo v zadání mise proto znamená novou nahrávku.
 - České verze Benthosu mají slabší ozvěnu a šepot (`JASNE` v `efekty.py`): hráč u nich čeká, že rozumí každému slovu.
-- **Nikdo to zatím neposlouchal.** Srozumitelnost je ověřená přepisem, výraz a zvuk efektů rozhodne Ondřejův poslech.
+- Obsazení vybral Ondřej poslechem 23. 12. 2026 (14 rolí vyměnil, ostatní nechal, žádnou větu nevrátil). Měnit jen na jeho přání.
+- Výměna hlasu: id do `rezie.py`, `davka.py --jen role` (u Benthosu a Plutonu ještě `--cesky`), nahrát, `kontrola.py`, `sestav.py` se všemi
+  složkami v pořadí nahrávání, nakonec vyprázdnit `zvuky/hlasy/ukol.json`, aby další push nezaplatil totéž znovu.

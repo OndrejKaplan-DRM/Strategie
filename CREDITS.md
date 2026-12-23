@@ -26,7 +26,11 @@ Hudba je zatím syntéza v `tools/audio`.
 ### Hlasy
 
 Vytvořené modelem Eleven v4 od ElevenLabs (placený tarif Creator, který dovoluje i komerční použití), texty a zpracování jsou vlastní.
-Nejde o nahrávky herců. Hlasy z jejich veřejné knihovny: HoMar, Tomas, Ondřej – Deep and Raspy, Zdeněk, Honza Bílek, Michaela, Vladimír, Jakub – Deep, Katty, Jana, Radan, Alex – Deep, Resonant, Shadow Dweller, Matthew Schmitz – Hissing, Sable, Elettra, Corrado Noventa, Tosca, Aurelio, Luca Brasi – Deep, Hana, Eva – Futuristic Robot, Elon – Cold Android, Jessica Anne Bogart, Hydranaga, Sigma Centauri, Giles, Ian – Distorted Alien, Elariel X, Lukas, Erich. Nahrávky jsou součást hry, nejsou volně k použití jinde.
+Nejde o nahrávky herců. Hlasy z jejich veřejné knihovny: Ales; Martin – Calm, Confident; Jiri – Deep, Reflective and Husky; Zdeněk;
+Romáro; Anet – Low, Soft; Chroust – Deep Narrator; Pawel – Cinematic, Deep; Marketa; Nabucandesar; Alex – Deep, Resonant; Rusty Malone;
+Matthew Schmitz – Hissing; Sable; Elettra; Corrado Noventa; Tosca; Aurelio; Luca Brasi – Deep; Nikol – Charismatic, Mystical; Eva –
+Futuristic Robot; Maverick – Commanding; Jessica Anne Bogart; Hydranaga; Sigma Centauri; Giles; Ian – Distorted Alien; Elariel X; Jordan –
+Steady; Erich. Halden mluví vlastním hlasem z autorova účtu. Nahrávky jsou součást hry, nejsou volně k použití jinde.
 
 ## Skeny povrchů a předmětů
 

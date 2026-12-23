@@ -6,9 +6,6 @@
       1 = dobrý, 0 = vyhodit, výběr zkopírovat do chatu. Sešna pak upraví `tools/zvuk/hra_vyber.py`, pustí `hra.py` a `stranka.py`.
 - [ ] **16 skladeb ze Suna** podle [zadání](https://claude.ai/artifact/CkA6tP7C961nNFjbiymtA8) (text i v `docs/HUDBA_SUNO.md`). Poslat do
       chatu nebo nahrát do `prijem/hudba/`. Dál `docs/ZVUK.md`, část Hudba.
-- [ ] **Poslech hlasů.** Stránka [Hlasy Dinferno](https://claude.ai/artifact/HRTnxXohr9ZtbFpYi6Wr5o): kliknutím postava promluví, ✕ označí
-      větu k přemluvení, náhradní hlasy jdou vybrat, výběr zkopírovat do chatu. Přepis si nebyl jistý u `poustevnik_v0` a `hejno_v0`.
-      Sešna pak: `davka.py --id …`, nahrát, `kontrola.py`, `sestav.py` (`docs/ZVUK.md`, část Hlasy).
 - [ ] **Veřejné vydání 2.2.** Actions → Windows → Run workflow, zaškrtnuté „vydat“. Sešna vydání vytvořit nesmí.
 - [ ] **Rychlost na T460.** Zahrát bitvu, v *Nastavení → Údaje o výkonu* dát *Zkopírovat údaje* a poslat. Zatím je plynulost jen odhad:
       zkoušky běží bez grafické karty.
@@ -17,7 +14,7 @@
 
 ## Další kroky (podle přínosu)
 
-- [ ] Opravy hlasů a hudba, jakmile budou podklady (výše).
+- [ ] Hudba a opravy zvuků, jakmile budou podklady (výše).
 - [ ] Podle čísel z T460 doladit předvolby v `src/game/quality.js`.
 - [ ] Animace: přechody mezi postojem, chůzí a střelbou u Molotu, otřesy podvozků na nerovnostech.
 - [ ] Interiér dílen za vraty (teď jen žár), pohyblivé jeřáby v Aerodoku.

@@ -25,3 +25,8 @@
   souborů hry trvá deset minut a řekne, kde ubrat. Rozsah: všude, kde se hlas zpracovává. Důkaz: `tools/hlasy/kontrola.py --hra`.
 - **Klíč, který sešna nesmí vidět, patří do tajných proměnných repa** a práci s ním dělá Actions: úkol tam jde commitem, výsledek zpátky
   větví. Údaje z účtu šifruj, logy veřejného repa čte kdokoli.
+- **Data a tabulka k nim musí přijít ze stejné verze.** Zvuk pod stejným jménem si prohlížeč vezme z paměti a nová tabulka ho rozstříhá
+  špatně. Načítat s `cache: 'no-cache'`, nebo dát do jména otisk. Rozsah: všechny hry s balenými zvuky. Důkaz: zkouška se serverem
+  `max-age=3600`, po výměně přišel nový soubor.
+- **Výměnu hlasu ověř otiskem mluvčího.** Id, stránka a nahrávka jsou tři místa, kde se dá splést; shoda s ukázkou, kterou člověk vybral,
+  je 0,70–0,92, s ostatními pod 0,61. Rozsah: obsazování hlasů.

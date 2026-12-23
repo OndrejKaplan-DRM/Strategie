@@ -8,7 +8,8 @@ export const b64 = (s) => {
 export const asset = async (n) => {
   const e = window.__ZVUK?.[n];
   if (e) return b64(e);
-  const r = await fetch('audio/' + n);
+  // jména souborů se mezi verzemi nemění, výřezy v tabulce ano: prohlížeč se musí zeptat, jestli jeho kopie ještě platí
+  const r = await fetch('audio/' + n, { cache: 'no-cache' });
   if (!r.ok) throw new Error(n + ' ' + r.status);
   return r.arrayBuffer();
 };

@@ -516,7 +516,7 @@
             buf.set(g, b);
             return b;
           }
-          const p = fetch('zvuk/' + D[g][0] + '.mp3')
+          const p = fetch('zvuk/' + D[g][0] + '.mp3', { cache: 'no-cache' })
             .then((r) => {
               if (!r.ok) throw 0;
               return r.arrayBuffer();

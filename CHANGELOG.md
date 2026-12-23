@@ -4,6 +4,7 @@
 
 - **Nové obsazení podle poslechu:** 14 rolí mluví jiným hlasem (Karbid, Kordit, Thermit, Megaton, Solenoid, Aerostat, Tokamak, Pagurus,
   Paragon, všichni tři poradci, v příběhu Halden, Voss a Mater). Texty i pravidla jsou stejné.
+- **Oprava:** po nové verzi si prohlížeč ověří, že má čerstvé zvuky. Jinak by mohl stříhat věty podle nové tabulky ze starého souboru.
 
 ## 2.2.0 (23. 12. 2026)
 

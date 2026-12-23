@@ -466,7 +466,7 @@
           if (!buf.has(f))
             buf.set(
               f,
-              fetch('audio/' + f + '.mp3')
+              fetch('audio/' + f + '.mp3', { cache: 'no-cache' })
                 .then((r) => {
                   if (!r.ok) throw 0;
                   return r.arrayBuffer();

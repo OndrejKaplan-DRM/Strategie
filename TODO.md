@@ -9,7 +9,9 @@
       dál `docs/ZVUK.md`, část Hudba.
 - [ ] **Která sada Molotu zůstane.** Nová barevná je výchozí, původní je v *Nastavení → Vzhled Molotu*. Až se rozhodne, druhou smazat
       z `assets/mod_puvodni` (11,6 MB).
-- [ ] **Veřejné vydání 2.3.** Actions → Windows → Run workflow, zaškrtnuté „vydat“. Sešna vydání vytvořit nesmí.
+- [ ] **Příběh.** Návrh je v dokumentu [Dinferno: příběh jako řetěz příčin](https://claude.ai/artifact/8o1ioXLmFxKrdNJY1ipWiR), kopie v `docs/SVET.md`.
+      Až ho Ondřej schválí nebo opraví, jména, texty a hlasy se změní **najednou** (jeho slova z 23. 12.). Před nahráváním říct cenu.
+- [ ] **Veřejné vydání 2.4.** Actions → Windows → Run workflow, zaškrtnuté „vydat“. Sešna vydání vytvořit nesmí.
 - [ ] **Rychlost na T460.** Zahrát bitvu, v *Nastavení → Údaje o výkonu* dát *Zkopírovat údaje* a poslat. Zatím je plynulost jen odhad:
       zkoušky běží bez grafické karty.
 - [ ] **Obtížnost proti člověku.** Vyvážení je změřené jen v zápasech počítače proti počítači.
@@ -17,11 +19,8 @@
 
 ## Další kroky (podle přínosu)
 
-- [ ] **Vyvážení po mapách.** Po verzi 2.3 je celek rovný, ale na Kaldeře vyhrává Molot a na Ossariu Pluton častěji (54 partií na mapu, může to
-      být náhoda). Druhé semínko: `node tools/otevreni.mjs hraz,zrcadlo,zebra,kotel 2`, asi hodina a půl.
-- [ ] **Zjednodušit příběh.** Ondřej 23. 12. 2026: moc symbolických výrazů, „ze skoro nechapu, o co jde, kdyz to posloucham“, zatím ho ale
-      nechat být. Až na to dojde: nejdřív prosté texty misí a poradců, pak přemluvit (cenu říct předem), Kronika nakonec.
-- [ ] **Transportér** pro každý národ (posádka z bunkru je na to připravená) a další z `docs/SROVNANI_STARCRAFT.md`.
+- [ ] **Mapa s ostrovy**, kam se bez transportéru nedá, a soupeř, který na ní umí založit druhou základnu (`docs/SROVNANI_STARCRAFT.md`).
+- [ ] **Zvěř v tažení.** Zatím jen ve vlastní hře. Po schválení příběhu by jedna mise mohla stát na ní (chov, který utekl).
 - [ ] Hudba a opravy zvuků, jakmile budou podklady (výše).
 - [ ] Podle čísel z T460 doladit předvolby v `src/game/quality.js`.
 - [ ] Animace: přechody mezi postojem, chůzí a střelbou u Molotu, otřesy podvozků na nerovnostech.

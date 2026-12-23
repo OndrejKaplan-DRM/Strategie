@@ -35,6 +35,7 @@ export class Touch {
     if (this.on) return;
     this.on = true;
     this.I.touch = true;
+    this.I.V.prst = true; // prst potřebuje větší cíl než kurzor
     this.I.inside = false;
     this.I.S.hud.resize();
   }

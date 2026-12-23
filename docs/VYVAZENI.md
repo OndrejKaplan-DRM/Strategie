@@ -181,6 +181,23 @@ obcházení, takže je to spodní odhad pozorného hráče. Osm partií na misi 
 
 Nová čísla jednotek tedy tažení nerozbila. *Čtyři světla* na těžkou jsou záměrně nejtvrdší: útok proti času, vlny každých 78 vteřin.
 
+## Co se kvůli číslům měnilo ve verzi 2.4
+
+Ondřej 23. 12. 2026: „porovnani sil vsech ras, aby nektera nemela ultimatni univerzalni vyhodu nad vsemi ostatnimi“. Měřilo se už
+s transportéry a zvěří.
+
+| Nález | Úprava |
+| --- | --- |
+| Vojsko kolosů Molotu nemělo u Benthosu odpověď | Alpheus dává kolosům o 36 víc; Tokamak má 800 zdraví (860) a škodu 45 (48) |
+| Kolosy Plutonu a Solenoid proti nim | Eclipse 400 zdraví (430) a škoda 14 (15), Solenoid proti kolosům +18 (14) |
+| Impaktory vyhrávaly nad vším, co Pluton postavil | Paragon +4 proti těžkým (dřív nic), Pulsar +8 (6), Impaktor 278 zdraví (290) |
+| Smíšené vojsko Molotu porážel Benthos jen o vlásek | Archelon +5 proti těžkým (dřív nic), Diadema +4,5 (4), Ocypode 80 zdraví (77), Cetus 900 (860) |
+| Pěchota Molotu neměla na Pluton nic zvláštního | oheň vyřadí štíty Plutonu o polovinu rychleji |
+
+Jak se k tomu došlo: `tools/citlivost.mjs mer` změnil po jednom 24 čísel a změřil, jak se pohne celá tabulka dlouhých bitev (hodina),
+`hledej` z toho navrhl sadu malých změn. Návrh se bral jen jako směr: měření jednoho políčka má šum kolem 0,06 a hledání bez pokuty za
+změny ho poslušně přepočítalo na nesmysly. Rozhodla vždycky celá tabulka změřená znovu.
+
 ## Co se kvůli číslům měnilo ve verzi 2.1
 
 | Nález | Úprava |
@@ -199,7 +216,7 @@ Nová čísla jednotek tedy tažení nerozbila. *Čtyři světla* na těžkou js
 
 ## Když chceš ladit dál
 
-1. Čísla zkoušej nejdřív bez zápisu: `node tools/rane.mjs --zkus '{"topic.hp": 95}'`. Když nevíš, kterým směrem, nech je hledat:
+1. Čísla zkoušej nejdřív bez zápisu: `node tools/rane.mjs --uprav '{"topic.hp": 95}'`. Když nevíš, kterým směrem, nech je hledat:
    `node tools/rane.mjs --hledej 300` zkouší změny, hodnotí všechny tři dvojice najednou a vypisuje každé zlepšení.
 2. Zapiš do `src/data/units.js` a pusť `node tools/duely.mjs`: přepočítá tabulku, podle které soupeř vybírá protiváhy.
 3. Přeměř všechny tři vrstvy (příkazy jsou v hlavičce `tools/vyvazeni.py`) a pusť `python3 tools/vyvazeni.py`, vloží tabulky sem.

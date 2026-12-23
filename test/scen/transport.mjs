@@ -70,6 +70,8 @@ export default async (p, T) => {
         c = S.W.get(window.C);
       return { paluba: c?.uv.length, rozkaz: c?.order.t, x: c?.x, z: c?.z, vyber: S.V.sel.size, m: S.input.m?.t || '', kurzor: document.body.dataset.cur }; // prettier-ignore
     });
+  await T.sim(3); // nový stroj teprve stoupá, ťuknutí by minulo
+  await T.wait(300);
   // vojsko dovnitř pravým tlačítkem (na dotyku ťuknutím)
   await T.js(() => app.session.input.select(window.N));
   await klik(await T.js(() => window.C), 'right');

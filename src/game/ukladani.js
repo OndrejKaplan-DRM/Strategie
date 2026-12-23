@@ -6,7 +6,7 @@ import { sejmi, TVAR } from './snimek.js';
 import { otevri } from './uloziste.js';
 
 /** Verze pravidel. Záznam (jen rozkazy) by se za jiných pravidel odehrál jinak, proto se nenabízí; pozice se snímkem platí dál. */
-export const RULES = '2.4.0';
+export const RULES = '2.4.0-n1'; // náhled: čísla se ještě ladí, záznamy z něj ostrá 2.4.0 přehrávat nemá
 const jde = (q) => q.v === RULES || (q.typ !== 'zaznam' && q.tvar === TVAR);
 /** Kolik her jednoho druhu zůstane; ručně uložené se samy nikdy nemažou. */
 const STROP = { rychla: 4, auto: 4, zaznam: 12 },

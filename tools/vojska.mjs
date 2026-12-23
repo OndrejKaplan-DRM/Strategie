@@ -40,6 +40,11 @@ export const SLOZENI = {
     směs: { tenor: 0.28, sopran: 0.24, fuga: 0.1, kanon: 0.16, kantor: 0.08, requiem: 0.14 },
   },
 };
+// vlastní složení na zkoušku: --slozeni '{"hut":{"soupeř":{"nytar":0.6,"topic":0.4}}}' (platí i ve vláknech, dostanou stejné argumenty)
+{
+  const i = process.argv.indexOf('--slozeni');
+  if (i > 0) for (const [f, S] of Object.entries(JSON.parse(process.argv[i + 1]))) Object.assign(SLOZENI[f], S);
+}
 export const TECH = {
   hut: [
     [],

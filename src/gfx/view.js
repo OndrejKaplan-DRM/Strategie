@@ -290,7 +290,6 @@ export class View {
     const v = new T.Vector3(x, y, z).project(this.E.cam);
     return { x: (v.x * 0.5 + 0.5) * this.E.cssW, y: (0.5 - v.y * 0.5) * this.E.cssH, z: v.z };
   }
-  /** Entita pod kurzorem (souřadnice v px). */
   /** Co je pod kurzorem. rozkaz = hledá se cíl rozkazu: zvíře, se kterým nejde nic dělat, nechá kliknutí projít pod sebe. */
   pickEnt(px, py, rozkaz) {
     const W = this.W;
@@ -304,8 +303,8 @@ export class View {
       if (rozkaz && u.zv && (u.def.zver === 'placha' || W.ally(u.zv.pan, this.me))) continue;
       const p = this.pos(u),
         q = this.project(p.x, p.y + p.h * 0.5, p.z),
-        k = this.project(p.x + u.r + 0.25, p.y + p.h * 0.5, p.z),
-        R = Math.max(15, Math.abs(k.x - q.x) * 1.15),
+        k = this.project(p.x + u.r + (u.def.naklad ? 0.7 : 0.25), p.y + p.h * 0.5, p.z), // rotory a křídla jsou širší než trup
+        R = Math.max(this.prst ? 22 : 15, Math.abs(k.x - q.x) * 1.15),
         d = hyp(q.x - px, q.y - py);
       if (d < R && d / R < bs) {
         bs = d / R;

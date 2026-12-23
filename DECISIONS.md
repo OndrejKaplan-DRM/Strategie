@@ -99,6 +99,25 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
 - **23. 12. 2026 (K)** – Telefon má vlastní rozložení, ne zmenšenou desku počítače. Vojsko na dotyk cestou útočí: přesun bez boje je na
   telefonu skoro vždy omyl a jde vypnout na palcové liště.
 
+- **23. 12. 2026 (O → K)** – Transportér má každý národ a je zvláštní podle povahy národa: Dural po sestřelení dosedne a posádka přežije,
+  Nautilus zraněné uvnitř hojí, Tesseract vysadí všechny naráz s dobitými štíty. Osm míst všude, velké stroje jich zaberou víc.
+- **23. 12. 2026 (O → K)** – Krystaly iridia jsou **granátové s rezavým žárem**. Modrá patří Plutonu a pletla by se. Čistě rubínová ne, tu má
+  barva hráče. Žár je slabý, aby neprosvítil tmu, na které hra stojí.
+- **23. 12. 2026 (O)** – Příběh se vypráví jako **řetěz fyzikálních a společenských příčin**, který by fyzik, biolog ani sociolog
+  nerozporoval, a stojí na ztroskotání (nouze vysvětlí boj o kus země zblízka). Pluton nemá fotosyntézu. Návrh je v `docs/SVET.md`,
+  každá věta má stupeň jistoty. Přejmenování, texty a hlasy půjdou do hry **najednou, až příběh schválí**.
+- **23. 12. 2026 (O → K)** – Zvěř v každé krajině: plachá, krotká a dravá. Rozdíly mezi národy dělají tři smysly: Molot dupe, Benthos voní
+  povědomě, Pluton svítí. Proč smysly: drží se fyziky příběhu a jsou to tři páky pro vyvážení začátků. Zvíře nikdy nebojuje na něčí straně,
+  krotké jen nosí iridium. V tažení zvěř není, mise mají vlastní děj a rovnováhu.
+- **23. 12. 2026 (K)** – Vojáci si plachých a krotkých zvířat sami nevšímají a kliknutí na plaché zvíře je jen pohyb. Proč: jinak by se
+  vojsko rozběhlo za houfem přes půl mapy.
+- **23. 12. 2026 (O → K)** – Obydlená zem („terestrifikace“) je jen obraz, na pravidla nemá vliv. Proč: kdyby něco dávala, musela by se
+  vyvažovat a hráč by ji četl jako území. Účel je, aby jednotky u základny vynikly.
+- **23. 12. 2026 (O → K)** – Oheň vyřadí štíty Plutonu o polovinu rychleji. Proč: Ondřejův nápad se supravodivostí a křehkostí na teplo;
+  zároveň dává pěchotě Molotu srozumitelnou odpověď na sklo.
+- **23. 12. 2026 (K)** – Proti kolosům má každý národ svou zbraň: Molot Solenoid, Benthos Alpheus, Pluton letku a Pulsar. Proč: vojsko
+  kolosů bylo v každé tabulce nejsilnější a Benthos na něj neměl nic. Lepší dát protizbraň než kolosy udělat slabé: na ty se hráč těší.
+
 ## Technika
 
 - **23. 12. 2026 (K)** – Nahrává GitHub Actions, protože klíč ElevenLabs je jen v tajných proměnných repa a sešna ho nemá vidět. Účet

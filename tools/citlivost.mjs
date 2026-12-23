@@ -100,15 +100,16 @@ if (co === 'mer') {
       // pokuta za každou změnu: měření jednoho políčka má šum kolem 0,05 a bez pokuty by hledání šum poslušně přepočítalo na čísla
       return c + POK * x.reduce((s, v) => s + v * v + 0.35 * Math.abs(v), 0);
     },
-    mez = (h, v) => Math.max(h.v > 30 ? -0.6 : Math.max(-0.6, h.v > h.z ? -h.z / (h.v - h.z || 1) : -0.6), Math.min(1.3, v));
+    mez = (h, v) =>
+      Math.max(h.v > 30 ? -0.6 : Math.max(-0.6, h.v > h.z ? -h.z / (h.v - h.z || 1) : -0.6), Math.min(1.3, v));
   let nej = hotovo.map(() => 0),
     c = cena(nej),
     s = 0.5;
   console.log('výchozí cena', c.toFixed(3));
   for (let k = 0; k < 6000; k++) {
-    const x = nej.map((v) =>
-        Math.random() < 0.25 ? (Math.random() < 0.15 ? 0 : v + (Math.random() - 0.5) * 2 * s) : v
-      ).map((v, n) => mez(hotovo[n], v)),
+    const x = nej
+        .map((v) => (Math.random() < 0.25 ? (Math.random() < 0.15 ? 0 : v + (Math.random() - 0.5) * 2 * s) : v))
+        .map((v, n) => mez(hotovo[n], v)),
       q = cena(x);
     if (q < c) [nej, c] = [x, q];
     if (k % 1500 === 1499) s *= 0.55;

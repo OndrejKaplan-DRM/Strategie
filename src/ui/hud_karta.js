@@ -5,6 +5,7 @@ import { BUILDINGS } from '../data/buildings.js';
 import { UPGRADES, popisVyzkumu } from '../data/upgrades.js';
 import { labItems } from '../sim/commands.js';
 import { abilityReady } from '../sim/schopnosti.js';
+import { volno } from '../sim/posadka.js';
 import { SUROVINY, popisSuroviny } from '../data/suroviny.js';
 import { icon } from './icons.js';
 import { SLOT, keyLabel } from './ovladani.js';
@@ -163,6 +164,7 @@ export const HudKarta = {
           A.cast === 'self' ? cmd({ t: 'cast', a, one: true }) : S.input.mode({ t: 'cast', a, cast: A.cast }),
       };
     });
+    if (d.naklad) this.paluba(out, sel);
     if (d.worker) {
       out[0] = {
         ic: 'stavet',
@@ -216,6 +218,34 @@ export const HudKarta = {
       run: () => S.input.mode({ t: 'patrol' }),
     };
     return out;
+  },
+  /** Políčka transportéru: naložit, vysadit na vybraném místě a vysadit hned tady. */
+  paluba(out, sel) {
+    const N = sel.filter((q) => q.def.naklad),
+      n = N.reduce((s, q) => s + q.uv.length, 0),
+      { input } = this.S;
+    out[0] = {
+      ic: 'naloz',
+      name: 'Naložit',
+      desc: 'Vyber jednotku nebo místo, transportér si pro vojsko doletí. Když máš vojsko ve výběru s ním, nastoupí hned.',
+      dis: N.every((q) => volno(q) < 1),
+      why: 'Na palubě už není místo.',
+      run: () => input.nalozit(),
+    };
+    out[1] = {
+      ic: 'vyloz',
+      name: 'Vysadit',
+      desc: 'Doletí na vybrané místo a vysadí tam všechny. Kliknout můžeš i do malé mapy.',
+      run: () => input.mode({ t: 'vyloz' }),
+    };
+    out[2] = {
+      ic: 'tady',
+      name: 'Vysadit tady',
+      desc: 'Všichni vystoupí hned pod strojem. Jednoho pustíš kliknutím na něj uprostřed desky.',
+      dis: !n,
+      why: 'Na palubě nikdo není.',
+      run: () => this.S.cmd({ t: 'vystup' }),
+    };
   },
   buildMenu(out) {
     const p = this.p,

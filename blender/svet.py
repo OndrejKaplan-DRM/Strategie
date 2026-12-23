@@ -14,11 +14,11 @@ def skala_(ident, size, lo, tex, k=(1, 1, 1), r=(0, 0, 0), y=-.12, extra=None):
 
 
 @cached
-def krystal(dole=(.006, .035, .075), nahore=(.1, .52, .9), nadech=(.34, .24, .95), k=1., y1=1.05, seed=0):
-    """Světélkující krystal: u paty tmavý a zakalený, ke špičce jasný; uvnitř závoje a trhliny, napříč růstové rýhy, hrany svítí nejvíc."""
+def krystal(dole=(.026, .0015, .003), nahore=(.62, .022, .018), nadech=(.92, .2, .025), k=1., y1=1.05, seed=0, hrana=(1., .38, .22)):
+    """Žhnoucí krystal: u paty tmavý a zakalený, ke špičce jasný; uvnitř závoje a trhliny, napříč růstové rýhy, hrany svítí nejvíc. Výchozí barvy jsou granát, ve kterém rezavě žhne jádro."""
     g = G('krystal'); o = (seed * 1.7, seed * 2.9, seed * .7); q = g.n('ShaderNodeSeparateXYZ'); g.l(g.co(), q.inputs[0]); vys = g.step(q.outputs[2], .02, y1); zav = g.noise((6., 6., 2.6), 6, .66, o); jem = g.noise((17., 17., 9.), 5, .62, o); ryh = g.noise((4., 4., 70.), 3, .6, o); duha = g.noise(2.3, 2, .5, (seed + 4, 2, 9)); e = g.edge(.02)
     v = g.n('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); w = g.n('ShaderNodeVectorMath', operation='ADD'); g.l(g.map((4.6, 4.6, 2.4), o), w.inputs[0]); nn = g.n('ShaderNodeTexNoise'); g.l(g.map(3.4), nn.inputs['Vector']); nn.inputs['Scale'].default_value = 1.; g.l(nn.outputs['Color'], w.inputs[1]); g.l(w.outputs[0], v.inputs['Vector']); v.inputs['Scale'].default_value = 1.; trh = g.mul(g.step(v.outputs['Distance'], .05, .0), g.step(jem, .36, .6))
-    jas = g.math('MAXIMUM', g.mul(g.add(g.mul(vys, .8), .12), g.step(g.add(g.mul(zav, .8), g.mul(jem, .3)), .34, .78)), g.mul(trh, g.add(.4, g.mul(vys, .6)))); c = g.mix(g.math('MINIMUM', g.mul(jas, 1.25), 1.), dole, nahore); c = g.mix(g.mul(g.step(duha, .52, .66), .6), c, g.mix(jas, tuple(x * .12 for x in nadech), nadech)); c = g.mix(g.mul(e, .55), c, (.62, .9, 1.))
+    jas = g.math('MAXIMUM', g.mul(g.add(g.mul(vys, .8), .12), g.step(g.add(g.mul(zav, .8), g.mul(jem, .3)), .34, .78)), g.mul(trh, g.add(.4, g.mul(vys, .6)))); c = g.mix(g.math('MINIMUM', g.mul(jas, 1.25), 1.), dole, nahore); c = g.mix(g.mul(g.step(duha, .52, .66), .6), c, g.mix(jas, tuple(x * .12 for x in nadech), nadech)); c = g.mix(g.mul(e, .55), c, hrana)
     f = g.math('MAXIMUM', jas, g.mul(e, g.add(.25, g.mul(vys, .7)))); return g.done(c, g.fmix(jem, .06, .34), 0., g.bump(g.add(g.mul(ryh, .5), g.mul(jem, .5)), .5, .008, g.bevel(.004)), 0., g.mul(f, k))
 
 
@@ -49,8 +49,8 @@ def _skala(m, kusy, tint=(.5, .5, .56), val=.42, sat=.3):
 
 
 def ruda():
-    """Ložisko iridia: tmavá skála prorostlá zářivými krystaly; trsy s těžbou mizí jeden po druhém."""
-    m = Model('ruda', 832); m.bone('telo'); na = _skala(m, (('rock_07', 1.5, (-.1, -.12, -.1), (0, .5, 0), (1, .62, .95), 210), ('stone_01', .95, (.5, -.1, .34), (0, 2.2, 0), (1, .7, 1), 90), ('rock_09', .8, (-.6, -.1, .46), (0, 1.1, 0), (1, .75, 1), 80))); K = [krystal(seed=i, nadech=n) for i, n in enumerate(((.4, .3, 1.), (.12, .75, .95), (.5, .42, 1.)))]; q = random.Random(21)
+    """Ložisko iridia: tmavá skála prorostlá granátově červenými krystaly; trsy s těžbou mizí jeden po druhém."""
+    m = Model('ruda', 832); m.bone('telo'); na = _skala(m, (('rock_07', 1.5, (-.1, -.12, -.1), (0, .5, 0), (1, .62, .95), 210), ('stone_01', .95, (.5, -.1, .34), (0, 2.2, 0), (1, .7, 1), 90), ('rock_09', .8, (-.6, -.1, .46), (0, 1.1, 0), (1, .75, 1), 80))); K = [krystal(seed=i, nadech=n) for i, n in enumerate(((.42, .005, .024), (.88, .2, .026), (.56, .014, .014)))]; q = random.Random(21)
     # střed, výška hlavního krystalu, poloměr, počet vedlejších
     for g_, (cx, cz, h, r, n) in enumerate(((-.2, -.24, .92, .1, 7), (.2, .06, 1.12, .115, 8), (.54, .36, .74, .085, 6), (-.54, .38, .72, .085, 6), (.02, .52, .62, .08, 6), (-.6, -.3, .58, .075, 5), (.42, -.42, .68, .08, 6))):
         p0, n0 = na(cx, cz); p0 = p0 - Vector((0, .05, 0)); m.bone(f'g{g_}', 'telo', tuple(p0)); ven = Vector((cx, 0, cz)); ven = ven / max(.3, ven.length); kr = K[g_ % 3]
@@ -73,14 +73,14 @@ def pramen():
     o.hotovo(vp, .03, 620, ter); zh = zhave((.86, .2, 1.), (.05, .012, .075), 6., 1.); m.lathe([(.5, .1), (.4, .3), (.2, .38), (0, .4)], zh, (0, .0, .02), lseg=10, seg=34, bev=0)
     for a, r in pk:                                       # plyn v puklinách leží těsně pod povrchem
         P_ = [o.na(math.sin(a + .1 * t) * (.42 + (r - .42) * t), math.cos(a + .1 * t) * (.42 + (r - .42) * t))[0] + Vector((0, .008, 0)) for t in np.linspace(0, 1, 9)]; m.tube(P_, lambda t: .045 * (1 - t) + .012, zh, seg=8, lo=False)
-    kr = krystal((.09, .02, .12), (.8, .26, 1.), (1., .5, .9), 1., .8, 5); q = random.Random(9)
+    kr = krystal((.09, .02, .12), (.8, .26, 1.), (1., .5, .9), 1., .8, 5, (.62, .9, 1.)); q = random.Random(9)
     for i in range(15): a = pk[i % 5][0] + q.uniform(-.2, .2); r = q.uniform(.95, 1.28); p_, n_ = o.na(math.sin(a) * r, math.cos(a) * r); d = Vector((math.sin(a), 0, math.cos(a))); hranol(m, kr, p_ - Vector((0, .02, 0)), Vector((0, 1, 0)) + d * q.uniform(.1, .7), q.uniform(.1, .3), q.uniform(.022, .045), q, lo=i < 5, stran=5)
     m.pec = dict(ext=.05, aod=.7); return m
 
 
 def naklad(m, r=.12, seed=4):
     """Kus ložiska, který nese dělník: trs krystalů iridia."""
-    q = random.Random(seed); kr = krystal((.02, .1, .2), (.12, .56, .92), (.34, .24, .95), 1., .24, 2)
+    q = random.Random(seed); kr = krystal((.11, .004, .007), (.7, .028, .024), (.92, .2, .026), 1., .24, 2)
     for i in range(6): a = i / 6 * 2 * PI + q.uniform(-.3, .3); d = Vector((math.sin(a), 0, math.cos(a))); k = 0. if i == 0 else 1.; hranol(m, kr, d * r * .3 * k, Vector((0, 1, 0)) + d * k * q.uniform(.5, 1.), r * (2.3 if i == 0 else q.uniform(1.2, 1.9)), r * (.36 if i == 0 else q.uniform(.2, .3)), q, lo=i < 4, stran=5)
 
 

@@ -70,12 +70,15 @@ export class Nav {
     comp.fill(-1);
     let id = 0;
     const st = [];
+    this.velikost = []; // kolik polí má která oblast
     for (let s = 0; s < this.n; s++) {
       if (comp[s] !== -1 || !clear[s]) continue;
       comp[s] = id;
       st.push(s);
+      this.velikost[id] = 0;
       while (st.length) {
         const c = st.pop();
+        this.velikost[id]++;
         for (const d of [1, -1, w, -w]) {
           const nb = c + d;
           if (comp[nb] === -1 && clear[nb]) {

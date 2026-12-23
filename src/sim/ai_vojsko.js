@@ -173,7 +173,7 @@ export const AiVojsko = {
   army() {
     const { W, p, D } = this;
     if (!this.us) return;
-    const all = this.us.filter((u) => !u.dead && !this.harass.has(u.id));
+    const all = this.us.filter((u) => !u.dead && !u.v && !this.harass.has(u.id) && !this.vys?.ids.includes(u.id));
     this.checked = this.checked || {};
     this.squad = this.squad || new Set();
     for (const b of W.map.bases) if (W.fog.seesCell(p.team, b.x, b.z)) this.checked[b.x + '_' + b.z] = W.t;
@@ -188,6 +188,7 @@ export const AiVojsko = {
       cz = median(us.map((u) => u.z));
       this.center = { x: cx, z: cz };
     }
+    this.vysadek(mode === 'home' ? us : rest);
     // obrana
     let worst = null,
       wv = 0;
@@ -248,7 +249,10 @@ export const AiVojsko = {
         idle.map((u) => u.id),
         { t: 'amove', x: r.x, z: r.z }
       );
-    if (W.tick % 40 < 10) this.posadky(mode === 'home' ? us : rest, us.length);
+    if (W.tick % 40 < 10) {
+      this.posadky(mode === 'home' ? us : rest, us.length);
+      this.nosiceDomu();
+    }
     if (mode === 'home') {
       const rush = this.style === 'spech' && this.waveN < 2 ? 0.58 : 1, // spěch nečeká na plné vojsko
         naskok = this.naskok(), // kdo na skóre prohrává, vyrazí dřív a na světlo nečeká; kdo vede, šetří vojsko

@@ -17,6 +17,8 @@ const JAK = {
   manta: 'zrut',
   leviatan: 'zrut',
   vzducholod: 'zrut',
+  dural: 'zrut',
+  nautilus: 'zrut',
 };
 const SUT = { hut: [0.045, 0.042, 0.04], priliv: [0.1, 0.085, 0.065], chor: [0.06, 0.06, 0.085] };
 

@@ -416,7 +416,7 @@ export class View {
         W.fog.seesCell(this.team, clamp(e.x, 0, W.map.w - 1), clamp(e.z, 0, W.map.h - 1));
     this.ghosts.delete(e.id);
     this.sel.delete(e.id);
-    if (!seen) return;
+    if (!seen || e.ent.sNosicem) return; // kdo padl na palubě, shořel s ní
     const f = e.ent.def.f,
       y0 = W.map.heightAt(e.x, e.z);
     if (e.kind === 'b') {

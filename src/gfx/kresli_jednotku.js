@@ -3,10 +3,23 @@ import { PAL } from './fx.js';
 import { TEAM_RGB, TEAM_SVIT } from './barvy.js';
 import { clamp, lerp, lerpA, sat, smooth } from '../core/math.js';
 import { DT } from '../sim/world.js';
+import { volno } from '../sim/posadka.js';
 import { pruzeni } from './pruzeni.js';
 
 const GLOW = { hut: [0.75, 0.32, 0.08], priliv: [0.1, 0.55, 0.45], chor: [0.6, 0.42, 0.6] };
-export const AIR_Y = { vzducholod: 3.5, manta: 2.9, leviatan: 4.2, flazolet: 3.1, requiem: 4.0 };
+export const AIR_Y = {
+  vzducholod: 3.5,
+  manta: 2.9,
+  leviatan: 4.2,
+  flazolet: 3.1,
+  requiem: 4,
+  dural: 3.3,
+  nautilus: 3.2,
+  tesseract: 3.4,
+};
+/** Jak nízko se snese transportér, když nabírá nebo vysazuje. */
+const NIZKO = { dural: 0.72, nautilus: 1.15, tesseract: 1.2 },
+  SKOK = 0.42; // s, za které vysazený dopadne
 const STRIDE = (r) => 4.5 / (0.45 + r);
 /** Drobné jednotky kreslíme o něco větší, aby byly z výšky čitelné. */
 export const USCALE = (r) => clamp(1.36 - (r - 0.4) * 0.42, 1.04, 1.36);
@@ -47,7 +60,16 @@ export const KresliJednotku = {
     s.T += dt * (u.stun > 0 ? 0 : 1);
     s.alt = d.air ? (AIR_Y[u.type] || 3) + Math.sin(T0 * 0.9 + u.seed * 9) * 0.12 : 0;
     if (d.air && t - u.born < 1) s.alt *= smooth(0, 1, t - u.born);
-    const SC = USCALE(u.r);
+    if (d.naklad) {
+      s.dos = (s.dos || 0) + ((t - (u.rampT ?? -9) < 0.9 ? 1 : 0) - (s.dos || 0)) * Math.min(1, dt * 3.4);
+      s.alt += (NIZKO[u.type] - s.alt) * smooth(0, 1, s.dos);
+      a.otev = smooth(0.35, 0.95, s.dos);
+      a.uv = mine ? d.naklad - volno(u) : 0;
+    }
+    // vysazený dopadá z rampy na zem
+    const pad = t - (u.dopT ?? -9);
+    if (pad < SKOK) s.alt = 0.95 * (1 - (pad / SKOK) ** 2);
+    const SC = USCALE(u.r) * (m.mer || 1);
     s.H = d.air ? Math.max(0.3, u.r * 0.35) : Math.max(0.8, m.H * 0.72 * SC);
     const w = d.w,
       dur = w ? clamp(w.cd * 0.92, 0.35, 1.1) : 1,
@@ -90,6 +112,8 @@ export const KresliJednotku = {
       s.roll += (clamp(-tr * 0.22, -0.5, 0.5) * s.v - s.roll) * Math.min(1, dt * 4);
       s.tilt = 0;
     }
+    if (m.naklon)
+      s.nak = (s.nak ?? 0) + ((Math.sin(yaw) >= 0 ? -m.naklon : m.naklon) - (s.nak ?? 0)) * Math.min(1, dt * 2);
     const hid = u.hidden,
       fl = Math.max(0, 1 - (t - u.hurtT) * 9),
       V = {
@@ -102,7 +126,7 @@ export const KresliJednotku = {
         z,
         yaw,
         pitch: s.tilt + pr.p,
-        roll: s.roll + pr.r,
+        roll: s.roll + pr.r + (s.nak || 0),
         team: TEAM_RGB[W.players[u.owner].color],
         flash: fl * 0.24 + (u.shineT && t - u.shineT < 0.4 ? 0.5 : 0),
         wave: s.wv,

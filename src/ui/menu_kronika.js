@@ -180,6 +180,7 @@ export const MenuKronika = {
         ['Čas', u.time + ' s'],
         u.sup && [u.kind === 'u' ? 'Zázemí' : 'Dává zázemí', u.sup],
         u.posadka && ['Míst uvnitř', u.posadka],
+        u.naklad && ['Míst na palubě', u.naklad],
       ].filter(Boolean);
     const v = VS[u.id];
     return `<h3>${u.name}${u.kod ? ` <small class="kod">${u.kod}</small>` : ''}</h3><div class="rl">${u.role || (u.hq ? 'Hlavní stavba' : u.tower ? 'Obranná věž' : u.lab ? 'Výzkum' : u.train ? 'Výrobna' : u.well ? 'Jímání helia' : u.posadka ? 'Bunkr pro pěchotu' : 'Zázemí')} <span style="color:var(--dim);font-weight:500">${(

@@ -169,11 +169,18 @@ def hotovo(m, ss=2, spp=4, ext=.05, aod=.7, qa=86, qd=84, extra=None, view=None)
     print(f'{m.id}: jemná {len(hi.data.loop_triangles)} △, hrubá {n0}→{n1}, ven {nt} △ {nv} vrcholů, {len(m.bones)} kostí, UV {nc} ostrovů využití {ut:.2f} hustota {s:.0f} px/pole, textury {kb // 1024} kB, síť {nb // 1024} kB, čas {t1 - t0:.0f}+{sum(tt.values()):.0f} s {tt}', flush=True); return hi, lo, B
 
 
-def nahled(path, objs, size=(720, 540), az=35, el=38, dist=None, at=None, spp=24, hdr='industrial_sunset_02_puresky', k=.8, fov=28):
+def opakuj(m):
+    """Pro náhled: doplní jemné díly, které hra teprve zkopíruje z jiné kosti (repeat)."""
+    for src, dst, mir in m.rep:
+        k = mir if isinstance(mir, tuple) else (-1 if mir else 1, 1, 1); a, d = Vector(m.bones[src]['a']), Vector(m.bones[dst]['a']); Q = C @ T(d) @ S(*k) @ T(-a) @ C.inverted()
+        for o in [o for o in m.hi if o['kost'] == src]: q = o.copy(); q.data = o.data.copy(); q.data.transform(Q); [q.data.flip_normals() if Q.determinant() < 0 else None]; bpy.context.collection.objects.link(q); q['kost'] = dst; m.hi.append(q)
+
+
+def nahled(path, objs, size=(720, 540), az=35, el=38, dist=None, at=None, spp=24, hdr='industrial_sunset_02_puresky', k=.8, fov=28, leti=False):
     """Rychlý náhled v Cycles (jen pro kontrolu tvaru)."""
     s = bpy.context.scene; import mathutils; co = np.concatenate([np.array([v.co for v in o.data.vertices]) for o in objs]); a, z = co.min(0), co.max(0); c = Vector((a + z) / 2) if at is None else C @ Vector(at); L = float(np.linalg.norm(z - a)); cam = bpy.data.cameras.new('c'); cam.angle = rad(fov); ob = bpy.data.objects.new('c', cam); bpy.context.collection.objects.link(ob); d = dist or L / 2 / math.tan(rad(fov) / 2) * 1.02; v = C.to_3x3() @ Vector((math.sin(rad(az)) * math.cos(rad(el)), math.sin(rad(el)), math.cos(rad(az)) * math.cos(rad(el)))); ob.location = c + v * d; ob.rotation_euler = (-v).to_track_quat('-Z', 'Y').to_euler(); s.camera = ob
     w = s.world; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); e = t.nodes.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(f'{ZD}/hdr/{hdr}.hdr', check_existing=True); b = t.nodes.new('ShaderNodeBackground'); b.inputs[1].default_value = k; o = t.nodes.new('ShaderNodeOutputWorld'); t.links.new(e.outputs[0], b.inputs[0]); t.links.new(b.outputs[0], o.inputs[0]); li = bpy.data.lights.new('l', 'SUN'); li.energy = 3.2; li.angle = .02; li.color = (1, .86, .7); l = bpy.data.objects.new('l', li); l.rotation_euler = (rad(48), 0, rad(50)); bpy.context.collection.objects.link(l)
-    g = bpy.data.meshes.new('g'); g.from_pydata([(-40, -40, 0), (40, -40, 0), (40, 40, 0), (-40, 40, 0)], [], [(0, 1, 2, 3)]); go = bpy.data.objects.new('g', g); bpy.context.collection.objects.link(go); g.materials.append(sken('ground_grey', .25, (.7, .66, .62), .7)); s.render.resolution_x, s.render.resolution_y = size; s.cycles.samples = spp; s.cycles.use_denoising = True; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.quality = 90; s.render.filepath = path
+    g = bpy.data.meshes.new('g'); g.from_pydata([(-40, -40, 0), (40, -40, 0), (40, 40, 0), (-40, 40, 0)], [], [(0, 1, 2, 3)]); go = bpy.data.objects.new('g', g); go.location.z = float(a[2]) - .7 if leti else 0.; bpy.context.collection.objects.link(go); g.materials.append(sken('ground_grey', .25, (.7, .66, .62), .7)); s.render.resolution_x, s.render.resolution_y = size; s.cycles.samples = spp; s.cycles.use_denoising = True; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.quality = 90; s.render.filepath = path
     for q in bpy.context.scene.objects: q.hide_render = q.type == 'MESH' and q not in objs and q is not go
     bpy.ops.render.render(write_still=True); s.cycles.use_denoising = False; s.view_settings.view_transform = 'Standard'; s.view_settings.look = 'None'
     for q in (ob, l, go): bpy.data.objects.remove(q)

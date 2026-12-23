@@ -51,6 +51,13 @@ export const HLASKY = {
     z: ['Aerostat se odpoutal od doku.'],
     o: ['Z téhle výšky vypadají všechny války stejně.', 'Padák je tu jen jeden.'],
   },
+  dural: {
+    v: ['Dural, rotory běží.', 'Nákladový prostor připraven.', 'Pilot poslouchá.'],
+    r: ['Beru kurz.', 'Stoupáme.', 'Držte se popruhů.'],
+    u: ['Rampa dolů!', 'Ven! Rychle ven!', 'Jdeme na přistání!'],
+    z: ['Dural vzlétl.'],
+    o: ['Já jen vozím. Střílejí ti vzadu.', 'Kdo mi zvrací na palubě, jde domů pěšky.'],
+  },
   vyhen: {
     v: ['Tokamak. Plazma drží.', 'Sto milionů stupňů. Stabilní.', 'Reaktor poslouchá.'],
     r: ['Přenáším váhu.', 'Půda to vydrží.', 'Kráčíme.'],
@@ -108,6 +115,13 @@ export const HLASKY = {
     z: ['Alae patent.|Křídla se rozevřela.'],
     o: ['Terra parva est.|Země je malá.', 'Caelum est mare.|Nebe je moře.'],
   },
+  nautilus: {
+    v: ['Camerae plenae sunt.|Komory jsou plné.', 'Per aera nato.|Plavu vzduchem.', 'Quem feram?|Koho ponesu?'],
+    r: ['Ascendo.|Stoupám.', 'Aura me fert.|Nese mě proud.', 'Leniter.|Zlehka.'],
+    u: ['Exite!|Ven!', 'Descendo!|Klesám!', 'Aperio!|Otevírám!'],
+    z: ['Testa crevit.|Schránka dorostla.'],
+    o: ['Genus meum dinosauros vidit.|Můj rod pamatuje dinosaury.', 'Noli testam pulsare.|Neklepej na schránku.'],
+  },
   leviatan: {
     v: ['Quis vocat?|Kdo volá?', 'Profundum audit.|Hlubina slyší.', 'Cano.|Zpívám.'],
     r: ['Venio.|Přicházím.', 'Unda surgit.|Vlna se zvedá.', 'Caelum non satis altum.|Nebe není dost hluboké.'],
@@ -160,6 +174,20 @@ export const HLASKY = {
     u: ['Intercept.|Zachytit.', 'Falling star.|Padající hvězda.', 'Target locked.|Cíl zaměřen.'],
     z: ['Vector launched.|Vector odstartoval.'],
     o: ['Gravity is an opinion.|Gravitace je jen názor.', 'I only look slow from below.|Pomalý vypadám jen zdola.'],
+  },
+  tesseract: {
+    v: [
+      'Tesseract. Field stable.|Tesseract. Pole je stabilní.',
+      'Cargo field ready.|Nosné pole připraveno.',
+      'Awaiting coordinates.|Čekám na souřadnice.',
+    ],
+    r: ['In transit.|Na cestě.', 'Heading accepted.|Kurz přijat.', 'Load secured.|Náklad zajištěn.'],
+    u: ['Field off!|Vypínám pole!', 'Release all!|Uvolnit všechny!', 'Drop zone reached.|Jsme nad cílem.'],
+    z: ['Tesseract assembled.|Tesseract je složen.'],
+    o: [
+      'Mind the walls. There are none.|Pozor na stěny. Žádné tu nejsou.',
+      'Nobody has ever fallen out. Statistically.|Ještě nikdo nevypadl. Statisticky vzato.',
+    ],
   },
   kantor: {
     v: [
@@ -275,6 +303,7 @@ export const PORADCI = {
       anomalie: 'Zachytili jsme neznámý signál.',
       nalez: 'Nález potvrzen. Zásoby jsou naše.',
       strazce: 'Něco se tam probudilo.',
+      vysadek: 'Nepřítel vysazuje u základny!',
     },
   },
   priliv: {
@@ -299,6 +328,7 @@ export const PORADCI = {
       anomalie: 'Slyším cizí srdce.',
       nalez: 'Kořist je naše.',
       strazce: 'Probudili jsme něco staršího než moře.',
+      vysadek: 'Padají na nás shora!',
     },
   },
   chor: {
@@ -323,6 +353,7 @@ export const PORADCI = {
       anomalie: 'Zjištěna odchylka od modelu.',
       nalez: 'Zdroj začleněn.',
       strazce: 'Spící systém je aktivní.',
+      vysadek: 'Nepřátelský výsadek u vrtu!',
     },
   },
 };

@@ -2,7 +2,7 @@
 import { UNITS } from '../data/units.js';
 import { hyp } from '../core/math.js';
 import { setIdle } from './rozkazy.js';
-import { volno } from './posadka.js';
+import { vejde } from './posadka.js';
 import { stepTower } from './combat.js';
 import { DT, WELL_DARK, WELL_LIGHT, TREE_GROW, VRT } from './konstanty.js';
 
@@ -144,7 +144,7 @@ export const HOSPODARSTVI = {
       if (t && t.kind === 't' && d.worker) {
         u.order = { t: 'gather', res: t.id };
         u.gs = 0;
-      } else if (d.pesi && volno(t)) u.order = { t: 'nastup', id: t.id };
+      } else if (t?.uv && vejde(t, u)) u.order = { t: 'nastup', id: t.id };
       else
         u.order = {
           t: d.worker ? 'move' : 'amove',

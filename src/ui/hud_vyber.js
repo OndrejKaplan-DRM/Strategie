@@ -4,6 +4,7 @@ import { BUILDINGS } from '../data/buildings.js';
 import { UPGRADES, prospiva, popisVyzkumu } from '../data/upgrades.js';
 import { COLORS } from '../data/factions.js';
 import { weaponRange } from '../sim/cile.js';
+import { volno } from '../sim/posadka.js';
 import { SUROVINY } from '../data/suroviny.js';
 import { icon } from './icons.js';
 import { proPrst } from './zarizeni.js';
@@ -76,17 +77,24 @@ function fronta(H, e, p) {
       .join('');
   return `<div class="qu">${polozky}<div class="qn">${e.block ? '<b class="warn">Chybí zázemí</b>' : jmeno(q0)}${e.block ? '' : ` · ${Math.max(0, Math.ceil(q0.total - q0.t))} s`}</div></div>`;
 }
-/** Místa v bunkru: kdo je uvnitř, kliknutím vystoupí. */
+/** Místa v bunkru nebo transportéru: kdo je uvnitř, kliknutím vystoupí. */
 function posadka(H, e) {
-  const mist = e.def.posadka,
-    l = Array.from({ length: mist }, (_, i) => {
-      const u = e.uv[i];
-      return u
-        ? `<button class="q ps" data-v="${i}" title="${u.def.name}: vystoupit"><img src="${H.icons[u.type]}" alt=""><i style="width:${(u.hp / u.hpMax) * 100}%"></i></button>`
-        : '<span class="q ps volne"></span>';
-    }).join(''),
-    n = e.uv.length;
-  return `<div class="qu">${l}<div class="qn">${n ? `Posádka <b>${n} / ${mist}</b>${n < mist ? '. Další pošli pravým tlačítkem.' : ''}` : 'Prázdná. Vyber Kordity nebo Thermity a klikni na ni pravým tlačítkem.'}</div></div>`;
+  const nese = !!e.def.naklad,
+    mist = e.def.posadka || e.def.naklad,
+    zbyva = volno(e),
+    l =
+      e.uv
+        .map(
+          (u, i) =>
+            `<button class="q ps" data-v="${i}" title="${u.def.name}: vystoupit"><img src="${H.icons[u.type]}" alt="">${nese && u.def.sup > 1 ? `<em>${u.def.sup}</em>` : ''}<i style="width:${(u.hp / u.hpMax) * 100}%"></i></button>`
+        )
+        .join('') + '<span class="q ps volne"></span>'.repeat(zbyva),
+    n = mist - zbyva,
+    co = nese ? 'Na palubě' : 'Posádka',
+    prazdno = nese
+      ? 'Prázdný. Vyber vojsko a klikni na něj pravým tlačítkem.'
+      : 'Prázdná. Vyber Kordity nebo Thermity a klikni na ni pravým tlačítkem.';
+  return `<div class="qu${nese ? ' male' : ''}">${l}<div class="qn">${n ? `${co} <b>${n} / ${mist}</b>${zbyva ? '. Další pošli pravým tlačítkem.' : ''}` : prazdno}</div></div>`;
 }
 function jedno(H, e) {
   const { W } = H,
@@ -104,7 +112,8 @@ function jedno(H, e) {
     else if (d.well)
       h += `<div class="ds r2 vzdy">${SUROVINY.helium.name}: <b>+${num((e.flow || 0) * 60)}</b> za minutu<br>${W.light.at(e.x, e.z) > 0.5 ? 'Svítí na ni, jímá pomalu.' : 'Je tma, jímá naplno.'}${vylepseni(e, p)}</div>`;
     else h += `<div class="ds r2">${d.desc}${vylepseni(e, p)}</div>`;
-  } else if (e.kind === 'u')
+  } else if (mine && d.naklad) h += posadka(H, e);
+  else if (e.kind === 'u')
     h += `<div class="ds r2">${d.desc}<div class="tg">${d.tags.map((q) => TAGS[q]).join(' · ')}</div>${mine ? vylepseni(e, p) : ''}</div>`;
   return h;
 }

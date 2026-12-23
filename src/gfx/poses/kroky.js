@@ -71,3 +71,7 @@ export function nohaB(P, i, ps, r1, y1, r2, y2, dz, dy, body = 0) {
   P.osa(i[1], -c, 0, s, D2);
   if (i.length > 2) P.osa(i[2], -c, 0, s, -(D1 + D2));
 }
+/** Kontrolky obsazených míst v bunkru a na palubě: co je volné, to nesvítí. */
+export const svetla = (P, B, a, n = 8) => {
+  for (let i = 0; i < n; i++) P.j(B['sv' + i], 0, 0, 0, i < (a.uv || 0) ? 1 + 0.04 * sin(a.T * 5 + i) : 0.001);
+};

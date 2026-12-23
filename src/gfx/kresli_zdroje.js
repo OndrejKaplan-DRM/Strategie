@@ -3,8 +3,8 @@ import { TAU, clamp } from '../core/math.js';
 
 /** Barvy zdrojů: světlo na zemi a kroužek kolem. Stejné odstíny má ikona, malá mapa i náklad dělníků. */
 export const ZDROJ = {
-  iridium: { svetlo: [0.05, 0.3, 0.52], kruh: [0.25, 1.15, 1.7], hex: '#5fd4ff' },
-  helium: { svetlo: [0.42, 0.12, 0.56], kruh: [1.25, 0.45, 1.7], hex: '#d98bff' },
+  iridium: { svetlo: [0.44, 0.06, 0.03], kruh: [1.7, 0.5, 0.34] },
+  helium: { svetlo: [0.42, 0.12, 0.56], kruh: [1.25, 0.45, 1.7] },
 };
 
 /** Metody třídy View (this = pohled). */

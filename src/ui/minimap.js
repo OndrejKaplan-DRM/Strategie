@@ -60,7 +60,7 @@ export function mapPreview(m, cv, S = 260, L = null, marks = null) {
   }
   const u = Math.max(1, k * 0.4);
   for (const t of m.trees) {
-    c.fillStyle = SUROVINY.iridium.barva;
+    c.fillStyle = SUROVINY.iridium.mapa;
     c.fillRect(t.x * k - u, t.z * k - u, u * 2, u * 2);
   }
   for (const t of m.wells) {
@@ -178,7 +178,7 @@ export class Minimap {
       };
     this.mista(V);
     for (const t of W.trees)
-      if (E(t.cz * m.w + t.cx) && t.amt > 5) dot(t.x, t.z, Math.max(1, k * 0.6), SUROVINY.iridium.barva);
+      if (E(t.cz * m.w + t.cx) && t.amt > 5) dot(t.x, t.z, Math.max(1, k * 0.6), SUROVINY.iridium.mapa);
     for (const w of W.wells) if (!w.taken && E(w.cz * m.w + w.cx)) dot(w.x, w.z, k * 1.15, SUROVINY.helium.barva);
     for (const b of W.builds) {
       if (b.dead || !(V.all || W.fog.sees(team, b) || V.ghosts.has(b.id))) continue;

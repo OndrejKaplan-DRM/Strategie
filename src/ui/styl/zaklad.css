@@ -110,6 +110,13 @@ body[data-cur='target'] .mini {
       18 18,
     crosshair;
 }
+body[data-cur='ne'] #gl,
+body[data-cur='ne'] .mini {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' fill='none'%3E%3Cg stroke='%23200' stroke-width='6'%3E%3Ccircle cx='18' cy='18' r='10'/%3E%3Cpath d='M11 11 25 25'/%3E%3C/g%3E%3Cg stroke='%23ff4a2e' stroke-width='2.800'%3E%3Ccircle cx='18' cy='18' r='10'/%3E%3Cpath d='M11 11 25 25'/%3E%3C/g%3E%3Ccircle cx='18' cy='18' r='0' fill='%23ffd0c0'/%3E%3C/svg%3E")
+      18 18,
+    not-allowed;
+}
 body[data-cur='point'] #gl {
   cursor:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M3 2l20 12.500-9 1.800-4.600 8.700z' fill='%23a8ff8c' stroke='%23102008' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")

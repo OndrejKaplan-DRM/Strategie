@@ -1,5 +1,5 @@
 // Pohyb Chóru: vznášení, prstence, čepele. Pohyby jsou přesné a znějí spolu.
-import { sin, cos, abs, max, PI, lerp, sat, smooth, zakluz, uder, draha, nohaB } from './kroky.js';
+import { sin, cos, abs, max, PI, lerp, sat, smooth, zakluz, uder, draha, nohaB, svetla } from './kroky.js';
 
 const plast = (P, B, a, n, m = 0.1) => {
   for (let i = 0; i < n; i++) {
@@ -152,6 +152,25 @@ export const CHOR_P = {
       P.j(B.telo, 0.02 * q - zakluz(a.k) * 0.04, 0, 0);
       P.j(B.krL, 0, 0, 0.05 + q * 0.04 + a.v * 0.05);
       P.j(B.krP, 0, 0, -0.05 - q * 0.04 - a.v * 0.05);
+    },
+  },
+  tesseract: {
+    baked: true,
+    pose(P, a, v_, B) {
+      const t = a.T,
+        o = a.otev || 0;
+      P.j(
+        B.telo,
+        a.v * 0.12 * (1 - o),
+        sin(t * 0.3 + a.s * 6) * 0.09,
+        sin(t * 0.41 + a.s) * 0.035,
+        1,
+        0,
+        sin(t * 0.9 + a.s * 7) * 0.045,
+        0
+      );
+      P.j(B.jadro, t * 0.5, t * 0.8, t * 0.31, 1 + 0.03 * sin(t * 3) - o * 0.3);
+      svetla(P, B, a);
     },
   },
   kantor: {

@@ -4,11 +4,12 @@ export const SUROVINY = {
     name: 'Iridium',
     ceho: 'iridia',
     ikona: 'ruda',
-    barva: '#5fd4ff',
-    kde: 'Modré zářivé krystaly',
-    co: 'Nejodolnější kov, jaký se dá na Dinfernu vytěžit: taje až při 2 446 °C. Jeho sloučeniny samy svítí, stejně jako v displejích.',
+    barva: '#ff7d5c',
+    mapa: '#d2694a', // na malé mapě tlumenější, aby se nepletlo s červeným hráčem
+    kde: 'Granátově červené krystaly',
+    co: 'Nejodolnější kov, jaký se dá na Dinfernu vytěžit: taje až při 2 446 °C. Jeho sloučeniny červeně žhnou, stejné dělají červenou v displejích.',
     odkud:
-      'Lámou ho dělníci z modrých krystalů a nosí do hlavní stavby. Na slunci skála praská a odkrývá další, i když je ložisko skoro vytěžené.',
+      'Lámou ho dělníci z červených krystalů a nosí do hlavní stavby. Na slunci skála praská a odkrývá další, i když je ložisko skoro vytěžené.',
     kcemu: 'Platí se jím každá stavba, každý stroj i tvor.',
   },
   helium: {

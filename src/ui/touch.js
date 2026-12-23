@@ -198,9 +198,9 @@ export class Touch {
       mine = p && p.owner === S.me;
     const fix =
       mine && p.kind === 'b' && (!p.ready || p.hp < p.hpMax) && [...I.V.sel].some((i) => I.W.get(i)?.type === 'kovar');
-    const doBunkru =
-      mine && p.def?.posadka && p.ready && [...I.V.sel].some((i) => I.W.get(i)?.def.pesi && !I.W.get(i).def.worker);
-    if (own && (!mine || fix || doBunkru)) return I.smart(g, p, f);
+    const us = [...I.V.sel].map((i) => I.W.get(i)).filter((u) => u?.kind === 'u' && u.owner === S.me),
+      dovnitr = mine && !I.V.sel.has(p.id) && I.nastoupi(p, us)?.l.length;
+    if (own && (!mine || fix || dovnitr)) return I.smart(g, p, f);
     I.drag = { x: t.clientX, y: t.clientY, on: false };
     I.up(f);
   }

@@ -249,7 +249,7 @@ class Model:
             for nm, val, typ in (('bon', s.cur, 'INT'), ('bo2', s.cur, 'INT'), ('vah', 1., 'FLOAT'), ('vln', float(wav), 'FLOAT'), ('duv', s.uvk, 'FLOAT')): a = me.attributes.new(nm, typ, 'POINT'); a.data.foreach_set('value', np.full(n, val, np.int32 if typ == 'INT' else np.float32))
             s.lo.append(ob)
         else: s.hi.append(ob)
-        return ob
+        ob['kost'] = s.cur; return ob
     def emit(s, make, mat, lo=True, wav=0., smooth=40, bev=.02, bseg=2, lobev=0., ang=30):
         """make(jemně) → bmesh. Jemný díl dostane zkosené hrany, hrubý jen je-li lobev > 0."""
         b = make(True); s._obj(_bevel(b, bev, bseg, ang) if bev else b, mat, False, smooth=smooth)

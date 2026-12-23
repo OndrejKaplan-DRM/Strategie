@@ -6,6 +6,7 @@ import { el } from './hud.js';
 import { Touch } from './touch.js';
 import { InputKlavesy } from './input_klavesy.js';
 import { InputStavba } from './input_stavba.js';
+import { InputPaluba } from './input_paluba.js';
 
 export class Input {
   constructor(S) {
@@ -253,31 +254,6 @@ export class Input {
     const e = ids.length && this.W.get(ids[0]);
     if (e && !add) this.S.voice('vyber', ids);
   }
-  /** Místo srazu na ložisku pošle dělníky těžit, na vlastním bunkru pěší dovnitř. */
-  sraz(t) {
-    return t && (t.kind === 't' || (t.owner === this.S.me && t.def?.posadka)) ? t.id : 0;
-  }
-  /** Do bunkrů pošle nejbližší volné pěší stroje, které zrovna nebojují. */
-  obsad(bunkry) {
-    const { S, W } = this,
-      pouzit = new Set();
-    for (const b of bunkry) {
-      const l = W.units
-        .filter(
-          (u) =>
-            u.owner === S.me && u.def.pesi && !u.def.worker && !pouzit.has(u.id) && u.order.t !== 'nastup' && !u.dead
-        )
-        .sort((p, q) => hyp(p.x - b.x, p.z - b.z) - hyp(q.x - b.x, q.z - b.z))
-        .slice(0, b.def.posadka - b.uv.length);
-      for (const u of l) pouzit.add(u.id);
-      if (l.length)
-        S.cmdIds(
-          l.map((u) => u.id),
-          { t: 'nastup', id: b.id }
-        );
-      else S.hud.msg('Nemáš volné Kordity ani Thermity.', 'warn');
-    }
-  }
   /** Pravé tlačítko: rozkaz podle toho, co je pod kurzorem. */
   smart(g, t, e) {
     const S = this.S,
@@ -339,19 +315,7 @@ export class Input {
         return;
       }
     }
-    if (t && t.owner === S.me && t.def?.posadka && t.ready && us.some((u) => u.def.pesi && !u.def.worker)) {
-      const l = us.filter((u) => u.def.pesi && !u.def.worker);
-      if (
-        S.cmdIds(
-          l.map((u) => u.id),
-          { t: 'nastup', id: t.id, queue: q }
-        )
-      ) {
-        this.V.mark(t.x, t.z, 'move');
-        S.voice('rozkaz');
-      }
-      return;
-    }
+    if (this.paluba(t, us, q)) return;
     if (t && t.owner === S.me && t.kind === 'b') {
       const k = us.filter((u) => u.type === 'kovar');
       if (k.length && (!t.ready || t.hp < t.hpMax)) {
@@ -383,7 +347,7 @@ export class Input {
       return;
     }
     // na dotyku jde vojsko na místo s útokem, dokud to hráč na palcové liště nevypne
-    const utoc = this.touch && S.hud.lista.utocne && us.some((u) => !u.def.worker);
+    const utoc = this.touch && S.hud.lista.utocne && us.some((u) => !u.def.worker && !u.def.naklad);
     S.cmd({ t: utoc ? 'amove' : 'move', x: g.x, z: g.z, queue: q });
     this.V.mark(g.x, g.z, utoc ? 'attack' : 'move');
     S.voice('rozkaz');
@@ -399,6 +363,8 @@ export class Input {
       rally: 'Vyber místo srazu',
       repair: 'Vyber, co opravit',
       sken: 'Vyber místo, kam se má radar podívat. Jde to i na malé mapě.',
+      naloz: 'Vyber vojsko, které má nastoupit',
+      vyloz: 'Vyber místo, kde vysadit. Jde to i na malé mapě.',
       cast: 'Vyber cíl: ' + (m.a ? ABILITIES[m.a].name : ''),
     };
     this.S.hud.porh.dataset.m = '';
@@ -444,6 +410,8 @@ export class Input {
     } else if (m.t === 'sken') {
       S.cmd({ t: 'sken', x: g.x, z: g.z });
       this.V.mark(g.x, g.z, 'move');
+    } else if (m.t === 'naloz' || m.t === 'vyloz') {
+      if (!this.naPalubu(m, g, t, q)) return;
     } else if (m.t === 'cast') {
       if (m.cast === 'unit' && !en) {
         S.hud.msg('Vyber nepřátelskou jednotku.', 'warn');
@@ -506,6 +474,7 @@ export class Input {
       const t = over && !this.drag?.on ? this.V.pickEnt(this.mx, this.my) : null;
       this.V.hover = t ? t.id : 0;
       this.S.hud.najeti(t && (t.kind === 't' || t.kind === 'w') ? t : null, this.mx, this.my);
+      this.kurzorVysadku();
       if (!this.m && !this.placing) {
         const own = [...this.V.sel].some((i) => {
           const u = this.W.get(i);
@@ -517,4 +486,4 @@ export class Input {
     }
   }
 }
-Object.assign(Input.prototype, InputKlavesy, InputStavba);
+Object.assign(Input.prototype, InputKlavesy, InputStavba, InputPaluba);

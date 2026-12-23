@@ -1,5 +1,5 @@
 // Pohyb strojů Hutě. Kosti a jejich klidové polohy určuje model z Blenderu, tady je jen pohyb.
-import { sin, cos, abs, max, exp, PI, lerp, sat, smooth, zakluz, uder, chuze2, draha, nohaB } from './kroky.js';
+import { sin, cos, abs, max, exp, PI, lerp, sat, smooth, zakluz, uder, chuze2, draha, nohaB, svetla } from './kroky.js';
 
 const kola = (P, B, a, n, k, ot, y = 0.012) => {
   for (let i = 0; i < n; i++) {
@@ -187,6 +187,30 @@ export const HUT_P = {
       }
     },
   },
+  dural: {
+    baked: true,
+    pose(P, a, v_, B) {
+      const t = a.T,
+        o = a.otev || 0;
+      P.j(
+        B.telo,
+        sin(t * 0.6 + a.s * 5) * 0.018 + a.v * 0.1 * (1 - o),
+        0,
+        sin(t * 0.47 + a.s * 8) * 0.025,
+        1,
+        0,
+        sin(t * 0.9 + a.s * 6) * 0.04 * (1 - o),
+        0
+      );
+      P.j(B.rampa, -1.35 * o, 0, 0);
+      for (let i = 0; i < 4; i++) {
+        const k = i % 2 ? -1 : 1;
+        P.j(B['mot' + i], a.v * 0.3 + sin(t * 0.8 + i) * 0.02, 0, sin(t * 0.5 + i * 2) * 0.02 * k);
+        P.j(B['vrt' + i], 0, t * 27 * (i === 0 || i === 3 ? 1 : -1), 0);
+      }
+      svetla(P, B, a);
+    },
+  },
   vyhen: {
     baked: true,
     muzzle: ['panev', 0, 0.1, 0.3],
@@ -290,7 +314,7 @@ export const HUT_P = {
     emiDen: 1,
     pose(P, a, v_, B) {
       P.j(B.telo);
-      for (let i = 0; i < 4; i++) P.j(B['sv' + i], 0, 0, 0, i < (a.uv || 0) ? 1 + 0.04 * sin(a.T * 5 + i) : 0.001);
+      svetla(P, B, a, 4);
     },
   },
 };

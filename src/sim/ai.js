@@ -5,6 +5,7 @@ import { DIFFS, PLANS } from './ai_plany.js';
 import { AiVojsko } from './ai_vojsko.js';
 import { AiPodpora } from './ai_podpora.js';
 import { AiHospodarstvi } from './ai_hospodarstvi.js';
+import { AiVysadek } from './ai_vysadek.js';
 
 export { DIFFS } from './ai_plany.js';
 export class AI {
@@ -65,10 +66,11 @@ export class AI {
     this.us = [];
     this.ws = [];
     this.bs = [];
+    this.nosice = []; // transportéry se do síly vojska nepočítají a řídí je ai_vysadek.js
     for (const u of W.units) {
       if (u.dead) continue;
       if (u.owner === p.id) {
-        if (!u.script) (u.def.worker ? this.ws : this.us).push(u);
+        if (!u.script) (u.def.worker ? this.ws : u.def.naklad ? this.nosice : this.us).push(u);
       } else if (!W.ally(u.owner, p.id) && W.fog.sees(p.team, u)) {
         const v = u.def.cost[0] + u.def.cost[1];
         if (!u.def.worker) {
@@ -112,4 +114,4 @@ export class AI {
     return this.bs.filter((b) => b.def.hq);
   }
 }
-Object.assign(AI.prototype, AiVojsko, AiPodpora, AiHospodarstvi);
+Object.assign(AI.prototype, AiVojsko, AiPodpora, AiHospodarstvi, AiVysadek);

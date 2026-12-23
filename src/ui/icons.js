@@ -201,13 +201,13 @@ export const ICONS = {
   // lišta
   ruda:
     // trs krystalů iridia: světlá a tmavá ploška na každém
-    p('M5 43 9 23l4-6 5 5 1 21z', 'fill="#1f7fb4"') +
-    p('M9 23l4-6v26H5z', 'fill="#8fe2ff"') +
-    p('M43 43l-3-15-5-5-4 6-1 14z', 'fill="#1b6fa1"') +
-    p('M35 23l-4 6-1 14h5z', 'fill="#7ad9ff"') +
-    p('M17 44V14l7-10 7 10v30z', 'fill="#2592cc"') +
-    p('M24 4l-7 10v30h7z', 'fill="#c4f1ff"') +
-    p('M24 4v40h3V9z', 'fill="#5fd4ff"'),
+    p('M5 43 9 23l4-6 5 5 1 21z', 'fill="#8c1f14"') +
+    p('M9 23l4-6v26H5z', 'fill="#f0875c"') +
+    p('M43 43l-3-15-5-5-4 6-1 14z', 'fill="#7a1a11"') +
+    p('M35 23l-4 6-1 14h5z', 'fill="#e4744c"') +
+    p('M17 44V14l7-10 7 10v30z', 'fill="#a82817"') +
+    p('M24 4l-7 10v30h7z', 'fill="#ffc39c"') +
+    p('M24 4v40h3V9z', 'fill="#ee6a42"'),
   voda:
     // jádro helia-3: dva protony, jeden neutron a dráhy elektronů
     `<g fill="none" stroke="#b46cf0" stroke-width="2.600"><ellipse cx="24" cy="24" rx="21" ry="8.500" transform="rotate(32 24 24)"/><ellipse cx="24" cy="24" rx="21" ry="8.500" transform="rotate(-32 24 24)"/></g>` +
@@ -236,6 +236,12 @@ export const ICONS = {
     c(24, 24, 5, A),
   nastup: p('M6 42V20L24 8l18 12v22', S(3.8)) + p('M24 16v18M16.500 26.500 24 34l7.500-7.500', SA(4.2)),
   vystup: p('M6 42V20L24 8l18 12v22', S(3.8)) + p('M24 38V20M16.500 27.500 24 20l7.500 7.500', SA(4.2)),
+  naloz: p('M5 9h38l-6 11H11z') + p('M24 43V27M15.500 34.500 24 26l8.500 8.500', SA(4.4)),
+  vyloz:
+    p('M5 6h38l-6 11H11z') +
+    p('M24 21v15M15.500 28.500 24 37l8.500-8.500', SA(4.4)) +
+    p('M8 43h32', S(3.4) + ' stroke-dasharray="5 6"'),
+  tady: p('M5 6h38l-6 11H11z') + [12, 24, 36].map((x) => p(`M${x} 21v8`, SA(3.6)) + c(x, 38, 4.4)).join(''),
   radar:
     c(24, 24, 18.5, S(3.4)) +
     c(24, 24, 9.5, S(2.6) + ' opacity=".55"') +

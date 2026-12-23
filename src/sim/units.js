@@ -6,7 +6,7 @@ import { moveTo } from './pohyb.js';
 import { castAbility } from './schopnosti.js';
 import { autoRepair, doBuild, doConstruct, doGather, doRepair } from './delnici.js';
 import { canFight, next, setIdle, stuck } from './rozkazy.js';
-import { doNastup } from './posadka.js';
+import { cekej, doNabirej, doNastup, doVyloz } from './preprava.js';
 import { telesa } from './telesa.js';
 
 function doIdle(W, u) {
@@ -15,6 +15,7 @@ function doIdle(W, u) {
     autoRepair(W, u);
     return;
   }
+  if (d.naklad) return cekej(W, u);
   if (!canFight(u)) return;
   let t = u.tgt && W.get(u.tgt);
   if (W.t >= u.acqT) {
@@ -168,6 +169,8 @@ const ROZKAZY = {
   construct: doConstruct,
   repair: doRepair,
   nastup: doNastup,
+  nabirej: doNabirej,
+  vyloz: doVyloz,
   cast(W, u, o) {
     if (castAbility(W, u, o)) next(W, u);
   },

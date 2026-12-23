@@ -192,8 +192,12 @@ export const AiHospodarstvi = {
     const prod = this.bs
       .filter((b) => b.ready && b.def.train && !b.def.hq)
       .sort((a, b) => b.def.cost[1] - a.def.cost[1]);
+    const nosic = !danger && this.chceNosic() ? this.F.nosic : '';
     for (const b of prod) {
       if (b.queue.length >= (p.J > 500 ? 2 : 1)) continue;
+      if (nosic && b.def.train.includes(nosic) && p.supUsed + 2 <= p.supMax) {
+        if (this.cmd([b.id], { t: 'train', type: nosic })) continue;
+      }
       if (this.R() > D.prod) continue;
       let best = null,
         bs = 1e9;

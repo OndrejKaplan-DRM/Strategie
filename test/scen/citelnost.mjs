@@ -1,5 +1,5 @@
 // Čitelnost: jak moc se jednotky, stavby a zdroje liší od země kolem sebe. Měří se ve všech krajinách, ve dne i v noci.
-// KRAJ=hraz,zebra jen vybrané mapy, SVETLO=0,1 světlo, OBR=1 uloží snímky, ZAPIS=soubor.json výsledky. Podíl = kolik % bodů kusu je zřetelně jiných než okolí.
+// KRAJ=hraz,zebra jen vybrané mapy, CO=zdroje jen některé kusy, SVETLO=0,1 světlo, OBR=1 uloží snímky, ZAPIS=soubor.json výsledky. Podíl = kolik % bodů kusu je zřetelně jiných než okolí.
 import { writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 void gunzipSync;
@@ -26,7 +26,7 @@ export default async (p, T) => {
   for (const map of mapy) {
     await T.start({ map, fs: ['hut', 'priliv', 'chor'].slice(0, 2), noAI: true, light: { lock: 1 } });
     for (const L of svetla) {
-      for (const co of ['hut', 'priliv', 'chor', 'zdroje']) {
+      for (const co of (E.CO || 'hut,priliv,chor,zdroje').split(',')) {
         const r = await T.js(
           async ([L, co, obr]) => {
             const S = app.session,

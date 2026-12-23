@@ -10,7 +10,8 @@ import { stepUnits } from './units.js';
 import { dropOrders } from './rozkazy.js';
 import { stepCombat } from './combat.js';
 import { stepZony } from './zony.js';
-import { stepPosadka, vystup } from './posadka.js';
+import { stepPosadka } from './posadka.js';
+import { opust, stepPreprava } from './preprava.js';
 import { Fog } from './fog.js';
 import { stepMista, stepUdalosti, zalozMista } from './mista.js';
 import { HOSPODARSTVI } from './hospodarstvi.js';
@@ -31,7 +32,7 @@ export class World {
     this.light = new Light(map, opt.light);
     this.ents = new Map();
     this.units = [];
-    this.uvnitr = []; // kdo je právě v bunkru (viz posadka.js)
+    this.uvnitr = []; // kdo je právě v bunkru nebo na palubě (viz posadka.js)
     this.builds = [];
     this.trees = [];
     this.wells = [];
@@ -231,6 +232,7 @@ export class World {
       u.leskMax = d.lesk * (1 + 0.3 * p.up.lesk);
       u.lesk = u.leskMax * (this.t < 1 ? 1 : 0.5);
     }
+    if (d.naklad) u.uv = [];
     this.units.push(u);
     this.ents.set(u.id, u);
     return u;
@@ -354,7 +356,7 @@ export class World {
         const l = this.hash[j * this.bw + i];
         for (let k = 0; k < l.length; k++) {
           const e = l[k];
-          if (!e.dead) fn(e);
+          if (!e.dead && !e.v) fn(e);
         }
       }
   }
@@ -374,6 +376,7 @@ export class World {
     this.stepBuildings();
     stepUnits(this, DT);
     stepPosadka(this, DT);
+    stepPreprava(this, DT);
     stepCombat(this, DT);
     stepZony(this, DT);
     if (this.tick % 4 === 0) {
@@ -387,32 +390,18 @@ export class World {
     if (this.ai) for (const a of this.ai) a.step();
     if (this.mission) this.mission.step(this);
   }
+  /** Stojí místo ve světle hotového majáku, který vyhoví podmínce? */
+  majak(x, z, plati) {
+    const l = (m) => m.def.light && !m.dead && m.ready && hyp(m.x - x, m.z - z) < m.def.light;
+    return this.builds.some((m) => l(m) && plati(m, this.players[m.owner].team));
+  }
   /** Svítí na místo cizí maják? Číhající jednotku prozradí. */
   litBy(x, z, team) {
-    for (const m of this.builds)
-      if (
-        m.def.light &&
-        !m.dead &&
-        m.ready &&
-        m.mute <= 0 &&
-        this.players[m.owner].team !== team &&
-        hyp(m.x - x, m.z - z) < m.def.light
-      )
-        return true;
-    return false;
+    return this.majak(x, z, (m, t) => m.mute <= 0 && t !== team);
   }
   inBeacon(e) {
     const team = this.players[e.owner].team;
-    for (const m of this.builds)
-      if (
-        m.def.light &&
-        !m.dead &&
-        m.ready &&
-        this.players[m.owner].team === team &&
-        hyp(m.x - e.x, m.z - e.z) < m.def.light
-      )
-        return true;
-    return false;
+    return this.majak(e.x, e.z, (m, t) => t === team);
   }
   recount() {
     for (const p of this.players) {
@@ -521,8 +510,8 @@ export class World {
         const w = this.ents.get(e.well);
         if (w) w.taken = 0;
       }
-      vystup(this, e);
     }
+    if (e.uv?.length) opust(this, e, by);
     if (
       by &&
       by.kind === 'u' &&

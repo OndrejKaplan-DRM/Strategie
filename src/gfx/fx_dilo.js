@@ -100,13 +100,36 @@ export const FxDilo = {
     } else this.shards(e.x, y + 1.5, e.z, 26, 4);
     this.snd('hotovo_' + f, e.x, e.z, 0.8);
   },
+  /** Nástup a výsadek: Molot rampou, Benthos vzduchem z kápě, Pluton sloupem pole pod krychlí. */
+  paluba(e, c, dolu) {
+    const y = this.h(e.x, e.z),
+      f = c.def.f;
+    if (f === 'hut') {
+      this.dust(e.x, e.z, dolu ? 7 : 4, 1.1);
+      this.snd(dolu ? 'cvak' : 'servo', e.x, e.z, 0.5, dolu ? 0.7 : 0.9);
+    } else if (f === 'priliv') {
+      this.spray(e.x, y + 0.7, e.z, 0.9, [0.3, 0.36, 0.38], 0.45);
+      this.dust(e.x, e.z, 4, 0.9);
+      this.snd('bublina', e.x, e.z, 0.5, rr(0.9, 1.1));
+    } else {
+      const H = this.mid(c.id) || { x: c.x, y: y + 1.6, z: c.z };
+      this.B.add({ x: e.x, y: y + 0.05, z: e.z }, { x: e.x, y: H.y, z: e.z }, dolu ? 0.24 : 0.16, ARC, 0.32);
+      this.wave(e.x, y + 0.08, e.z, 1.1, ARC, 0.4, 0.5);
+      this.light(e.x, e.z, 2.6, ARC, 0.35, 0.5);
+      this.snd(dolu ? 'pole_dolu' : 'pole_nahoru', e.x, e.z, 0.45, rr(0.95, 1.05));
+    }
+  },
   /** Pěší stroj zmizí ve vratech bunkru, nebo z nich vyjde. */
   e_nastup(e) {
+    const c = this.v.W.get(e.b);
+    if (c?.def.naklad) return this.paluba(e, c, false);
     this.dust(e.x, e.z, 5, 1.7);
     this.snd('servo', e.x, e.z, 0.5, rr(0.85, 0.95));
     this.snd('cvak', e.x, e.z, 0.6, 0.8);
   },
   e_vystup(e) {
+    const c = this.v.W.ents.get(e.b);
+    if (c?.def.naklad) return this.paluba(e, c, true);
     this.dust(e.x, e.z, 6, 0.7);
     this.snd('servo', e.x, e.z, 0.4, rr(1, 1.1));
   },

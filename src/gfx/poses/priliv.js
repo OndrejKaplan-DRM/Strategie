@@ -1,5 +1,5 @@
 // Pohyb tvorů Přílivu: kráčení po mnoha nohách, plavání vzduchem, dýchání staveb.
-import { sin, cos, abs, max, min, PI, lerp, sat, smooth, zakluz, uder, draha, nohaB } from './kroky.js';
+import { sin, cos, abs, max, min, PI, lerp, sat, smooth, zakluz, uder, draha, nohaB, svetla } from './kroky.js';
 
 /** Střídavý krok krabích noh. L = [[z, směr]…], n = levé (x > 0), m = pravé. */
 function krabi(P, B, a, L, g, k, S, lift, by) {
@@ -258,6 +258,28 @@ export const PRILIV_P = {
       P.j(B.kP1, 0, 0, -sin(f) * A);
       P.j(B.kP2, 0, 0, -sin(f - 0.9) * A * 1.35);
       for (let i = 0; i < 4; i++) P.j(B['o' + i], sin(f * 0.8 - i * 0.7) * 0.12, sin(t * 1.1 - i * 0.6) * 0.16, 0);
+    },
+  },
+  nautilus: {
+    baked: true,
+    mer: 1.36, // schránka je shora úzká, proto se kreslí větší a naklání se spirálou ke kameře
+    naklon: 0.92,
+    pose(P, a, v_, B) {
+      const t = a.T,
+        o = a.otev || 0,
+        f = t * (1.1 + a.v * 1.7) + a.s * 6,
+        puls = max(0, sin(f)) ** 3; // nálevkou vytlačí vzduch a poskočí
+      P.j(B.telo, sin(f * 0.5) * 0.05 - a.v * 0.07, 0, sin(t * 0.5 + a.s) * 0.05, 1, 0, -sin(f) * 0.05, puls * 0.03);
+      P.j(B.hlava, sin(f * 0.5 + 1) * 0.04 + o * 0.1, 0, 0, 1 - puls * 0.03, 0, 0, o * 0.05 - puls * 0.03);
+      P.j(B.kapa, -o * 0.55 + sin(t * 0.7) * 0.03 - puls * 0.05, 0, 0);
+      for (let i = 0; i < 4; i++)
+        P.j(
+          B['ch' + i],
+          sin(f * 0.6 + i * 1.3) * 0.15 - a.v * 0.16 + o * (i < 2 ? -0.3 : 0.4),
+          sin(t * 0.9 + i * 2) * 0.14,
+          0
+        );
+      svetla(P, B, a);
     },
   },
   leviatan: {

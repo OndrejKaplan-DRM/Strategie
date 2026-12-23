@@ -199,6 +199,7 @@ def hut(a, typ):
         t = np.arange(len(a)) / SR
         return vysilacka(a * (1 + .16 * np.sin(2 * np.pi * 100 * t)) / 1.1, 280, 4300, 5, -35, (2200, 4), .2)
     if typ == 'vzducholod': return dozvuk(vysilacka(a, 190, 5200, 5, -37, (1500, 3), .3), .5, 3000, .12, .03, .25)
+    if typ == 'dural': return vysilacka(odrazy(a, [.004, .011], [.22, .16]), 300, 3400, 8, -30, (1700, 4), .14)  # pilot v kabině, za zády rotory
     if typ == 'vyhen': return vysilacka(obr(a), 70, 4600, 6, -37, (900, 3), .5, False)
     if typ == 'por': return na(vysilacka(a, 210, 6200, 4, -42, (2400, 3), .35), -18)
     if typ == 'berta': return vysilacka(a, 200, 5600, 4, -41, (2000, 2.5), .4)
@@ -252,6 +253,7 @@ def priliv(a, typ):
     if typ == 'pistolnice': return bytost(a, -1.5, .95, -10, -15, .3, .9, .15, 3000)
     if typ == 'sirena': return bytost(a, 0, 1, -16, -11, .3, 1.7, .2, 4200)
     if typ == 'manta': return bytost(a, 1, 1.05, None, -8, .5, 1.6, .28, 4600)
+    if typ == 'nautilus': return bytost(a, -1, .97, -13, -13, .45, 1.9, .24, 3400, False, .9)  # hlas zní schránkou
     if typ == 'leviatan': return bytost(a, -2.5, .88, -6, -18, .35, 2.6, .22, 2100, False, 1.2)
     if typ in ('por', 'matka'): return bytost(a, -1.2, .96, -14, -14, .18, 1.2, .16, 3200, False, .5)
     if typ == 'legio': return roj(a, ((-3, 0, 0), (0, .016, -3), (2.5, .03, -7), (-7, .012, -8)))
@@ -277,6 +279,7 @@ def chor(a, typ):
     if typ == 'fuga': return krystal(sbor(a, .0009, 3.1, .4), .3, None, (165, 247), -17, (1500, 2600, 4200), -20, .45, .12, 1, kov=.0035)
     if typ == 'kanon': return krystal(a, .8, 110, (82, 123, 165), -9, (880, 1320, 1980), -19, .7, .14, -1, .97, kov=.009)
     if typ == 'flazolet': return krystal(vysilacka(a, 240, 6500, 3, -44, (2300, 2), .4, False), .25, None, (147, 220), -19, rez=-22, dl=.6, mokro=.1)
+    if typ == 'tesseract': return krystal(vysilacka(a, 200, 7000, 3, -46, (2100, 2), .5, False), .2, None, (110, 165, 220), -20, rez=-20, dl=.8, mokro=.13, kov=.011)
     if typ == 'kantor': return krystal(a, .5, None, (73, 110, 147), -10, (990, 1480, 2220, 3330), -18, 1.5, .22, -2, .95, True, .7)
     if typ == 'requiem': return krystal(na(a, -18) + na(posun(a, -12, .85), -26) + na(posun(a, 7, 1.05), -31), .5, None, (73, 110, 147, 220), -9, (1100, 1650, 2470, 3700), -17, 2.4, .28, 0, 1, False, 1.1)
     if typ == 'por': return krystal(a, .45, None, (110, 165), -17, rez=-23, dl=.5, mokro=.1)

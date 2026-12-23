@@ -22,6 +22,8 @@ const SADA = [
   ['velikosti', 1536, 864],
   ['stavba', 1536, 864],
   ['bunkr', 1536, 864],
+  ['transport', 1536, 864],
+  ['transport', 1180, 820, { TOUCH: '1' }],
   ['radar', 1536, 864],
   ['ztraty', 1536, 864],
   ['dotyk', 1180, 820, { TOUCH: '1' }],

@@ -5,7 +5,8 @@ import { UPGRADES } from '../data/upgrades.js';
 import { clamp, hyp } from '../core/math.js';
 import { dropOrders, setIdle } from './rozkazy.js';
 import { canPlace } from './place.js';
-import { rozdel, volno, vystup } from './posadka.js';
+import { rozdel, smiDovnitr, volno, vystup } from './posadka.js';
+import { pristani, vysad } from './preprava.js';
 
 const give = (W, u, o, queue) => {
   if (queue && u.order.t !== 'idle') {
@@ -209,6 +210,51 @@ function zrus({ W, p, bs, c }) {
     }
   }
 }
+/** Transportéry naberou vojsko: vybranou jednotku, všechny kolem bodu, nebo pozemní jednotky ze stejného výběru. */
+function naloz({ W, p, us, c, q }) {
+  const N = us.filter((u) => u.def.naklad);
+  if (!N.length) return false;
+  const t = c.id && W.get(c.id),
+    bod = c.x !== undefined ? c : N[0],
+    kolem = (u) => u.owner === p.id && hyp(u.x - bod.x, u.z - bod.z) < 4.5 + u.r;
+  let l = (t ? [t] : c.x !== undefined ? W.units.filter(kolem) : us).filter((u) => smiDovnitr(N[0], u));
+  // dělníky bere jen tehdy, když tam nikdo jiný není
+  if (l.some((u) => !u.def.worker)) l = l.filter((u) => !u.def.worker);
+  if (!l.length) return ne(W, p, 'Tady není koho naložit.');
+  const mist = new Map(N.map((n) => [n, volno(n)])),
+    kdo = new Map(N.map((n) => [n, []])),
+    dal = (a, b) => hyp(a.x - b.x, a.z - b.z);
+  for (const u of l.sort((a, b) => dal(a, bod) - dal(b, bod))) {
+    const n = N.filter((e) => u.def.sup <= mist.get(e)).sort((a, b) => dal(a, u) - dal(b, u))[0];
+    if (!n) continue;
+    mist.set(n, mist.get(n) - u.def.sup);
+    kdo.get(n).push(u.id);
+  }
+  let k = 0;
+  for (const [n, ids] of kdo)
+    if (ids.length) {
+      give(W, n, { t: 'nabirej', ids }, q);
+      k++;
+    }
+  return k > 0 || ne(W, p, 'Na palubě už není místo.');
+}
+/** Transportéry vysadí vojsko: na zadaném místě, bez něj tam, kde právě jsou. */
+function vyloz({ W, p, us, c, q }) {
+  const N = us.filter((u) => u.def.naklad && (u.uv.length || (q && u.order.t === 'nabirej')));
+  if (!N.length) return ne(W, p, 'Na palubě nikdo není.');
+  if (c.x === undefined) {
+    for (const n of N) give(W, n, { t: 'vyloz' }, q);
+    return true;
+  }
+  if (pristani(W, c.x, c.z) < 0) return ne(W, p, 'Tady vysadit nejde.');
+  const sl = slots(W, N, c.x, c.z);
+  for (const n of N) {
+    const m = misto(W, n, sl.get(n.id)),
+      [x, z] = pristani(W, ...m) < 0 ? [c.x, c.z] : m;
+    give(W, n, { t: 'vyloz', x, z }, q);
+  }
+  return true;
+}
 /** Rozkazy podle jména. Co nevrátí nic, platí za provedené; false = rozkaz neprošel. */
 const PRIKAZY = {
   move: pochod,
@@ -240,18 +286,28 @@ const PRIKAZY = {
     for (const u of us)
       if (u.type === 'kovar') give(W, u, { t: b.kind === 'b' && !b.ready ? 'construct' : 'repair', id: b.id }, q);
   },
-  /** Pěší nastoupí do bunkru; na koho nezbude místo, ten se postaví před něj. */
+  /** Vojsko nastoupí do bunkru nebo transportéru. Na koho v bunkru nezbude místo, ten se postaví před něj. */
   nastup({ W, p, us, c, q }) {
     const b = W.get(c.id);
-    if (!b || !b.def.posadka || b.owner !== p.id) return false;
-    if (!volno(b)) return ne(W, p, `${b.def.name} je plná.`);
-    const { dovnitr, zbytek } = rozdel(W, us, b);
+    if (!b?.uv || b.owner !== p.id) return false;
+    if (!volno(b)) return ne(W, p, `${b.def.name}: všechna místa jsou obsazená.`);
+    const { dovnitr, zbytek } = rozdel(
+      W,
+      us.filter((u) => u !== b),
+      b
+    );
     for (const u of dovnitr) give(W, u, { t: 'nastup', id: b.id }, q);
+    if (b.kind === 'u') return dovnitr.length > 0 || ne(W, p, 'Tahle jednotka se na palubu nevejde.');
     if (zbytek.length) pochod({ W, us: zbytek, c: { t: 'move', x: b.x, z: b.z + b.size / 2 + 1.6 }, q });
     return dovnitr.length > 0;
   },
-  vystup({ W, bs, c }) {
+  naloz,
+  vyloz,
+  /** Pustí ven všechny, nebo jen i-tého. */
+  vystup({ W, p, us, bs, c }) {
     for (const b of bs) vystup(W, b, c.i);
+    if (c.i === undefined) return bs.length > 0 || vyloz({ W, p, us, c, q: false });
+    for (const n of us) if (n.uv?.[c.i] && !vysad(W, n, c.i)) return ne(W, p, 'Tady vysadit nejde.');
   },
   /** Radar: na pár vteřin ukáže kus mapy kdekoli, i s tím, co v něm číhá. Dovnitř zahalených míst nevidí ani on. */
   sken({ W, p, pid, bs, c }) {

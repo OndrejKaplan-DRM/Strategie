@@ -1,1 +1,378 @@
-{ "id": "nic", "kroky": [] }
+{
+  "id": "nahravani-3",
+  "kroky": [
+    {
+      "druh": "namluvit",
+      "jmeno": "prvni",
+      "strop": 9000,
+      "repliky": [
+        {
+          "id": "kovar",
+          "hlas": "9OYSTw2TCCg2wyE2GaOb",
+          "text": "[calm, workmanlike] Karbid připraven.\n\nMontážní četa poslouchá.\n\nZadejte úkol.\n\n[brisk] Přesouvám se.\n\nPotvrzeno.\n\nJsme na cestě.\n\n[focused, workmanlike] Zakládám konstrukci.\n\nSvařuji nosníky.\n\n[satisfied] Karbid v provozu.\n\n[annoyed, dry] Norma se sama nesplní.\n\nKaždé zdržení jde do protokolu.\n\n[determined, loud] Použiju řezací hořák!\n\nBráním staveniště!",
+          "radky": [
+            "kovar_v0",
+            "kovar_v1",
+            "kovar_v2",
+            "kovar_r0",
+            "kovar_r1",
+            "kovar_r2",
+            "kovar_s0",
+            "kovar_s1",
+            "kovar_z0",
+            "kovar_o0",
+            "kovar_o1",
+            "kovar_u0",
+            "kovar_u1"
+          ],
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "nytar",
+          "hlas": "vJgbDlz9CHkac60MKS9e",
+          "text": "[calm, alert] Kordit, zbraň odjištěna.\n\nJednotka v pohotovosti.\n\nČekáme na rozkaz.\n\n[brisk] Rozumím.\n\nPostupujeme.\n\nMěníme postavení.\n\n[firm] Kordit hlásí nástup.\n\n[tired, dry] Vzduch mám na šest hodin. Neplýtvejte jím.\n\nPředchozí četa se taky pořád ptala.\n\n[shouting, aggressive] Zahajuji palbu!\n\nCíl potvrzen!\n\nPalba bez omezení!",
+          "radky": [
+            "nytar_v0",
+            "nytar_v1",
+            "nytar_v2",
+            "nytar_r0",
+            "nytar_r1",
+            "nytar_r2",
+            "nytar_z0",
+            "nytar_o0",
+            "nytar_o1",
+            "nytar_u0",
+            "nytar_u1",
+            "nytar_u2"
+          ],
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "topic",
+          "hlas": "A4QaWrc6j9wnj1l191pm",
+          "text": "[low, menacing] Termit, tlak v nádržích stabilní.\n\nHořák žhne.\n\nKde má hořet?\n\n[low, determined] Jdu do první linie.\n\nZkracuji vzdálenost.\n\nRozumím, postupuji.\n\n[dark, pleased] Termit zažehnut.\n\n[dark, amused] Pod maskou je čtyřicet stupňů. Venku jich bude víc.\n\nPopel nemluví. To je na něm to dobré.\n\n[shouting, manic] Spalte je!\n\nTři tisíce stupňů!\n\nNic tu nezůstane!",
+          "radky": [
+            "topic_v0",
+            "topic_v1",
+            "topic_v2",
+            "topic_r0",
+            "topic_r1",
+            "topic_r2",
+            "topic_z0",
+            "topic_o0",
+            "topic_o1",
+            "topic_u0",
+            "topic_u1",
+            "topic_u2"
+          ],
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "houfnice",
+          "hlas": "74AN1miXRSagO1nasQXA",
+          "text": "[old, gruff] Megaton, čekáme na souřadnice.\n\nPosádka děla na místě.\n\nBalistika spočítána.\n\n[gruff, busy] Zvedáme kotvy.\n\nPřesun do palebného postavení.\n\nMěníme stanoviště.\n\n[proud, gruff] Megaton připraven k palbě.\n\n[loud, gruff] Mluvte nahlas. Po té poslední salvě skoro neslyším!\n\nKaždý granát má sériové číslo. Chcete ho přečíst?\n\n[shouting] Nabito. Pal!\n\nGranát na cestě!\n\nDopad za tři, dva…",
+          "radky": [
+            "houfnice_v0",
+            "houfnice_v1",
+            "houfnice_v2",
+            "houfnice_r0",
+            "houfnice_r1",
+            "houfnice_r2",
+            "houfnice_z0",
+            "houfnice_o0",
+            "houfnice_o1",
+            "houfnice_u0",
+            "houfnice_u1",
+            "houfnice_u2"
+          ],
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "magnet",
+          "hlas": "SZXidiHhq5QYe3jRboSZ",
+          "text": "[cool, precise] Solenoid, pole stabilní.\n\nCívky nabité.\n\nČtu siločáry.\n\n[brisk, precise] Přesouvám pole.\n\nDržte se mimo dosah cívek.\n\nPotvrzuji polohu.\n\n[satisfied] Solenoid pod proudem.\n\n[dry, ironic] Kompas vám tu k ničemu nebude.\n\nVšechno kovové se jednou vrátí.\n\n[intense, loud] Přitahuji cíl!\n\nNeutečou!\n\nDvanáct tesla!",
+          "radky": [
+            "magnet_v0",
+            "magnet_v1",
+            "magnet_v2",
+            "magnet_r0",
+            "magnet_r1",
+            "magnet_r2",
+            "magnet_z0",
+            "magnet_o0",
+            "magnet_o1",
+            "magnet_u0",
+            "magnet_u1",
+            "magnet_u2"
+          ],
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "vzducholod",
+          "hlas": "jkvvAerr12ZKAeEkKcVp",
+          "text": "[noble, calm] Aerostat, výška stabilní.\n\nMůstek slyší.\n\nPumovnice naložena.\n\n[calm, firm] Měním kurz.\n\nKlesáme pod mraky.\n\nMotory na plný výkon.\n\n[proud, calm] Aerostat se odpoutal od doku.\n\n[weary, reflective] Z téhle výšky vypadají všechny války stejně.\n\nPadák je tu jen jeden.\n\n[commanding, loud] Otevřít pumovnici!\n\nShoz!\n\nCíl je pod námi!",
+          "radky": [
+            "vzducholod_v0",
+            "vzducholod_v1",
+            "vzducholod_v2",
+            "vzducholod_r0",
+            "vzducholod_r1",
+            "vzducholod_r2",
+            "vzducholod_z0",
+            "vzducholod_o0",
+            "vzducholod_o1",
+            "vzducholod_u0",
+            "vzducholod_u1",
+            "vzducholod_u2"
+          ],
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "vyhen",
+          "hlas": "NHv5TpkohJlOhwlTCzJk",
+          "text": "[very deep, slow, calm] Tokamak. Plazma drží.\n\nSto milionů stupňů. Stabilní.\n\nReaktor poslouchá.\n\n[deep, slow] Přenáším váhu.\n\nPůda to vydrží.\n\nKráčíme.\n\n[deep, solemn] Tokamak dosáhl zážehu.\n\n[deep, warning] Nestůjte za mnou. Ani přede mnou.\n\nBezpečnostní protokol má devět set stran. Nikdo ho nedočetl.\n\n[powerful, slow] Otevírám komoru.\n\nVypařit.\n\nUvolňuji jádro.",
+          "radky": [
+            "vyhen_v0",
+            "vyhen_v1",
+            "vyhen_v2",
+            "vyhen_r0",
+            "vyhen_r1",
+            "vyhen_r2",
+            "vyhen_z0",
+            "vyhen_o0",
+            "vyhen_o1",
+            "vyhen_u0",
+            "vyhen_u1",
+            "vyhen_u2"
+          ],
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "poustevnik",
+          "hlas": "507tTFX0IPtqFzGd1CAL",
+          "text": "[shy, hoarse] Audio.\n\nAdsum.\n\nQuid construam?\n\n[muttering] Eo.\n\nFiat.\n\nPer tenebras.\n\n[hushed, reverent] Crescat.\n\nSemen iactum est.\n\n[awakening, hoarse] Natus sum.\n\n[offended, hoarse] Testa mea vacua non est.\n\nNoli me tangere.\n\n[angry, growling] Frango!\n\nOssa frangam!",
+          "radky": [
+            "poustevnik_v0",
+            "poustevnik_v1",
+            "poustevnik_v2",
+            "poustevnik_r0",
+            "poustevnik_r1",
+            "poustevnik_r2",
+            "poustevnik_s0",
+            "poustevnik_s1",
+            "poustevnik_z0",
+            "poustevnik_o0",
+            "poustevnik_o1",
+            "poustevnik_u0",
+            "poustevnik_u1"
+          ],
+          "semeno": 7
+        },
+        {
+          "id": "tenor",
+          "hlas": "V33LkP9pVLdcjeB2y5Na",
+          "text": "[cold, precise] Paragon stands ready.\n\nEdge aligned.\n\nState the target.\n\n[cold, brisk] Advancing.\n\nAs calculated.\n\nIn formation.\n\n[cold] Paragon online.\n\n[cold, distant] Patience is a finite variable.\n\nI was human once. It was slower.\n\n[commanding] Terminate.\n\nNo deviation.\n\nSever.",
+          "radky": [
+            "tenor_v0",
+            "tenor_v1",
+            "tenor_v2",
+            "tenor_r0",
+            "tenor_r1",
+            "tenor_r2",
+            "tenor_z0",
+            "tenor_o0",
+            "tenor_o1",
+            "tenor_u0",
+            "tenor_u1",
+            "tenor_u2"
+          ],
+          "semeno": 7,
+          "jazyk": "en"
+        },
+        {
+          "id": "por_hut",
+          "hlas": "Nr9bRiFsgPeaoVggMD2V",
+          "text": "[calm, professional] Konvertor v provozu. Pošlete stroje do práce.\n\nStavba dokončena.\n\nVýzkum dokončen.\n\n[businesslike] Nedostatek energie. Postavte Energoblok.\n\nNedostatek rudy.\n\nNedostatek vody.\n\n[calm] Rozednívá se. Výkon beze změny.\n\nStmívá se. Kondenzátory na plný výkon.\n\n[pleased] Nález potvrzen. Zásoby jsou naše.\n\n[uneasy, quiet] Zachytili jsme neznámý signál.\n\n[alarmed, quiet] Něco se tam probudilo.\n\n[tense] Nepřítel se blíží k základně.\n\n[alert] Kontakt s nepřítelem.\n\n[defeated, quiet] Spojení se základnou ztraceno.\n\n[relieved, proud] Nepřítel zničen. Operace skončila.\n\n[urgent, loud] Základna pod útokem!\n\nTěžební stroje pod palbou!",
+          "radky": [
+            "por_hut_start",
+            "por_hut_stavba",
+            "por_hut_vyzkum",
+            "por_hut_zazemi",
+            "por_hut_malorudy",
+            "por_hut_malovody",
+            "por_hut_svetlo",
+            "por_hut_tma",
+            "por_hut_nalez",
+            "por_hut_anomalie",
+            "por_hut_strazce",
+            "por_hut_blizko",
+            "por_hut_boj",
+            "por_hut_porazka",
+            "por_hut_vitezstvi",
+            "por_hut_zakladna",
+            "por_hut_delnici"
+          ],
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "por_priliv",
+          "hlas": "5X9RNTolMyrt8ydmPsWe",
+          "text": "[calm, professional] Dýcháme. Nechte kolonii růst.\n\nVyrostlo to.\n\nProměna dokonána.\n\n[businesslike] Kolonie je plná. Zasaďte Tubularii.\n\nChybí ruda.\n\nVysycháme. Chybí voda.\n\n[calm] Světlo pálí. Skryjte se.\n\nTma je tady. Lovte.\n\n[pleased] Kořist je naše.\n\n[uneasy, quiet] Slyším cizí srdce.\n\n[alarmed, quiet] Probudili jsme něco staršího než moře.\n\n[tense] Cítím jejich kroky. Jdou k nám.\n\n[alert] Krev je ve vodě.\n\n[defeated, quiet] Voda odešla.\n\n[relieved, proud] Hladina se zavřela. Jsme doma.\n\n[urgent, loud] Trhají naši kolonii!\n\nLoví naše sběrače!",
+          "radky": [
+            "por_priliv_start",
+            "por_priliv_stavba",
+            "por_priliv_vyzkum",
+            "por_priliv_zazemi",
+            "por_priliv_malorudy",
+            "por_priliv_malovody",
+            "por_priliv_svetlo",
+            "por_priliv_tma",
+            "por_priliv_nalez",
+            "por_priliv_anomalie",
+            "por_priliv_strazce",
+            "por_priliv_blizko",
+            "por_priliv_boj",
+            "por_priliv_porazka",
+            "por_priliv_vitezstvi",
+            "por_priliv_zakladna",
+            "por_priliv_delnici"
+          ],
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "por_chor",
+          "hlas": "6cRTgsxIM2vjQneUzTWb",
+          "text": "[calm, professional] Vrt je stabilní. Zadejte plán.\n\nStruktura dokončena.\n\nKalibrace dokončena.\n\n[businesslike] Kapacita vyčerpána. Postavte Dejstár.\n\nNedostatek rudy.\n\nNedostatek vody.\n\n[calm] Světlo přichází. Štíty se nabíjejí.\n\nSvětlo odchází. Držte se u Dejstárů.\n\n[pleased] Zdroj začleněn.\n\n[uneasy, quiet] Zjištěna odchylka od modelu.\n\n[alarmed, quiet] Spící systém je aktivní.\n\n[tense] Nepřátelský vektor míří k jádru.\n\n[alert] Střet potvrzen.\n\n[defeated, quiet] Šachta se zavřela.\n\n[relieved, proud] Tlak se vyrovnal. Povrch je náš.\n\n[urgent, loud] Vrt je napadený!\n\nZtrácíme Splintery!",
+          "radky": [
+            "por_chor_start",
+            "por_chor_stavba",
+            "por_chor_vyzkum",
+            "por_chor_zazemi",
+            "por_chor_malorudy",
+            "por_chor_malovody",
+            "por_chor_svetlo",
+            "por_chor_tma",
+            "por_chor_nalez",
+            "por_chor_anomalie",
+            "por_chor_strazce",
+            "por_chor_blizko",
+            "por_chor_boj",
+            "por_chor_porazka",
+            "por_chor_vitezstvi",
+            "por_chor_zakladna",
+            "por_chor_delnici"
+          ],
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "m1_berta",
+          "hlas": "euwLQkcrNloJcqW5i9Mz",
+          "text": "[tired, firm] Tady Halden. Pás světla má hodinu zpoždění a náš Konvertor chladne. Označte stroje Karbid a pravým tlačítkem je pošlete na opravu.\n\n[encouraged] Tlak stoupá. Potřebujeme víc strojů. Označte Konvertor a objednejte další Karbidy, rudu si najdou sami.\n\n[firm] Energoblok uživí další posádky a z Arzenálu vyjdou první vojáci. Postavte obojí.\n\n[tense, quiet] Kontakt. Něco se blíží vzduchem a nesvítí to. [urgent, loud] Všichni zpátky k závodu!\n\n[worried, low] Bentos. Takhle daleko od oceánu nikdy nebyl. Lovil jen v noci. Jenže noc teď nekončí.\n\n[practical, dry] Na průduchu postavte Kondenzátor. Ve tmě sráží páru čtyřikrát rychleji. Ať je nám ta tma aspoň k něčemu.\n\n[firm] Potřebuji deset Korditů a dva Termity. Oheň na ně platí nejlíp.\n\n[hopeful, urgent] Svítá. Na světle se jim rány nehojí. Kolonie je na severovýchodě. Teď, nebo nikdy.\n\n[relieved] Kolonie je zničená. [uneasy] Ale to světlo nad námi nejde, jak má. Někdo ovládl zrcadla.",
+          "radky": ["m1a", "m1b", "m1c", "m1d", "m1e", "m1f", "m1g", "m1h", "m1i"],
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "m2_matka",
+          "hlas": "5X9RNTolMyrt8ydmPsWe",
+          "text": "[deep, pained] Cítíte to? Čtyři ohně v údolí. Pluton rozsvítil své věže a naše kolonie pod nimi umírá.\n\n[mysterious, calm] Zrcadla stojí a noc je dlouhá. Až se pohnou, přijde den. Do té doby musí být údolí zase tmavé.\n\n[quiet, mysterious] Diadema, která ve tmě stojí, zmizí. V kruhu světla ji ale prozradí její stín.\n\n[bitter] Každý, kdo svítí, tvrdí, že musí.\n\n[suspicious] Čí šachtou?\n\n[satisfied, deep] Tma je zase naše. A ten krystal půjde s námi. Neporušený.",
+          "radky": ["m2a", "m2b", "m2d", "m2f", "m2h", "m2j"],
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "m3_rez",
+          "hlas": "Q16Hf1Sk644IbyStCac3",
+          "text": "[cold, arrogant] Vypni to, stroji. To světlo patří tomu, kdo ho dokáže udržet.\n\n[angry, commanding] Dělostřelectvo. Rozbijte mi ta zrcátka na prach.",
+          "radky": ["m3e", "m3h"],
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "m4_berta",
+          "hlas": "euwLQkcrNloJcqW5i9Mz",
+          "text": "[bitter, tired] Tak tohle postavil Voss. Půl kontinentu má věčný den, druhá půlka mrzne. A všechno kvůli jedné šachtě.\n\n[cold, firm] Naučil jste mě, že vadný kus se vyřazuje.\n\n[shouting] Gyrostat praská! Nepolevovat!\n\n[relieved, firm] Skončil jste, Vossi. Světlo jde dál. A my taky.\n\n[shouting, urgent] Ztrácíme kráter! Všichni zpátky na okraj, nebo se zrcadla zase zastaví!",
+          "radky": ["m4a", "m4e", "m4f", "m4j", "m4k"],
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "m4_matka",
+          "hlas": "5X9RNTolMyrt8ydmPsWe",
+          "text": "[solemn] Naše tma je plná. Půjdeme s vámi. Jen dnes.\n\n[awed, quiet] Cítím to. Po tak dlouhé době se zase hýbe i tma.",
+          "radky": ["m4b", "m4i"],
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "m4_rez",
+          "hlas": "Q16Hf1Sk644IbyStCac3",
+          "text": "[arrogant, wounded] Halden! Naučil jsem tě stavět. A ty mi přijdeš zbořit dílo?\n\n[shouting, furious] Všechny síly do kráteru! Zastavte je!",
+          "radky": ["m4d", "m4h"],
+          "semeno": 7,
+          "jazyk": "cs"
+        }
+      ]
+    },
+    {
+      "druh": "namluvit",
+      "jmeno": "cesky",
+      "strop": 2500,
+      "repliky": [
+        {
+          "id": "poustevnik_cs",
+          "hlas": "507tTFX0IPtqFzGd1CAL",
+          "text": "[shy, hoarse] Slyším.\n\nJsem tady.\n\nCo mám postavit?\n\n[muttering] Jdu.\n\nStaň se.\n\nSkrze tmu.\n\n[hushed, reverent] Ať roste.\n\nSemeno je zaseté.\n\n[awakening, hoarse] Narodil jsem se.\n\n[offended, hoarse] Má ulita není prázdná.\n\nNedotýkej se mě.\n\n[angry, growling] Drtím!\n\nRozdrtím kosti!",
+          "radky": [
+            "poustevnik_v0",
+            "poustevnik_v1",
+            "poustevnik_v2",
+            "poustevnik_r0",
+            "poustevnik_r1",
+            "poustevnik_r2",
+            "poustevnik_s0",
+            "poustevnik_s1",
+            "poustevnik_z0",
+            "poustevnik_o0",
+            "poustevnik_o1",
+            "poustevnik_u0",
+            "poustevnik_u1"
+          ],
+          "semeno": 7,
+          "jazyk": "cs"
+        },
+        {
+          "id": "tenor_cs",
+          "hlas": "V33LkP9pVLdcjeB2y5Na",
+          "text": "[cold, precise] Paragon je připraven.\n\nOstří srovnáno.\n\nUrči cíl.\n\n[cold, brisk] Postupuji.\n\nPodle výpočtu.\n\nVe formaci.\n\n[cold] Paragon aktivní.\n\n[cold, distant] Trpělivost je konečná proměnná.\n\nBýval jsem člověk. Bylo to pomalejší.\n\n[commanding] Ukončit.\n\nBez odchylky.\n\nRozetnout.",
+          "radky": [
+            "tenor_v0",
+            "tenor_v1",
+            "tenor_v2",
+            "tenor_r0",
+            "tenor_r1",
+            "tenor_r2",
+            "tenor_z0",
+            "tenor_o0",
+            "tenor_o1",
+            "tenor_u0",
+            "tenor_u1",
+            "tenor_u2"
+          ],
+          "semeno": 7,
+          "jazyk": "cs"
+        }
+      ]
+    }
+  ]
+}

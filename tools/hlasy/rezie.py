@@ -7,23 +7,23 @@ Pořadí: v výběr, r rozkaz, s stavba, z zrození, o když do jednotky kliká�
 
 PORADI = 'vrszou'
 
-# role: (hlas, jméno v knihovně, {druh: pokyn})
+# role: (hlas, jméno v knihovně, {druh: pokyn}). Obsazení schválil Ondřej 23. 12. 2026 poslechem; Mater je v poradci i v příběhu tatáž.
 OBSAZENI = {
     # ── Molot ──
-    'kovar': ('1wQPdhjeIgkiT1YTFpF4', 'HoMar', dict(v='calm, workmanlike', r='brisk', s='focused, workmanlike', z='satisfied', o='annoyed, dry', u='determined, loud')),
-    'nytar': ('f225Nmo9MdjZXT8PTUL6', 'Tomas', dict(v='calm, alert', r='brisk', z='firm', o='tired, dry', u='shouting, aggressive')),
-    'topic': ('nCmK9bolkZa2wzrAjnEe', 'Ondřej – Deep and Raspy', dict(v='low, menacing', r='low, determined', z='dark, pleased', o='dark, amused', u='shouting, manic')),
+    'kovar': ('9OYSTw2TCCg2wyE2GaOb', 'Ales', dict(v='calm, workmanlike', r='brisk', s='focused, workmanlike', z='satisfied', o='annoyed, dry', u='determined, loud')),
+    'nytar': ('vJgbDlz9CHkac60MKS9e', 'Martin – Calm, Confident', dict(v='calm, alert', r='brisk', z='firm', o='tired, dry', u='shouting, aggressive')),
+    'topic': ('A4QaWrc6j9wnj1l191pm', 'Jiri – Deep, Reflective and Husky', dict(v='low, menacing', r='low, determined', z='dark, pleased', o='dark, amused', u='shouting, manic')),
     'beran': ('vP4R9CqQI4q0HlVrXJWj', 'Zdeněk', dict(v='booming, confident', r='loud, determined', z='proud', o='deadpan', u='shouting, powerful')),
-    'houfnice': ('kOWmvbNszhdJeaeyEzJB', 'Honza Bílek', dict(v='old, gruff', r='gruff, busy', z='proud, gruff', o='loud, gruff', u='shouting')),
-    'magnet': ('mRIjyrAJVCSOEK5tjUFq', 'Michaela', dict(v='cool, precise', r='brisk, precise', z='satisfied', o='dry, ironic', u='intense, loud')),
-    'vzducholod': ('vW8wPdqNoAOj8LRVwoVb', 'Vladimír', dict(v='noble, calm', r='calm, firm', z='proud, calm', o='weary, reflective', u='commanding, loud')),
-    'vyhen': ('bfy52CN42mIGk4Q8TZV5', 'Jakub – Deep', dict(v='very deep, slow, calm', r='deep, slow', z='deep, solemn', o='deep, warning', u='powerful, slow')),
-    'por_hut': ('7JbZPqJGWUfXXBim0T8U', 'Katty', {}),
-    'berta': ('iEDNGgJB5s5IueXbbhCS', 'Jana', {}),
-    'rez': ('Ds83HLxlalYdwK8IwqTu', 'Radan', {}),
+    'houfnice': ('74AN1miXRSagO1nasQXA', 'Romáro', dict(v='old, gruff', r='gruff, busy', z='proud, gruff', o='loud, gruff', u='shouting')),
+    'magnet': ('SZXidiHhq5QYe3jRboSZ', 'Anet – Low, Soft', dict(v='cool, precise', r='brisk, precise', z='satisfied', o='dry, ironic', u='intense, loud')),
+    'vzducholod': ('jkvvAerr12ZKAeEkKcVp', 'Chroust – Deep Narrator', dict(v='noble, calm', r='calm, firm', z='proud, calm', o='weary, reflective', u='commanding, loud')),
+    'vyhen': ('NHv5TpkohJlOhwlTCzJk', 'Pawel – Cinematic, Deep', dict(v='very deep, slow, calm', r='deep, slow', z='deep, solemn', o='deep, warning', u='powerful, slow')),
+    'por_hut': ('Nr9bRiFsgPeaoVggMD2V', 'Marketa', {}),
+    'berta': ('euwLQkcrNloJcqW5i9Mz', 'vlastní hlas z účtu', {}),
+    'rez': ('Q16Hf1Sk644IbyStCac3', 'Nabucandesar', {}),
     'vypravec': ('4LBcBR6e10X5RU1Ehwbp', 'Alex – Deep, Resonant', {}),
     # ── Benthos ──
-    'poustevnik': ('1zvnni6XluAvqQJWPf1M', 'Shadow Dweller', dict(v='shy, hoarse', r='muttering', s='hushed, reverent', z='awakening, hoarse', o='offended, hoarse', u='angry, growling')),
+    'poustevnik': ('507tTFX0IPtqFzGd1CAL', 'Rusty Malone', dict(v='shy, hoarse', r='muttering', s='hushed, reverent', z='awakening, hoarse', o='offended, hoarse', u='angry, growling')),
     'hejno': ('xYWUvKNK6zWCgsdAK7Wi', 'Matthew Schmitz – Hissing', dict(v='hissing, hungry', r='hissing, fast', z='hissing, awakening', o='sinister', u='snarling, shouting')),
     'jezovka': ('RO2BvjCY3XHTRsIYByXn', 'Sable', dict(v='whispering', r='whispering, quick', z='whispering', o='whispering, cold', u='sharp, sudden')),
     'zelva': ('G0q9AYE8QsarSbMtaIEu', 'Elettra', dict(v='ancient, slow, deep', r='slow, weary', z='awakening, slow, deep', o='ancient, slow', u='growling, heavy')),
@@ -31,19 +31,19 @@ OBSAZENI = {
     'sirena': ('fNmw8sukfGuvWVOp33Ge', 'Tosca', dict(v='seductive, breathy', r='soft, flowing', z='mysterious', o='seductive, amused', u='hypnotic, soft')),
     'manta': ('M5mITjm8KFJFc03w0SfY', 'Aurelio', dict(v='airy, calm', r='airy, gliding', z='airy, awed', o='dreamy', u='fierce, loud')),
     'leviatan': ('rgL0xVDlz05Kid06YUgx', 'Luca Brasi – Deep', dict(v='immense, very deep, slow', r='deep, slow', z='deep, solemn', o='deep, ominous', u='thunderous, slow')),
-    'por_priliv': ('2qbJHyAaz7tHCfVZS6z3', 'Hana', {}),
-    'matka': ('2qbJHyAaz7tHCfVZS6z3', 'Hana', {}),
+    'por_priliv': ('5X9RNTolMyrt8ydmPsWe', 'Nikol – Charismatic, Mystical', {}),
+    'matka': ('5X9RNTolMyrt8ydmPsWe', 'Nikol – Charismatic, Mystical', {}),
     'hejno_cs': ('xYWUvKNK6zWCgsdAK7Wi', 'Matthew Schmitz – Hissing', {}),
     # ── Pluton ──
     'stripek': ('weA4Q36twV5kwSaTEL0Q', 'Eva – Futuristic Robot', dict(v='neutral, light', r='neutral, quick', s='focused, light', z='awakening, neutral', o='polite, cold', u='alarmed')),
-    'tenor': ('nPijfmaNgvm5OSN4xM8H', 'Elon – Cold Android', dict(v='cold, precise', r='cold, brisk', z='cold', o='cold, distant', u='commanding')),
+    'tenor': ('V33LkP9pVLdcjeB2y5Na', 'Maverick – Commanding', dict(v='cold, precise', r='cold, brisk', z='cold', o='cold, distant', u='commanding')),
     'sopran': ('flHkNRp1BlvT73UL6gyz', 'Jessica Anne Bogart', dict(v='cold, elegant', r='calm, precise', z='pleased, cold', o='contemptuous', u='commanding, sharp')),
     'fuga': ('jAUCvi11wHjVRQNQdT4W', 'Hydranaga', dict(v='fast, sharp', r='fast', z='eager', o='disdainful', u='aggressive, fast')),
     'kanon': ('bAq8AI9QURijOtmeFFqT', 'Sigma Centauri', dict(v='monotone, deep', r='monotone', z='monotone, solemn', o='deadpan', u='powerful')),
     'flazolet': ('Qnp3tqhQHIbPOCt45v0T', 'Giles', dict(v='composed', r='composed, brisk', z='pleased', o='dry wit', u='focused, loud')),
     'kantor': ('D2jw4N9m4xePLTQ3IHjU', 'Ian – Distorted Alien', dict(v='ancient, calm, unsettling', r='calm, eerie', z='solemn', o='patient, eerie', u='commanding, dark')),
     'requiem': ('ksryVoNAGZT8GxWCTiVm', 'Elariel X', dict(v='majestic, solemn', r='majestic, soft', z='solemn', o='ominous, soft', u='powerful, final')),
-    'por_chor': ('nc9b7RT3BfcdfXYGv9uO', 'Lukas', {}),
+    'por_chor': ('6cRTgsxIM2vjQneUzTWb', 'Jordan – Steady', {}),
     'ut': ('Fpj3lp9mRnYq6RZpHq9D', 'Erich', {}),
 }
 

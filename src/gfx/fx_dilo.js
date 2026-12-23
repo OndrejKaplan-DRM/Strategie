@@ -116,7 +116,7 @@ export const FxDilo = {
       this.B.add({ x: e.x, y: y + 0.05, z: e.z }, { x: e.x, y: H.y, z: e.z }, dolu ? 0.24 : 0.16, ARC, 0.32);
       this.wave(e.x, y + 0.08, e.z, 1.1, ARC, 0.4, 0.5);
       this.light(e.x, e.z, 2.6, ARC, 0.35, 0.5);
-      this.snd(dolu ? 'pole_dolu' : 'pole_nahoru', e.x, e.z, 0.45, rr(0.95, 1.05));
+      this.snd(dolu ? 'pole_vyp' : 'pole_zap', e.x, e.z, 0.45, rr(0.95, 1.05));
     }
   },
   /** Pěší stroj zmizí ve vratech bunkru, nebo z nich vyjde. */

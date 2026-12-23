@@ -64,6 +64,10 @@ zboreni_chor 3.2 2 | sklo_19*.85+energie_06@-3 | sklo_06*.8+zriceni_13@-4 | sklo
 naraz 1.6 -1 | zriceni_13 | zriceni_03 | zriceni_17 | zriceni_15*.8
 cvak .8 -7 | mechanika_11 | mechanika_02 | mechanika_05 | mechanika_19 | mechanika_15
 kroky .5 -10 | stroj_07 | stroj_05 | stroj_06 | kroky_01*.7
+rampa 1.6 -4 | hydraulika_13+kov_tezky_14>.75@-6 | hydraulika_11+kov_tezky_13>.65@-7
+usti 1.5 -4 | zvoda_12*.55+vrceni_04*1.1@-9 | zvoda_06*.55+vrceni_03@-9
+pole_zap .8 -7 | teleport_13*1.15 | teleport_12*1.1
+pole_vyp .9 -6 | teleport_11 | teleport_09*.85
 servo .7 -9 | hydraulika_01 | hydraulika_15 | hydraulika_20 | hydraulika_10*1.2
 rev_male .9 -6 | vrceni_08*1.3 | vrceni_12 | hmyz_02 | vrceni_17*1.3 | hmyz_05
 misto 3 1 | anomalie_07+svist_08@-5 | anomalie_12*.6+anomalie_04<4@-6 | anomalie_06*.8

@@ -395,6 +395,26 @@
   "pohyb_stroj_06",
   "pohyb_kroky_01"
  ],
+ "rampa": [
+  "stroje_hydraulika_13",
+  "zasahy_kov_tezky_14",
+  "stroje_hydraulika_11",
+  "zasahy_kov_tezky_13"
+ ],
+ "usti": [
+  "zasahy_voda_12",
+  "tvorove_vrceni_04",
+  "zasahy_voda_06",
+  "tvorove_vrceni_03"
+ ],
+ "pole_zap": [
+  "energie_teleport_13",
+  "energie_teleport_12"
+ ],
+ "pole_vyp": [
+  "energie_teleport_11",
+  "energie_teleport_09"
+ ],
  "servo": [
   "stroje_hydraulika_01",
   "stroje_hydraulika_15",

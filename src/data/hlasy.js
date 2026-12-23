@@ -54,7 +54,7 @@ export const HLASKY = {
   dural: {
     v: ['Dural, rotory běží.', 'Nákladový prostor připraven.', 'Pilot poslouchá.'],
     r: ['Beru kurz.', 'Stoupáme.', 'Držte se popruhů.'],
-    u: ['Rampa dolů!', 'Ven! Rychle ven!', 'Jdeme na přistání!'],
+    u: ['Rampa dolů! Ven!', 'Rychle ven!', 'Jdeme na přistání!'],
     z: ['Dural vzlétl.'],
     o: ['Já jen vozím. Střílejí ti vzadu.', 'Kdo mi zvrací na palubě, jde domů pěšky.'],
   },

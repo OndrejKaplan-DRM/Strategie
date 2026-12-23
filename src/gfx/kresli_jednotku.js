@@ -19,6 +19,7 @@ export const AIR_Y = {
 };
 /** Jak nízko se snese transportér, když nabírá nebo vysazuje. */
 const NIZKO = { dural: 0.72, nautilus: 1.15, tesseract: 1.2 },
+  DVERE = { hut: 'rampa', priliv: 'usti', chor: 'pole_vyp' },
   SKOK = 0.42; // s, za které vysazený dopadne
 const STRIDE = (r) => 4.5 / (0.45 + r);
 /** Drobné jednotky kreslíme o něco větší, aby byly z výšky čitelné. */
@@ -64,6 +65,10 @@ export const KresliJednotku = {
       s.dos = (s.dos || 0) + ((t - (u.rampT ?? -9) < 0.9 ? 1 : 0) - (s.dos || 0)) * Math.min(1, dt * 3.4);
       s.alt += (NIZKO[u.type] - s.alt) * smooth(0, 1, s.dos);
       a.otev = smooth(0.35, 0.95, s.dos);
+      if (s.dos > 0.4 !== !!s.otevreno) {
+        s.otevreno = s.dos > 0.4;
+        this.fx.snd(DVERE[d.f], x, z, s.otevreno ? 0.7 : 0.45, s.otevreno ? 1 : 1.12);
+      }
       a.uv = mine ? d.naklad - volno(u) : 0;
     }
     // vysazený dopadá z rampy na zem

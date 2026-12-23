@@ -1,121 +1,27 @@
 {
-  "id": "transport",
+  "id": "davka",
   "kroky": [
     {
       "druh": "namluvit",
-      "jmeno": "transport",
-      "strop": 1500,
+      "jmeno": "davka",
+      "strop": 9000,
       "repliky": [
         {
-          "id": "dural",
-          "hlas": "wNYzYiprejHCPi4voSeA",
-          "text": "[relaxed, radio pilot] Dural, rotory běží.\n\nNákladový prostor připraven.\n\nPilot poslouchá.\n\n[brisk, relaxed] Beru kurz.\n\nStoupáme.\n\nDržte se popruhů.\n\n[satisfied] Dural vzlétl.\n\n[deadpan, dry] Já jen vozím. Střílejí ti vzadu.\n\nKdo mi zvrací na palubě, jde domů pěšky.\n\n[shouting over engines] Rampa dolů!\n\nVen! Rychle ven!\n\nJdeme na přistání!",
+          "id": "por_priliv",
+          "hlas": "5X9RNTolMyrt8ydmPsWe",
+          "text": "[urgent, loud] Padají na nás shora!",
           "radky": [
-            "dural_v0",
-            "dural_v1",
-            "dural_v2",
-            "dural_r0",
-            "dural_r1",
-            "dural_r2",
-            "dural_z0",
-            "dural_o0",
-            "dural_o1",
-            "dural_u0",
-            "dural_u1",
-            "dural_u2"
+            "por_priliv_vysadek"
           ],
           "semeno": 7,
           "jazyk": "cs"
         },
         {
-          "id": "nautilus",
-          "hlas": "XaXO3jDm0fAd9aCZy5yN",
-          "text": "[warm, slow, floating] Camerae plenae sunt.\n\nPer aera nato.\n\nQuem feram?\n\n[warm, gentle] Ascendo.\n\nAura me fert.\n\nLeniter.\n\n[awakening, warm] Testa crevit.\n\n[amused, warm] Genus meum dinosauros vidit.\n\nNoli testam pulsare.\n\n[loud, urgent] Exite!\n\nDescendo!\n\nAperio!",
+          "id": "por_chor",
+          "hlas": "6cRTgsxIM2vjQneUzTWb",
+          "text": "[urgent, loud] Nepřátelský výsadek u vrtu!",
           "radky": [
-            "nautilus_v0",
-            "nautilus_v1",
-            "nautilus_v2",
-            "nautilus_r0",
-            "nautilus_r1",
-            "nautilus_r2",
-            "nautilus_z0",
-            "nautilus_o0",
-            "nautilus_o1",
-            "nautilus_u0",
-            "nautilus_u1",
-            "nautilus_u2"
-          ],
-          "semeno": 7
-        },
-        {
-          "id": "tesseract",
-          "hlas": "EaCGZNIZYoLgxVzmLOPI",
-          "text": "[calm, airline captain] Tesseract. Field stable.\n\nCargo field ready.\n\nAwaiting coordinates.\n\n[calm, routine] In transit.\n\nHeading accepted.\n\nLoad secured.\n\n[calm, pleased] Tesseract assembled.\n\n[deadpan, polite] Mind the walls. There are none.\n\nNobody has ever fallen out. Statistically.\n\n[commanding, loud] Field off!\n\nRelease all!\n\nDrop zone reached!",
-          "radky": [
-            "tesseract_v0",
-            "tesseract_v1",
-            "tesseract_v2",
-            "tesseract_r0",
-            "tesseract_r1",
-            "tesseract_r2",
-            "tesseract_z0",
-            "tesseract_o0",
-            "tesseract_o1",
-            "tesseract_u0",
-            "tesseract_u1",
-            "tesseract_u2"
-          ],
-          "semeno": 7,
-          "jazyk": "en"
-        },
-        {
-          "id": "nautilus_cs",
-          "hlas": "XaXO3jDm0fAd9aCZy5yN",
-          "text": "[warm, slow, floating] Komory jsou plné.\n\nPlavu vzduchem.\n\nKoho ponesu?\n\n[warm, gentle] Stoupám.\n\nNese mě proud.\n\nZlehka.\n\n[awakening, warm] Schránka dorostla.\n\n[amused, warm] Můj rod pamatuje dinosaury.\n\nNeklepej na schránku.\n\n[loud, urgent] Ven!\n\nKlesám!\n\nOtevírám!",
-          "radky": [
-            "nautilus_v0",
-            "nautilus_v1",
-            "nautilus_v2",
-            "nautilus_r0",
-            "nautilus_r1",
-            "nautilus_r2",
-            "nautilus_z0",
-            "nautilus_o0",
-            "nautilus_o1",
-            "nautilus_u0",
-            "nautilus_u1",
-            "nautilus_u2"
-          ],
-          "semeno": 7,
-          "jazyk": "cs"
-        },
-        {
-          "id": "tesseract_cs",
-          "hlas": "EaCGZNIZYoLgxVzmLOPI",
-          "text": "[calm, airline captain] Tesseract. Pole je stabilní.\n\nNosné pole připraveno.\n\nČekám na souřadnice.\n\n[calm, routine] Na cestě.\n\nKurz přijat.\n\nNáklad zajištěn.\n\n[calm, pleased] Tesseract je složen.\n\n[deadpan, polite] Pozor na stěny. Žádné tu nejsou.\n\nJeště nikdo nevypadl. Statisticky vzato.\n\n[commanding, loud] Vypínám pole!\n\nUvolnit všechny!\n\nJsme nad cílem!",
-          "radky": [
-            "tesseract_v0",
-            "tesseract_v1",
-            "tesseract_v2",
-            "tesseract_r0",
-            "tesseract_r1",
-            "tesseract_r2",
-            "tesseract_z0",
-            "tesseract_o0",
-            "tesseract_o1",
-            "tesseract_u0",
-            "tesseract_u1",
-            "tesseract_u2"
-          ],
-          "semeno": 7,
-          "jazyk": "cs"
-        },
-        {
-          "id": "por_hut",
-          "hlas": "Nr9bRiFsgPeaoVggMD2V",
-          "text": "[urgent, loud] Nepřítel vysazuje u základny!",
-          "radky": [
-            "por_hut_vysadek"
+            "por_chor_vysadek"
           ],
           "semeno": 7,
           "jazyk": "cs"

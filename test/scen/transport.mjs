@@ -90,7 +90,14 @@ export default async (p, T) => {
   const cil = await T.js(() => {
     const W = app.session.W,
       c = W.get(window.C);
-    for (const [i, j] of [[7, 2], [7, -2], [5, 3], [5, -3], [3, 3]]) // prettier-ignore
+    for (const [i, j] of [
+      [7, 2],
+      [7, -2],
+      [5, 3],
+      [5, -3],
+      [3, 3],
+    ])
+      // prettier-ignore
       if (W.nav.clear[W.nav.idx(c.x + i, c.z + j)] > 1) return { x: c.x + i, z: c.z + j };
     return { x: c.x + 3, z: c.z };
   });
@@ -155,11 +162,8 @@ export default async (p, T) => {
     return { paluba: S.W.get(window.C).uv.length, u: Math.min(...window.N.map((i) => Math.hypot(S.W.get(i).x - h.x, S.W.get(i).z - h.z))) }; // prettier-ignore
   });
   ok(q.paluba === 0 && q.u < 10, 'vysadil u hlavní stavby', q);
-  // sestřelení: Dural dosedne, posádka přežije; uložená kopie světa projde i s vojskem za letu
-  await T.js(() => {
-    const S = app.session,
-    S.cmdIds([window.C, ...window.N], { t: 'naloz' });
-  });
+  // sestřelení: Dural dosedne, posádka přežije
+  await T.js(() => app.session.cmdIds([window.C, ...window.N], { t: 'naloz' }));
   await T.sim(12);
   q = await T.js(() => {
     const S = app.session,

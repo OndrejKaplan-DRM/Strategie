@@ -33,6 +33,20 @@ export default async (p, T) => {
   await T.js(() => document.querySelector('.wbar [data-p="1"]').click());
   await T.wait(600);
   ok(await T.js(() => app.session.me === 1), 'přepnutí na druhou stranu', await T.js(() => app.session.me));
+  ok(
+    await T.js(() => {
+      const c = document.body.classList,
+        byly = [...c];
+      c.add('dotyk', 'mob', 'stojato');
+      const l = ['.lista.vpravo', '.skup', '.lb[data-l="zrus"]'].map((s) =>
+        getComputedStyle(document.querySelector(s))
+      );
+      const r = l.every((s) => s.display === 'none');
+      c.remove(...['dotyk', 'mob', 'stojato'].filter((k) => !byly.includes(k)));
+      return r;
+    }),
+    'na telefonu divák nevidí povely'
+  );
   await T.shot('divak');
   // krátká bitva → vzdát se → záznam
   await T.start({ fs: ['hut', 'chor'], map: 'hraz', d: 1 });

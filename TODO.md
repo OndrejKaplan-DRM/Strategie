@@ -17,6 +17,8 @@
 
 ## Další kroky (podle přínosu)
 
+- [ ] **Vyvážení po mapách.** Po verzi 2.3 je celek rovný, ale na Kaldeře vyhrává Molot a na Ossariu Pluton častěji (54 partií na mapu, může to
+      být náhoda). Druhé semínko: `node tools/otevreni.mjs hraz,zrcadlo,zebra,kotel 2`, asi hodina a půl.
 - [ ] **Zjednodušit příběh.** Ondřej 23. 12. 2026: moc symbolických výrazů, „ze skoro nechapu, o co jde, kdyz to posloucham“, zatím ho ale
       nechat být. Až na to dojde: nejdřív prosté texty misí a poradců, pak přemluvit (cenu říct předem), Kronika nakonec.
 - [ ] **Transportér** pro každý národ (posádka z bunkru je na to připravená) a další z `docs/SROVNANI_STARCRAFT.md`.

@@ -142,6 +142,21 @@ Partií 648, z toho 8 bez vítěze do 40 minut. Obvyklá délka 12 minut.
 
 <!-- /tab -->
 
+### Přeměřeno po verzi 2.3 (bunkr a radar Molotu, přísnější stavění)
+
+Čísla jednotek se nezměnila, první dvě vrstvy proto platí dál. Molot ale dostal bunkr, který umí i soupeř, a radar. Celé partie znovu,
+čtyři mapy pro dva, semínko 1, 216 partií (11 bez vítěze do 40 minut), záznam v `docs/mereni/v23_partie.jsonl`:
+
+| Dvojice | Výhry | Podíl prvního | 95% interval |
+| --- | --- | --- | --- |
+| Molot – Benthos | 33 : 38 | 46 % | 35–58 % |
+| Benthos – Pluton | 36 : 35 | 51 % | 39–62 % |
+| Pluton – Molot | 30 : 33 | 48 % | 36–60 % |
+
+Národy: Molot 49 %, Benthos 52 %, Pluton 49 %. Bunkr tedy rovnováhu nerozhodil a nic se kvůli němu neladilo. Vzorek je třetinový proti
+tabulce nahoře, rozdíl menší než asi deset bodů by v něm vidět nebyl. Po mapách se podíly hodně liší (na Kaldeře Molot 24 výher z 53,
+na Ossariu 11 z 54); při dalším ladění stojí za to pustit druhé semínko a podívat se, jestli to není mapou.
+
 **Co z partií plyne a co ne**
 
 - Interval počítá s nezávislými partiemi. Partie se stejným otevřením na stejné mapě se ale podobají, skutečná nejistota je o něco větší.

@@ -25,6 +25,7 @@ const K1 = [
 export const PRILIV_P = {
   poustevnik: {
     baked: true,
+    obrys: 0.6,
     pose(P, a, v_, B) {
       const v = a.v,
         w = a.w,
@@ -62,6 +63,7 @@ export const PRILIV_P = {
   // dvanáct krabů: každý má své místo v houfu, nohy běhají ve dvou střídavých skupinách
   hejno: {
     baked: true,
+    obrys: 0.6,
     ton: [0.14, 0.35],
     pose(P, a, v_, B) {
       const t = a.T,
@@ -104,6 +106,7 @@ export const PRILIV_P = {
   },
   jezovka: {
     baked: true,
+    obrys: 0.55,
     muzzle: ['telo', 0, 0.3, 0.45],
     pose(P, a, v_, B) {
       const t = a.T,
@@ -173,6 +176,7 @@ export const PRILIV_P = {
   },
   pistolnice: {
     baked: true,
+    obrys: 0.55,
     muzzle: ['klPb', 0, 0.05, 0.72],
     pose(P, a, v_, B) {
       const v = a.v,

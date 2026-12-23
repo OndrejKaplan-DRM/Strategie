@@ -14,7 +14,7 @@ ${LIGHT}${FOGF}${SHK}${LDIR}
 #ifdef MASKA
 flat out float vSt;
 #elif defined(OBRYS)
-uniform vec4 uObr; flat out vec4 vO;
+uniform vec4 uObr; uniform float uObK; flat out vec4 vO;
 #else
 out vec3 vW, vN, vSc, vSh, vL, vLd; out vec4 vT, vS; out vec2 vUv; flat out vec3 vTeam; flat out vec4 vX; flat out float vZiv; out float vH;
 #endif
@@ -28,8 +28,8 @@ void main(){
 #ifdef SHADOW
   vX = vec4(h1.a, h2.yzw); vW = w; vH = w.y - h0.y; vec3 q = shPos(w, vec3(0.)); gl_Position = vec4(q.xy * 2. - 1., (q.z + .0022) * 2. - 1., 1.); if (fogAt(h0.xz).r < .05 && uFogOn > .5) gl_Position = vec4(2., 2., 2., 1.);
 #elif defined(OBRYS)
-  vec3 n_ = mat3(viewMatrix) * vec3(dot(r0.xyz, aNor.xyz), dot(r1.xyz, aNor.xyz), dot(r2.xyz, aNor.xyz)); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); gl_Position.xy += n_.xy / max(length(n_.xy), 1e-4) * uObr.xy * gl_Position.w;
-  float d_ = sunAt(h0.xz); vO = vec4(h1.rgb / max(max(h1.r, h1.g), max(h1.b, .01)) * mix(.8, 1.7, d_), uObr.z); if (h0.a < .5 || fogAt(h0.xz).g < .05) gl_Position = vec4(2., 2., 2., 1.);
+  vec3 n_ = mat3(viewMatrix) * vec3(dot(r0.xyz, aNor.xyz), dot(r1.xyz, aNor.xyz), dot(r2.xyz, aNor.xyz)); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); gl_Position.xy += n_.xy / max(length(n_.xy), 1e-4) * uObr.xy * uObK * gl_Position.w;
+  float d_ = sunAt(h0.xz); vO = vec4(h1.rgb / max(max(h1.r, h1.g), max(h1.b, .01)) * mix(1.25, 1.7, d_), uObr.z); if (h0.a < .5 || fogAt(h0.xz).g < .05) gl_Position = vec4(2., 2., 2., 1.);
 #elif defined(MASKA)
   vSt = h0.a; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); if (h0.a < .5 || fogAt(h0.xz).g < .05) gl_Position = vec4(2., 2., 2., 1.);
 #else
@@ -66,7 +66,7 @@ vec3 vystup(vec3 N, vec3 V, vec3 alb, vec3 team, float nater, float ao, float da
 const FS = /* glsl */ `
 in vec3 vW, vN, vSc, vSh, vL, vLd; in vec4 vT, vS; in vec2 vUv; flat in vec3 vTeam; flat in vec4 vX; flat in float vZiv; in float vH; out vec4 o;
 ${LIGHT}${FOGF}${SHK}${STIN}${PBR}${CUTF}
-uniform sampler2D uT0, uT1, uT2; uniform float uGain, uEmi, uEmD, uTk; uniform vec2 uTon; uniform vec4 uVyr;
+uniform sampler2D uT0, uT1, uT2; uniform float uGain, uEmi, uEmD, uTk, uNat; uniform vec2 uTon; uniform vec4 uVyr;
 ${VYSTUP}
 #ifdef GHOST
 uniform vec3 uGhost;
@@ -80,7 +80,7 @@ void main(){
 #ifdef GHOST
   float f = pow(1. - abs(dot(N, V)), 1.4), l = smoothstep(.42, .5, abs(fract(vW.y * 2.2 - uTime * .5) - .5)) * .22, q = max(dot(N, normalize(vec3(.4, .8, .3))), 0.); o = vec4(uGhost * (.12 + q * .42 + f * 1.1 + l) + dot(a.rgb, vec3(.3, .5, .2)) * uGhost * 1.2, .66);
 #else
-  float nat = vZiv > .5 ? smoothstep(.04, .5, e.g) : e.g; vec3 alb = a.rgb, tc = mix(vec3(dot(vTeam, vec3(.3, .55, .15))), vTeam, mix(.86, 1., vZiv)); alb = mix(alb, alb * uTk * tc * (1. + .45 * vZiv), nat); vec3 jas = vTeam / max(max(vTeam.r, vTeam.g), max(vTeam.b, .01));
+  float nat = vZiv > .5 ? mix(e.g, smoothstep(.04, .5, e.g), uNat) : e.g; vec3 alb = a.rgb, tc = mix(vec3(dot(vTeam, vec3(.3, .55, .15))), vTeam, mix(.86, 1., vZiv)); alb = mix(alb, alb * uTk * tc * (1. + .45 * vZiv), nat); vec3 jas = vTeam / max(max(vTeam.r, vTeam.g), max(vTeam.b, .01));
   if (vZiv > .5) { float l = dot(alb, vec3(.3, .55, .15)), k = uVyr.w * (1. - nat) * (1. - min(e.r * 1.6, 1.)); alb = mix(alb, l * vec3(.84, .96, 1.14), uTon.y * k); alb = mix(alb, (l + .012) * mix(vec3(dot(jas, vec3(.3, .55, .15))), jas, .9) * 1.75, uTon.x * k * smoothstep(-.1, .8, N.y)); }
   float me = a.a, ro = b.b, ao = b.a; float uhel = max(-vX.x, 0.); alb *= 1. - uhel; ro = mix(ro, .92, uhel * .7);
 #ifdef CUT
@@ -154,6 +154,8 @@ export class Batch {
         uEmi: { value: m.def.emi ?? 7 },
         uEmD: { value: m.def.emiDen ?? 0.8 },
         uTk: { value: m.def.skala ? 2.78 : (m.def.tk ?? 1.4) },
+        uNat: { value: m.def.nater ?? 1 }, // jak sytě kryje nátěr v barvě hráče
+        uObK: { value: m.def.obrys ?? 1 }, // ostny a tenké nohy by plný obrys slil do jedné barevné skvrny
         uTon: {
           value: new T.Vector2(...((m.puvodni ? null : m.def.ton) ?? (BUILDINGS[type] ? [0.06, 0] : [0.17, 0.6]))),
         }, // nádech barvy hráče, odstín studené oceli

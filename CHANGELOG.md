@@ -11,8 +11,9 @@ pozice platí dál.
   nátěr a plech do studené oceli místo hnědé. V noci kolem sebe nesou kaluž světla.
 - **Molot má novou sadu strojů a staveb.** Každá stavba má vlastní barvu a značku podle toho, k čemu je: žlutý Energoblok s bleskem,
   chromový Kondenzátor s fialovým heliem, olivový Arzenál s náboji, oranžový Kombinát, modrobílý Aerodok, bílý Blok VX s tyrkysovým sklem.
-  Stroje dostaly výrazné díly: Karbid žlutou stavební výstroj, Thermit výstražnou nádrž, Impaktor pruhovanou radlici, Solenoid měděné
-  cívky, Megaton pruhy na hlavni. Původní sada zůstala v archivu a vrátí ji *Nastavení → Vzhled Molotu*.
+  Stroje dostaly výrazné díly: Karbid žlutou stavební výstroj, Kordit světlý pancíř, Thermit oranžovou nádrž, Impaktor pruhovanou radlici,
+  Solenoid modrou palubu a měděné vinutí, Megaton olivovou palubu a pruhy na hlavni, Aerostat modré pruhy, Tokamak žhavý prstenec a znak
+  záření. Barva hráče je na všech. Původní sada zůstala v archivu a vrátí ji *Nastavení → Vzhled Molotu* (ne v jednosouborové verzi).
 - **Těží se iridium a helium-3** (dřív ruda a voda). Iridium jsou modře zářící krystaly, helium stoupá z fialových průduchů. Když vybereš
   dělníka, zdroje se jemně rozzáří; najetí myší řekne, co to je, kolik zbývá a k čemu je to dobré.
 - **Ocypode** je houf dvanácti krabů místo hejna ryb.
@@ -43,7 +44,8 @@ pozice platí dál.
   vojsko cestou útočí. Stavba se umísťuje tažením a potvrzuje tlačítkem *Postavit*. Podržení příkazu ukáže popis.
 - Nápověda mluví o prstech, ne o myši. *Nastavení → Rozložení* jde přepnout ručně.
 
-**Hlasy:** 17 nových vět kvůli novým jménům surovin, krabům a ztrátám.
+**Drobnosti:** 18 nových vět kvůli novým jménům surovin, krabům a ztrátám; Kronika vysvětluje, co se těží a proč; divák na telefonu nevidí
+povely, které nemůže dát. Rovnováha národů se po přidání bunkru přeměřila (216 partií) a drží.
 
 ## 2.2.1 (23. 12. 2026)
 

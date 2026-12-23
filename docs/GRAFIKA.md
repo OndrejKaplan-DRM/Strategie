@@ -41,13 +41,16 @@ liší aspoň o 14 ΔE. Verze 2.2.1 → 2.3, průměr přes jednotky národa:
 
 | Mapa | Molot noc / den | Benthos noc / den | Pluton noc / den | Zdroje noc / den |
 | --- | --- | --- | --- | --- |
-| Přehrada Sigma | 26 → 68 / 54 → 74 | 30 → 62 / 60 → 76 | 50 → 72 / 80 → 87 | 27 → 64 / 38 → 82 |
-| Solné zrcadlo | 30 → 52 / 46 → 57 | 30 → 47 / 52 → 65 | 46 → 55 / 63 → 68 | 58 → 81 / 60 → 84 |
-| Ossarium | 20 → 65 / 55 → 73 | 26 → 71 / 62 → 77 | 49 → 79 / 82 → 86 | 17 → 62 / 40 → 82 |
-| Kaldera | 19 → 61 / 48 → 59 | 26 → 60 / 47 → 62 | 47 → 73 / 65 → 75 | 27 → 49 / 42 → 65 |
+| Přehrada Sigma | 26 → 74 / 54 → 81 | 30 → 56 / 60 → 70 | 50 → 72 / 80 → 87 | 27 → 63 / 38 → 81 |
+| Solné zrcadlo | 30 → 64 / 46 → 68 | 30 → 41 / 52 → 59 | 46 → 55 / 63 → 68 | 58 → 76 / 60 → 84 |
+| Ossarium | 20 → 72 / 55 → 79 | 26 → 66 / 62 → 73 | 49 → 79 / 82 → 86 | 17 → 63 / 40 → 82 |
+| Kaldera | 19 → 71 / 48 → 70 | 26 → 56 / 47 → 58 | 47 → 73 / 65 → 75 | 27 → 53 / 42 → 65 |
 
 Co pomohlo: tenká linka v barvě hráče (obal modelu roztažený o bod, vidět je jen mimo siluety), plech do studené oceli, sytý nátěr
 a v noci kaluž světla pod jednotkou. Co nepomohlo: samotné přisvícení, ve dne tmavý stroj přiblíží jasu země.
+
+Benthos má schválně tenčí obrys (`obrys` v `poses/priliv.js`) a slabší barvu hráče (`nater`): plná linka kolem ostnů a nohou slije tvora do
+jedné skvrny a kresba těla zmizí. Pár bodů čitelnosti to stojí.
 
 ### Dvě sady Molotu
 

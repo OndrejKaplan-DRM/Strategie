@@ -10,7 +10,7 @@ Původní strategie v reálném čase (druh hry jako StarCraft I, vlastní svět
 3. `DECISIONS.md` – proč je to takhle (a co už bylo zamítnuté).
 4. `.std/lessons.md` a sekce Varování v `.std/digest.md` – poučení z deníku.
 5. Podle úkolu: `ARCHITECTURE.md` (kód), `docs/GRAFIKA.md` (modely, povrchy, oheň), `docs/ZVUK.md` (databáze zvuků, hudba, hlasy),
-   `docs/VYVAZENI.md` (jak se měří a ladí síla národů), `docs/MAP.md` (seznam souborů), `docs/VYDANI.md` (program pro Windows, web, jeden
+   `docs/VYVAZENI.md` (jak se měří a ladí síla národů), `docs/SROVNANI_STARCRAFT.md` (co ještě chybí a co stojí za to), `docs/MAP.md` (seznam souborů), `docs/VYDANI.md` (program pro Windows, web, jeden
    soubor; veřejné vydání spouští jen Ondřej).
 
 ## Kdo je Ondřej a jak s ním
@@ -18,7 +18,9 @@ Původní strategie v reálném čase (druh hry jako StarCraft I, vlastní svět
 - Piš česky, tykej, mluv o sobě v ženském rodě („upravila jsem“). Oslovení „Ondro“. Žádné lichocení, slabiny říkej sama a hned.
 - Chce výsledek, ne otázky: malé věci rozhodni a napiš, jak jsi rozhodla. Zeptej se jen na to, co opravdu může rozhodnout jen on.
 - Hlavní měřítko je **vzhled a hratelnost**. Styl: temný, průmyslový, kovový, co nejrealističtější. Nic „infantilního“, nic přesvětleného.
-- Rozložení ovládání a styl hry se mu líbí, neměň je bez řeči.
+- Rozložení ovládání a styl hry se mu líbí, neměň je bez řeči. Totéž náročnost útoků, pohyb, ráz map, výsledková obrazovka a hlavně
+  atmosféra (jeho slova z 23. 12. 2026 jsou v předávce, kapitola 10).
+- Hraje i na telefonu. Každá nová věc v ovládání musí mít cestu i pro prst (`src/ui/lista.js`, `src/ui/touch.js`).
 - Hraje na notebooku Lenovo T460 (Intel HD 520), okno 1536 × 864. Každá ozdoba se musí vejít do tohohle výkonu.
 
 ## Příkazy
@@ -45,7 +47,8 @@ národa), `foto.mjs` (libovolná scéna), `bitva.mjs`, `efekty.mjs`, `titul.mjs`
    starý snímek nejde oživit (nové povinné pole ve světě, přejmenování), zvýšit i `TVAR` v `src/game/snimek.js`.
 2. Do světa se zasahuje jen přes `command()` v `src/sim/commands.js`. `src/gfx/` svět jen čte.
 3. Zdroj je `src/`, `assets/`, `blender/`. Do `dist/` a `out/` se nesahá rukou.
-4. Modely se neupravují v souborech `assets/mod`, ale ve skriptech `blender/*.py`; pak `python3 -I blender/stavba.py <jméno>`,
+4. Modely se neupravují v souborech `assets/mod`, ale ve skriptech `blender/*.py` (Molot: tvar v `hut.py` a `hut_b.py`, barvy a díly
+   v `hut_c.py` a `hut_d.py`; archiv původního vzhledu `assets/mod_puvodni` neměnit); pak `python3 -I blender/stavba.py <jméno>`,
    `node tools/fit.mjs > src/data/fit.js` a `node test/models.mjs`.
 5. Cizí obsah jen CC0 nebo s licencí, která veřejné repo dovolí, a hned do `credits.json` a `CREDITS.md` (`python3 tools/kredity.py`).
    Ze StarCraftu ani jiných her nic nepřebírat, ani názvy.

@@ -1,6 +1,6 @@
 # Dinferno
 
-![Bitva Molotu s Benthosem](docs/obr/uvod.jpg)
+![Kasemata kryje základnu Molotu před Benthosem](docs/obr/uvod.jpg)
 
 Původní strategie v reálném čase pro Windows a prohlížeč, celá v češtině. Na noční stranu planety Dinferno svítí jen pás světla od
 zrcadel na oběžné dráze. Před šesti sty lety tu přistála jedna loď, dnes jsou z ní tři národy a každý chce to světlo jinak:

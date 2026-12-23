@@ -49,7 +49,7 @@ OBSAZENI = {
 
 # Poradci: pořadí a nálada. Křik nakonec.
 PORADCE = [
-    ('start', 'calm, professional'), ('stavba', ''), ('vyzkum', ''), ('zazemi', 'businesslike'), ('malorudy', ''), ('malovody', ''),
+    ('start', 'calm, professional'), ('stavba', ''), ('vyzkum', ''), ('zazemi', 'businesslike'), ('malorudy', ''), ('malovody', ''), ('ztrata', 'quiet, grave, calm'), ('ztrataStavby', 'quiet, grave, calm'),
     ('svetlo', 'calm'), ('tma', ''), ('nalez', 'pleased'), ('anomalie', 'uneasy, quiet'), ('strazce', 'alarmed, quiet'), ('blizko', 'tense'),
     ('boj', 'alert'), ('porazka', 'defeated, quiet'), ('vitezstvi', 'relieved, proud'), ('zakladna', 'urgent, loud'), ('delnici', ''),
 ]

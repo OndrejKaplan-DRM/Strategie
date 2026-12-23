@@ -157,8 +157,21 @@ export default async (p, T) => {
   await tap(...stredMapy);
   ok(await T.js(() => window.POSLEDNI === 'amove 6'), 'ťuknutí na zem: vojsko jde a cestou útočí'); // prettier-ignore
   await klepni('.lb[data-l="postup"]');
-  await tap(stredMapy[0] + 20, stredMapy[1]);
-  ok(await T.js(() => window.POSLEDNI === 'move 6'), 'po vypnutí Útočit se jen přesune'); // prettier-ignore
+  // jinam než poprvé: tam už mezitím vojsko dochází a prst by se trefil do vlastního stroje
+  const jinam = await T.js(([sx, sy]) => {
+    const { V } = app.session,
+      volno = (x, y) => document.elementFromPoint(x, y)?.id === 'gl' && !V.pickEnt(x, y);
+    let b = [sx + 20, sy],
+      bd = 0;
+    for (let y = innerHeight * 0.15; y < innerHeight * 0.6; y += 12)
+      for (let x = 60; x < innerWidth - 60; x += 12) {
+        const d = Math.hypot(x - sx, y - sy);
+        if (d > bd && d < 200 && [-26, 0, 26].every((q) => volno(x + q, y) && volno(x, y + q))) [b, bd] = [[x, y], d];
+      }
+    return b;
+  }, stredMapy);
+  await tap(...jinam);
+  ok(await T.js(() => window.POSLEDNI === 'move 6'), 'po vypnutí Útočit se jen přesune', JSON.stringify([jinam, await T.js(() => window.POSLEDNI)])); // prettier-ignore
   await klepni('.lb[data-l="postup"]');
   await klepni('.lb[data-l="zrus"]');
   await T.js(() => {

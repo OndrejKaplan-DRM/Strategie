@@ -3,7 +3,7 @@ import { UNITS } from '../data/units.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { UPGRADES, prospiva, popisVyzkumu } from '../data/upgrades.js';
 import { COLORS } from '../data/factions.js';
-import { weaponRange } from '../sim/combat.js';
+import { weaponRange } from '../sim/cile.js';
 import { SUROVINY } from '../data/suroviny.js';
 import { icon } from './icons.js';
 import { proPrst } from './zarizeni.js';

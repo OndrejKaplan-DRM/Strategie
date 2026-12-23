@@ -37,7 +37,7 @@ Značky: ✓ má · ◐ má jinak nebo zčásti · ✗ nemá. Sloupec Verze ří
 | Vylepšení zbraní a pancíře | ✓ | 1.0 |
 | Transportéry a výsadky | ✗ | |
 | Zahrabání na povel | ◐ Benthos číhá, když stojí | 1.0 |
-| Skener (Comsat) | ✗ | |
+| **Skener (Comsat)** | ✓ radar Bloku VX: na deset vteřin ukáže kus mapy i s číhajícími, mířit jde i do malé mapy | 2.3 |
 | Miny, jaderný úder | ✗ | |
 | Vlastní palba zraňuje i naše | ✗ schválně, víc zlobí, než baví | |
 
@@ -71,8 +71,7 @@ Značky: ✓ má · ◐ má jinak nebo zčásti · ✗ nemá. Sloupec Verze ří
 
 1. **Transportér** pro každý národ. Posádka z bunkru je napsaná tak, že ji transportér může použít (`src/sim/posadka.js`): zbývá létající
    stavba posádky, vykládka na místě a tři modely. Otevřelo by to výsadky a mapy s ostrovy.
-2. **Skener** Molotu: Konvertor za energii ukáže kus mapy i s číhajícími. Mlha takovou zónu už umí (`eye` ve `src/sim/fog.js`).
-3. **Další mise.** Příběh se má nejdřív zjednodušit (Ondřej 23. 12.: moc symbolických slov), teprve pak rozšiřovat.
-4. **Editor map.** Mapa je popis tvarů v `src/data/maps.js`, editor by ho skládal myší.
-5. **Hra po síti.** Simulace je na to připravená (stejné semínko a rozkazy dají stejnou bitvu), chybí server, který rozkazy rozesílá.
-6. **Miny a jaderný úder** až naposled: silné zbraně rozhodí vyvážení, které je teď změřené.
+2. **Další mise.** Příběh se má nejdřív zjednodušit (Ondřej 23. 12.: moc symbolických slov), teprve pak rozšiřovat.
+3. **Editor map.** Mapa je popis tvarů v `src/data/maps.js`, editor by ho skládal myší.
+4. **Hra po síti.** Simulace je na to připravená (stejné semínko a rozkazy dají stejnou bitvu), chybí server, který rozkazy rozesílá.
+5. **Miny a jaderný úder** až naposled: silné zbraně rozhodí vyvážení, které je teď změřené.

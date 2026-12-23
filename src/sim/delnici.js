@@ -1,7 +1,7 @@
 // Dělníci: těžba, zakládání a stavění, opravy a návrat k práci.
 import { BUILDINGS } from '../data/buildings.js';
 import { clamp, hyp, turn } from '../core/math.js';
-import { edgeDist } from './combat.js';
+import { edgeDist } from './cile.js';
 import { moveTo } from './pohyb.js';
 import { canPlace } from './place.js';
 import { next, setIdle, stuck } from './rozkazy.js';

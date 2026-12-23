@@ -205,7 +205,7 @@ export const TAZENI = {
   ],
   m1b: [
     'berta',
-    'Tlak stoupá. Potřebujeme víc strojů. Označte Konvertor a objednejte další Karbidy, rudu si najdou sami.',
+    'Tlak stoupá. Potřebujeme víc strojů. Označte Konvertor a objednejte další Karbidy, iridium si najdou sami.',
   ],
   m1c: ['berta', 'Energoblok uživí další posádky a z Arzenálu vyjdou první vojáci. Postavte obojí.'],
   m1d: ['berta', 'Kontakt. Něco se blíží po zemi a nesvítí to. Všichni zpátky k závodu!'],

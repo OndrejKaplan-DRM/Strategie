@@ -459,6 +459,15 @@ export class FX {
         if (R() < dt * 14) v.terrain.decal(z.x, z.z, 1.2, [0.5, 0, 0, 0.9]);
         if (R() < dt * 6) this.smoke(z.x, y + 0.5, z.z, 1, 1, SMOKE, 1.8, 1.6, 0.5);
         v.shakeAt(z.x, z.z, 0.02);
+      } else if (z.sken) {
+        const al = Math.min(1, (z.total - z.time) * 2.5, z.time * 1.5),
+          C = [1.7, 0.85, 0.22],
+          f = (v.time * 0.6) % 1;
+        v.O.ring(z.x, z.z, z.r, 0.13, C, 0.8 * al);
+        v.O.ring(z.x, z.z, z.r * f, 0.09, C, 0.35 * al * (1 - f));
+        // výseč po prstencích, aby ležela na nerovné zemi
+        for (let i = 0; i < 6; i++) v.O.ring(z.x, z.z, ((i + 0.5) * z.r) / 6, z.r / 6, C, 0.6 * al, 3);
+        L.add(z.x, z.z, z.r * 1.3, 0.22 * al, 0.11 * al, 0.03 * al);
       } else if (z.t === 'mist') v.O.ring(z.x, z.z, z.r, 0.08, [0.3, 0.6, 0.6], 0.25, 2);
     }
   }

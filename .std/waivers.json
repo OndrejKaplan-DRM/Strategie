@@ -28,5 +28,10 @@
     "reason": "Vlastní konstanty pí jsou pryč. Zbylá shodná čísla (1,25 ve 14 souborech) spolu nesouvisejí, jsou to nezávislé míry modelů a barev.",
     "until": "2027-06-30",
     "date": "2026-12-22"
+  },
+  "A2": {
+    "reason": "Archiv původní sady Molotu (assets/mod_puvodni) je záměr: Ondřej chtěl budovy schovat, ne smazat, a hra je umí přepnout. Až rozhodne, která sada zůstane, druhá se smaže.",
+    "until": "2027-03-31",
+    "date": "2026-12-23"
   }
 }

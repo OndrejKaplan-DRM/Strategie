@@ -110,6 +110,13 @@ export const FxDilo = {
     this.dust(e.x, e.z, 6, 0.7);
     this.snd('servo', e.x, e.z, 0.4, rr(1, 1.1));
   },
+  /** Radar: pípnutí slyší i soupeř, který na místo vidí. Majiteli ho pustí sešna, ať je kamera kdekoli. */
+  e_sken(e, W) {
+    if (W.players[e.owner].team !== this.v.team) this.snd('ui_radar', e.x, e.z, 0.7);
+    this.light(e.x, e.z, e.r, AMBER, 0.8, 0.7);
+    const b = this.ent(e.id);
+    if (b) this.flash(b.x + 1.02, this.h(b.x, b.z) + 2.1, b.z - 1.02, 1.1, AMBER, 0.5);
+  },
   e_unit(e) {
     const y = this.h(e.x, e.z),
       f = this.ent(e.id)?.def.f;

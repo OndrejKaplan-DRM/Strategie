@@ -3,7 +3,7 @@ import { MODELS } from './models/index.js';
 import { PAL } from './fx.js';
 import { TEAM_RGB } from './barvy.js';
 import { TAU, clamp, sat, smooth } from '../core/math.js';
-import { weaponRange } from '../sim/combat.js';
+import { weaponRange } from '../sim/cile.js';
 
 /** Metody třídy View (this = pohled). */
 export const KresliStavbu = {

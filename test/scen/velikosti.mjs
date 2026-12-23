@@ -15,6 +15,7 @@ export default async (p, T) => {
       ['bitva', 'pravidla'],
       ['tazeni'],
       ['kronika'],
+      ['kronika', 'planeta'],
       ['nastaveni'],
       ['ohre'],
       ['pozice'],
@@ -47,6 +48,10 @@ export default async (p, T) => {
       }
       for (const e of document.querySelectorAll('.menu .pan, .menu .brief, .menu .mid'))
         if (e.scrollWidth > e.clientWidth + 2) o.push(`panel přetéká: ${e.className}`);
+      // ikona bez stylu se roztáhne přes celý panel
+      for (const e of document.querySelectorAll('.menu .pan .ic, .menu .brief .ic'))
+        if (e.getBoundingClientRect().width > Math.max(110, W * 0.08))
+          o.push(`ikona přes panel: ${e.parentElement.className}`);
       return o.map((q) => n + ' ' + q);
     }, n);
   await T.js(() => {
@@ -83,7 +88,8 @@ export default async (p, T) => {
     for (const [s, zalozka] of SC) {
       await T.js(
         ([s, z]) => {
-          if (z) app.menu.vhz = z;
+          if (s === 'kronika') app.menu.kro = { f: 'hut', t: 'pribeh', rules: z === 'planeta' };
+          else if (z) app.menu.vhz = z;
           app.menu.open(s, s === 'nastaveni' ? () => 0 : undefined);
         },
         [s, zalozka]

@@ -3,6 +3,7 @@ import { rng } from '../core/math.js';
 import { command } from './commands.js';
 import { DIFFS, PLANS } from './ai_plany.js';
 import { AiVojsko } from './ai_vojsko.js';
+import { AiPodpora } from './ai_podpora.js';
 import { AiHospodarstvi } from './ai_hospodarstvi.js';
 
 export { DIFFS } from './ai_plany.js';
@@ -111,4 +112,4 @@ export class AI {
     return this.bs.filter((b) => b.def.hq);
   }
 }
-Object.assign(AI.prototype, AiVojsko, AiHospodarstvi);
+Object.assign(AI.prototype, AiVojsko, AiPodpora, AiHospodarstvi);

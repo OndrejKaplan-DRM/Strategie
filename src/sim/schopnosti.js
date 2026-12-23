@@ -1,5 +1,5 @@
 // Schopnosti jednotek: co stojí, kdy jsou připravené a co udělají se světem. Popisy a ceny jsou v data/units.js.
-import { ABILITIES } from '../data/units.js';
+import { ABILITIES } from '../data/schopnosti.js';
 import { hyp } from '../core/math.js';
 import { foe, hurt } from './combat.js';
 import { moveTo } from './pohyb.js';

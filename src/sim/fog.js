@@ -100,7 +100,8 @@ export class Fog {
   /** Číhání a mlha: hidden + bitová maska týmů, které jednotku přesto vidí. */
   stealth() {
     const { W } = this;
-    const mist = W.zones.filter((z) => z.t === 'mist');
+    const mist = W.zones.filter((z) => z.t === 'mist'),
+      radar = W.zones.filter((z) => z.sken);
     for (const u of W.units) {
       if (u.dead) continue;
       let hid = false,
@@ -121,6 +122,8 @@ export class Fog {
       u.det = 0;
       if (!hid) continue;
       const my = W.players[u.owner].team;
+      for (const z of radar)
+        if (W.players[z.owner].team !== my && hyp(z.x - u.x, z.z - u.z) < z.r) u.det |= 1 << W.players[z.owner].team;
       W.near(u.x, u.z, 9, (e) => {
         if (e.owner < 0 || !e.def) return;
         const t = W.players[e.owner].team;

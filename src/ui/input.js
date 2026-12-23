@@ -1,6 +1,6 @@
 // Myš a klávesnice: výběr, rozkazy, režimy cílení, stavění, skupiny, posun kamery.
 import { BUILDINGS } from '../data/buildings.js';
-import { ABILITIES } from '../data/units.js';
+import { ABILITIES } from '../data/schopnosti.js';
 import { clamp, hyp } from '../core/math.js';
 import { el } from './hud.js';
 import { Touch } from './touch.js';
@@ -398,6 +398,7 @@ export class Input {
       patrol: 'Vyber druhý konec hlídky',
       rally: 'Vyber místo srazu',
       repair: 'Vyber, co opravit',
+      sken: 'Vyber místo, kam se má radar podívat. Jde to i na malé mapě.',
       cast: 'Vyber cíl: ' + (m.a ? ABILITIES[m.a].name : ''),
     };
     this.S.hud.porh.dataset.m = '';
@@ -440,6 +441,9 @@ export class Input {
         this.V.mark(t.x, t.z, 'move');
         S.voice('rozkaz');
       }
+    } else if (m.t === 'sken') {
+      S.cmd({ t: 'sken', x: g.x, z: g.z });
+      this.V.mark(g.x, g.z, 'move');
     } else if (m.t === 'cast') {
       if (m.cast === 'unit' && !en) {
         S.hud.msg('Vyber nepřátelskou jednotku.', 'warn');

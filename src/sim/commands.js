@@ -2,7 +2,7 @@
 import { UNITS } from '../data/units.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { UPGRADES } from '../data/upgrades.js';
-import { hyp } from '../core/math.js';
+import { clamp, hyp } from '../core/math.js';
 import { dropOrders, setIdle } from './rozkazy.js';
 import { canPlace } from './place.js';
 import { rozdel, volno, vystup } from './posadka.js';
@@ -252,6 +252,20 @@ const PRIKAZY = {
   },
   vystup({ W, bs, c }) {
     for (const b of bs) vystup(W, b, c.i);
+  },
+  /** Radar: na pár vteřin ukáže kus mapy kdekoli, i s tím, co v něm číhá. Dovnitř zahalených míst nevidí ani on. */
+  sken({ W, p, pid, bs, c }) {
+    const l = bs.filter((b) => b.ready && b.def.sken),
+      b = l.find((q) => !(q.skenT > W.t));
+    if (!l.length) return false;
+    if (!b) return ne(W, p, `Radar se přebíjí ještě ${Math.ceil(Math.min(...l.map((q) => q.skenT)) - W.t)} s.`);
+    const { r, time, cd } = b.def.sken,
+      x = clamp(c.x, 1, W.map.w - 1),
+      z = clamp(c.z, 1, W.map.h - 1);
+    b.skenT = W.t + cd;
+    W.zones.push({ t: 'eye', sken: 1, id: W.nextId++, owner: pid, x, z, r, time, total: time });
+    W.emit({ e: 'sken', id: b.id, owner: pid, x, z, r });
+    return true;
   },
   build: postav,
   cast({ W, us, c, q }) {

@@ -6,6 +6,17 @@ KREMOVA, UHEL, PISEK, MED = (.5, .46, .36), (.035, .036, .04), (.4, .31, .17), (
 
 
 def med(): return ocel('Metal053B', 1.4, MED, .4, -.06)
+def vinuti(): return ocel('Metal053B', 1.4, (.66, .17, .04), .3, -.04, metal=.5)            # měď, která má i z výšky zůstat oranžová
+
+
+@cached
+def tymova(spina=.8, seed=0):
+    """Barva hráče na tenkých plechách (blatníky, lišty): jako barva(), bez odřených hran, které by z ní na tenkém plechu nic nenechaly."""
+    g = G('tymova'); o = (seed * 1.7, seed * 2.9, seed); big = g.noise(1.8, 5, .62, o); mid = g.noise(9., 5, .64, o); f = g.mul(g.step(g.add(g.mul(mid, .7), g.mul(big, .35)), .56, .68), .72); k = g.mul(g.step(g.ao(.14, False, 8), .95, .4), .75)
+    q = g.mix(g.mul(g.step(big, .36, .66), spina), tuple(v * .74 for v in sada.TYM), tuple(v * .3 for v in sada.TYM)); q = g.mix(f, q, (.07, .05, .036)); q = g.mix(k, q, (.018, .015, .012)); m1 = lambda x: g.math('SUBTRACT', 1., x)
+    return g.done(q, g.fmix(g.step(mid, .4, .7), .5, .78), 0., g.bump(mid, .25, .006), g.mul(m1(f), m1(k)))
+
+
 def hlinik(): return ocel('Metal038', 1.5, (.74, .75, .76), .34, .05, metal=.45)
 
 
@@ -70,11 +81,12 @@ def houfnice_(m, mt):
 
 def magnet_(m, mt):
     """Solenoid: měděné vinutí nahoře na elektromagnetu, bílé rameno, izolátory a modrý výboj."""
-    c = med(); e = svetlo((.2, .62, 1.), 1.); w = b(BILA, .25, .3, 4); m.use('disk')
+    c = vinuti(); e = svetlo((.2, .62, 1.), 1.); w = b(BILA, .25, .3, 4); m.use('disk')
     [m.tube([(math.sin(t) * r, y, math.cos(t) * r) for t in np.linspace(0, 2 * PI, 41)], .017, c, seg=10, lo=False) for r, y in ((.232, -.168), (.198, -.158), (.164, -.148), (.13, -.138))]; m.lathe([(.252, -.3), (.252, -.287)], e, seg=44, lo=False)
     m.use('telo')
     for x in (.17, .33): [obruc(m, w, .058, y, y + .012, (x, .485, -.28), k=.014, seg=22) for y in (.14, .16)]
     m.use('ramen'); [m.box(.108, .13, .05, b(UHEL, seed=5), (0, .008, z), lo=False, bev=.002) for z in (.2, .38, .56, .74)]
+    [m.box(.126, .15, .017, c, (0, .008, z0 + i * .0205), bev=.0075, lo=False) for z0 in (.241, .421, .601) for i in range(6)]      # vinutí na rameni, poznávací znamení stroje
 
 
 def vzducholod_(m, mt):
@@ -89,6 +101,7 @@ def vyhen_(m, mt):
     """Tokamak: bílá keramika kolem jádra, měděné cívky dokola a výstražný znak záření."""
     m.use('telo'); w = b(BILA, .3, .4, 4); c = med(); z = b(ZLUTA, .35, .35, 2); u = b(UHEL, seed=5)
     m.lathe([(.655, .5), (.63, .7)], w, seg=64, lo=False); m.lathe([(.56, 1.12), (.515, 1.28)], w, seg=60, lo=False); m.lathe([(.465, 1.445), (.465, 1.535)], svetlo((1., .42, .1), .9), seg=56, lo=False)
+    m.lathe([(.372, 1.752), (.212, 1.884)], tymova(.8, 1), seg=52, lo=False)                                                    # límec sazebny v barvě hráče: shora je vidět nejvíc
     for t in np.linspace(0, 2 * PI, 11)[:-1] + .46: m._obj(g_tube([(math.sin(t) * (.86 + math.cos(q) * .1), .16 + math.sin(q) * .1, math.cos(t) * (.86 + math.cos(q) * .1)) for q in np.linspace(0, 2 * PI, 17)], .028, 8, False), c, False, 0., 70)
     with m.at((0, .86, .665), (rad(-10), 0, 0)):
         m.cyl(.15, .15, .02, z, (0, 0, -.01), (PI / 2, 0, 0), seg=34, lo=False); m.cyl(.03, .03, .012, u, (0, 0, .01), (PI / 2, 0, 0), seg=18, lo=False)
@@ -100,8 +113,8 @@ MODELY = dict(
     nytar=stroj('nytar', dict(pisek=lambda: ocel('Metal053B', 1.4, (.72, .5, .2), .5, 0.), lak=nb((.4, .355, .25), .55, 2), ocel=chrom, guma=lambda: sken('Leather037', 2.2, (.42, .27, .15), .8, None, 0., .5), tmavy=nat((.05, .055, .065), .5, .3, .6, 4)), nytar_, 0., dict(propane_tank=dict(sat=0., val=1.5, tint=(.92, .9, .84)))),
     topic=stroj('topic', dict(kuze=hlinik, cerv=nb(ORANZ, .5, 4), pisek=nb(ZLUTA, .45, 3), lak=nat((.05, .05, .054), .5, .3, .6, 2), rez=med), topic_, 0.),
     beran=stroj('beran', dict(lak=nat((.06, .068, .078), .5, .4, .6, 2), rez=chrom, pisek=nat(BILA, .3, .2, .4, 3)), beran_),
-    houfnice=stroj('houfnice', dict(lak=nat((.16, .18, .05), .3, .25, .5, 2), pisek=nb(PISEK, .5, 3), tmavy=nat((.055, .06, .035), .5, .35, .6, 4)), houfnice_),
-    magnet=stroj('magnet', dict(pisek=nb(BILA, .45, 3), mosaz=med, lak=nat((.045, .095, .15), .35, .25, .5, 2), pisvit=lambda: svetlo((.2, .62, 1.), 1.)), magnet_),
-    vzducholod=stroj('vzducholod', dict(lak=nat((.4, .42, .42), .35, .25, .5, 2), rez=nb(ZLUTA, .45, 5), mosaz=med), vzducholod_, 1.15),
-    vyhen=stroj('vyhen', dict(lak=nat((.06, .062, .07), .5, .4, .6, 2), pisek=nat(ORANZ, .3, .25, .45, 3), rez=lambda: ocel('Metal046A', 1.2, (.3, .29, .3), .6, 0.)), vyhen_, 1.1),
+    houfnice=stroj('houfnice', dict(tym=lambda: tymova(.8, 1), lak=nat((.17, .2, .055), .3, .15, .4, 2), pisek=nb(PISEK, .5, 3), tmavy=nat((.075, .088, .04), .42, .08, .35, 4)), houfnice_),
+    magnet=stroj('magnet', dict(tym=lambda: tymova(.8, 1), pisek=nb(BILA, .45, 3), mosaz=vinuti, lak=nat((.045, .095, .15), .35, .12, .4, 2), tmavy=nb((.034, .085, .145), .65, 4), pisvit=lambda: svetlo((.2, .62, 1.), 1.)), magnet_),
+    vzducholod=stroj('vzducholod', dict(tym=lambda: tymova(.8, 1), lak=nat((.4, .42, .42), .35, .25, .5, 2), rez=nb(ZLUTA, .45, 5), mosaz=med), vzducholod_, 1.15),
+    vyhen=stroj('vyhen', dict(tym=lambda: tymova(.8, 1), lak=nat((.06, .062, .07), .5, .4, .6, 2), pisek=nat(ORANZ, .3, .25, .45, 3), rez=lambda: ocel('Metal046A', 1.2, (.3, .29, .3), .6, 0.)), vyhen_, 1.1),
 )

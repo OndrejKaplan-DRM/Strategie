@@ -186,3 +186,22 @@
 .zaz .ic {
   color: #ffd27a;
 }
+.sur {
+  display: flex;
+  gap: 0.8em;
+  align-items: flex-start;
+  margin: 0.5em 0 0.9em;
+}
+.sur > svg {
+  width: 2.6em;
+  height: 2.6em;
+  flex: none;
+}
+.sur p {
+  margin: 0;
+  line-height: 1.42;
+}
+.sur p > b:first-child {
+  display: block;
+  font: 600 1.18em/1.1 var(--disp);
+}

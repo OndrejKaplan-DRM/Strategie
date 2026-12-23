@@ -17,7 +17,8 @@ Cycles pak zapeče jemnou do textur hrubé.
 | --- | --- |
 | `dilna.py` | základ: třída `Model`, tvary (`box, cyl, lathe, tube, plate, ball, rivets, greeble, text, scan`), materiály ze skenů |
 | `sada.py` | stavebnice Molotu (`hut`): laky, oceli, pásy, kola, písty, výfuky, zábradlí, nádrže, haly |
-| `hut.py`, `hut_b.py` | jednotky a stavby Molotu |
+| `hut.py`, `hut_b.py` | jednotky a stavby Molotu: původní sada, tvar |
+| `hut_c.py`, `hut_d.py` | druhá sada Molotu (od 2.3): palety, značky a výrazné díly staveb a strojů, bunkr Kasemata |
 | `organika.py` | tvorové: hmota z distančních polí (`Org`), krunýř, kůže, blána, kost |
 | `priliv.py`, `priliv_b.py` | jednotky a stavby Benthosu |
 | `chor.py`, `chor_b.py` | jednotky a stavby Plutonu (tmavé sklo a leštěný kov) |
@@ -32,6 +33,17 @@ python3 -I blender/stavba.py nytar --jemny --az=35 --el=38    # jen náhled jemn
 sh blender/nahledy.sh /tmp/arch.jpg nytar topic kovar         # arch náhledů
 node tools/fit.mjs > src/data/fit.js                      # po změně modelů: rámování ikon a portrétů
 ```
+
+### Dvě sady Molotu
+
+Ondřej 23. 12. 2026: budovy lidí „ac se mi libi“ schovat a navrhnout „vzajemne jasne odlisitelne“, stroje „az priliz barvove sjednocene“.
+Tvar zůstal, `hut_c.py` a `hut_d.py` každému kusu vymění paletu (`sada.PALETA`: `lak`, `pisek`, `rez`, `mosaz`, `vlnity`…) a přidají díly
+a značku (`tabule`). Původní vypečené modely jsou v `assets/mod_puvodni` a zapíná je *Nastavení → Vzhled Molotu*; znovu je vypeče
+`stavba.py --puvodni <jméno>`. Do jednoho souboru (`offline.mjs`) se nevejdou, volba tam proto není.
+
+- Tenké desky, značky a malé díly natírej `barva()`, ne `lak()`: ten podle hran odírá barvu a z tenkého plechu zbude holá ocel.
+- `g_lathe` uzavře konce otevřeného profilu: z prstence je plný disk. Prstenec dělá `m.tube` do kruhu nebo `mezikruzi()`.
+- Čistý chrom (kov 1) je ve hře skoro černý, protože odráží tmavou oblohu. `chrom()` má proto kov 0,5 a světlý základ.
 
 ### Formát `assets/mod/<id>`
 

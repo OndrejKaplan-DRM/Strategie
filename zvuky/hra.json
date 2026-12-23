@@ -499,6 +499,9 @@
   "rozhrani_poplach_02",
   "rozhrani_poplach_07"
  ],
+ "ui_radar": [
+  "tvorove_hlubina_13"
+ ],
  "ui_rozkaz": [
   "rozhrani_klik_12",
   "rozhrani_klik_09",

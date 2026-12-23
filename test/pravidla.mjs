@@ -225,6 +225,26 @@ for (const k of ['meteor', 'vypadek', 'boure']) {
   bez(W, 5);
   zk('plamenomet z bunkru pálí', c.dead || c.hp < c.hpMax, c.hp);
 }
+// radar: ukáže kus mapy i s číhajícím, pak zhasne a přebíjí se
+{
+  const W = svet('hut', 'priliv', { light: { lock: 0 } }),
+    b = W.addBuilding('rysovna', 0, 6, 6, 1),
+    N = UNITS.jezovka.lurk ? 'jezovka' : Object.values(UNITS).find((u) => u.lurk && u.f === 'priliv').id,
+    e = W.addUnit(N, 1, 48.5, 28.5),
+    d = W.addUnit(N, 1, 48.5, 12.5);
+  W.addBuilding('polyp', 1, 52, 32, 1);
+  bez(W, 9);
+  zk('číhající je schovaný', e.hidden && !W.fog.sees(0, e), `${e.hidden} ${e.still}`);
+  zk('radar projde', command(W, 0, [b.id], { t: 'sken', x: 48, z: 28 }));
+  bez(W, 1);
+  zk('radar ukáže i číhajícího', W.fog.sees(0, e) && !W.fog.sees(0, d));
+  zk('druhý radar hned nejde', command(W, 0, [b.id], { t: 'sken', x: 48, z: 12 }) === false);
+  zk('radar neumí jiná stavba ani soupeř', command(W, 1, [b.id], { t: 'sken', x: 9, z: 9 }) === false);
+  bez(W, 11);
+  zk('po deseti vteřinách zhasne', !W.fog.sees(0, e) && !W.zones.length, W.zones.length);
+  bez(W, 50);
+  zk('za minutu je zase připravený', command(W, 0, [b.id], { t: 'sken', x: 48, z: 12 }));
+}
 // stavění: průduch ani ložisko nejde zazdít a do cesty dělníkům se dá stavět jen s varováním
 {
   const W = new World(buildMap(structuredClone(MAPS.hraz)), [{ faction: 'hut', start: 0 }, { faction: 'priliv', start: 1 }], { seed: 1, noEnd: true, reveal: true }), // prettier-ignore

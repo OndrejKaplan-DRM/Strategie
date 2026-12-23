@@ -1,7 +1,8 @@
 // Posádka v bunkru: pěší stroje nastoupí dovnitř a střílejí ze střílen o kus dál. Dokud bunkr stojí, nic je netrefí.
 // Kdo je uvnitř, není ve W.units, ale ve W.uvnitr a v b.uv své stavby. Mapa, výběr, mlha ani cizí míření o něm proto nevědí.
 import { hyp } from '../core/math.js';
-import { acquire, edgeDist, strike, targetable, weaponRange } from './combat.js';
+import { acquire, edgeDist, targetable, weaponRange } from './cile.js';
+import { strike } from './combat.js';
 import { goAdj } from './delnici.js';
 import { dropOrders, next, setIdle } from './rozkazy.js';
 

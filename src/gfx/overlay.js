@@ -28,7 +28,7 @@ export class Overlay {
       g,
       mat(
         `in vec2 position; in vec4 aA, aB; uniform mat4 viewMatrix, projectionMatrix; uniform sampler2D uHgt; uniform vec4 uHgtR; out vec2 p; out vec4 c; out float k; void main(){ float a = position.x * ${TAU}, w = mod(aA.w, 10.), r = aA.z + (position.y - .5) * w; vec2 q = aA.xy + vec2(sin(a), cos(a)) * r; float y = texture(uHgt, (q - uHgtR.xy) * uHgtR.zw).r; p = position; c = aB; k = floor(aA.w / 10.); gl_Position = projectionMatrix * viewMatrix * vec4(q.x, y + .07, q.y, 1.); }`,
-        `in vec2 p; in vec4 c; in float k; uniform float uTime; out vec4 o; void main(){ float a = 1. - abs(p.y - .5) * 2.; a = smoothstep(0., .55, a); if (k > .5) a *= step(.42, fract(p.x * (k > 1.5 ? 60. : 14.) + uTime * (k > 1.5 ? .4 : .25))); o = vec4(c.rgb * c.a * a, c.a * a * .55); }`,
+        `in vec2 p; in vec4 c; in float k; uniform float uTime; out vec4 o; void main(){ float a = 1. - abs(p.y - .5) * 2.; a = smoothstep(0., .55, a); if (k > 2.5) { float f = fract(uTime * .3 - p.x); a = pow(1. - f, 5.) * .5 + smoothstep(.02, .0, f) * .5; } else if (k > .5) a *= step(.42, fract(p.x * (k > 1.5 ? 60. : 14.) + uTime * (k > 1.5 ? .4 : .25))); o = vec4(c.rgb * c.a * a, c.a * a * .55); }`,
         {},
         {
           transparent: true,
@@ -99,7 +99,7 @@ export class Overlay {
   begin() {
     this.nr = this.nb = this.nc = 0;
   }
-  /** style: 0 plný, 1 čárkovaný, 2 jemně tečkovaný */
+  /** style: 0 plný, 1 čárkovaný, 2 jemně tečkovaný, 3 výseč radaru, která obíhá dokola */
   dispose() {
     for (const m of [this.rings, this.bars, this.cells]) m.geometry.dispose();
   }

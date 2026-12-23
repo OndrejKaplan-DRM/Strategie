@@ -1,76 +1,7 @@
-// Boj: výběr cílů, zbraně, střely, plošné efekty, schopnosti, poškození.
+// Boj: zbraně, střely, plošné efekty, poškození. Výběr cílů je v cile.js, hořící zem a pole v zony.js.
 import { TAU, clamp, hyp, turn, wrapA } from '../core/math.js';
 import { moveTo } from './pohyb.js';
-
-/** Vzdálenost okrajů. Stavby se počítají jako čtverce. */
-export function edgeDist(a, b) {
-  if (b.kind !== 'u') {
-    const h = b.size / 2,
-      dx = Math.max(0, Math.abs(a.x - b.x) - h),
-      dz = Math.max(0, Math.abs(a.z - b.z) - h);
-    return Math.max(0, Math.sqrt(dx * dx + dz * dz) - (a.kind === 'u' ? a.r : a.r));
-  }
-  return Math.max(0, hyp(a.x - b.x, a.z - b.z) - b.r - a.r);
-}
-/** Komu dálkoměr prodlouží dostřel. */
-const DALEKO = new Set(['houfnice', 'vyhen', 'baterie']);
-const STRILNA = 1;
-export function weaponRange(W, e) {
-  const w = e.def.w;
-  if (!w) return 0;
-  let r = w.range;
-  const t = W.players[e.owner].tech;
-  if (e.type === 'nytar' && t.has('hlaven')) r += 1.5;
-  if (DALEKO.has(e.type) && t.has('dalkomer')) r += 1;
-  if (e.type === 'sopran' && t.has('tah')) r += 1.5;
-  if (e.type === 'kanon' && t.has('tah')) r += 2;
-  return e.v ? r + STRILNA : r; // ze střílny bunkru se střílí dál
-}
-export function canHit(a, t) {
-  const w = a.def.w;
-  if (!w || t.dead || t.kind === 't' || t.kind === 'w') return false;
-  if (t.kind === 'u' && t.def.air) return !!w.air;
-  return !w.jenVzduch;
-}
-export function targetable(W, a, t) {
-  return (
-    !t.posledni && !W.ally(a.owner, t.owner) && t.owner >= 0 && canHit(a, t) && W.fog.sees(W.players[a.owner].team, t)
-  );
-}
-
-export function acquire(W, u, range, cur) {
-  const w = u.def.w;
-  let best = null,
-    bs = 1e9;
-  const team = W.players[u.owner].team;
-  W.near(u.x, u.z, range + u.r, (e) => {
-    if (e.owner === u.owner || e.owner < 0 || e.inv || !canHit(u, e) || W.ally(u.owner, e.owner)) return;
-    const d = edgeDist(u, e);
-    if (d > range) return;
-    if (w.min && d < w.min) return;
-    let s = d;
-    if (e.kind === 'b') s += (e.def.tower && e.ready) || e.uv?.length ? 0.8 : 8;
-    else {
-      if (e.def.worker) s += 1.6;
-      else if (!e.def.w) s += u.r < 0.7 ? 0.2 : 0.8;
-      s -= 1.4 * (1 - e.hp / e.hpMax);
-      if (e.tgt === u.id) s -= 0.8;
-      if (e.charm || e.def.support) s += 0.5;
-    }
-    if (w.bonus)
-      for (const k in w.bonus)
-        if (e.def.tags.includes(k)) {
-          s -= 1.3;
-          break;
-        }
-    if (cur && e === cur) s -= 1.2;
-    if (s < bs && W.fog.sees(team, e)) {
-      bs = s;
-      best = e;
-    }
-  });
-  return best;
-}
+import { STRILNA, acquire, canHit, edgeDist, targetable, weaponRange } from './cile.js';
 
 /** Dojde na dostřel a útočí. stay = nehýbat se. */
 export function engage(W, u, t, stay) {
@@ -514,48 +445,6 @@ export function stepCombat(W, dt) {
   }
   if (W.shots.length && (!live || W.tick % 10 === 0)) W.shots = W.shots.filter((s) => !s.done);
   else if (W.shots.some((s) => s.done)) W.shots = W.shots.filter((s) => !s.done);
-  // zóny
-  for (const z of W.zones) {
-    z.time -= dt;
-    if (z.time <= 0) {
-      z.done = true;
-      continue;
-    }
-    if (z.t === 'fire' && W.tick % 5 === 0)
-      W.near(z.x, z.z, z.r, (e) => {
-        if (foe(W, z, e) && !(e.kind === 'u' && e.def.air) && edgeDist({ x: z.x, z: z.z, r: 0, kind: 'z' }, e) < z.r)
-          hurt(W, e, z.dps * 0.25 + 0.25 * (e.def.armor || 0), W.ents.get(z.src) || z, { fire: 1 });
-      });
-    if (z.t === 'silence')
-      W.near(z.x, z.z, z.r, (e) => {
-        // tvorové Benthosu mají nervové uzly v každém údu: nulové pole je vyřadí jen na polovinu doby
-        if (e.kind === 'u' && e.def.tags.includes('tvor') && z.time < z.total / 2) return;
-        if (foe(W, z, e) && hyp(e.x - z.x, e.z - z.z) < z.r + e.r * 0.5) {
-          e.mute = 0.15;
-          e.wind = 0;
-        }
-      });
-    if (z.t === 'finale') {
-      const k = 1 - z.time / z.total;
-      z.x = z.x0 + (z.x1 - z.x0) * k;
-      z.z = z.z0 + (z.z1 - z.z0) * k;
-      const s = W.get(z.src);
-      if (!s || s.mute > 0) {
-        z.done = true;
-        continue;
-      }
-      s.dvx = s.dvz = 0;
-      s.vx *= 0.8;
-      s.vz *= 0.8;
-      s.atkT = W.t;
-      if (W.tick % 3 === 0)
-        W.near(z.x, z.z, z.r, (e) => {
-          if (foe(W, z, e) && !(e.kind === 'u' && e.def.air) && edgeDist({ x: z.x, z: z.z, r: 0, kind: 'z' }, e) < z.r)
-            hurt(W, e, z.dps * 0.15, s, { pure: 1 });
-        });
-    }
-  }
-  if (W.zones.some((z) => z.done)) W.zones = W.zones.filter((z) => !z.done);
 }
 /** Poslední pulz se na konci zhroutí do sebe: stáhne lehké jednotky k sobě a zraní je. */
 function imploze(W, u, v, L) {

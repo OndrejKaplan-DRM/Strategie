@@ -103,8 +103,9 @@ export const BUILDINGS = {
     time: 34,
     req: ['kovarna'],
     lab: ['utok1', 'hlaven', 'trist', 'dalkomer', 'pancir1', 'dilna', 'pist', 'serie', 'odpich'],
+    sken: { r: 8, time: 10, cd: 60 },
     h: 2.8,
-    desc: 'Uzavřený vývojový blok. Vylepšení zbraní a strojů.',
+    desc: 'Uzavřený vývojový blok. Vylepšení zbraní a strojů, na střeše radar.',
   },
   baterie: {
     f: 'hut',

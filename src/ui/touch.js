@@ -24,7 +24,10 @@ export class Touch {
       on(mm, t, (e) => {
         e.preventDefault();
         this.first();
-        if (e.touches[0]) I.jump(I.S.hud.mm.toWorld(e.touches[0]));
+        if (!e.touches[0]) return;
+        const p = I.S.hud.mm.toWorld(e.touches[0]);
+        if (I.m && t === 'touchstart') I.fire(p, null, { shiftKey: false });
+        else I.jump(p);
       });
   }
   /** Při prvním dotyku se vypne posun u okraje a objeví se palcová lišta. */

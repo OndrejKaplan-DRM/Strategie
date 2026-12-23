@@ -78,6 +78,27 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
 - **23. 12. 2026 (O)** – Obsazení hlasů po poslechu: 14 rolí dostalo jiný hlas, ostatní zůstaly, žádná věta se nevrací k přemluvení. Jména jsou
   v `tools/hlasy/rezie.py`. **(K)** Mater má hlas vybraný pro hlášení i v příběhu, je to jedna postava.
 
+- **23. 12. 2026 (O)** – Po prvním delším hraní. **Zůstává:** náročnost útoků, výsledková obrazovka, pohyb, ráz mapy, nepřátelské budovy,
+  atmosféra („to je důležité“), rychlost, technický pohled, rozhraní Zvukovny. **Vadí:** jednotky splývají se zemí, není poznat, co se
+  těží, ztráta vojáka se nehlásí, hejno ryb na souši, stejně vypadající budovy lidí, na telefonu chybí nabídka. **Odloženo:** hudba ze Suna
+  (platby na několik dní pozastavené), zjednodušení příběhu (moc symbolických slov; „to zatím nechme být“).
+- **23. 12. 2026 (K)** – Jednotku od země odlišuje **odstín a obrys, ne jas**. Změřeno: přisvícení ve dne čitelnost zhorší (tmavý stroj se
+  přiblíží jasu země), studená ocel místo hnědé, sytý nátěr a tenká linka v barvě hráče ji zvednou z 26 na 71 % zřetelných bodů v noci.
+- **23. 12. 2026 (K)** – Suroviny se jmenují **iridium** a **helium-3**. Proč: skutečné látky, u kterých se dá jednou větou říct, k čemu jsou
+  (nejodolnější kov, palivo pro fúzi), a obě mohou svítit každá jinou barvou. Zavrženo: ruda a voda (nic neříkají a nesvítí).
+- **23. 12. 2026 (K)** – Ocypode jsou krabi (jméno patří skutečnému rychlému krabovi z pláží). Čísla jednotky se nezměnila.
+- **23. 12. 2026 (O → K)** – Budovy lidí schovat a navrhnout rozeznatelné varianty. Původní sada je v `assets/mod_puvodni` a v nastavení
+  *Vzhled Molotu*; nová dává každé stavbě barvu a značku podle účelu. Totéž stroje („krásné, jen až příliš barevně sjednocené“): každý má
+  vlastní výrazné díly, barva hráče zůstává na všech.
+- **23. 12. 2026 (K)** – Stavění škodlivá místa **nezakazuje, varuje** oranžově a chce druhé kliknutí; úplně zakázané je jen zazdění průduchu
+  a ložiska. Proč: někdy hráč cestu zastavět chce (hradba), ale průduch bez rafinerie nechce nikdy.
+- **23. 12. 2026 (O → K)** – Bunkr. Má ho jen Molot (Kasemata): sedí k národu, který se opevňuje, a Benthos s Plutonem mají jinou obranu
+  (kolonie, světlo). Posádku nejde zranit, dokud bunkr stojí; po zničení vyjde ven živá, jako v původní hře.
+- **23. 12. 2026 (K)** – Radar dostal Blok VX, ne hlavní stavba: přijde až s výzkumem a stavba na střeše parabolu už měla. Je zdarma
+  a omezuje ho jen přebíjení, protože energii u staveb hra nezná. Transportér, miny a jaderný úder čekají (`docs/SROVNANI_STARCRAFT.md`).
+- **23. 12. 2026 (K)** – Telefon má vlastní rozložení, ne zmenšenou desku počítače. Vojsko na dotyk cestou útočí: přesun bez boje je na
+  telefonu skoro vždy omyl a jde vypnout na palcové liště.
+
 ## Technika
 
 - **23. 12. 2026 (K)** – Nahrává GitHub Actions, protože klíč ElevenLabs je jen v tajných proměnných repa a sešna ho nemá vidět. Účet

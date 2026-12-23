@@ -3,7 +3,8 @@ import { PLANETA, PRIBEHY, ZAZNAMY } from '../data/pribehy.js';
 import { store } from '../core/settings.js';
 import { models } from '../gfx/view.js';
 import { FACTIONS, FACTION_IDS } from '../data/factions.js';
-import { UNITS, ABILITIES } from '../data/units.js';
+import { UNITS } from '../data/units.js';
+import { ABILITIES } from '../data/schopnosti.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { UPGRADES, popisVyzkumu } from '../data/upgrades.js';
 import { SUROVINY, popisSuroviny } from '../data/suroviny.js';
@@ -178,15 +179,27 @@ export const MenuKronika = {
         ['Cena', `${u.cost[0]}${u.cost[1] ? ' + ' + u.cost[1] + ' helia' : ''}`],
         ['Čas', u.time + ' s'],
         u.sup && [u.kind === 'u' ? 'Zázemí' : 'Dává zázemí', u.sup],
+        u.posadka && ['Míst uvnitř', u.posadka],
       ].filter(Boolean);
     const v = VS[u.id];
-    return `<h3>${u.name}${u.kod ? ` <small class="kod">${u.kod}</small>` : ''}</h3><div class="rl">${u.role || (u.hq ? 'Hlavní stavba' : u.tower ? 'Obranná věž' : u.lab ? 'Výzkum' : u.train ? 'Výrobna' : u.well ? 'Jímání helia' : 'Zázemí')} <span style="color:var(--dim);font-weight:500">${(
+    return `<h3>${u.name}${u.kod ? ` <small class="kod">${u.kod}</small>` : ''}</h3><div class="rl">${u.role || (u.hq ? 'Hlavní stavba' : u.tower ? 'Obranná věž' : u.lab ? 'Výzkum' : u.train ? 'Výrobna' : u.well ? 'Jímání helia' : u.posadka ? 'Bunkr pro pěchotu' : 'Zázemí')} <span style="color:var(--dim);font-weight:500">${(
       u.tags || []
     )
       .filter((t) => t !== 'stavba')
       .map((t) => TAGN[t])
       .join(
         ', '
-      )}</span></div><p class="hlaska"></p><p>${u.desc}</p><div class="cst">${st.map(([k, q]) => `<i>${k}</i><b>${q}</b>`).join('')}</div>${(u.abil || []).map((x) => `<p style="margin-top:.6em"><b style="color:var(--ac)">${ABILITIES[x].name}.</b> ${ABILITIES[x].desc}</p>`).join('')}${v ? `<div class="vs">${v.g.length ? `<div><b>Silný proti:</b> ${v.g.map((t) => UNITS[t].name).join(', ')}</div>` : ''}${v.b.length ? `<div><b class="n">Pozor na:</b> ${v.b.map((t) => UNITS[t].name).join(', ')}</div>` : ''}</div>` : ''}${u.lab ? `<p style="margin-top:.6em">${u.lab.map((x) => `<b style="color:var(--ac)">${UPGRADES[x].name[u.f]}.</b> ${popisVyzkumu(x, u.f)}`).join('<br>')}</p>` : ''}`;
+      )}</span></div><p class="hlaska"></p><p>${u.desc}</p><div class="cst">${st.map(([k, q]) => `<i>${k}</i><b>${q}</b>`).join('')}</div>${(u.abil || []).map((x) => `<p style="margin-top:.6em"><b style="color:var(--ac)">${ABILITIES[x].name}.</b> ${ABILITIES[x].desc}</p>`).join('')}${v ? `<div class="vs">${v.g.length ? `<div><b>Silný proti:</b> ${v.g.map((t) => UNITS[t].name).join(', ')}</div>` : ''}${v.b.length ? `<div><b class="n">Pozor na:</b> ${v.b.map((t) => UNITS[t].name).join(', ')}</div>` : ''}</div>` : ''}${
+      u.sken
+        ? `<p style="margin-top:.6em"><b style="color:var(--ac)">Radar.</b> Jednou za ${u.sken.cd} s ukáže na ${u.sken.time} s kus mapy kdekoli, i s tím, co v něm číhá.</p>`
+        : ''
+    }${
+      u.posadka
+        ? `<p style="margin-top:.6em"><b style="color:var(--ac)">Dovnitř smí.</b> ${Object.values(UNITS)
+            .filter((q) => q.f === u.f && q.pesi)
+            .map((q) => q.name)
+            .join(', ')}.</p>`
+        : ''
+    }${u.lab ? `<p style="margin-top:.6em">${u.lab.map((x) => `<b style="color:var(--ac)">${UPGRADES[x].name[u.f]}.</b> ${popisVyzkumu(x, u.f)}`).join('<br>')}</p>` : ''}`;
   },
 };

@@ -21,7 +21,8 @@ main.js stavy aplikace: start → menu ⇄ hra ⇄ pauza → konec; ukládání
   skutečný čas ani nic závislého na snímcích obrazu a ve světě nesmí být funkce ani odkazy ven. Změna pravidel zneplatní záznamy →
   zvýšit `RULES` v `src/game/ukladani.js`; pozice platí dál, dokud se nezmění tvar snímku (`TVAR` v `game/snimek.js`).
 - Svět hlásí dění polem `W.events` (výstřel, zásah, smrt…). `gfx/fx.js` a `audio/` z něj dělají efekty.
-- V simulaci se suroviny jmenují zkratkami `J` (ruda) a `R` (voda); `cost: [ruda, voda]`.
+- V simulaci se suroviny jmenují zkratkami `J` (iridium) a `R` (helium-3); `cost: [iridium, helium]`. Jména, barvy a vysvětlení pro hráče
+  jsou jen v `data/suroviny.js`.
 
 ## Pravidla navíc (od 2.1)
 
@@ -40,6 +41,20 @@ main.js stavy aplikace: start → menu ⇄ hra ⇄ pauza → konec; ukládání
 | `sim/pohyb.js`, `sim/schopnosti.js`, `sim/hospodarstvi.js` | hledání cesty, schopnosti a běh staveb (fronty, výzkum, voda) |
 | `ui/ovladani.js` | registr kláves: čte ho vstup (`ui/input_klavesy.js`), nápověda i `test/klavesy.mjs` |
 | `gfx/technika.js` | technický pohled: pomocné obrazy dosahů, maska siluet, síť polí na zemi |
+
+## Přibylo ve verzi 2.3
+
+| Soubor | Úkol |
+| --- | --- |
+| `sim/posadka.js` | bunkr: nástup, výstup, střelba ze střílen, ochrana posádky. Kdo je uvnitř, není ve `W.units`, ale ve `W.uvnitr` a v `b.uv`, a má `u.v` = číslo stavby |
+| `sim/place.js` | kde jde stavět: `canPlace` (zákaz a důvod), `vyhrada` (jde to, ale škodí: v cestě dělníkům, u ložiska, u průduchu) |
+| `sim/commands.js` → `sken` | radar: zóna `eye` s příznakem `sken`, `sim/fog.js` v ní odhalí i číhající; přebíjení je v `b.skenT` |
+| `game/ztraty.js` | padlé jednotky sečte po 0,55 s do jedné zprávy, hlas, křížek na malé mapě |
+| `gfx/kresli_zdroje.js` | krystaly a průduchy: záře, rozsvícení při vybraném dělníkovi, helium nad průduchem |
+| `gfx/batch.js` | obrys v barvě hráče (`obrysy`, šablona hloubky) a tón těla `uTon` |
+| `ui/input_stavba.js` | umístění stavby: barevná pole, důvod, druhé kliknutí u oranžové, tažení na dotyku |
+| `ui/zarizeni.js`, `ui/lista.js`, `ui/styl/mobil.css` | poznání telefonu a tabletu (třídy na `<body>`), palcová lišta, rozložení; `proPrst()` přepíše nápovědu z myši na prst |
+| `gfx/models/index.js` → `PUVODNI`, `main.js` → `vzhled()` | dvě sady modelů Molotu, archiv je v `assets/mod_puvodni` |
 
 ## Uložené hry (od 2.1)
 

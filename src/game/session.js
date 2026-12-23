@@ -382,6 +382,13 @@ export class Session {
       case 'death':
         if (e.owner === me && !this.ended) this.ztraty.padl(e);
         break;
+      case 'sken':
+        if (e.owner === me) {
+          A?.ui('radar');
+          hud.mm.ping(e.x, e.z, '#ffc060');
+        } else if (!this.W.ally(e.owner, me) && this.W.fog.seesCell(this.p.team, e.x, e.z))
+          hud.msg('Nepřítel si tohle místo prohlíží radarem.', 'warn', 3.6, e);
+        break;
       case 'nastup':
         if (e.owner === me && this.V.sel.delete(e.id)) hud.changed();
         break;

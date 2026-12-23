@@ -3,7 +3,7 @@
 // vyhrává, takže se kružnice stejné strany samy slijí do jednoho obrysu. Druhý obraz sčítá sílu palby a podle ní sytí plochu.
 import * as T from 'three';
 import { mat, LIGHT, FOGF, Pass } from './glsl.js';
-import { weaponRange } from '../sim/combat.js';
+import { weaponRange } from '../sim/cile.js';
 import { sat, smooth } from '../core/math.js';
 
 const NEJVIC = 420, // tolik jednotek a staveb najednou má kreslený dosah

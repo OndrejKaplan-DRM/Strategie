@@ -1,5 +1,50 @@
 # Změny
 
+## 2.3.0 (23. 12. 2026)
+
+Odpověď na Ondřejovo první delší hraní na počítači i na telefonu. Pravidla se změnila: záznamy starších verzí v ní nejdou přehrát, uložené
+pozice platí dál.
+
+**Je vidět, co je co**
+
+- **Jednotky a stavby se odlišují od země.** Mají tenký obrys v barvě hráče (*Nastavení → Obrys jednotek*: žádný, jemný, výrazný), sytější
+  nátěr a plech do studené oceli místo hnědé. V noci kolem sebe nesou kaluž světla.
+- **Molot má novou sadu strojů a staveb.** Každá stavba má vlastní barvu a značku podle toho, k čemu je: žlutý Energoblok s bleskem,
+  chromový Kondenzátor s fialovým heliem, olivový Arzenál s náboji, oranžový Kombinát, modrobílý Aerodok, bílý Blok VX s tyrkysovým sklem.
+  Stroje dostaly výrazné díly: Karbid žlutou stavební výstroj, Thermit výstražnou nádrž, Impaktor pruhovanou radlici, Solenoid měděné
+  cívky, Megaton pruhy na hlavni. Původní sada zůstala v archivu a vrátí ji *Nastavení → Vzhled Molotu*.
+- **Těží se iridium a helium-3** (dřív ruda a voda). Iridium jsou modře zářící krystaly, helium stoupá z fialových průduchů. Když vybereš
+  dělníka, zdroje se jemně rozzáří; najetí myší řekne, co to je, kolik zbývá a k čemu je to dobré.
+- **Ocypode** je houf dvanácti krabů místo hejna ryb.
+
+**Stavění**
+
+- Při stavění se rozsvítí pole: zelená jdou, červená ne, oranžová jdou, ale škodí (místo dělníkům v cestě, u ložiska nebo u průduchu); ty
+  se potvrzují druhým kliknutím a hra řekne proč. Volné průduchy a místa pro hlavní stavbu svítí samy.
+- Zazdít průduch nebo krystaly nejde vůbec.
+
+**Ztráty**
+
+- „Jednotka ztracena: Kordit“, u větších bitev souhrn („Ztráty: 3× Kordit, Impaktor“), hlas poradce, zvuk a křížek na malé mapě, který
+  sedm vteřin drží. Kliknutí na zprávu skočí na místo.
+
+**Ze StarCraftu chybělo, teď je** (celé srovnání: `docs/SROVNANI_STARCRAFT.md`)
+
+- **Kasemata**, bunkr Molotu: vejdou se čtyři pěší stroje, střílejí ven o pole dál a nic je netrefí, dokud stojí. Na kopuli svítí
+  kontrolka za každého uvnitř. Nastupuje se pravým tlačítkem, tlačítkem *Obsadit*, nebo rovnou z výrobny přes místo srazu. Staví ji
+  a obsazuje i soupeř.
+- **Radar** Bloku VX: jednou za minutu ukáže na deset vteřin kus mapy kdekoli, i to, co v něm číhá. Mířit jde i do malé mapy.
+- **Uložená místa kamery** na `F3`, `F4`, `F6` a `F7` (se Shiftem uložit).
+
+**Telefon a tablet**
+
+- Viditelné tlačítko **Menu** (nastavení, uložit, nahrát) a pauza, vlastní rozložení desky na výšku i na šířku.
+- Palcová lišta: výběr rámečkem, celé vojsko, dělník, základna, skok na místo boje, dosahy, zrušení výběru, čtyři skupiny a přepínač, jestli
+  vojsko cestou útočí. Stavba se umísťuje tažením a potvrzuje tlačítkem *Postavit*. Podržení příkazu ukáže popis.
+- Nápověda mluví o prstech, ne o myši. *Nastavení → Rozložení* jde přepnout ručně.
+
+**Hlasy:** 17 nových vět kvůli novým jménům surovin, krabům a ztrátám.
+
 ## 2.2.1 (23. 12. 2026)
 
 - **Nové obsazení podle poslechu:** 14 rolí mluví jiným hlasem (Karbid, Kordit, Thermit, Megaton, Solenoid, Aerostat, Tokamak, Pagurus,

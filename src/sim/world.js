@@ -9,6 +9,7 @@ import { Light } from './light.js';
 import { stepUnits } from './units.js';
 import { dropOrders } from './rozkazy.js';
 import { stepCombat } from './combat.js';
+import { stepZony } from './zony.js';
 import { stepPosadka, vystup } from './posadka.js';
 import { Fog } from './fog.js';
 import { stepMista, stepUdalosti, zalozMista } from './mista.js';
@@ -374,6 +375,7 @@ export class World {
     stepUnits(this, DT);
     stepPosadka(this, DT);
     stepCombat(this, DT);
+    stepZony(this, DT);
     if (this.tick % 4 === 0) {
       if (this.mista.length) stepMista(this);
       if (this.ud) stepUdalosti(this);

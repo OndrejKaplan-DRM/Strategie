@@ -4,9 +4,12 @@
 
 - [ ] **Poslech zvuků.** Stránka [Zvukovna](https://claude.ai/artifact/Kr4CLDiH9YqRfdeJbJpE77): začít volbou „Jen ze hry“ (288 kusů),
       1 = dobrý, 0 = vyhodit, výběr zkopírovat do chatu. Sešna pak upraví `tools/zvuk/hra_vyber.py`, pustí `hra.py` a `stranka.py`.
-- [ ] **16 skladeb ze Suna** podle [zadání](https://claude.ai/artifact/CkA6tP7C961nNFjbiymtA8) (text i v `docs/HUDBA_SUNO.md`). Poslat do
-      chatu nebo nahrát do `prijem/hudba/`. Dál `docs/ZVUK.md`, část Hudba.
-- [ ] **Veřejné vydání 2.2.** Actions → Windows → Run workflow, zaškrtnuté „vydat“. Sešna vydání vytvořit nesmí.
+- [ ] **16 skladeb ze Suna** podle [zadání](https://claude.ai/artifact/CkA6tP7C961nNFjbiymtA8) (text i v `docs/HUDBA_SUNO.md`). Ondřej má
+      platby na několik dní pozastavené (23. 12. 2026), sám se ozve; nepřipomínat. Pak poslat do chatu nebo nahrát do `prijem/hudba/`,
+      dál `docs/ZVUK.md`, část Hudba.
+- [ ] **Která sada Molotu zůstane.** Nová barevná je výchozí, původní je v *Nastavení → Vzhled Molotu*. Až se rozhodne, druhou smazat
+      z `assets/mod_puvodni` (11,6 MB).
+- [ ] **Veřejné vydání 2.3.** Actions → Windows → Run workflow, zaškrtnuté „vydat“. Sešna vydání vytvořit nesmí.
 - [ ] **Rychlost na T460.** Zahrát bitvu, v *Nastavení → Údaje o výkonu* dát *Zkopírovat údaje* a poslat. Zatím je plynulost jen odhad:
       zkoušky běží bez grafické karty.
 - [ ] **Obtížnost proti člověku.** Vyvážení je změřené jen v zápasech počítače proti počítači.
@@ -14,6 +17,9 @@
 
 ## Další kroky (podle přínosu)
 
+- [ ] **Zjednodušit příběh.** Ondřej 23. 12. 2026: moc symbolických výrazů, „ze skoro nechapu, o co jde, kdyz to posloucham“, zatím ho ale
+      nechat být. Až na to dojde: nejdřív prosté texty misí a poradců, pak přemluvit (cenu říct předem), Kronika nakonec.
+- [ ] **Transportér** pro každý národ (posádka z bunkru je na to připravená) a další z `docs/SROVNANI_STARCRAFT.md`.
 - [ ] Hudba a opravy zvuků, jakmile budou podklady (výše).
 - [ ] Podle čísel z T460 doladit předvolby v `src/game/quality.js`.
 - [ ] Animace: přechody mezi postojem, chůzí a střelbou u Molotu, otřesy podvozků na nerovnostech.

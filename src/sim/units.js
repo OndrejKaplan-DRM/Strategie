@@ -1,6 +1,7 @@
 // Jednotky: jeden krok simulace. Každý rozkaz má v tabulce ROZKAZY svou funkci, pohyb těles řeší telesa.js.
 import { hyp } from '../core/math.js';
-import { engage, acquire, weaponRange, edgeDist, canHit } from './combat.js';
+import { engage } from './combat.js';
+import { acquire, canHit, edgeDist, weaponRange } from './cile.js';
 import { moveTo } from './pohyb.js';
 import { castAbility } from './schopnosti.js';
 import { autoRepair, doBuild, doConstruct, doGather, doRepair } from './delnici.js';

@@ -1,5 +1,6 @@
 // Příkazová karta vpravo dole (12 políček) a bubliny s vysvětlením. Metody třídy Hud (this = deska).
-import { UNITS, ABILITIES } from '../data/units.js';
+import { UNITS } from '../data/units.js';
+import { ABILITIES } from '../data/schopnosti.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { UPGRADES, popisVyzkumu } from '../data/upgrades.js';
 import { labItems } from '../sim/commands.js';
@@ -92,6 +93,19 @@ export const HudKarta = {
           dis: !n,
           why: 'Nikdo uvnitř není.',
           run: () => cmd({ t: 'vystup' }),
+        };
+      }
+      if (d.sken) {
+        const left = Math.max(0, Math.min(...sel.filter((q) => q.def.sken).map((q) => (q.skenT || 0) - W.t)));
+        out[10] = {
+          ic: 'radar',
+          name: 'Radar',
+          desc: `Na ${d.sken.time} vteřin ukáže kus mapy kdekoli, i s tím, co v něm číhá. Kliknout můžeš i do malé mapy.`,
+          cdT: d.sken.cd,
+          dis: left > 0,
+          why: `Přebíjí se ještě ${Math.ceil(left)} s.`,
+          cd: left / d.sken.cd,
+          run: () => S.input.mode({ t: 'sken' }),
         };
       }
       if (d.lab)
@@ -268,13 +282,16 @@ export const HudKarta = {
     return i >= 0 && this.press(i, shift);
   },
   // ── nápověda u kurzoru ──
-  tipText(t, html) {
-    if (!html) return;
-    const r = t.getBoundingClientRect();
+  /** Naplní bublinu a vrátí její šířku a výšku. */
+  bublina(html) {
     this.tip.innerHTML = proPrst(html);
     this.tip.hidden = false;
-    const w = this.tip.offsetWidth,
-      h = this.tip.offsetHeight;
+    return [this.tip.offsetWidth, this.tip.offsetHeight];
+  },
+  tipText(t, html) {
+    if (!html) return;
+    const r = t.getBoundingClientRect(),
+      [w, h] = this.bublina(html);
     this.tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
     this.tip.style.top = (r.top > innerHeight / 2 ? r.top - h - 10 : r.bottom + 10) + 'px';
   },
@@ -312,10 +329,11 @@ export const HudKarta = {
     }
     const s = t.kind === 't' ? SUROVINY.iridium : SUROVINY.helium;
     this.najT = true;
-    this.tip.innerHTML = `<div class="tn" style="color:${s.barva}">${s.name}</div><div class="td">${t.kind === 't' ? `Zbývá ${Math.floor(t.amt)}. Dělníka sem pošleš pravým tlačítkem.` : `Postav na průduch ${BUILDINGS[this.p.F.well].name}.`}</div><div class="ts">${s.kcemu}</div>`;
-    this.tip.hidden = false;
-    this.tip.style.left = Math.max(8, Math.min(innerWidth - this.tip.offsetWidth - 8, x + 18)) + 'px';
-    this.tip.style.top = Math.max(8, y - this.tip.offsetHeight - 14) + 'px';
+    const [w, h] = this.bublina(
+      `<div class="tn" style="color:${s.barva}">${s.name}</div><div class="td">${t.kind === 't' ? `Zbývá ${Math.floor(t.amt)}. Dělníka sem pošleš pravým tlačítkem.` : `Postav na průduch ${BUILDINGS[this.p.F.well].name}.`}</div><div class="ts">${s.kcemu}</div>`
+    );
+    this.tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 18)) + 'px';
+    this.tip.style.top = Math.max(8, y - h - 14) + 'px';
   },
   hideTip() {
     this.tip.hidden = true;

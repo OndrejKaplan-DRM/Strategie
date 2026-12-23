@@ -24,6 +24,7 @@ export const AiHospodarstvi = {
       this.home = { x: h.x, z: h.z };
     }
     this.assign(rh);
+    this.pastevec();
     const sup = p.supUsed,
       ruda = D.id > 0 && W.opt.druh === 'ruda',
       wq = this.queued(F.worker),
@@ -299,7 +300,8 @@ export const AiHospodarstvi = {
     const ok = this.cmd([w[0].id], { t: 'build', type, ...spot });
     return ok;
   },
-  nextBase() {
+  /** Nejvýhodnější volné ložisko. Kde hlídají dravci, tam se staví až po vyčištění (i = i hlídaná). */
+  nextBase(i) {
     const { W, p } = this;
     let best = null,
       bs = 1e9;
@@ -329,12 +331,13 @@ export const AiHospodarstvi = {
       for (const k of this.known.values()) if (hyp(k.x - b.x, k.z - b.z) < 16) d += 60;
       const amt = W.treesNear(b.x, b.z, 9).reduce((q, t) => q + t.amt, 0);
       if (amt < 2500) d += 40;
+      if (!i && this.hlidano(b)) d += 45;
       if (d < bs) {
         bs = d;
         best = b;
       }
     }
-    return bs < 140 ? best : null;
+    return bs < 140 && (i || !this.hlidano(best)) ? best : null;
   },
   /** Rozdělí dělníky k základnám a k rozestavěným stavbám. */
   assign(rh) {

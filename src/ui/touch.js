@@ -191,11 +191,11 @@ export class Touch {
       return;
     }
     if (s.m !== 'tap') return;
-    const p = I.V.pickEnt(t.clientX, t.clientY),
+    const own = [...I.V.sel].some((i) => I.W.get(i)?.owner === S.me),
+      p = I.V.pickEnt(t.clientX, t.clientY, own && !I.m),
       g = I.ground(f);
     if (I.m) return I.fire(g, p, f);
-    const own = [...I.V.sel].some((i) => I.W.get(i)?.owner === S.me),
-      mine = p && p.owner === S.me;
+    const mine = p && p.owner === S.me;
     const fix =
       mine && p.kind === 'b' && (!p.ready || p.hp < p.hpMax) && [...I.V.sel].some((i) => I.W.get(i)?.type === 'kovar');
     const us = [...I.V.sel].map((i) => I.W.get(i)).filter((u) => u?.kind === 'u' && u.owner === S.me),

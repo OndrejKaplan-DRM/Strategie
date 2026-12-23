@@ -311,6 +311,7 @@ class App {
       watch: !!watch,
       mista: c.neznamo > 0,
       udalosti: c.neznamo > 1,
+      zver: !!c.zver,
       druh: c.druh,
       cil: c.cile[c.druh],
       cap: c.strop,

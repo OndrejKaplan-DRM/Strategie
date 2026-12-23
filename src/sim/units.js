@@ -8,9 +8,11 @@ import { autoRepair, doBuild, doConstruct, doGather, doRepair } from './delnici.
 import { canFight, next, setIdle, stuck } from './rozkazy.js';
 import { cekej, doNabirej, doNastup, doVyloz } from './preprava.js';
 import { telesa } from './telesa.js';
+import { doOchoc, doZver } from './zver.js';
 
 function doIdle(W, u) {
   const d = u.def;
+  if (u.zv) return doZver(W, u);
   if (d.worker) {
     autoRepair(W, u);
     return;
@@ -171,6 +173,7 @@ const ROZKAZY = {
   nastup: doNastup,
   nabirej: doNabirej,
   vyloz: doVyloz,
+  ochoc: doOchoc,
   cast(W, u, o) {
     if (castAbility(W, u, o)) next(W, u);
   },

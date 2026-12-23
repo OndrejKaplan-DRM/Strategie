@@ -1,4 +1,5 @@
-// Jednotky. Jediný zdroj pravdy pro pravidla, ceny i texty.
+// Jednotky. Jediný zdroj pravdy pro pravidla, ceny i texty. Zvěř má vlastní soubor zver.js.
+import { ZVIRATA } from './zver.js';
 // cost: [iridium, helium], time: s, sup: zázemí, r: poloměr v polích, w: zbraň.
 // Zbraň: kind melee|cone|proj|beam|arty|bomb|line|multi, dmg, bonus {štítek: navíc}, range, cd, wind (náprah), air (umí na vzdušné), ground.
 export const UNITS = {
@@ -656,6 +657,7 @@ export const UNITS = {
     abil: ['finale'],
     desc: 'Létající zbraň ze skla. Pálí na čtyři cíle naráz a jednou za čas spustí Final Light.',
   },
+  ...ZVIRATA,
 };
 for (const k in UNITS) {
   UNITS[k].id = k;

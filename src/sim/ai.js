@@ -6,6 +6,7 @@ import { AiVojsko } from './ai_vojsko.js';
 import { AiPodpora } from './ai_podpora.js';
 import { AiHospodarstvi } from './ai_hospodarstvi.js';
 import { AiVysadek } from './ai_vysadek.js';
+import { AiZver } from './ai_zver.js';
 
 export { DIFFS } from './ai_plany.js';
 export class AI {
@@ -68,7 +69,7 @@ export class AI {
     this.bs = [];
     this.nosice = []; // transportéry se do síly vojska nepočítají a řídí je ai_vysadek.js
     for (const u of W.units) {
-      if (u.dead) continue;
+      if (u.dead || u.zv) continue;
       if (u.owner === p.id) {
         if (!u.script) (u.def.worker ? this.ws : u.def.naklad ? this.nosice : this.us).push(u);
       } else if (!W.ally(u.owner, p.id) && W.fog.sees(p.team, u)) {
@@ -106,6 +107,7 @@ export class AI {
           t: W.t,
         });
     }
+    this.zverKolem();
     for (const [id, k] of this.known)
       if (!W.get(id) && W.fog.seesCell(p.team, k.x, k.z)) this.known.delete(id);
       else if (!W.get(id) && W.t - k.t > 60) this.known.delete(id);
@@ -114,4 +116,4 @@ export class AI {
     return this.bs.filter((b) => b.def.hq);
   }
 }
-Object.assign(AI.prototype, AiVojsko, AiPodpora, AiHospodarstvi, AiVysadek);
+Object.assign(AI.prototype, AiVojsko, AiPodpora, AiHospodarstvi, AiVysadek, AiZver);

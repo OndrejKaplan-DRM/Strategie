@@ -13,12 +13,13 @@ export function play({
   style,
   mista = false,
   udalosti = false,
+  zver = false,
 }) {
   const m = buildMap(structuredClone(MAPS[map]));
   const W = new World(
     m,
     fs.map((f, i) => ({ faction: f, start: fs.length * 2 === MAPS[map].players ? i * 2 : i })), // jako ve hře: dva proti sobě
-    { seed, style, mista, udalosti }
+    { seed, style, mista, udalosti, zver }
   );
   W.ai = W.players.filter((p) => !p.neutral).map((p, i) => new AI(W, p, diff[i] ?? diff[0]));
   const t0 = performance.now();

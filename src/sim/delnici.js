@@ -31,11 +31,12 @@ export function autoRepair(W, u) {
   }
 }
 
-function nearestDrop(W, u) {
+/** Nejbližší hotová hlavní stavba hráče (bez udání ten, komu jednotka patří). */
+export function nearestDrop(W, u, owner = u.owner) {
   let best = null,
     bd = 1e9;
   for (const b of W.builds)
-    if (!b.dead && b.ready && b.owner === u.owner && b.def.hq) {
+    if (!b.dead && b.ready && b.owner === owner && b.def.hq) {
       const d = hyp(b.x - u.x, b.z - u.z);
       if (d < bd) {
         bd = d;

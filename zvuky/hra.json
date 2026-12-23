@@ -473,6 +473,50 @@
   "tvorove_sliz_08",
   "tvorove_sliz_15"
  ],
+ "houf": [
+  "tvorove_pohyb_08",
+  "tvorove_hmyz_05",
+  "tvorove_pohyb_12",
+  "tvorove_skrek_06",
+  "tvorove_hmyz_02"
+ ],
+ "krotke": [
+  "tvorove_vrceni_13",
+  "tvorove_vrceni_14",
+  "tvorove_vrceni_02",
+  "tvorove_skrek_20"
+ ],
+ "dar": [
+  "tvorove_sliz_06",
+  "energie_krystal_04",
+  "tvorove_sliz_10",
+  "energie_krystal_05",
+  "tvorove_sliz_04",
+  "energie_krystal_06"
+ ],
+ "dravec": [
+  "tvorove_vrceni_18",
+  "tvorove_skrek_16",
+  "tvorove_vrceni_12",
+  "tvorove_skrek_17",
+  "tvorove_vrceni_01"
+ ],
+ "dravec_utok": [
+  "zasahy_maso_16",
+  "tvorove_vrceni_18",
+  "zasahy_maso_12",
+  "tvorove_skrek_12",
+  "zasahy_maso_07",
+  "tvorove_vrceni_01"
+ ],
+ "nora": [
+  "zasahy_hlina_03",
+  "tvorove_sliz_16",
+  "zasahy_hlina_05",
+  "tvorove_sliz_13",
+  "zasahy_hlina_08",
+  "zasahy_maso_20"
+ ],
  "dal_tvor": [
   "tvorove_hlubina_05",
   "tvorove_skrek_14",

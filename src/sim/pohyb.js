@@ -4,7 +4,7 @@ import { hyp } from '../core/math.js';
 export function speedOf(W, u) {
   const p = W.players[u.owner],
     d = u.def;
-  let s = d.speed;
+  let s = u.zv ? d.speed * u.zv.k : d.speed;
   if (d.f === 'priliv') {
     s *= 1 + 0.14 * (u.lit ? 0 : 1 - W.light.at(u.x, u.z));
     if (!d.air && p.tech.has('proud')) s *= 1.15;

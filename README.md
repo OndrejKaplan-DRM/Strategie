@@ -10,9 +10,10 @@ zrcadel na oběžné dráze. Před šesti sty lety tu přistála jedna loď, dne
 - **Pluton** (mysli v krystalu z pláště planety) si na světle nabíjí štíty, ve tmě mu je vrátí jen Daystar.
 
 Mapy skrývají zahalená místa (opuštěné sklady, spící stroje, hnízdo, miny) a partii občas změní pád meteoritu, výpadek zrcadel nebo
-písečná bouře.
+písečná bouře. V každé krajině žije zvěř: plachá prozradí, že jde někdo kolem, krotkou si dělník přivede a ona pak nosí iridium, dravou
+musíš od vzdálenějších ložisek vyhnat.
 
-Obsah: 24 jednotek, 25 staveb, 27 vylepšení ve třech větvích pro každý národ, tažení o 4 misích, vlastní hra na 7 mapách (týmy, čtyři druhy
+Obsah: 27 jednotek včetně transportérů, 25 staveb, 27 vylepšení ve třech větvích pro každý národ, 7 druhů zvířat, tažení o 4 misích, vlastní hra na 7 mapách (týmy, čtyři druhy
 hry, zásoby a další pravidla), 4 úrovně soupeře, uložené pozice a záznamy partií, hudba, která se mění podle dění, a zvuky z vlastní
 databáze 1024 nahrávek. Hra mluví: Molot česky, Benthos latinsky, Pluton anglicky, příběh a poradci česky.
 
@@ -31,7 +32,7 @@ informace → Přesto spustit_. Nároky: Windows 10 nebo 11 (64 bitů) a grafika
 | Myš a klávesy                   | Co dělá                                                                                   |
 | ------------------------------- | ----------------------------------------------------------------------------------------- |
 | Levé tlačítko, tažení           | vybrat jednotku, stavbu, skupinu                                                          |
-| Pravé tlačítko                  | jít, těžit, útočit podle toho, na co ukážeš; se Shiftem se rozkazy řadí                   |
+| Pravé tlačítko                  | jít, těžit, útočit, nastoupit, ochočit podle toho, na co ukážeš; se Shiftem řadí rozkazy  |
 | `Q W E R / A S D F / Y X C V`   | příkazy ve čtvercích vpravo dole (česká klávesnice)                                       |
 | `A` a levé tlačítko             | útok s postupem                                                                           |
 | `Ctrl` + číslo, číslo           | uložit a vyvolat skupinu                                                                  |

@@ -4,6 +4,13 @@ import { TAU, fbm2, noise2, hyp, clamp, rng, smooth, wrapA } from '../core/math.
 export const STEP = 2.8; // výška jednoho patra
 export const PAD = 18; // okraj mimo herní pole (jen pro oko)
 
+/** Souměrné obrazy bodu: kam se na mapě otočí totéž místo pro dalšího hráče. První je vždy bod sám. */
+export function obrazy({ w, h, sym }) {
+  const same = (x, z) => [x, z];
+  if (sym === 1) return [same];
+  if (sym === 4) return [same, (x, z) => [w - z, x], (x, z) => [w - x, h - z], (x, z) => [z, h - x]];
+  return [same, (x, z) => [w - x, h - z]];
+}
 export function buildMap(def) {
   const { w, h } = def,
     sym = def.sym,
@@ -16,12 +23,7 @@ export function buildMap(def) {
         ? [same, (x, z) => [z, w - x], (x, z) => [w - x, h - z], (x, z) => [h - z, x]]
         : [same, (x, z) => [w - x, h - z]];
   const rotOf = sym === 4 ? [0, 1, 2, 3].map((k) => (k * Math.PI) / 2) : [0, Math.PI];
-  const back =
-    sym === 1
-      ? [same]
-      : sym === 4
-        ? [same, (x, z) => [w - z, x], (x, z) => [w - x, h - z], (x, z) => [z, h - x]]
-        : [same, (x, z) => [w - x, h - z]];
+  const back = obrazy(def);
   const FW = 2 * w + 1,
     FH = 2 * h + 1;
   const lvl = new Float32Array(FW * FH),

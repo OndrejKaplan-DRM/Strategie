@@ -1,5 +1,42 @@
 # Změny
 
+## 2.4.0 (rozpracováno, 23. 12. 2026)
+
+Transportéry, zvěř, obydlená zem a nová podoba krystalů. Pravidla se změnila: záznamy starších verzí v ní nejdou přehrát, uložené pozice
+platí dál.
+
+**Transportéry a výsadky**
+
+- Každý národ má svůj: **Dural** (Molot) se čtyřmi velkými rotory na nosnících nad trupem spouští rampu, **Nautilus** (Benthos) nese vojsko
+  ve schránce, **Tesseract** (Pluton) ho drží v magnetickém poli, dobíjí mu štíty a vysadí všechny naráz. Vejde se osm míst.
+- Naloží se pravým tlačítkem, vysadí klávesou nebo tlačítkem na místo, za letu i přes útesy. Na dotyku stačí ťuknout.
+- Soupeř výsadky dělá a brání se jim. Když nepřítel vysadí u tvé základny, ozve se poradce a místo zabliká na malé mapě.
+
+**Zvěř**
+
+- V každé krajině žijí **plachá**, **krotká** a **dravá** zvířata, celkem sedm druhů: Ligia, Talitrus, Limulus, Bathynomus, Mixopterus,
+  Macrocheira a Eunice.
+- Plaché houfy utečou před vojskem. Když se to stane poblíž základny, dozvíš se to, i když nevidíš, kdo jde.
+- Krotké zvíře si přivedeš pravým tlačítkem (stačí jeden dělník) a ono pak samo nosí iridium. Bez dozoru ho může odvést soupeř.
+- Dravci hlídají vzdálenější ložiska. Než tam začneš stavět, musíš je vyčistit; za každého je iridium.
+- Každý národ dráždí jiný smysl: Molot dupe a houfy plaší zdaleka, Benthos voní povědomě a dravci ho nechají být, Pluton je tichý, ale jeho
+  světlo dravce láká.
+- Ve vlastní hře jde zvěř vypnout, v Kronice má svou kapitolu. V tažení zatím nežije.
+
+**Obydlená zem**
+
+- Kolem staveb a na cestách, kudy se hodně chodí, se krajina mění: u Molotu betonové panely a ušlapaná struska, u Benthosu povlak, u Plutonu
+  slinuté sklo. Jednotky jsou na ní u základny líp vidět. Je to jen obraz, na pravidla nemá vliv, a uloží se s pozicí.
+
+**Vzhled a texty**
+
+- Krystaly iridia jsou granátově červené a jemně rezavě žhnou, takže se nepletou s modrou Plutonu.
+- Rada o transportérech a krotkých zvířatech, technický pohled ukáže u dravce vzdálenost, na kterou si tě všimne.
+
+**Opravy**
+
+- Nautilus se kreslil o třetinu menší a nenakláněl se spirálou ke kameře, Dural byl o osminu menší. Měřítko modelu se nepoužívalo.
+
 ## 2.3.0 (23. 12. 2026)
 
 Odpověď na Ondřejovo první delší hraní na počítači i na telefonu. Pravidla se změnila: záznamy starších verzí v ní nejdou přehrát, uložené

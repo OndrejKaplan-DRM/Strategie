@@ -1,5 +1,5 @@
 // Vyvážení bez štěstí na otevření: každá dvojice národů, každá dvojice otevření, obě strany, zadané mapy a semínka.
-// Měření: node tools/otevreni.mjs hraz,zebra 1,2 > out/otevreni_a.log   (54 partií na mapu a semínko, z obou míst)
+// Měření: node tools/otevreni.mjs hraz,zebra 1,2 > out/otevreni_a.log   (54 partií na mapu a semínko, z obou míst; --bez-zvere vypne zvěř)
 // Součet: node tools/otevreni.mjs --souhrn out/otevreni_*.log
 import { readFileSync } from 'node:fs';
 import { play } from './match.mjs';
@@ -11,7 +11,8 @@ const DVOJICE = [
   ],
   STYLY = ['vyrovnany', 'spech', 'hospodar'],
   JMENO = { hut: 'Molot', priliv: 'Benthos', chor: 'Pluton' };
-const arg = process.argv.slice(2);
+const zver = !process.argv.includes('--bez-zvere'),
+  arg = process.argv.slice(2).filter((q) => q !== '--bez-zvere');
 
 if (arg[0] === '--souhrn') {
   const P = arg
@@ -84,6 +85,7 @@ if (arg[0] === '--souhrn') {
                 max: 40,
                 mista: true,
                 udalosti: true,
+                zver,
               });
               const vitez = W.over ? W.players.find((p) => p.team === W.over.team).faction : null;
               console.log(JSON.stringify({ map, s, a, b, sa, sb, obr, vitez, t: Math.round(W.t) }));

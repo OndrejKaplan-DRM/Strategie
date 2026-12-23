@@ -9,6 +9,8 @@ import { BUILDINGS } from '../data/buildings.js';
 import { UPGRADES, popisVyzkumu } from '../data/upgrades.js';
 import { SUROVINY, popisSuroviny } from '../data/suroviny.js';
 import { VS } from '../data/vs.js';
+import { ZVIRATA, zijeV } from '../data/zver.js';
+import { BIOMES } from '../data/biomes.js';
 import { icon } from './icons.js';
 import { el } from './hud.js';
 
@@ -33,6 +35,8 @@ const RULES = `<h3>Inferno d</h3>${PLANETA.map((t) => `<p>${t}</p>`).join('')}<h
   .join(
     ''
   )}<h3>Pravidla noční strany</h3><p>Nad planetou obíhá věnec zrcadel. Přes krajinu proto putuje pás světla a za ním tma. Nahoře uprostřed vidíš lištu: kde na mapě právě svítí a za jak dlouho se to u tebe změní.</p><p><b style="color:#ffb27a">Zázemí</b> určuje, kolik vojska uživíš.</p><p><b>Molot</b> světlo neřeší. <b>Benthos</b> se ve tmě hojí a zrychluje. <b>Pluton</b> si na světle nabíjí štíty a ve tmě mu je obnoví jen Daystar.</p><p>Kdy zaútočit, je proto stejně důležité jako čím. Na Pluton choď v noci, na Benthos ve dne.</p><h3>Zahalená místa</h3><p>Některá místa leží pod mlhou, kterou žádný průzkum neprohlédne. Co skrývají, zjistíš, až do nich někoho pošleš. Občas se změní i svět kolem: spadne meteorit, zrcadla se stočí jinam, přižene se bouře.</p>`;
+/** Kapitola o zvěři: tři povahy a tři smysly, které každý národ dráždí jinak. */
+const ZVER_TEXT = `<h3>Zvěř</h3><p>Na planetě žijí i zvířata. Nikomu nepatří a každé se chová podle své povahy. Dají se vypnout v nastavení vlastní hry.</p><h4>Plachá</h4><p>Žijí v houfech u nejbližších volných ložisek. Před vojskem utečou, a když se to stane poblíž tvé základny, dozvíš se to. Neuvidíš, kdo jde, ale víš, že někdo jde.</p><h4>Krotká</h4><p>Pasou se u každé startovní základny. Pošli k nim kohokoli po zemi, třeba dělníka: pravým tlačítkem na zvíře. Přivykne a pak samo nosí iridium. Když ho necháš bez dozoru, může ho odvést soupeř.</p><h4>Dravá</h4><p>Hlídají vzdálenější ložiska. Než tam začneš stavět, vyčisti je vojskem. V noci zaútočí z větší dálky.</p><h3>Koho čím dráždíš</h3><p><b style="color:#ff9d52">Molot</b> dupe. Plachá zvířata cítí jeho stroje přes půl obrazovky, takže se vojsko prozradí dřív.</p><p><b style="color:#38f2cf">Benthos</b> voní povědomě. Krotká zvířata za ním jdou sama a dravci ho nechají být, dokud na ně nezaútočí.</p><p><b style="color:#c3ccff">Pluton</b> je tichý, houfy skoro neplaší. Zato svítí a světlo dravce láká zdaleka.</p>`;
 /** Co už hráč na planetě potkal. */
 const zaznamy = () => {
   const O = store.get('objevy', {}),
@@ -59,7 +63,8 @@ export const MenuKronika = {
     const L = el('div', 'scroll');
     g.append(L);
     const draw = () => {
-      const F = FACTIONS[K.f];
+      const Z = K.f === 'zver',
+        F = FACTIONS[K.f];
       this.root.className = `menu vit f-${K.f}`;
       L.innerHTML = '';
       const tb = el(
@@ -69,7 +74,7 @@ export const MenuKronika = {
           (f) =>
             `<button class="tab f-${f}${f === K.f && !K.rules ? ' on' : ''}" data-f="${f}">${icon(f)}${FACTIONS[f].name}</button>`
         ).join('') +
-          `<button class="tab${K.rules ? ' on' : ''}" data-r="1" style="--ac:#ffd27a">${icon('slunce')}Planeta</button>`
+          `<button class="tab${Z && !K.rules ? ' on' : ''}" data-f="zver" style="--ac:#d9b98a">${icon('zver')}Zvěř</button><button class="tab${K.rules ? ' on' : ''}" data-r="1" style="--ac:#ffd27a">${icon('slunce')}Planeta</button>`
       );
       tb.onclick = (e) => {
         const b = e.target.closest('button');
@@ -84,7 +89,7 @@ export const MenuKronika = {
         draw();
       };
       L.append(tb);
-      const us = Object.values(UNITS).filter((u) => u.f === K.f && !u.neutral),
+      const us = Z ? Object.values(ZVIRATA) : Object.values(UNITS).filter((u) => u.f === K.f && !u.neutral),
         bs = Object.values(BUILDINGS).filter((u) => u.f === K.f),
         M = models(),
         videl = !!store.get('objevy', {}).hnizdo,
@@ -111,9 +116,9 @@ export const MenuKronika = {
             e = L.querySelector('.hlaska');
           e?.replaceChildren(`„${o}“ `, c ? el('small', '', c) : '');
         };
-        if (UNITS[t]) a.audio?.unit({ type: t, def: UNITS[t] }, 'vyber', { hud: { bubble } });
+        if (UNITS[t] && !Z) a.audio?.unit({ type: t, def: UNITS[t] }, 'vyber', { hud: { bubble } });
       };
-      a.audio?.hlasy(K.f);
+      if (F) a.audio?.hlasy(K.f);
       const gr = (l) => {
         const e = el(
           'div',
@@ -136,13 +141,18 @@ export const MenuKronika = {
         };
         return e;
       };
-      const pb = el('button', `ci pri${K.t === 'pribeh' ? ' on' : ''}`, 'Původ a vývoj');
+      const pb = el('button', `ci pri${K.t === 'pribeh' ? ' on' : ''}`, Z ? 'Jak se chovají' : 'Původ a vývoj');
       pb.onclick = () => {
         K.t = 'pribeh';
         a.audio?.ui('klik');
         draw();
       };
       L.append(pb, gr(us), gr(bs));
+      if (Z && K.t === 'pribeh') {
+        a.vit = { type: 'mixopterus', color: 5, walk: true, hit: true };
+        L.append(el('div', 'cd2 pan', ZVER_TEXT));
+        return;
+      }
       if (K.t === 'pribeh') {
         const kolos = { hut: 'vyhen', priliv: 'leviatan', chor: 'requiem' }[K.f];
         a.vit = { type: kolos, color: col, walk: K.f === 'hut', hit: false };
@@ -176,8 +186,15 @@ export const MenuKronika = {
         w && ['Dostřel', w.range < 1 ? 'zblízka' : String(w.range).replace('.', ',')],
         w && ['Rána každých', String(w.cd).replace('.', ',') + ' s'],
         w && ['Na letce', w.air ? 'ano' : 'ne'],
-        ['Cena', `${u.cost[0]}${u.cost[1] ? ' + ' + u.cost[1] + ' helia' : ''}`],
-        ['Čas', u.time + ' s'],
+        u.zver && [
+          'Žije v krajině',
+          zijeV(u.id)
+            .map((b) => BIOMES[b].name)
+            .join(', '),
+        ],
+        u.zver && ['Za skolení', `${u.dar} iridia`],
+        !u.zver && ['Cena', `${u.cost[0]}${u.cost[1] ? ' + ' + u.cost[1] + ' helia' : ''}`],
+        !u.zver && ['Čas', u.time + ' s'],
         u.sup && [u.kind === 'u' ? 'Zázemí' : 'Dává zázemí', u.sup],
         u.posadka && ['Míst uvnitř', u.posadka],
         u.naklad && ['Míst na palubě', u.naklad],

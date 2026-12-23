@@ -43,6 +43,7 @@ const T = {
         seed: o.seed || 5,
         watch: o.watch,
         mista: o.mista,
+        zver: o.zver,
         udalosti: o.udalosti,
         title: 'Zkouška',
         players:

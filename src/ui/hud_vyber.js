@@ -5,6 +5,7 @@ import { UPGRADES, prospiva, popisVyzkumu } from '../data/upgrades.js';
 import { COLORS } from '../data/factions.js';
 import { weaponRange } from '../sim/cile.js';
 import { volno } from '../sim/posadka.js';
+import { NESE } from '../sim/zver.js';
 import { SUROVINY } from '../data/suroviny.js';
 import { icon } from './icons.js';
 import { proPrst } from './zarizeni.js';
@@ -96,13 +97,29 @@ function posadka(H, e) {
       : 'Prázdná. Vyber Kordity nebo Thermity a klikni na ni pravým tlačítkem.';
   return `<div class="qu${nese ? ' male' : ''}">${l}<div class="qn">${n ? `${co} <b>${n} / ${mist}</b>${zbyva ? '. Další pošli pravým tlačítkem.' : ''}` : prazdno}</div></div>`;
 }
+/** Povaha zvířete, u přivyklého i to, komu nosí. */
+function zverPatri(W, e) {
+  const p = e.zv.pan >= 0 && W.players[e.zv.pan];
+  return p
+    ? ` <small style="color:${COLORS[p.color].hex}">nosí iridium: ${p.name}</small>`
+    : ` <small>${e.def.role.toLowerCase()}</small>`;
+}
+/** Co se s vybraným zvířetem dá dělat: jinak u divokého, jinak u toho, které už někomu nosí. */
+function zverPopis(H, e) {
+  const { W } = H,
+    pan = e.zv.pan;
+  if (pan < 0) return `${e.def.desc}<div class="tg">Za skolení ${e.def.dar} iridia</div>`;
+  return W.players[pan].team === W.players[H.me].team
+    ? `Pase se u ložiska a po ${NESE} kusech nosí iridium k hlavní stavbě.<div class="tg">Když u něj nikdo z tvých není, může si ho odvést soupeř.</div>`
+    : 'Nosí iridium soupeři. Pošli k němu někoho po zemi: když ho nikdo nehlídá, půjde s tebou.';
+}
 function jedno(H, e) {
   const { W } = H,
     d = e.def,
     p = W.players[e.owner],
     mine = e.owner === H.me,
     hod = e.kind === 'u' && hodnost(e);
-  let h = `<div class="l"><div class="nm">${e.title || d.name}${!e.title && d.kod ? ` <small class="kod">${d.kod}</small>` : ''}${hod ? ` <small class="hod h${hod}">${p.F.hodnosti[hod - 1]}</small>` : ''}${mine ? '' : ` <small style="color:${COLORS[p.color].hex}">${p.name}</small>`}</div>${pruh('hp', e.hp, e.hpMax)}${e.leskMax ? pruh('ls', e.lesk, e.leskMax, 'štít') : ''}${e.enMax ? pruh('en', e.en, e.enMax, 'síla') : ''}`;
+  let h = `<div class="l"><div class="nm">${e.title || d.name}${!e.title && d.kod ? ` <small class="kod">${d.kod}</small>` : ''}${hod ? ` <small class="hod h${hod}">${p.F.hodnosti[hod - 1]}</small>` : ''}${mine ? '' : e.zv ? zverPatri(W, e) : ` <small style="color:${COLORS[p.color].hex}">${p.name}</small>`}</div>${pruh('hp', e.hp, e.hpMax)}${e.leskMax ? pruh('ls', e.lesk, e.leskMax, 'štít') : ''}${e.enMax ? pruh('en', e.en, e.enMax, 'síla') : ''}`;
   if (e.kind === 'b' && !e.ready)
     h += `<div class="ds">Staví se: <b>${Math.floor(e.prog * 100)} %</b>${d.f === 'hut' && !e.builders ? ' · čeká na Karbid' : ''}</div>`;
   h += udaje(W, e, p) + '</div>';
@@ -114,7 +131,7 @@ function jedno(H, e) {
     else h += `<div class="ds r2">${d.desc}${vylepseni(e, p)}</div>`;
   } else if (mine && d.naklad) h += posadka(H, e);
   else if (e.kind === 'u')
-    h += `<div class="ds r2">${d.desc}<div class="tg">${d.tags.map((q) => TAGS[q]).join(' · ')}</div>${mine ? vylepseni(e, p) : ''}</div>`;
+    h += `<div class="ds r2">${e.zv ? zverPopis(H, e) : `${d.desc}<div class="tg">${d.tags.map((q) => TAGS[q]).join(' · ')}</div>${mine ? vylepseni(e, p) : ''}`}</div>`;
   return h;
 }
 function mnoho(H) {

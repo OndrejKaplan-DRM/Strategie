@@ -79,6 +79,7 @@ if (co === 'mer') {
 } else {
   // malé změny se sčítají: tabulka = základ + součet posunů × krok; krok 1 = celá změna z PAKY
   const CIL = volba('--cil', 0.2),
+    POK = volba('--pokuta', 0.03),
     tab = (x) =>
       Object.fromEntries(
         DV.map((q) => [
@@ -96,16 +97,18 @@ if (co === 'mer') {
         for (const r of M) c += Math.max(0, CIL + Math.min(...r)) ** 2 * 4;
         for (let j = 0; j < M[0].length; j++) c += Math.max(0, CIL - Math.max(...M.map((r) => r[j]))) ** 2 * 4;
       }
-      return c + 0.012 * x.reduce((s, v) => s + v * v, 0);
-    };
+      // pokuta za každou změnu: měření jednoho políčka má šum kolem 0,05 a bez pokuty by hledání šum poslušně přepočítalo na čísla
+      return c + POK * x.reduce((s, v) => s + v * v + 0.35 * Math.abs(v), 0);
+    },
+    mez = (h, v) => Math.max(h.v > 30 ? -0.6 : Math.max(-0.6, h.v > h.z ? -h.z / (h.v - h.z || 1) : -0.6), Math.min(1.3, v));
   let nej = hotovo.map(() => 0),
     c = cena(nej),
     s = 0.5;
   console.log('výchozí cena', c.toFixed(3));
   for (let k = 0; k < 6000; k++) {
     const x = nej.map((v) =>
-        Math.random() < 0.25 ? Math.max(-1, Math.min(1.6, v + (Math.random() - 0.5) * 2 * s)) : v
-      ),
+        Math.random() < 0.25 ? (Math.random() < 0.15 ? 0 : v + (Math.random() - 0.5) * 2 * s) : v
+      ).map((v, n) => mez(hotovo[n], v)),
       q = cena(x);
     if (q < c) [nej, c] = [x, q];
     if (k % 1500 === 1499) s *= 0.55;

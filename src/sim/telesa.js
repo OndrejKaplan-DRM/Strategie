@@ -43,6 +43,9 @@ function rozestup(W, a, b, dx, dz, R, d2, moving, ga, gb, air) {
     mb = b.r * b.r;
   if (a.setup > 0) ma *= 30;
   if (b.setup > 0) mb *= 30;
+  // neškodná zvěř uhne každému, červ v noře nikomu
+  if (a.zv) ma *= a.def.speed ? (a.def.w ? 1 : 0.12) : 60;
+  if (b.zv) mb *= b.def.speed ? (b.def.w ? 1 : 0.12) : 60;
   if (a.owner === b.owner) {
     // těžící dělník uhne každému a jedoucí jednotka odsune stojící
     if (ga !== gb) {

@@ -7,7 +7,7 @@ import dilna, peceni
 
 A = [a for a in sys.argv[1:] if not a.startswith('--')]; O = {a[2:] for a in sys.argv[1:] if a.startswith('--') and '=' not in a}; K = dict(a[2:].split('=') for a in sys.argv[1:] if a.startswith('--') and '=' in a)
 ALL = {}
-for q in ('hut', 'hut_b') + (() if 'puvodni' in O else ('hut_c', 'hut_d')) + ('priliv', 'priliv_b', 'chor', 'chor_b', 'preprava', 'svet', 'mista'):
+for q in ('hut', 'hut_b') + (() if 'puvodni' in O else ('hut_c', 'hut_d')) + ('priliv', 'priliv_b', 'chor', 'chor_b', 'preprava', 'svet', 'mista', 'zver'):
     if os.path.exists(f'{os.path.dirname(os.path.abspath(__file__))}/{q}.py'): ALL.update(importlib.import_module(q).MODELY)
 for n in (A or list(ALL)):
     uklid(); dilna._M.clear(); dilna._SK.clear(); dilna.INFO.clear(); f = ALL[n]; m = f(); od = K.get('out', '/tmp/nahled'); os.makedirs(od, exist_ok=True); az = float(K.get('az', 35)); el = float(K.get('el', 38))

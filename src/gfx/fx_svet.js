@@ -39,6 +39,24 @@ export const FxSvet = {
     this.snd('misto', e.x, e.z, 1);
     if (e.k === 'hnizdo') this.snd('strazce', e.x, e.z, 1.2);
   },
+  /** Zvěř: houf se dal na útěk, zvíře přivyklo, vyvrhlo krystaly, dravec varuje. */
+  e_splaseno(e) {
+    this.dust(e.x, e.z, 7, 0.8);
+    this.snd('houf', e.x, e.z, 0.75, rr(0.92, 1.12));
+  },
+  e_privyklo(e) {
+    this.snd('krotke', e.x, e.z, 0.8, rr(0.92, 1.08));
+  },
+  e_dar(e, W) {
+    if (W.players[e.owner]?.team !== this.v.team && !this.v.all) return;
+    const y = this.h(e.x, e.z);
+    this.sparks(e.x, y + 0.35, e.z, e.lov ? 12 : 6, 2.2, [3.2, 0.5, 0.25], 0.6);
+    this.light(e.x, e.z, 2.2, [1, 0.2, 0.1], 0.5, 0.5);
+    this.snd('dar', e.x, e.z, e.lov ? 0.6 : 0.4, rr(0.94, 1.08));
+  },
+  e_dravec(e) {
+    this.snd('dravec', e.x, e.z, 1, e.t === 'macrocheira' ? 0.82 : rr(0.92, 1.05));
+  },
   e_nalez(e, W) {
     if (W.players[e.owner]?.team !== this.v.team && !this.v.all) return;
     const y = this.h(e.x, e.z);

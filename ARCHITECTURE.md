@@ -56,6 +56,24 @@ main.js stavy aplikace: start → menu ⇄ hra ⇄ pauza → konec; ukládání
 | `ui/zarizeni.js`, `ui/lista.js`, `ui/styl/mobil.css` | poznání telefonu a tabletu (třídy na `<body>`), palcová lišta, rozložení; `proPrst()` přepíše nápovědu z myši na prst |
 | `gfx/models/index.js` → `PUVODNI`, `main.js` → `vzhled()` | dvě sady modelů Molotu, archiv je v `assets/mod_puvodni` |
 
+## Přibylo ve verzi 2.4
+
+| Soubor | Úkol |
+| --- | --- |
+| `sim/preprava.js` | transportéry (`def.naklad`): nástup, let, výsadek po jednom nebo naráz, pád s posádkou. Palubu vede `posadka.js` stejně jako bunkr |
+| `sim/ai_vysadek.js` | soupeř: kdy se výsadek vyplatí, kudy letět mimo protiletadla, obrana vlastní základny proti výsadku |
+| `data/zver.js` | sedm druhů zvířat, co žije v které krajině (`ZVER`) a na jakou vzdálenost si které zvíře všimne kterého národa (`SMYSLY`) |
+| `sim/zver.js` | houfy a doupata: rozmístění souměrné podle mapy, útěk, ochočení (`ochoc`), nošení iridia, návrat dravců k doupěti. Stav je v `W.stada` a v `u.zv` |
+| `sim/ai_zver.js` | soupeř zvěř ochočuje, před stavbou vzdálené základny čistí doupata a dělníky k nim neposílá |
+| `sim/cile.js` → `neskodne` | vojáci si plachých a krotkých zvířat nevšímají; dravci si nevšímají Benthosu, dokud je sám nenapadne |
+| `game/rady.js` | rady začátečníkům: co chybí v rozjezdu a jednou za život i triky |
+| `gfx/stopy.js` | obydlená zem: cesty a zázemí staveb tří národů, jen obraz; ukládá se s pozicí jako `V.stopy` |
+| `gfx/poses/zver.js` | pohyb a velikost zvířat, barvu podle krajiny dává `pigment()` |
+| `ui/input_paluba.js` | nakládání a výsadek myší i prstem |
+
+Zvěř patří neutrálnímu hráči (`p.neutral`). Neodkrývá mapu, neplete se do statistik, vítězství ani do obydlené země. Vypíná ji volba *Zvěř*
+ve vlastní hře (`opt.zver`), v misích není.
+
 ## Uložené hry (od 2.1)
 
 | Soubor | Úkol |

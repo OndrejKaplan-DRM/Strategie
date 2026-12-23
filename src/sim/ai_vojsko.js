@@ -15,7 +15,9 @@ export const AiVojsko = {
     const { W, p } = this,
       o = [];
     W.near(x, z, r, (e) => {
-      if (e.owner >= 0 && !W.ally(e.owner, p.id) && hyp(e.x - x, e.z - z) < r + e.r && W.fog.sees(p.team, e)) o.push(e);
+      // zvěř je nepřítel, jen když po někom jde
+      if (e.owner < 0 || W.ally(e.owner, p.id) || (e.zv && !e.tgt)) return;
+      if (hyp(e.x - x, e.z - z) < r + e.r && W.fog.sees(p.team, e)) o.push(e);
     });
     return o;
   },
@@ -126,8 +128,9 @@ export const AiVojsko = {
       v = this.vyp;
     if (v) {
       const ids = v.ids.filter((id) => W.get(id));
+      if (v.m.k === 'doupe' && !W.stada.find((s) => s.id === v.m.id)?.ids.some((id) => W.get(id))) v.m.open = true;
       if (v.m.open && !v.konec) {
-        v.konec = W.t + (v.m.k === 'hnizdo' ? 25 : 7);
+        v.konec = W.t + (v.m.k === 'hnizdo' ? 25 : v.m.k === 'doupe' ? 1 : 7);
         const h = this.home,
           d = hyp(h.x - v.m.x, h.z - v.m.z) || 1;
         if (v.m.k === 'past')
@@ -140,9 +143,17 @@ export const AiVojsko = {
       }
       return;
     }
-    if (W.t < (this.vypT ?? 130) || W.tick % 40 >= 10) return;
+    if (W.tick % 40 >= 10) return;
     const bojove = us.filter((u) => u.def.w && !u.def.tags.includes('obr') && u.order.t === 'idle'),
-      sup = bojove.reduce((q, u) => q + u.def.sup, 0),
+      doupe = W.t > (this.vypT ?? 0) && this.doupeKVycisteni(this.power(bojove));
+    if (doupe) {
+      this.vyp = { ids: bojove.map((u) => u.id), m: doupe, t: W.t, konec: 0 };
+      for (const u of bojove) this.harass.add(u.id);
+      this.cmd(this.vyp.ids, { t: 'amove', x: doupe.x, z: doupe.z });
+      return;
+    }
+    if (W.t < (this.vypT ?? 130) || !W.mista.length) return;
+    const sup = bojove.reduce((q, u) => q + u.def.sup, 0),
       chci = 7 + Math.min(9, W.t / 70);
     if (sup < chci * 1.4) return;
     let m = null,
@@ -307,7 +318,7 @@ export const AiVojsko = {
         this.ordT = 0;
       }
       if (D.micro > 1 && W.t > 240 && W.tick % 100 < 10) this.raid(us);
-      if (D.id > 0 && W.mista.length) this.pruzkum(us);
+      if (D.id > 0 && (W.mista.length || this.doupata?.size)) this.pruzkum(us);
     } else if (mode === 'attack') {
       this.radar();
       if (!us.length || pow < this.startPow * 0.2) {

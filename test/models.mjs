@@ -3,9 +3,10 @@ import { existsSync, statSync } from 'node:fs';
 import { BUILDINGS } from '../src/data/buildings.js';
 import { UNITS } from '../src/data/units.js';
 import { MODELS } from '../src/gfx/models/index.js';
-import { overlap, pose, read, vertices } from '../tools/model_soubor.mjs';
+import { overlap, pose, read, rubem, vertices } from '../tools/model_soubor.mjs';
 
 const BUDGET = { u: 4200, b: 6500, svet: 3500, strazce: 5300 }; // trojúhelníků na kus
+const RUB = 0.01; // největší podíl obrazu, kde je shora vidět dovnitř dílu
 const STAVY = [
   {
     w: 1,
@@ -81,8 +82,11 @@ for (const k in MODELS) {
       break;
     }
     const y = Math.min(...vertices(m, D).map((p) => p[1]));
-    if (UNITS[k] && !d.air && y < -0.35) e.push(`noří se do země ${y.toFixed(2)}`);
+    if (UNITS[k] && !d.air && d.speed && y < -0.35) e.push(`noří se do země ${y.toFixed(2)}`);
   }
+  // útesy mají záda ve skále, tam je díra v pořádku
+  const rub = /^utes\d/.test(k) ? 0 : rubem(m, vertices(m, pose(k, h, STAVY[1])));
+  if (rub > RUB) e.push(`${(rub * 100).toFixed(1)} % obrazu ukazuje rub (díra ve stěně)`);
   if (e.length) {
     bad++;
     console.log('✗', k, [...new Set(e)].join('; '));

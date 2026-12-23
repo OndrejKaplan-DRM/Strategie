@@ -50,9 +50,10 @@ export function canPlace(W, p, type, cx, cz, ignore = 0) {
   )
     return 'Kolonie sem ještě nedorostla.';
   for (const u of W.units) {
-    if (u.dead || u.def.air || u.id === ignore || u.owner === p.id) continue;
+    // zvěř stavbě uhne sama, jen dravec ne
+    if (u.dead || u.def.air || u.id === ignore || u.owner === p.id || (u.zv && u.def.zver !== 'drava')) continue;
     if (Math.abs(u.x - x) < s / 2 + u.r * 0.7 && Math.abs(u.z - z) < s / 2 + u.r * 0.7)
-      return 'Stojí tam cizí jednotka.';
+      return u.zv ? 'Místo hlídá dravec.' : 'Stojí tam cizí jednotka.';
   }
   if (d.train && !d.hq && !W.open(p, cx, cz, s) && d.train.some((t) => !UNITS[t].air))
     return 'Odsud by se jednotky nikam nedostaly.';

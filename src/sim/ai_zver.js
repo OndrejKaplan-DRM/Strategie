@@ -1,0 +1,67 @@
+// Soupeř a zvěř: přivede si krotká zvířata, pamatuje si, kde viděl dravce, a než někam pošle stavět, dá místo vyčistit.
+import { BUILDINGS } from '../data/buildings.js';
+import { SMYSLY } from '../data/zver.js';
+import { hyp } from '../core/math.js';
+
+const HLIDA = 11; // jak daleko od ložiska dravci ještě vadí stavbě
+
+/** Metody třídy AI (this = soupeř). */
+export const AiZver = {
+  /** Co ze zvěře je právě vidět. Doupě se zapomene, až když je na jeho místo vidět a nikdo tam není. */
+  zverKolem() {
+    const { W, p } = this;
+    if (!W.stada.length) return;
+    this.doupata ||= new Map();
+    this.krotka = null;
+    for (const s of W.stada) {
+      const u = W.get(s.ids[0]);
+      if (!u) {
+        if (W.fog.seesCell(p.team, s.hx, s.hz)) this.doupata.delete(s.id);
+        continue;
+      }
+      if (u.def.zver === 'drava') {
+        const l = s.ids.map((id) => W.get(id)).filter((e) => e && W.fog.sees(p.team, e));
+        if (l.length)
+          this.doupata.set(s.id, {
+            id: s.id,
+            x: s.hx,
+            z: s.hz,
+            sila: l.reduce((q, e) => q + 0.9 * e.hp, 0),
+            n: l.length,
+          });
+      } else if (u.def.zver === 'krotka' && !this.krotka)
+        this.krotka = s.ids.map((id) => W.get(id)).find((e) => e && e.zv.pan < 0 && W.fog.sees(p.team, e)) || null;
+    }
+  },
+  /** Hlídají u místa dravci, o kterých ví? Benthosu nevadí. */
+  hlidano(b) {
+    if (!this.doupata || !SMYSLY[this.p.faction].drav) return null;
+    for (const d of this.doupata.values()) if (hyp(d.x - b.x, d.z - b.z) < HLIDA) return d;
+    return null;
+  },
+  /** Jeden dělník dojde pro krotké zvíře a vrátí se k práci. Stavitel, který míří k dravcům, se otočí. */
+  pastevec() {
+    const { W } = this;
+    if (!W.stada.length) return;
+    const a = this.krotka;
+    if (a && this.D.id > 0 && W.t > (this.pastT ?? 6) && hyp(a.x - this.home.x, a.z - this.home.z) < 24) {
+      const w = this.ws
+        .filter((u) => u.order.t === 'gather' && !u.queue.length && u.carry < 1)
+        .sort((x, y) => hyp(x.x - a.x, x.z - a.z) - hyp(y.x - a.x, y.z - a.z))[0];
+      if (w && this.cmd([w.id], { t: 'ochoc', id: a.id })) this.pastT = W.t + 25;
+    }
+    for (const u of this.ws) {
+      const o = u.order;
+      if (o.t !== 'build' || !BUILDINGS[o.type].hq || !this.hlidano({ x: o.cx + 2.5, z: o.cz + 2.5 })) continue;
+      const t = W.treesNear(this.home.x, this.home.z, 11)[0];
+      if (t) this.cmd([u.id], { t: 'gather', id: t.id });
+    }
+  },
+  /** Doupě, které stojí v cestě další základně a na které už má dost vojska. */
+  doupeKVycisteni(sila) {
+    if (!this.doupata?.size) return null;
+    const b = this.nextBase(true),
+      d = b && this.hlidano(b);
+    return d && sila > d.sila * 1.25 ? { x: d.x, z: d.z, k: 'doupe', id: d.id, open: false } : null;
+  },
+};

@@ -111,5 +111,6 @@ export const sejmi = (W) => sbal(W, W.map, W.mission?.S || null);
 export function ozivni(stav, mapa, sezeni = null) {
   const W = rozbal(stav, mapa, sezeni);
   W.uvnitr ||= []; // pozice z dob, kdy nebyly bunkry
+  W.stada ||= []; // a kdy na mapách nežila zvěř
   return W;
 }

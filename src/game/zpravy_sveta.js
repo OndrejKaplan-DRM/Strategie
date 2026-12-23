@@ -4,7 +4,8 @@ import { store } from '../core/settings.js';
 import { hyp } from '../core/math.js';
 
 const JANTAR = '#ffb040',
-  MODRA = '#7fd8ff';
+  MODRA = '#7fd8ff',
+  HLINA = '#d9c9a0';
 const UDALOST = {
   meteor: () => ['Padá meteorit', 'Dopad za 14 s. Kolem středu zabíjí, potom zůstanou krystaly iridia.'],
   vypadek: (e) =>
@@ -40,9 +41,34 @@ function vysadek(S, e) {
   S.hud.lista.nova = true;
   S.say('vysadek', 20);
 }
+/** Plachý houf utíká: kdo má poblíž stavbu, dozví se to, i když nevidí před kým. Vlastní vojsko poplach nedělá. */
+function splaseno(S, e) {
+  const { W, me } = S;
+  if (e.by < 0 || W.ally(e.by, me) || W.t < (S.houfT || 0)) return;
+  if (!W.builds.some((b) => !b.dead && b.owner === me && hyp(b.x - e.x, b.z - e.z) < 26)) return;
+  S.houfT = W.t + 30;
+  S.lastEv = e;
+  S.hud.msg('Něco vyplašilo zvěř poblíž základny.', 'warn', 4, e);
+  S.hud.mm.ping(e.x, e.z, HLINA);
+  S.V.fx.snd('houf', e.x, e.z, 0.9); // je slyšet, i když na ni nevidíš
+}
+/** Krotké zvíře si zvyklo na hráče, nebo mu ho odvedl soupeř. */
+function privyklo(S, e) {
+  const { me, hud } = S,
+    n = UNITS[e.t].name;
+  if (e.owner === me) {
+    if (S.W.t < (S.krotT || 0)) return;
+    S.krotT = S.W.t + 20;
+    hud.msg(`${n} přivykl. Bude se pást u tvých ložisek a nosit iridium.`, 'ok', 5, e);
+    objev(S, 'zver');
+  } else if (e.byl === me) {
+    hud.msg(`${n} odešel za soupeřem.`, 'warn', 4, e);
+    hud.mm.ping(e.x, e.z);
+  }
+}
 /** Zpracuje událost světa; S = partie. */
 export function zpravaSveta(S, e) {
-  const { hud, me } = S;
+  const { hud, me, W } = S;
   switch (e.e) {
     case 'udalost': {
       const [a, b] = UDALOST[e.k](e);
@@ -84,6 +110,23 @@ export function zpravaSveta(S, e) {
       );
       hud.mm.ping(e.x, e.z, MODRA);
       S.say('nalez', 1);
+      return true;
+    case 'splaseno':
+      splaseno(S, e);
+      return true;
+    case 'privyklo':
+      privyklo(S, e);
+      return true;
+    case 'dravec':
+      if (e.owner !== me || W.t < (S.dravT || 0)) return true;
+      S.dravT = W.t + 30;
+      S.lastEv = e;
+      hud.msg(`${UNITS[e.t].name} brání své území.`, 'warn', 4, e);
+      hud.mm.ping(e.x, e.z);
+      objev(S, 'zver');
+      return true;
+    case 'dar':
+      if (e.owner === me && e.lov && e.J >= 40) hud.msg(`Dravec skolen: +${e.J} iridia.`, 'ok');
       return true;
     case 'vystup':
       vysadek(S, e);

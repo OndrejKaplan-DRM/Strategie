@@ -132,6 +132,16 @@ function tez({ W, us, c, q }) {
     give(W, u, { t: 'gather', res: kam.id }, q);
   });
 }
+/** Pro krotké zvíře jde ten, kdo je nejblíž, a pak se vrátí ke své práci. */
+function ochoc({ W, us, c, q }) {
+  const a = W.get(c.id);
+  if (a?.def.zver !== 'krotka') return false;
+  const u = us.filter((e) => !e.def.air).sort((x, y) => hyp(x.x - a.x, x.z - a.z) - hyp(y.x - a.x, y.z - a.z))[0];
+  if (!u) return false;
+  const dal = !q && u.order.t === 'gather' && !u.queue.length ? u.order.res : 0;
+  give(W, u, { t: 'ochoc', id: a.id }, q);
+  if (dal) give(W, u, { t: 'gather', res: dal }, true);
+}
 function postav({ W, p, pid, us, c, q }) {
   const d = BUILDINGS[c.type];
   if (!d || d.f !== p.faction) return false;
@@ -273,6 +283,7 @@ const PRIKAZY = {
     for (const u of us) if (u.id !== c.id) give(W, u, { t: 'follow', id: c.id }, q);
   },
   gather: tez,
+  ochoc,
   return({ W, us, q }) {
     for (const u of us)
       if (u.def.worker && u.carry > 0) {

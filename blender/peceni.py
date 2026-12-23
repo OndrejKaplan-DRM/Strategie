@@ -26,6 +26,12 @@ def smery(n, y0=.06, y1=1.):
     return out
 
 
+def mrizka(f, h=.07):
+    """Husté body plochy: velký trojúhelník může mít střed i rohy zakryté, a přesto být z kusu vidět."""
+    a, b, c = (v.co for v in f.verts); n = min(16, max(2, int(max((a - b).length, (b - c).length, (c - a).length) / h) + 1))
+    return [a * ((n - i - j - 2 / 3) / n) + b * ((i + 1 / 3) / n) + c * ((j + 1 / 3) / n) for i in range(n) for j in range(n - i)]
+
+
 def ocisti(o, m):
     """Triangulace, vyhození ploch, které kamera nikdy neuvidí, a viditelnost pro hustotu textury."""
     me = o.data; b = bmesh.new(); b.from_mesh(me); vis = b.faces.layers.float.new('vid'); bmesh.ops.triangulate(b, faces=b.faces[:]); bmesh.ops.dissolve_degenerate(b, dist=1e-5, edges=b.edges[:]); bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 3]); b.faces.ensure_lookup_table(); b.verts.ensure_lookup_table(); b.normal_update()
@@ -35,14 +41,14 @@ def ocisti(o, m):
     for k, fs in grp.items():
         t = trees[k]
         for f in fs:
-            n = f.normal; c = f.calc_center_median(); pts = [c] + [c.lerp(v.co, .8) for v in f.verts]; own = al = 0
-            for p in pts:
-                q = p + n * .002
-                for d in D:
-                    if d.dot(n) <= .02: continue
-                    if t.ray_cast(q, d)[0] is None:
-                        own += 1; al += allt.ray_cast(q, d)[0] is None
-            zem = m.zem and max(v.co.z for v in f.verts) < .012
+            n = f.normal; c = f.calc_center_median(); zem = m.zem and max(v.co.z for v in f.verts) < .012; Dn = [d for d in D if d.dot(n) > .02]
+            for pts in ([c] + [c.lerp(v.co, .8) for v in f.verts], mrizka(f)):
+                own = al = 0
+                for p in pts:
+                    q = p + n * .002
+                    for d in Dn:
+                        if t.ray_cast(q, d)[0] is None: own += 1; al += allt.ray_cast(q, d)[0] is None
+                if own or zem or not Dn: break
             if own == 0 or zem: kill.append(f)
             f[vis] = al / (len(pts) * len(D))
     n0 = len(b.faces); bmesh.ops.delete(b, geom=kill, context='FACES'); n1 = len(b.faces); b.to_mesh(me); b.free(); return n0, n1
@@ -163,10 +169,22 @@ def uloz_sit(o, m, extra=None):
     h = json.dumps(head, separators=(',', ':')).encode(); h += b' ' * (-(len(h) + 4) % 4); d = struct.pack('<I', len(h)) + h + b''.join(A[n].tobytes() for n in ('p', 'n', 't', 'u', 'b')) + I.tobytes(); os.makedirs(VYST, exist_ok=True); open(f'{VYST}/{m.id}.bin', 'wb').write(d); return len(A), I.size // 3, len(d)
 
 
+def silueta(hi, lo, N=260):
+    """Kolik obrysu jemné podoby hrubá nezakryje (0–1, nejhorší ze čtyř pohledů shora). Odhalí díl, který v hrubé síti chybí."""
+    def body(o):
+        me = o.data; me.calc_loop_triangles(); V = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', V); T_ = np.zeros(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', T_); return V.reshape(-1, 3), T_.reshape(-1, 3)
+    H, L = body(hi), body(lo); nej = 0.
+    for az, el in ((35, 45), (125, 45), (215, 45), (305, 45)):
+        a, e = math.radians(az), math.radians(el); d = np.array((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e))); r = np.array((-math.sin(a), math.cos(a), 0)); u = np.cross(d, r); P = [np.stack([V @ r, V @ u], 1) for V, _ in (H, L)]; o = P[0].min(0); s = (N - 8) / (P[0].max(0) - o).max(); M = []
+        for q, (_, T_) in zip(P, (H, L)): im = np.zeros((N, N), np.uint8); X = np.round(((q - o) * s + 4) * 16).astype(np.int32); [cv2.fillConvexPoly(im, X[t], 255, cv2.LINE_8, 4) for t in T_]; M.append(im > 0)
+        nej = max(nej, (M[0] & ~cv2.dilate(M[1].astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)).sum() / max(1, M[0].sum()))
+    return nej
+
+
 def hotovo(m, ss=2, spp=4, ext=.05, aod=.7, qa=86, qd=84, extra=None, view=None):
     """Celý řetězec pro jeden model."""
-    t0 = time.time(); hi = spoj(m.hi, 'HI'); lo = spoj(m.lo, 'LO'); hi.data.calc_loop_triangles(); n0, n1 = ocisti(lo, m); s, ut, nc = rozvin(lo, m.tex); t1 = time.time(); o, tt = upec(hi, lo, m.tex, ss, spp, ext, None, aod, m.zem); B, W = slozit(o, m.tex, ss); kb = uloz_tex(B, m.id, qa, qd); nv, nt, nb = uloz_sit(lo, m, dict(tex=m.tex, emi=bool(o['emi'][..., 0].max() > .02), team=bool(o['rmt'][..., 2].max() > .05), **(extra or {})))
-    print(f'{m.id}: jemná {len(hi.data.loop_triangles)} △, hrubá {n0}→{n1}, ven {nt} △ {nv} vrcholů, {len(m.bones)} kostí, UV {nc} ostrovů využití {ut:.2f} hustota {s:.0f} px/pole, textury {kb // 1024} kB, síť {nb // 1024} kB, čas {t1 - t0:.0f}+{sum(tt.values()):.0f} s {tt}', flush=True); return hi, lo, B
+    t0 = time.time(); hi = spoj(m.hi, 'HI'); lo = spoj(m.lo, 'LO'); hi.data.calc_loop_triangles(); n0, n1 = ocisti(lo, m); sil = silueta(hi, lo); s, ut, nc = rozvin(lo, m.tex); t1 = time.time(); o, tt = upec(hi, lo, m.tex, ss, spp, ext, None, aod, m.zem); B, W = slozit(o, m.tex, ss); kb = uloz_tex(B, m.id, qa, qd); nv, nt, nb = uloz_sit(lo, m, dict(tex=m.tex, emi=bool(o['emi'][..., 0].max() > .02), team=bool(o['rmt'][..., 2].max() > .05), **(extra or {})))
+    print(f'{m.id}: jemná {len(hi.data.loop_triangles)} △, hrubá {n0}→{n1}, ven {nt} △ {nv} vrcholů, {len(m.bones)} kostí, UV {nc} ostrovů využití {ut:.2f} hustota {s:.0f} px/pole, textury {kb // 1024} kB, síť {nb // 1024} kB, čas {t1 - t0:.0f}+{sum(tt.values()):.0f} s {tt}, obrysu chybí {sil * 100:.1f} %{" POZOR: díl chybí v hrubé síti" if sil > .05 else ""}', flush=True); return hi, lo, B
 
 
 def opakuj(m):

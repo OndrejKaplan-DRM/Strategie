@@ -250,6 +250,12 @@ export const ICONS = {
     c(15.5, 31, 3, A),
   udalost: p('M24 5 44 41H4z', S(3.6)) + p('M24 18v11', SA(4.6)) + c(24, 35.5, 2.6, A),
   hrat: p('M14 7l27 17-27 17z'),
+  // zvěř: stejnonožec shora
+  zver:
+    p('M24 9c6.500 0 10 6.500 10 16s-4 15-10 15-10-5.500-10-15 3.500-16 10-16z') +
+    p('M15 21h18M14 28h20M16 35h16', 'fill="none" stroke="rgba(0,0,0,.45)" stroke-width="2.2"') +
+    mir(p('M34 20l7-4M34.500 27h8M33.500 33l6.500 4M27 10c2-4 6-6 11-5', S(2.6))) +
+    mir(c(29, 15, 2.2, A)),
   slunce:
     c(24, 24, 9, A) + Array.from({ length: 8 }, (_, i) => g(`rotate(${i * 45} 24 24)`, p('M24 4v6', S(3.6)))).join(''),
   tma:

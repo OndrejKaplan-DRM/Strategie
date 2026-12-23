@@ -1,5 +1,6 @@
 // Efekty boje: výstřely, dopady, zásahy, plameny, paprsky. Události chodí ze simulace.
 import { R, rr, TAU, FIRE, HOT, WHITE, TEAL, AQUA, ARC, VIOLET, STEAM, VODA, dim } from './fx_barvy.js';
+import { ZVIRATA } from '../data/zver.js';
 
 /** Metody třídy FX (this = efekty). */
 export const FxBoj = {
@@ -152,11 +153,18 @@ export const FxBoj = {
     else if (t === 'tenor') this.snd('cepel', x, z, 0.4, rr(0.92, 1.12));
     else if (t === 'zelva') this.snd('chnap', x, z, 0.5);
     else if (t === 'beran') this.snd('pist', x, z, 0.5);
+    else if (t === 'eunice') {
+      // vyrazí z nory a rozhází hlínu
+      this.snd('nora', x, z, 0.8, rr(0.92, 1.08));
+      this.dirt(x, this.h(x, z), z, 9, 3.2);
+      this.dust(x, z, 5, 0.7);
+    }
   },
   e_hit(e) {
     const t = this.ent(e.tid),
       y = this.h(e.x, e.z) + (t?.def?.air ? 3.4 : 0.45),
-      big = e.type === 'zelva' || e.type === 'beran';
+      dravec = !!ZVIRATA[e.type],
+      big = e.type === 'zelva' || e.type === 'beran' || dravec;
     this.impact(t, e.x, y, e.z, big ? 2.2 : 1);
     if (e.type === 'tenor') {
       this.flash(e.x, y, e.z, 0.4, ARC, 0.09);
@@ -169,7 +177,8 @@ export const FxBoj = {
       this.snd('strazce_utok', e.x, e.z, 0.9, rr(0.92, 1.08));
     } else if (big) {
       this.dust(e.x, e.z, 5, 0.7);
-      this.snd('uder', e.x, e.z, 0.7, rr(0.9, 1.1));
+      if (dravec) this.snd('dravec_utok', e.x, e.z, 0.7, rr(0.9, 1.1));
+      else this.snd('uder', e.x, e.z, 0.7, rr(0.9, 1.1));
     }
   },
   e_charge(e) {

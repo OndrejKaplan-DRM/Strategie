@@ -165,6 +165,12 @@ export class View {
     const p = this.W.players[e.owner];
     return e.owner === this.me ? 1 : p.team === this.team ? 2 : p.neutral ? 4 : 3;
   }
+  /** Je v dohledu krotké zvíře, které ještě nikomu nenosí? */
+  vidimKrotke() {
+    return this.W.stada.some((s) =>
+      s.ids.some((id) => ((u) => u?.zv.pan < 0 && u.def.zver === 'krotka' && this.vidi(u))(this.W.get(id)))
+    );
+  }
   vidi(e) {
     return this.all || this.W.players[e.owner].team === this.team || this.W.fog.sees(this.team, e);
   }
@@ -285,7 +291,8 @@ export class View {
     return { x: (v.x * 0.5 + 0.5) * this.E.cssW, y: (0.5 - v.y * 0.5) * this.E.cssH, z: v.z };
   }
   /** Entita pod kurzorem (souřadnice v px). */
-  pickEnt(px, py) {
+  /** Co je pod kurzorem. rozkaz = hledá se cíl rozkazu: zvíře, se kterým nejde nic dělat, nechá kliknutí projít pod sebe. */
+  pickEnt(px, py, rozkaz) {
     const W = this.W;
     let best = null,
       bs = 1e9;
@@ -294,6 +301,7 @@ export class View {
       g = this.pickGround(nx, ny);
     for (const u of W.units) {
       if (u.dead || !this.near(u.x, u.z, 5) || !(this.all || W.fog.sees(this.team, u))) continue;
+      if (rozkaz && u.zv && (u.def.zver === 'placha' || W.ally(u.zv.pan, this.me))) continue;
       const p = this.pos(u),
         q = this.project(p.x, p.y + p.h * 0.5, p.z),
         k = this.project(p.x + u.r + 0.25, p.y + p.h * 0.5, p.z),

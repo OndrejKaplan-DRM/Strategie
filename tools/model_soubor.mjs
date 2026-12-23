@@ -50,6 +50,64 @@ export function overlap({ h, uv, index }, N = 768) {
   }
   return over / Math.max(1, cover);
 }
+/**
+ * Podíl obrazu, kde je shora první vidět rub plochy (0–1). Hra rub nekreslí, takže je tam díra: buď je díl naruby, nebo čištění
+ * skrytých ploch vyhodilo stěnu, která vidět je. Šest pohledů ve výšce herní kamery, hloubka po bodech.
+ */
+export function rubem({ h, index }, V, N = 150) {
+  let rub = 0,
+    vse = 0;
+  for (const [az, el] of [
+    [35, 50],
+    [125, 40],
+    [215, 50],
+    [305, 40],
+    [80, 65],
+    [260, 65],
+  ]) {
+    const a = (az * Math.PI) / 180,
+      e = (el * Math.PI) / 180,
+      d = [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)],
+      r = [Math.cos(a), 0, -Math.sin(a)],
+      u = [d[1] * r[2] - d[2] * r[1], d[2] * r[0] - d[0] * r[2], d[0] * r[1] - d[1] * r[0]],
+      dot = (A, B) => A[0] * B[0] + A[1] * B[1] + A[2] * B[2],
+      P = V.map((p) => [dot(r, p), dot(u, p), dot(d, p)]),
+      kraj = (k, f) => P.reduce((m, p) => f(m, p[k]), P[0][k]),
+      x0 = kraj(0, Math.min),
+      y0 = kraj(1, Math.min),
+      s = (N - 2) / Math.max(kraj(0, Math.max) - x0, kraj(1, Math.max) - y0),
+      Z = new Float32Array(N * N).fill(-1e9),
+      F = new Int8Array(N * N);
+    for (let i = 0; i < h.i; i += 3) {
+      const [A, B, C] = [0, 1, 2].map((k) => {
+          const p = P[index[i + k]];
+          return [(p[0] - x0) * s, (p[1] - y0) * s, p[2]];
+        }),
+        D = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]);
+      if (Math.abs(D) < 1e-6) continue;
+      const lim = (k, f, g) => Math.max(0, Math.min(N - 1, f(g(A[k], B[k], C[k])))),
+        X1 = lim(0, Math.ceil, Math.max),
+        Y1 = lim(1, Math.ceil, Math.max);
+      for (let y = lim(1, Math.floor, Math.min); y <= Y1; y++)
+        for (let x = lim(0, Math.floor, Math.min); x <= X1; x++) {
+          const w1 = ((x - A[0]) * (C[1] - A[1]) - (y - A[1]) * (C[0] - A[0])) / D,
+            w2 = ((B[0] - A[0]) * (y - A[1]) - (B[1] - A[1]) * (x - A[0])) / D;
+          if (w1 < 0 || w2 < 0 || w1 + w2 > 1) continue;
+          const z = A[2] + (B[2] - A[2]) * w1 + (C[2] - A[2]) * w2,
+            k = y * N + x;
+          if (z > Z[k]) {
+            Z[k] = z;
+            F[k] = D > 0 ? 1 : -1;
+          }
+        }
+    }
+    for (const f of F) {
+      if (f) vse++;
+      if (f < 0) rub++;
+    }
+  }
+  return rub / Math.max(1, vse);
+}
 /** Matice kostí v dané póze; data se předem naplní NaN, aby šlo poznat vynechanou kost. */
 export function pose(id, h, a, yaw = 0) {
   const D = new Float32Array(12 * h.bones.length).fill(NaN),

@@ -4,6 +4,7 @@ import { U, Pass, mat, FSQ, AGX } from './glsl.js';
 import { Batch } from './batch.js';
 import { models } from './view.js';
 import { TEAM_RGB } from './barvy.js';
+import { pigment } from '../data/zver.js';
 import { UNITS } from '../data/units.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { FIT } from '../data/fit.js';
@@ -81,7 +82,7 @@ export class Portrait {
       z: 0,
       yaw: bld ? (mode === 'full' ? y : 0.0) : y,
       pitch: talk * 0.05 * Math.sin(time * 14),
-      team: TEAM_RGB[color] || [0.6, 0.6, 0.6],
+      team: d?.zver ? pigment(type) : TEAM_RGB[color] || [0.6, 0.6, 0.6],
       wave: time * 3,
       anim: still(time, 0.35, o.anim),
       glow: 1 + talk * 0.8,

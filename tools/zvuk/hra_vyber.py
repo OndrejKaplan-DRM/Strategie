@@ -78,6 +78,12 @@ meteor 2.4 3 | prulet_11*.7+svist_02*.5@-4 | prulet_08*.6+velky_01@-9
 dopad 5 5 | velky_02*.7+velky_05@-4 | velky_13*.7+zriceni_09@-7
 anaer .8 -3 | skrek_01 | vrceni_12 | skrek_17 | skrek_09*.8
 enzym .7 -8 | sliz_05 | sliz_04 | sliz_08 | sliz_15
+houf 1.3 -6 | pohyb_08*1.5+hmyz_05@-9 | pohyb_12*1.6+skrek_06*1.2@-13 | pohyb_08<2*1.4+hmyz_02@-10
+krotke .9 -9 | vrceni_13*.8 | vrceni_14*1.3 | vrceni_02*1.2 | skrek_20*.8
+dar .8 -7 | sliz_06+krystal_04@-9 | sliz_10+krystal_05@-9 | sliz_04+krystal_06@-9
+dravec 1.3 -1 | vrceni_18*.8+skrek_16*.7@-6 | vrceni_12*.7 | skrek_17*.65 | vrceni_01*.6
+dravec_utok .6 -3 | maso_16+vrceni_18*1.1@-8 | maso_12*.85+skrek_12@-9 | maso_07*.85+vrceni_01@-9
+nora 1 0 | hlina_03+sliz_16*.8@-3 | hlina_05+sliz_13*.8@-3 | hlina_08*.9+maso_20*.8@-3
 dal_tvor 3.4 -6 | hlubina_05*.6 | skrek_14*.7 | skrek_19*.7 | hlubina_12*.8
 dal_kov 3.4 -8 | kov_tezky_11 | mechanismus_13*.6 | mechanismus_14*.7 | mechanismus_04*.6
 dal_dunit 5 -6 | vzdaleny_02 | vzdaleny_06 | vzdaleny_07

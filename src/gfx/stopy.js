@@ -17,7 +17,10 @@ export class Stopy {
     this.w = w * N;
     this.h = h * N;
     this.ces = [0, 1, 2].map(() => new Float32Array(n)); // vyšlapané cesty národů, 0–1
-    this.kdo = [...new Set(W.players.map((p) => KAN[p.faction]))].filter((k) => k !== undefined); // národy na mapě
+    // národy na mapě; zvěř a strážci po sobě nic nenechávají
+    this.kdo = [...new Set(W.players.filter((p) => !p.neutral).map((p) => KAN[p.faction]))].filter(
+      (k) => k !== undefined
+    );
     this.zak = [0, 1, 2].map(() => new Float32Array(n)); // zázemí staveb, 0–1
     this.d = new Uint8Array(n * 4); // co hráč vidí: v mlze zůstává poslední známý stav
     this.sum = new Float32Array(n);
@@ -82,7 +85,7 @@ export class Stopy {
     this.t = W.t;
     for (const u of W.units) {
       const k = KAN[u.def.f];
-      if (u.dead || u.v || u.def.air || k === undefined) continue;
+      if (u.dead || u.v || u.def.air || k === undefined || W.players[u.owner].neutral) continue;
       const p = this.p.get(u.id);
       if (!p) {
         this.p.set(u.id, [u.x, u.z]);

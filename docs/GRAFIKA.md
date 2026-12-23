@@ -22,6 +22,8 @@ Cycles pak zapeče jemnou do textur hrubé.
 | `organika.py` | tvorové: hmota z distančních polí (`Org`), krunýř, kůže, blána, kost |
 | `priliv.py`, `priliv_b.py` | jednotky a stavby Benthosu |
 | `chor.py`, `chor_b.py` | jednotky a stavby Plutonu (tmavé sklo a leštěný kov) |
+| `preprava.py` | tři transportéry (od 2.4) |
+| `zver.py` | sedm druhů zvěře (od 2.4) |
 | `svet.py` | ložisko rudy, průduch, skály, vraky, kosti |
 | `peceni.py` | ořez neviditelných ploch, UV (xatlas), zapékání, uložení |
 | `stavba.py` | příkaz: `python3 -I blender/stavba.py <jméno>…` |
@@ -65,6 +67,19 @@ a značku (`tabule`). Původní vypečené modely jsou v `assets/mod_puvodni` a 
 - `g_lathe` uzavře konce otevřeného profilu: z prstence je plný disk. Prstenec dělá `m.tube` do kruhu nebo `mezikruzi()`.
 - Čistý chrom (kov 1) je ve hře skoro černý, protože odráží tmavou oblohu. `chrom()` má proto kov 0,5 a světlý základ.
 
+### Transportéry, krystaly, zvěř (2.4)
+
+- **Dural.** Ondřej 23. 12. 2026: „2krat vetsi plochu vrtuli, vrtule mohutnejsi na nosnicich, ktere vystupuji nad rovinu transporteru“. Čtyři
+  rotory stojí na příhradových nosnících nad trupem a zčásti ho překrývají. Točí se schválně pomalu, aby bylo vidět,
+  jak jsou mohutné.
+- **Krystaly iridia** jsou granátové (`svet.py`, `ruda`), žár je rezavý a slabý: svítí do sebe, ne do okolí. Modrá patří Plutonu.
+- **Zvěř** jsou skuteční mořští tvorové: stejnonožci Ligia a Bathynomus, blešivec Talitrus, ostrorep Limulus, mořský štír Mixopterus,
+  krab Macrocheira a červ Eunice. Kresba je zapečená, barvu hřbetu dává hra podle krajiny (`pigment()`, kanál barvy hráče).
+  Velikost ve hře je `mer` v `poses/zver.js`, ne v Blenderu.
+- **Kontrola děr.** `test/models.mjs` počítá, kolik obrazu shora ukazuje rub plochy. Hra rub nekreslí, takže je tam díra. Zkouška vznikla,
+  když zvířatům chyběla půlka krunýře: lem skořápek měl opačný směr a čištění skrytých ploch pak vyhodilo vnější stěnu. Odhalila díry
+  i ve starších kusech (stěna Arzenálu a Kombinátu, střecha Duralu), protože čištění zkoušelo jen čtyři body velkého trojúhelníku.
+
 ### Formát `assets/mod/<id>`
 
 - `<id>.bin`: u32 délka hlavičky, JSON (`id, v` vrcholů, `i` indexů, `sc` měřítko, `R` poloměr, `H` výška, `skin`, `bones: [{ n, p, o, a }]`),
@@ -80,6 +95,11 @@ stav animace (`w` krok, `v` rychlost, `k` průběh útoku, `T` čas, `work`, `ca
 `python3 -I blender/zeme.py` → `assets/zem/<id>_{a,d}.webp`, 1024 px. Krajina (`src/data/biomes.js`) bere pět vrstev: základ, druhá, krusta, skála, suť;
 k tomu společné `ulita` (porost Benthosu) a `struska` (dvory Molotu). Shader je míchá podle výšky zrna, takže štěrk vystupuje z hlíny.
 Základ se čte ve dvou měřítkách, aby nebylo vidět opakování.
+
+**Obydlená zem (2.4).** `blender/zeme_narody.py` dělá tři povrchy: betonové panely se struskou (Molot), povlak (Benthos), slinuté sklo (Pluton).
+`src/gfx/stopy.js` vede dvě mapy po půl poli: zázemí staveb, které doroste za necelé tři minuty, a vyšlapané cesty podle toho, kudy se
+chodí. Cesta zem nejdřív utuží, povrch národa se na ní objeví až při velkém provozu. V mlze zůstává stav, jaký hráč naposledy viděl.
+Proč: Ondřej chtěl „zdanlivou terestrifikaci“ a aby jednotky u základny „lepe kontrastovaly“.
 
 ## 4. Světlo
 
@@ -104,6 +124,8 @@ světlo shora, žár, krytí. Kouř se tak ve hře nasvítí sluncem, měsícem 
 - Svítící koule nebo kruh na oblé bláně vypadají jako oko a tvor je hned roztomilý. Totéž dvě kulaté lampy vedle sebe.
 - Souběžně nic nepéct a neměřit: na 2 jádrech se obojí zdvojnásobí.
 - Kontrola vždy ve hře (`test/scen/foto.mjs`), ne jen v Blenderu.
+- Měřítko a náklon modelu čti z definice (`m.def.mer`, `m.def.naklon`), ne z načteného modelu. Tam nejsou a tiše vyjde 1 a 0.
+- Zvíře vyfoť i zespodu a zezadu (`--az=160 --el=16`): klenuté pláty bez těla pod sebou jsou dutý tunel a nohy jimi prolézají.
 
 ## 7. Snímky ke kritice
 

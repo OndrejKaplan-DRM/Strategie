@@ -20,6 +20,7 @@ export const VYCHOZI = {
   tym: 1,
   light: 'mapa',
   neznamo: 2,
+  zver: 1,
   druh: 'zniceni',
   cile: { ruda: 8000, jatka: 20 },
   zasoby: 'bezne',
@@ -76,6 +77,14 @@ const PRAVIDLA = [
       [2, 'Místa a události', 'Zahalená místa a k tomu občas meteorit, výpadek zrcadel nebo písečná bouře.'],
       [1, 'Jen místa', 'Na mapě leží místa zahalená mlhou. Co skrývají, se losuje pro každou partii.'],
       [0, 'Nic', 'Čistá bitva bez náhody: žádná zahalená místa ani události.'],
+    ],
+  ],
+  [
+    'zver',
+    'Zvěř',
+    [
+      [1, 'Žije', 'Plaché houfy prozradí, že někdo jde. Krotká zvířata nosí iridium. Dravci hlídají vzdálená ložiska.'],
+      [0, 'Nežije', 'Na mapě jsou jen hráči.'],
     ],
   ],
   [

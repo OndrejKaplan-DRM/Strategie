@@ -15,8 +15,8 @@ import { zpravaSveta, strazSveta } from './zpravy_sveta.js';
 import { ozivni } from './snimek.js';
 import { Soutez } from './soutez.js';
 import { Ztraty } from './ztraty.js';
+import { rady } from './rady.js';
 import { proPrst } from '../ui/zarizeni.js';
-import { store } from '../core/settings.js';
 import { hyp } from '../core/math.js';
 
 export class Session {
@@ -66,6 +66,7 @@ export class Session {
       empty: !!def,
       mista: def ? !!def.map.mista : cfg.mista,
       udalosti: !def && cfg.udalosti,
+      zver: !def && cfg.zver,
       druh: cfg.druh,
       cil: cfg.cil,
       cap: def?.cap || cfg.cap,
@@ -467,53 +468,7 @@ export class Session {
       }
       this.lightWas = l;
     }
-    if (!this.app.set.get('napoveda') || this.mission || this.ended) return;
-    this.tipT -= dt;
-    if (this.tipT > 0) return;
-    this.tipT = 1;
-    const p = this.p,
-      F = p.F,
-      done = (this.tipsD ||= {}),
-      w = p.count[F.worker] || 0,
-      tip = (k, t) => {
-        if (done[k]) return false;
-        done[k] = true;
-        this.hud.msg(t, 'tip', 7);
-        this.tipT = 10;
-        return true;
-      };
-    if (W.t < 40 && w < 8) tip('w', `Vyber stavbu ${BUILDINGS[F.hq].name} (H) a vyráběj dělníky (Q).`);
-    else if (p.supMax - p.supUsed < 3 && p.supMax < p.cap)
-      tip('s', `Dochází zázemí. Postav ${ACC[F.supply]}: B a pak W.`);
-    else if (w >= 9 && !p.done[F.basic] && p.J > 150) tip('b', `Čas na vojsko. Postav ${ACC[F.basic]}.`);
-    else if (w >= 13 && !p.done[F.well])
-      tip('r', `Helium-3 jímá ${BUILDINGS[F.well].name}. Postav ${ACC[F.well]} na fialově svítící průduch.`);
-    else if (p.J > 600 && W.t > 200) tip('j', 'Leží ti iridium. Přidej výrobnu nebo druhou základnu.');
-    else
-      // tyhle stačí jednou za život
-      for (const [k, od, t, kdy] of [
-        ['alt', 90, 'Levý Alt nebo tlačítko s okem na chvíli ukáže síť polí, dostřel a dohled všech jednotek.'],
-        ['ulozit', 200, 'Klávesa F5 hru rychle uloží, F9 se k ní vrátí. Pojmenované pozice jsou v nabídce pod Esc.'],
-        [
-          'bunkr',
-          150,
-          'Útok na základnu zdrží Kasemata. Vejdou se do ní čtyři pěší a nic je netrefí, dokud stojí.',
-          'kovarna',
-        ],
-        ['radar', 60, 'Blok VX má radar: jednou za minutu ukáže kus mapy kdekoli, i to, co v něm číhá.', 'rysovna'],
-        [
-          'transport',
-          60,
-          `${BUILDINGS[F.air].name} vyrábí i transportér ${UNITS[F.nosic].name}. Pošli do něj vojsko pravým tlačítkem a vysaď ho nepříteli za zády.`,
-          F.air,
-        ],
-      ]) {
-        const videl = store.get('rady', {});
-        if (W.t > od && !videl[k] && (!kdy || p.done[kdy]) && tip(k, t)) {
-          store.set('rady', { ...videl, [k]: 1 });
-          break;
-        }
-      }
+    rady(this, dt);
   }
   // ── portrét ──
   preparePortrait() {
@@ -561,33 +516,4 @@ export class Session {
   }
 }
 /** Mise bez základny suroviny neukazuje. */
-
 const def0 = (S) => S.mission?.def.noBase;
-/** Čtvrtý pád názvů staveb do rad. */
-export const ACC = {
-  pec: 'Konvertor',
-  kotelna: 'Energoblok',
-  jimka: 'Kondenzátor',
-  kovarna: 'Arzenál',
-  valcovna: 'Kombinát',
-  dok: 'Aerodok',
-  rysovna: 'Blok VX',
-  baterie: 'Bastion',
-  kasemata: 'Kasematu',
-  utes: 'Acroporu',
-  polyp: 'Tubularii',
-  vak: 'Physalii',
-  lihen: 'Nidus',
-  hlubina: 'Charybdis',
-  vir: 'Turritellu',
-  perlorodka: 'Tridacnu',
-  sasanka: 'Actinii',
-  klenba: 'Deepcore',
-  majak: 'Daystar',
-  kalich: 'Cryowell',
-  zkusebna: 'Threshold',
-  kur: 'Resonance Core',
-  rozeta: 'Aperture',
-  ladirna: 'Diamond Anvil',
-  cocka: 'Focal Array',
-};

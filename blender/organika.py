@@ -179,9 +179,10 @@ def osten(m, mat, a, b, r, lseg=4, n=0, lo=True, ohyb=None, rb=.06):
 
 def plocha(m, mat, f, nu, nv, lu, lv, tl, disp=None, wav=0., vahy=None, smooth=180, hi=True):
     """Tenká uzavřená plocha (ploutev, křídlo, blána): f(u, v) → bod středu, tl(u, v) → poloviční tloušťka. u, v 0–1; vahy(P) → (kost, kost, váha)."""
+    assert min(nu, nv, lu, lv) > 1, 'plocha: počty jsou vrcholy na stranu, s jednou řadou by v hrubé síti nevznikla žádná plocha'
     def mk(n, k, dz):
         U, W = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, k), indexing='ij'); u, w = U.ravel(), W.ravel(); P = np.asarray(f(u, w), np.float64).T if np.asarray(f(u, w)).shape[0] == 3 else np.asarray(f(u, w)); I = np.arange(n * k).reshape(n, k); F = np.concatenate([np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:]], -1).reshape(-1, 3), np.stack([I[:-1, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 3)]); N = normaly(P, F); t = np.asarray(tl(u, w)); d = np.asarray(disp(P, N)) * dz if disp else 0.
-        A, B = P + N * (t + d)[:, None], P - N * (t + d * .5)[:, None]; q = len(P); b = np.concatenate([I[0, :], I[1:, -1], I[-1, -2::-1], I[-2:0:-1, 0]]); c = np.roll(b, -1); R_ = np.concatenate([np.stack([b, c + q, c], 1), np.stack([b, b + q, c + q], 1)]); FF = np.concatenate([F, F[:, ::-1] + q, R_]); V = np.concatenate([A, B]); return (V, FF) if _obj(V, FF) > 0 else (V, FF[:, ::-1])
+        A, B = P + N * (t + d)[:, None], P - N * (t + d * .5)[:, None]; q = len(P); b = np.concatenate([I[0, :], I[1:, -1], I[-1, -2::-1], I[-2:0:-1, 0]]); c = np.roll(b, -1); R_ = np.concatenate([np.stack([b, c, c + q], 1), np.stack([b, c + q, b + q], 1)]); FF = np.concatenate([F, F[:, ::-1] + q, R_]); V = np.concatenate([A, B]); return (V, FF) if _obj(V, FF) > 0 else (V, FF[:, ::-1])
     if hi: V, F = mk(nu, nv, 1.); m.sit(V, F, mat, None, smooth=smooth)
     V, F = mk(lu, lv, .6); m.sit(V, F, mat, (V, F), wav=wav, smooth=smooth, hi=False)
     if vahy:

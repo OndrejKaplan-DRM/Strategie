@@ -1,4 +1,5 @@
 // Výběr cílů: vzdálenost okrajů, dostřel i s výzkumem, kdo na koho smí a koho si jednotka vybere sama.
+import { SMYSLY } from '../data/zver.js';
 import { hyp } from '../core/math.js';
 
 /** Vzdálenost okrajů. Stavby se počítají jako čtverce. */
@@ -38,6 +39,10 @@ export function targetable(W, a, t) {
   );
 }
 
+/** Vojáci si sami nevšímají neškodné zvěře. Benthos ani dravců, dokud po něm nejdou. */
+const neskodne = (W, u, e) =>
+  e.def.zver !== 'drava' ||
+  (!SMYSLY[W.players[u.owner].faction].drav && !(W.stada.find((s) => s.id === e.zv.s)?.zlT > W.t));
 export function acquire(W, u, range, cur) {
   const w = u.def.w;
   let best = null,
@@ -45,6 +50,7 @@ export function acquire(W, u, range, cur) {
   const team = W.players[u.owner].team;
   W.near(u.x, u.z, range + u.r, (e) => {
     if (e.owner === u.owner || e.owner < 0 || e.inv || !canHit(u, e) || W.ally(u.owner, e.owner)) return;
+    if (e.zv && neskodne(W, u, e)) return;
     const d = edgeDist(u, e);
     if (d > range) return;
     if (w.min && d < w.min) return;

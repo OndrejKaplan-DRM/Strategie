@@ -131,7 +131,7 @@ export class Input {
         this.cancel();
         return;
       }
-      this.smart(this.ground(e), this.V.pickEnt(e.clientX, e.clientY), e);
+      this.smart(this.ground(e), this.V.pickEnt(e.clientX, e.clientY, true), e);
     }
   }
   move(e) {
@@ -273,6 +273,13 @@ export class Input {
         this.V.mark(g.x, g.z, 'move');
         S.app.audio?.ui('rozkaz');
       }
+      return;
+    }
+    if (t?.zv && t.def.zver === 'krotka' && us.some((u) => !u.def.air)) {
+      // krotké zvíře se neloví, dojde se pro něj; na lov je útok (A)
+      S.cmd({ t: 'ochoc', id: t.id, queue: q });
+      this.V.mark(t.x, t.z, 'gather');
+      S.voice('rozkaz');
       return;
     }
     if (t && t.owner >= 0 && !this.W.ally(t.owner, S.me)) {
@@ -481,7 +488,11 @@ export class Input {
           return u && u.owner === this.S.me && u.kind === 'u';
         });
         document.body.dataset.cur =
-          t && t.owner >= 0 && !this.W.ally(t.owner, this.S.me) && own ? 'attack' : t ? 'point' : '';
+          t && t.owner >= 0 && t.def?.zver !== 'krotka' && !this.W.ally(t.owner, this.S.me) && own
+            ? 'attack'
+            : t
+              ? 'point'
+              : '';
       }
     }
   }

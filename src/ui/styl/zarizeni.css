@@ -155,9 +155,14 @@
   color: var(--ac);
 }
 .chron .tab {
-  font-size: 1.12em;
-  padding: 0.42em 0.4em;
-  gap: 0.4em;
+  font-size: 1em;
+  padding: 0.45em 0.3em;
+  gap: 0.32em;
+}
+.chron .tab .ic {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
 }
 .vet {
   list-style: none;

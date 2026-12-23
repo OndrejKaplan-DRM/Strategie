@@ -35,11 +35,12 @@ Značky: ✓ má · ◐ má jinak nebo zčásti · ✗ nemá. Sloupec Verze ří
 | Letectvo | ✓ Molot jeden druh, Benthos a Pluton po dvou | 1.0 |
 | Lékař | ◐ Solenoid opravuje stroje kolem sebe | 1.0 |
 | Vylepšení zbraní a pancíře | ✓ | 1.0 |
-| Transportéry a výsadky | ✗ | |
+| **Transportéry a výsadky** | ✓ Dural, Nautilus a Tesseract, osm míst, výsadek i za letu | 2.4 |
 | Zahrabání na povel | ◐ Benthos číhá, když stojí | 1.0 |
 | **Skener (Comsat)** | ✓ radar Bloku VX: na deset vteřin ukáže kus mapy i s číhajícími, mířit jde i do malé mapy | 2.3 |
 | Miny, jaderný úder | ✗ | |
 | Vlastní palba zraňuje i naše | ✗ schválně, víc zlobí, než baví | |
+| Zvěř na mapě (critters) | ✓ navíc: plachá prozradí pohyb, krotká nosí iridium, dravci hlídají ložiska | 2.4 |
 
 ## Ovládání a přehled
 
@@ -69,9 +70,9 @@ Značky: ✓ má · ◐ má jinak nebo zčásti · ✗ nemá. Sloupec Verze ří
 
 ## Co dál, podle poměru užitku a práce
 
-1. **Transportér** pro každý národ. Posádka z bunkru je napsaná tak, že ji transportér může použít (`src/sim/posadka.js`): zbývá létající
-   stavba posádky, vykládka na místě a tři modely. Otevřelo by to výsadky a mapy s ostrovy.
-2. **Další mise.** Příběh se má nejdřív zjednodušit (Ondřej 23. 12.: moc symbolických slov), teprve pak rozšiřovat.
+1. **Mapy s ostrovy.** Transportéry od verze 2.4 jsou, mapa, kde se bez nich nikam nedostaneš, zatím ne. Soupeř by se na ní musel naučit
+   stavět druhou základnu za vodou.
+2. **Další mise.** Nejdřív nový příběh (`docs/SVET.md`, čeká na Ondřejovo schválení), teprve pak rozšiřovat.
 3. **Editor map.** Mapa je popis tvarů v `src/data/maps.js`, editor by ho skládal myší.
 4. **Hra po síti.** Simulace je na to připravená (stejné semínko a rozkazy dají stejnou bitvu), chybí server, který rozkazy rozesílá.
 5. **Miny a jaderný úder** až naposled: silné zbraně rozhodí vyvážení, které je teď změřené.

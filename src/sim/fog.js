@@ -23,6 +23,7 @@ export class Fog {
       this.vis[t] = new Uint8Array(n);
       this.exp[t] = new Uint8Array(n);
     }
+    this.nikdo = W.players.find((p) => p.neutral)?.team ?? -1; // zvěř a strážci si vystačí se vzdáleností, mlhu jim nepočítáme
     this.ver = 0;
     this.veil = new Uint8Array(n); // zahalená místa: dovnitř není vidět nikomu
   }
@@ -39,7 +40,7 @@ export class Fog {
   update(first) {
     const { W, veil } = this,
       { w, h, lev } = W.map;
-    for (const t of W.teams) this.vis[t].fill(W.opt.reveal ? 1 : 0);
+    for (const t of W.teams) if (t !== this.nikdo) this.vis[t].fill(W.opt.reveal ? 1 : 0);
     const stampAt = (team, x, z, r, L, air) => {
       const v = this.vis[team],
         ex = this.exp[team],
@@ -60,6 +61,7 @@ export class Fog {
       for (const e of l) {
         if (e.dead || e.def.blind) continue;
         const p = W.players[e.owner];
+        if (p.neutral) continue;
         stampAt(p.team, e.x, e.z, this.sight(e), W.level(e.x, e.z), e.def.air || (e.kind === 'b' && e.def.light));
       }
     for (const z of W.zones) if (z.t === 'eye') stampAt(W.players[z.owner].team, z.x, z.z, z.r, 9, true);
@@ -140,6 +142,7 @@ export class Fog {
   /** Vidí tým entitu právě teď? */
   sees(team, e) {
     if (e.owner >= 0 && this.W.players[e.owner].team === team) return true;
+    if (team === this.nikdo) return !e.hidden;
     if (e.hidden && !(e.det & (1 << team))) return false;
     if (e.kind === 'u') return this.seesCell(team, e.x, e.z);
     if (e.owner >= 0 && this.W.players[e.owner].shown) return true;

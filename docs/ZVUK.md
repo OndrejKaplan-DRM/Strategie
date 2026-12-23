@@ -35,8 +35,10 @@ Data leží mimo repo ve složce `ZVUK` (výchozí `/home/claude/zvuk`).
 
 `tools/zvuk/hra_vyber.py` je tabulka: jméno ve hře, nejdelší délka, hlasitost v dB a varianty. Varianta se skládá z vrstev, třeba
 `delo_05+kov_tezky_13@-12` je výstřel houfnice a pod ním tichá rána do kovu. `*0.8` zpomalí a prohloubí, `<2` přeskočí začátek, `>0.35` zpozdí.
-Po změně `python3 tools/zvuk/hra.py` a `node test/zvuky.mjs` (hlídá, že hra nevolá zvuk, který neexistuje).
+Po změně `PYTHONPATH=tools/zvuk python3 tools/zvuk/hra.py` (asi minuta, s přepínačem `-I` nejde) a `node test/zvuky.mjs` (hlídá, že hra nevolá zvuk, který neexistuje).
 
+- Od 2.4 přibyly zvuky transportérů a zvěře: `houf` (úprk), `krotke` (přivyknutí), `dravec` a `dravec_utok`, `nora` (červ), `dar` (iridium
+  ze žaludku). Zvířata nemluví a nemají hlas národa.
 - Zvuk s koncovkou `_dal` se hraje místo základního, když je daleko od kamery.
 - `src/audio/prostredi.js`: vítr a noc podle mapy, bouře, šum zahalených míst, hučení vojska v záběru, vzdálené zvuky, ozvěna krajiny.
 - Hlasitost smyček se mění nejvýš čtyřikrát za sekundu (častější plánování shodilo Arénu na nedostatek paměti).
@@ -58,7 +60,7 @@ pak `python3 tools/zvuk/hudba.py`.
 Mluví ElevenLabs, model Eleven v4. Molot česky, Benthos latinsky, Pluton anglicky, poradci, příběh a vypravěč česky; *Nastavení → Řeč
 jednotek* přepne i Benthos a Pluton do češtiny. Texty jsou v `src/data/hlasy.js` (`originál|český překlad`) a v misích, postup v `tools/hlasy`:
 
-1. `rezie.py`: obsazení (31 hlasů, jeden z nich z Ondřejova účtu), nálada každé hlášky a mluvené znění cizích jmen (Thermit → Termit).
+1. `rezie.py`: obsazení (34 hlasů, jeden z nich z Ondřejova účtu), nálada každé hlášky a mluvené znění cizích jmen (Thermit → Termit).
 2. `davka.py [--jen role] [--id hláška,hláška] [--cesky]` složí `zvuky/hlasy/ukol.json`. Jedna nahrávka = všechny hlášky role za sebou, protože
    samotné slovo model přečte bez charakteru. Křik je na konci, jinak nakazí klidné věty za sebou.
 3. Push na `vyvoj` se změněným `zvuky/hlasy/ukol.json` spustí `.github/workflows/hlasy.yml`. Klíč je jen v tajných proměnných repa
@@ -75,12 +77,16 @@ jednotek* přepne i Benthos a Pluton do češtiny. Texty jsou v `src/data/hlasy.
 | Pluton | srovnaná výška tónu, sbor z vokodéru, rezonance skla |
 
 - Cena: 0,44 kreditu za znak u běžných hlasů, dražší mají sazbu 0,75 až 1,05. Všechno dohromady (zkoušky, obsazení, repliky, česká verze,
-  vypravěč, výměna 14 hlasů) stálo 17 981 kreditů, k tomu 18 vět pro verzi 2.3 (990 znaků, odhadem 500 kreditů). Než pustíš dávku, řekni Ondřejovi číslo; ze stejného předplatného mluví i Soustava 200.
+  vypravěč, výměna 14 hlasů) stálo 17 981 kreditů, k tomu 18 vět
+  pro verzi 2.3 (odhadem 500) a tři transportéry s hlášením o výsadku pro verzi 2.4 (749). Ze slíbených 20 000 je utraceno asi 19 250.
+  Než pustíš dávku, řekni Ondřejovi číslo; ze stejného předplatného mluví i Soustava 200.
 - Přemluvit pár vět: `davka.py --id top_v1,top_u0 --semeno 8`, nahrát, rozstříhat do nové složky a dát ji `sestav.py` jako poslední.
 - Hlas může z knihovny zmizet, když ho majitel stáhne. Hotové nahrávky platí dál, proto jsou surové verze ve větvi `hlasy`.
 - `test/zvuky.mjs` hlídá, že nahrávku má každá hláška, že žádná nezůstala navíc a že nahrávka říká totéž co text
   (`zvuky/hlasy/namluveno.json`). Změna textu v `hlasy.js` nebo v zadání mise proto znamená novou nahrávku.
 - České verze Benthosu mají slabší ozvěnu a šepot (`JASNE` v `efekty.py`): hráč u nich čeká, že rozumí každému slovu.
+- **Nový příběh se namluví najednou, až ho Ondřej schválí** (23. 12. 2026: „prejmenujeme to vse najednou i namluvime“). Do té doby texty
+  misí a poradců neměnit, každá změna věty by se platila dvakrát.
 - Obsazení vybral Ondřej poslechem 23. 12. 2026 (14 rolí vyměnil, ostatní nechal, žádnou větu nevrátil). Měnit jen na jeho přání.
 - Výměna hlasu: id do `rezie.py`, `davka.py --jen role` (u Benthosu a Plutonu ještě `--cesky`), nahrát, `kontrola.py`, `sestav.py` se všemi
   složkami v pořadí nahrávání, nakonec vyprázdnit `zvuky/hlasy/ukol.json`, aby další push nezaplatil totéž znovu.

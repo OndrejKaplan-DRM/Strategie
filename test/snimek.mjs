@@ -65,7 +65,7 @@ for (const [map, fs, seed, od] of [
     W = new World(
       mapa(),
       fs.map((faction, start) => ({ faction, start })),
-      { seed, mista: true, udalosti: true }
+      { seed, mista: true, udalosti: true, zver: true }
     );
   W.ai = W.players.filter((p) => !p.neutral).map((p) => new AI(W, p, 2));
   krok(W, od);

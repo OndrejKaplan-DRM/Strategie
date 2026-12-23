@@ -14,6 +14,7 @@ import { stepPosadka } from './posadka.js';
 import { opust, stepPreprava } from './preprava.js';
 import { Fog } from './fog.js';
 import { stepMista, stepUdalosti, zalozMista } from './mista.js';
+import { padlo, stepZver, zalozZver } from './zver.js';
 import { HOSPODARSTVI } from './hospodarstvi.js';
 import { vitez } from './druhy.js';
 import { DT, TREE_MAX } from './konstanty.js';
@@ -43,13 +44,14 @@ export class World {
     this.nextId = 1;
     this.over = null;
     this.mista = [];
+    this.stada = []; // zvěř po stádech (viz zver.js)
     this.boure = 0;
     this.bw = Math.ceil(map.w / BUCKET);
     this.bh = Math.ceil(map.h / BUCKET);
     this.hash = Array.from({ length: this.bw * this.bh }, () => []);
-    // strážci zahalených míst patří nikomu: samostatný hráč, který nevyhrává, neprohrává a nikdo ho nevidí v přehledu
+    // strážci zahalených míst a zvěř patří nikomu: samostatný hráč, který nevyhrává, neprohrává a nikdo ho nevidí v přehledu
     const mista = opt.mista ? map.mista || [] : [];
-    if (mista.length)
+    if (mista.length || opt.zver)
       players = [...players, { name: 'Prastaří', faction: 'priliv', color: 5, team: 30, neutral: true }];
     this.players = players.map((p, i) => ({
       id: i,
@@ -82,6 +84,7 @@ export class World {
     for (const w of map.wells) this.addWell(w.x, w.z);
     if (!opt.empty) for (const p of this.players) if (!p.neutral) this.spawnStart(p);
     if (mista.length) zalozMista(this, mista);
+    if (opt.zver) zalozZver(this);
     this.ud = opt.udalosti ? { next: 190 + this.rand() * 80, akt: null, last: '' } : null;
     this.rehash();
     this.fog.update(true);
@@ -374,6 +377,7 @@ export class World {
     this.rehash();
     this.stepEconomy();
     this.stepBuildings();
+    if (this.stada.length) stepZver(this);
     stepUnits(this, DT);
     stepPosadka(this, DT);
     stepPreprava(this, DT);
@@ -467,12 +471,13 @@ export class World {
     });
     const killer =
       by && by.owner >= 0 && by.owner !== e.owner && !this.players[by.owner].neutral ? this.players[by.owner] : null;
-    if (killer) by.zas = (by.zas || 0) + 1;
+    if (e.zv) padlo(this, e, killer);
+    else if (killer) by.zas = (by.zas || 0) + 1;
     if (e.kind === 'u') {
       p.stat.lost++;
       p.stat.lostVal += v;
       if (killer) {
-        killer.stat.killed++;
+        if (!e.zv) killer.stat.killed++;
         killer.stat.killVal += v;
         // Benthos: enzymy rozloží padlého a živiny zahojí nejbližší těla
         if (killer.tech.has('enzym')) {

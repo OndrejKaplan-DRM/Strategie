@@ -1,6 +1,7 @@
 // Kreslení jedné jednotky: póza podle stavu simulace, výška letu, sklon podle terénu, kouř, prach a ukazatele.
 import { PAL } from './fx.js';
 import { TEAM_RGB, TEAM_SVIT } from './barvy.js';
+import { pigment } from '../data/zver.js';
 import { clamp, lerp, lerpA, sat, smooth } from '../core/math.js';
 import { DT } from '../sim/world.js';
 import { volno } from '../sim/posadka.js';
@@ -71,10 +72,12 @@ export const KresliJednotku = {
       }
       a.uv = mine ? d.naklad - volno(u) : 0;
     }
+    // blešivec neběhá, ale skáče
+    if (d.skace && s.v > 0.5) s.alt = Math.abs(Math.sin(s.w * 0.55)) * 0.55 * s.v;
     // vysazený dopadá z rampy na zem
     const pad = t - (u.dopT ?? -9);
     if (pad < SKOK) s.alt = 0.95 * (1 - (pad / SKOK) ** 2);
-    const SC = USCALE(u.r) * (m.mer || 1);
+    const SC = USCALE(u.r) * (m.def.mer || 1);
     s.H = d.air ? Math.max(0.3, u.r * 0.35) : Math.max(0.8, m.H * 0.72 * SC);
     const w = d.w,
       dur = w ? clamp(w.cd * 0.92, 0.35, 1.1) : 1,
@@ -117,8 +120,8 @@ export const KresliJednotku = {
       s.roll += (clamp(-tr * 0.22, -0.5, 0.5) * s.v - s.roll) * Math.min(1, dt * 4);
       s.tilt = 0;
     }
-    if (m.naklon)
-      s.nak = (s.nak ?? 0) + ((Math.sin(yaw) >= 0 ? -m.naklon : m.naklon) - (s.nak ?? 0)) * Math.min(1, dt * 2);
+    if (m.def.naklon)
+      s.nak = (s.nak ?? 0) + ((Math.sin(yaw) >= 0 ? -m.def.naklon : m.def.naklon) - (s.nak ?? 0)) * Math.min(1, dt * 2);
     const hid = u.hidden,
       fl = Math.max(0, 1 - (t - u.hurtT) * 9),
       V = {
@@ -132,7 +135,7 @@ export const KresliJednotku = {
         yaw,
         pitch: s.tilt + pr.p,
         roll: s.roll + pr.r + (s.nak || 0),
-        team: TEAM_RGB[W.players[u.owner].color],
+        team: u.zv ? pigment(u.type, W.map.biome) : TEAM_RGB[W.players[u.owner].color],
         flash: fl * 0.24 + (u.shineT && t - u.shineT < 0.4 ? 0.5 : 0),
         wave: s.wv,
         anim: a,
@@ -168,7 +171,8 @@ export const KresliJednotku = {
       q = 0.32 + (d.sup > 4 ? 0.8 : 0),
       c = TEAM_SVIT[W.players[u.owner].color],
       n = 0.42 * this.tmaU(x, z);
-    E.lm.add(x, z, u.r * 2.2 + 1.15, g[0] * q + c[0] * n, g[1] * q + c[1] * n, g[2] * q + c[2] * n);
+    if (u.zv) E.lm.add(x, z, u.r * 2 + 1, n * 0.42, n * 0.4, n * 0.36);
+    else E.lm.add(x, z, u.r * 2.2 + 1.15, g[0] * q + c[0] * n, g[1] * q + c[1] * n, g[2] * q + c[2] * n);
     if (u.lesk > 1 && t - (u.leskT || -9) < 0.3)
       this.O.ring(x, z, u.r + 0.32, 0.1, [0.7, 1.5, 1.9], (1 - (t - u.leskT) / 0.3) * 0.8);
     if (u.slow > 0 && Math.random() < dt * 6)
@@ -256,7 +260,14 @@ export const KresliJednotku = {
     const sel = this.sel.has(u.id),
       hv = this.hover === u.id;
     if (sel || hv) {
-      const c = u.owner === this.me ? [0.35, 1.5, 0.45] : mine ? [0.4, 1, 1.5] : [1.7, 0.25, 0.12];
+      const c =
+        u.owner === this.me
+          ? [0.35, 1.5, 0.45]
+          : mine
+            ? [0.4, 1, 1.5]
+            : u.zv && d.zver !== 'drava'
+              ? [1.1, 1, 0.75]
+              : [1.7, 0.25, 0.12];
       this.O.ring(x, z, u.r + 0.2, 0.085, c, sel ? 0.9 : 0.4);
       if (sel && d.air) this.B.line(x, s.gy + 0.1, z, x, s.gy + s.alt - 0.2, z, 0.025, c, 0.35, 0);
     }

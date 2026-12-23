@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { mat, LIGHT, FOGF, Pass } from './glsl.js';
 import { weaponRange } from '../sim/cile.js';
+import { SMYSLY } from '../data/zver.js';
 import { sat, smooth } from '../core/math.js';
 
 const NEJVIC = 420, // tolik jednotek a staveb najednou má kreslený dosah
@@ -187,6 +188,8 @@ export class Technika {
       A = this.aA.array,
       B = this.aB.array,
       { uVyb, uNv } = this.zem.uniforms;
+    const cich = SMYSLY[W.players[V.me]?.faction]?.drav ?? 6.5,
+      vsimne = (e) => cich && cich + 2 * (1 - W.light.at(e.x, e.z));
     let n = 0;
     uNv.value = 0;
     const pridej = (e, x, z, moje) => {
@@ -200,13 +203,14 @@ export class Technika {
       A[i + 2] = b ? e.size / 2 : 0;
       A[i + 3] = b ? 0 : e.r;
       B[i] = sila ? Math.max(weaponRange(W, e), 0.45) : 0;
-      B[i + 1] = !b || e.ready ? W.fog.sight(e) : 0;
+      // u dravce je dohled vzdálenost, na kterou si všimne právě hráčova národa
+      B[i + 1] = e.zv ? vsimne(e) : !b || e.ready ? W.fog.sight(e) : 0;
       B[i + 2] = w?.min || 0;
       B[i + 3] = (moje ? 1 : -1) * Math.max(sila, 0.001);
       if (B[i] && V.sel.size <= JEDNOTLIVE && V.sel.has(e.id))
         uVyb.value[uNv.value++].set(x, z, A[i + 2], (moje ? 1 : -1) * (B[i] + A[i + 3]));
     };
-    for (const u of W.units) if (!u.dead && V.vidi(u)) pridej(u, u.x, u.z, V.strana(u) < 3);
+    for (const u of W.units) if (!u.dead && (!u.zv || u.def.w) && V.vidi(u)) pridej(u, u.x, u.z, V.strana(u) < 3);
     for (const b of W.builds) if (!b.dead && (V.vidi(b) || V.ghosts.has(b.id))) pridej(b, b.x, b.z, V.strana(b) < 3);
     this.n = n;
     this.geo.instanceCount = n;

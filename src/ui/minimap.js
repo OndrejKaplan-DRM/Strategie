@@ -171,6 +171,9 @@ export class Minimap {
     // technický pohled barví i minimapu podle stran
     const cizi = V.tech.k > 0.5 && ['', '#57e08c', '#57e08c', '#ff523c', '#f2b44a'],
       barva = (e) => (cizi ? cizi[V.strana(e)] : COLORS[W.players[e.owner].color].hex);
+    // zvěř tlumeně, dravci okrově, přivyklé zvíře v barvě svého pána
+    const zver = (u) =>
+      u.zv.pan >= 0 ? COLORS[W.players[u.zv.pan].color].hex : u.def.zver === 'drava' ? '#c98b3a' : '#8d8878';
     const E = (i) => (V.all ? 1 : ex[i]),
       dot = (x, z, r, col) => {
         c.fillStyle = col;
@@ -193,8 +196,8 @@ export class Minimap {
       dot(
         u.x,
         u.z,
-        Math.max(1.4, k * (u.r > 0.6 ? 0.85 : 0.6)),
-        W.t - u.hurtT < 0.4 && Math.sin(this.t * 24) > 0 ? '#fff' : barva(u)
+        u.zv ? Math.max(1, k * 0.42) : Math.max(1.4, k * (u.r > 0.6 ? 0.85 : 0.6)),
+        W.t - u.hurtT < 0.4 && Math.sin(this.t * 24) > 0 ? '#fff' : u.zv ? zver(u) : barva(u)
       );
     }
     for (const p of this.krize) {

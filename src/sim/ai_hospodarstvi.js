@@ -78,7 +78,7 @@ export const AiHospodarstvi = {
       if (!type || (vyr ? done(F.basic) + done(F.tech) + done(F.air) : done(type)) >= n) continue;
       const d = BUILDINGS[type];
       if (d.hq && (nouze || done(type) >= D.bases + (ruda ? 1 : 0) || (thin && done(type) >= 2))) continue;
-      if (d.well && !this.freeWell()) continue;
+      if (d.well && (p.R > 300 || !this.freeWell())) continue; // helia je dost, další průduch počká
       // technická dílna, ze které vojsko skoro nic nechce, počká na letectvo, které ji potřebuje (Pluton proti Benthosu)
       if (type === F.tech && !done(type) && sup < 56 && this.zajem(F.tech) < 0.12) continue;
       if (sup < at && p.J < 700) break;
@@ -134,6 +134,19 @@ export const AiHospodarstvi = {
           }
         }
     this.train(save, danger);
+    // helium se hromadí a technické dílny jedou naplno: další dílna z něj udělá vojsko
+    if (
+      D.id > 0 &&
+      !danger &&
+      !save?.vse &&
+      p.R > 320 &&
+      p.done[F.tech] &&
+      p.J >= BUILDINGS[F.tech].cost[0] &&
+      !(this.lelkuje?.[F.tech] > 0.25) &&
+      !this.buildingNow(F.tech) &&
+      this.bs.filter((b) => b.type === F.tech).length < 4
+    )
+      this.construct(F.tech);
     // přebytek: další výrobny
     if (
       D.id > 0 &&

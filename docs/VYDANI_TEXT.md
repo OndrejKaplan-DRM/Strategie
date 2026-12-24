@@ -8,7 +8,16 @@ Dinferno je strategie v reálném čase: stavba základny, těžba, tři odlišn
 
 Windows ukážou modré okno, protože program nemá placený podpis: *Další informace → Přesto spustit*.
 
-**Co je nového ve verzi 2.3**
+**Co je nového ve verzi 2.4**
+
+- Transportéry: Dural, Nautilus a Tesseract přenesou vojsko i přes útesy. Soupeř s nimi vysazuje taky a umí se jim bránit.
+- V každé krajině žije zvěř. Plachá prozradí, že jde někdo kolem, krotká nosí iridium, dravá hlídá vzdálená ložiska.
+- Síla tří národů je přeměřená a vyrovnaná: zmizela vojska, na která soupeř neměl odpověď, i výzkum, který rozhodoval sám.
+- Soupeř chytřeji nakupuje, šetří na další základny a stěhuje se, když mu dochází iridium.
+- Krystaly iridia jsou granátově červené, země kolem základen a cest je vidět, že se po ní chodí a jezdí.
+- Pravidla se změnila: záznamy starších verzí nejdou přehrát, uložené pozice platí dál.
+
+**Verze 2.3**
 
 - Jednotky, stavby i zdroje jsou na mapě jasně vidět: obrys v barvě hráče, sytější nátěr, zářící krystaly iridia a fialové průduchy helia-3.
 - Stroje a stavby Molotu mají každý vlastní barvu, značku a výrazné díly.

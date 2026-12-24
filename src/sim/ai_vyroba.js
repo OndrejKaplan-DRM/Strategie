@@ -29,6 +29,28 @@ export function vejdeSeDoHelia(v, h, strop) {
   return uber(hi);
 }
 
+/**
+ * Opak: když se helium hromadí, přidá na druzích, které ho berou, aby ho vojsko spotřebovalo aspoň tolik (dno). Jen na těch, které ve vojsku
+ * opravdu jsou: jinak by se utrácelo za Catalysty a Chironexy, které v boji skoro nic nepřidají.
+ */
+export function utratHelium(v, h, dno) {
+  const podil = (w) => w.reduce((s, q, i) => s + q * h[i], 0),
+    pridej = (mu) => {
+      const w = v.map((q, i) => (q > 0.04 ? q * Math.exp(mu * h[i]) : q)),
+        s = w.reduce((a, b) => a + b, 0);
+      return w.map((q) => q / s);
+    };
+  if (podil(v) >= dno) return v;
+  let lo = 0,
+    hi = 14;
+  for (let i = 0; i < 9; i++) {
+    const mu = (lo + hi) / 2;
+    if (podil(pridej(mu)) < dno) lo = mu;
+    else hi = mu;
+  }
+  return pridej(lo);
+}
+
 /** Metody třídy AI (this = soupeř). */
 export const AiVyroba = {
   /** Jaký díl příjmu na vojsko tvoří helium. Měří se z těžby za poslední minutu a přičte se, co leží ve skladu. */
@@ -120,7 +142,9 @@ export const AiVyroba = {
           d = hodnota(w);
         if (d > c) [v, c] = [w, d];
       }
-    return ven(v);
+    // Iridia je vždycky málo. Helium, které leží ve skladu, je vojsko navíc: za sto iridia se z něj postaví Impaktor o čtvrtinu dražší než
+    // hromada Korditů. Molot ho jinak nechával ležet i sedm set.
+    return ven(p.R > 200 ? utratHelium(v, h, Math.min(strop, this.prijem.podil + (p.R - 200) / 2000)) : v);
   },
   /** Přihrádky na helium: každý druh dostává z příjmu svůj díl, takže se na drahou jednotku ušetří a levnější se staví dál. */
   prihradky(cil) {

@@ -5,7 +5,7 @@ import { BUILDINGS } from '../src/data/buildings.js';
 import { obvykle, osvedcena, prinos, spolu, vyber } from '../src/data/souhra.js';
 import { World } from '../src/sim/world.js';
 import { AI } from '../src/sim/ai.js';
-import { vejdeSeDoHelia } from '../src/sim/ai_vyroba.js';
+import { utratHelium, vejdeSeDoHelia } from '../src/sim/ai_vyroba.js';
 import { buildMap } from '../src/sim/mapgen.js';
 import { MAPS } from '../src/data/maps.js';
 import { FACTIONS } from '../src/data/factions.js';
@@ -239,6 +239,17 @@ for (const [kolik, utecou] of [
     ai.pryc.size === 0 && del.filter((u) => !u.dead).every((u) => u.order.t === 'gather'),
     del.map((u) => u.order.t).join()
   );
+}
+// Helium, které leží ve skladu, se utratí za to, co ve vojsku je, ne za druhy, které tam nemají co dělat
+{
+  const h = ['nytar', 'beran', 'magnet'].map((t) => UNITS[t].cost[1] / (UNITS[t].cost[0] + UNITS[t].cost[1])),
+    podil = (v) => v.reduce((q, x, i) => q + x * h[i], 0),
+    v = [0.6, 0.39, 0.01],
+    w = utratHelium(v, h, 0.15);
+  over('nahromaděné helium zvedne podíl těžkých strojů', Math.abs(podil(w) - 0.15) < 0.01, podil(w).toFixed(3));
+  over('ale ne podíl druhu, který ve vojsku skoro není', w[2] <= 0.011, w[2].toFixed(3));
+  over('součet zůstane jedna', Math.abs(w.reduce((a, b) => a + b, 0) - 1) < 1e-9);
+  over('kdo helium utrácí dost, tomu se nic nemění', utratHelium(v, h, 0.05) === v);
 }
 // Na druhou centrálu dojde i při rychlém útoku. Dřív soupeř seděl na 300 až 350 iridia: šetřil tři čtvrtiny ceny a zbytek mu ukusovaly
 // jednotky za 50, takže ji Molot stavěl v šesté minutě, nebo vůbec, a uměl zatím kupovat jen Kordity.

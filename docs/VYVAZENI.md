@@ -93,6 +93,8 @@ už by žádný dávat neměl, na jednom vylepšení nemá stát celá partie.
 
 <!-- /tab -->
 
+Měřeno, když Anaerobiosis držela těla 0,55 s; teď je to 0,45 s, takže dává o něco míň, než ukazuje tabulka.
+
 Podle téhle tabulky je seřazené i pořadí, ve kterém zkoumá soupeř (`LAB` v `src/sim/ai_plany.js`).
 
 ## 4. Celé partie počítačů
@@ -145,8 +147,16 @@ Obě strany hraje počítač, ale jedna z nich hraje jinak.
 <!-- /tab -->
 
 **Jen základní jednotky bez výzkumu.** Taková strana smí vyhrát útokem v osmé až desáté minutě, kdy druhá zaplatila laboratoř a techniku a ještě z nich
-nic nemá. V delší partii prohrává: vojsko za stejné peníze má bez výzkumu slabší rány i pancíř, a když obě strany narazí na strop 120 míst, rozhoduje
+nic nemá. V delší partii má prohrát: vojsko za stejné peníze má bez výzkumu slabší rány i pancíř, a když obě strany narazí na strop 120 míst, rozhoduje
 jen to, co se do nich vejde.
+
+- **Molot a Benthos** to splňují: 6 výher ze 48, poslední v 10:02.
+- **Pluton ne:** 11 z 24, čtyři z nich po dvanácté minutě. Jeho základní dílna umí tři jednotky a dvě z nich spotřebují helium, takže mu bez techniky skoro nic
+  nechybí. Náprava patří k první vlně nových upgradů (`docs/UPGRADY.md`); nejjednodušší možnost je dát Slipstream až za Resonance Core.
+
+**Obtížnosti.** Stratég těží o 15 % víc a zkoumá ve dvou laboratořích. Na Kaldeře s tím porazil Velitele 23 : 1. S dřívějšími třiceti procenty to bylo 21 : 0
+a partie končila kolem desáté minuty, bez přídavku 6 : 7. Hospodářství tedy rozhoduje víc než cokoli jiného: patnáct procent surovin navíc je skoro jistá výhra.
+Druhá laboratoř sama nepomůže.
 
 ## Tažení
 
@@ -156,9 +166,9 @@ obcházení, takže je to spodní odhad pozorného hráče. Výhry z osmi parti�
 | Mise          | Lehká | Střední | Těžká |
 | ------------- | ----- | ------- | ----- |
 | Studený start | 8 (8) | 8 (8)   | 8 (8) |
-| Čtyři světla  | 8 (8) | 8 (8)   | 5 (4) |
-| Rezonance     | 8 (8) | 8 (8)   | 6 (7) |
-| Zlom          | 8 (8) | 8 (8)   | 7 (7) |
+| Čtyři světla  | 8 (8) | 8 (8)   | 6 (4) |
+| Rezonance     | 8 (8) | 8 (8)   | 7 (7) |
+| Zlom          | 8 (8) | 7 (8)   | 7 (7) |
 
 Chytřejší soupeř by z posledního _Zlomu_ na těžkou udělal zeď (jedna výhra z osmi). Vossova garda proto přišla o přídavek k těžbě.
 _Čtyři světla_ na těžkou jsou záměrně nejtvrdší: útok proti času, vlny každých 78 vteřin.
@@ -202,7 +212,7 @@ a interval vyšel skoro dvakrát užší, než byl doopravdy: dvojice Benthos–
 potřebuje nové číslo semínka. A 32 partií nerozliší 40 % od 60 %.
 
 Proto se před laděním čísel vždycky nejdřív porovná hospodářství v míru (kolik kdo do osmé minuty vytěží), co soupeř opravdu nakupuje a kolik
-mu zbývá ve skladu (`docs/mereni/skripty/procne.mjs`, `rozpzak.mjs`).
+mu zbývá ve skladu (`tools/mereni/procne.mjs`, `rozpzak.mjs`).
 
 ## Co se kvůli číslům měnilo ve verzi 2.1
 

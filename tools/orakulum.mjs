@@ -2,7 +2,7 @@
 // to, co soupeř právě hraje. Co najde, přidá do tabulky, a tak pořád dokola. Všechno skutečné bitvy, žádný odhad z modelu: model
 // (tools/smesi.mjs) neviděl, že Diadema + Alpheus + jeden Archelon poráží všechno, co Pluton postaví.
 //   node tools/orakulum.mjs priliv-chor,hut-priliv --faze stredni [--kol 5] [--uprav '{"pistolnice.w.dmg":21}'] [--json soubor] [--zapis bitvy.jsonl]
-//   node tools/orakulum.mjs --znovu vojska.json --uprav '{…}' [--n 24]   jen přehraje dřív nalezená vojska s jinými čísly (dvě minuty)
+//   node tools/orakulum.mjs --znovu vojska.json --uprav '{…}' [--n 24] [--json soubor]   jen přehraje dřív nalezená vojska s jinými čísly (dvě minuty)
 //   node tools/orakulum.mjs --znovu vojska.json --citlivost rozsahy.json --n 1500   kolik která změna čísla posune rovnováhu
 // Jedno kolo trvá na dvou jádrech asi minutu a půl. Vychází rovnováha (0 = vyrovnané) a ke každému vojsku nejlepší odpověď.
 import { appendFileSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
@@ -345,12 +345,14 @@ if (!isMainThread && workerData?.orakulum) {
     process.exit(0);
   }
   if (stara) {
-    const h = [];
+    const h = [],
+      nove = {};
     for (const [k, q] of Object.entries(JSON.parse(readFileSync(stara, 'utf8')))) {
-      const o = await znovu(q, { uprava, n: nBitev });
+      const o = (nove[k] = await znovu(q, { uprava, n: nBitev }));
       h.push(`${k} ${o.v >= 0 ? '+' : ''}${o.v.toFixed(2)}`);
     }
     console.log(h.join(' | '));
+    if (json) writeFileSync(json, JSON.stringify(nove) + '\n');
     process.exit(0);
   }
   // když soubor existuje, začne se z vojsk, která v něm už jsou

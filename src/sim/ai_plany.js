@@ -46,7 +46,7 @@ export const DIFFS = [
   {
     id: 3,
     name: 'Stratég',
-    text: 'Jako Velitel, ale zkoumá ve dvou laboratořích naráz a těží o 30 % víc. Těžba navíc je přiznaná nefér výhoda.',
+    text: 'Jako Velitel, ale zkoumá ve dvou laboratořích naráz a těží o 15 % víc. Těžba navíc je přiznaná nefér výhoda.',
     every: 6,
     workers: 50,
     bases: 5,
@@ -55,7 +55,7 @@ export const DIFFS = [
     wave: 24,
     lab: 14,
     druhaLab: 46, // od jakého zázemí staví druhou laboratoř
-    bonus: 1.3,
+    bonus: 1.15, // dřív 1,3: teď umí suroviny využít a s třiceti procenty porazil Velitele 21 : 0, obvykle v desáté minutě
     prod: 1,
   },
 ];

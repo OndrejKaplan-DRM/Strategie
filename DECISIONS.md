@@ -43,8 +43,8 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
   smí vyhrát rychlým útokem, dlouhou partii ne.
 - **24. 12. 2026 (O, K)** – Raději méně upgradů a hra, která šlape bez problémů. 2.4 zůstává u 33 kroků (StarCraft jich má přes sto), další přibudou po dvou až třech
   na národ v každé verzi, každý přeměřený a takový, který změní způsob boje.
-- **24. 12. 2026 (K)** – Nejvyšší obtížnost se zesiluje rozumem, ne surovinami: Stratég zkoumá ve dvou laboratořích, přídavek k těžbě zůstává 30 %. Proč: Ondřej chce
-  schopného soupeře na mapu 128 × 128, ne podvodníka.
+- **24. 12. 2026 (K)** – Stratég těží o 15 % víc místo o 30 % a zkoumá ve dvou laboratořích. Změřeno na Kaldeře proti Veliteli: s třiceti procenty 21 : 0, s patnácti 23 : 1,
+  bez přídavku 6 : 7. Druhá laboratoř sama nestačí, rozhoduje hospodářství. Cíl je poctivě silnější soupeř (taktika), pak přídavek zrušit.
 - **24. 12. 2026 (K)** – Velitel staví dílny podle toho, kolik mu leží ladem, a nezakládá další, dokud základní stojí. Proč: pevný strop pěti dílen nechával Molotu
   až 900 iridia ve skladu a já to dvě verze léčila čísly jednotek a těžby. Berličky (daň Benthosu, Kordit proti sklu) jsou zase pryč.
 - **22. 12. 2026 (O)** – „Těžit jantar z jantarového stromu je divné.“ → **ruda** z ložisek (na slunci praská skála a odkrývá novou, proto

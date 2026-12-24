@@ -45,8 +45,8 @@ platí dál.
 - Konvertor Molotu vytaví z každého nákladu o 8 % víc iridia (6), protože jeho dělníci staví sami a mezitím netěží.
 - Hromada Korditů už neporazí každé vojsko Plutonu: střepiny jejich střel berou okolí jen lehce, Refractor strojům ubírá víc, Paragon a Pulsar
   mají silnější ránu proti těžkým. Impaktor, Thermit a Megaton jsou o něco lepší, takže se Molotu vyplatí vojsko míchat.
-- **Kašlat na výzkum se nevyplatí.** Zkouška, kterou chtěl Ondřej: jedna strana staví jen základní jednotky a nic nezkoumá. Vyhrává jen rychlým útokem,
-  v delší partii skoro nikdy.
+- **Kašlat na výzkum se nevyplatí**, aspoň u Molotu a Benthosu. V nové zkoušce staví jedna strana jen základní jednotky a nic nezkoumá: vyhrála 6 ze 48 partií,
+  vždy útokem do desáté minuty. Pluton je výjimka (11 z 24), jeho základní dílna umí sama moc; čeká na něj další verze.
 - Čísla jsou změřená čtyřmi způsoby: rané střety, hledání vojsk bez odpovědi, nerovné souboje a celé partie na všech sedmi mapách
   (`docs/VYVAZENI.md`).
 
@@ -62,7 +62,7 @@ platí dál.
 - Neposílá dělníky jednoho za druhým na staveniště, které hlídají dravci.
 - Helium mu neleží ve skladu. Když se hromadí, přidá těžké stroje a postaví na ně další dílnu.
 - Iridium taky ne. Velitel přidává dílny a zázemí podle toho, kolik mu zbývá, a nezakládá další, dokud ty první stojí.
-- **Stratég** zkoumá ve dvou laboratořích naráz.
+- **Stratég** zkoumá ve dvou laboratořích naráz a těží o 15 % víc místo o 30. Teď umí suroviny využít, a i tak porazí Velitele skoro vždycky.
 - Bunkry staví jen Důstojník. Veliteli se vojsko zavřené v bunkru nevyplácelo, chybělo mu v poli.
 - Když je přesné místo pro centrálu zabrané, postaví ji vedle.
 - Důstojník útočí stejně často a stejně velkým vojskem jako dřív, jen líp složeným. Velitel je o dost silnější.

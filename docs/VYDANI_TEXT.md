@@ -13,7 +13,9 @@ Windows ukážou modré okno, protože program nemá placený podpis: *Další i
 - Transportéry: Dural, Nautilus a Tesseract přenesou vojsko i přes útesy. Soupeř s nimi vysazuje taky a umí se jim bránit.
 - V každé krajině žije zvěř. Plachá prozradí, že jde někdo kolem, krotká nosí iridium, dravá hlídá vzdálená ložiska.
 - Síla tří národů je přeměřená a vyrovnaná: zmizela vojska, na která soupeř neměl odpověď, i výzkum, který rozhodoval sám.
-- Soupeř chytřeji nakupuje, šetří na další základny a stěhuje se, když mu dochází iridium.
+- Stavět jen základní jednotky a kašlat na výzkum Molotu ani Benthosu nestačí: rychlým útokem se tak vyhrát dá, delší partie ne.
+- Soupeř chytřeji nakupuje, šetří na další základny a stěhuje se, když mu dochází iridium. Velitel nenechává suroviny ladem a Stratég zkoumá
+  ve dvou laboratořích naráz.
 - Krystaly iridia jsou granátově červené, země kolem základen a cest je vidět, že se po ní chodí a jezdí.
 - Pravidla se změnila: záznamy starších verzí nejdou přehrát, uložené pozice platí dál.
 

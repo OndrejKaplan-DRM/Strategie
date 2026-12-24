@@ -10,6 +10,12 @@ základními jednotkami**, ale raději jich méně a hra, která šlape bez prob
 3. **Opora ve skutečné fyzice nebo biologii**, jako dosud.
 4. **Každý má původ:** vynález, nález nebo rozebraný stroj nepřítele. V úrovních se podle toho odemyká (`docs/ZADANI_UROVNE.md`).
 
+## Nejdřív Pluton
+
+Zkouška „jen základní jednotky bez výzkumu“ ukázala 24. 12. díru: Molot a Benthos bez výzkumu skoro nevyhrávají (6 ze 48), **Pluton ano (11 z 24)**. Jeho základní
+dílna staví tři jednotky a dvě z nich umějí využít helium. Návrh: Slipstream až po stavbě Resonance Core, stejně jako mají ostatní národy třetí jednotku
+až v technické dílně.
+
 ## Vlna 1: proti masám
 
 Každý národ dostane jednu věc, která trestá hromadu levných jednotek na jednom místě. Kdo ji potká, musí se rozestoupit, nebo přidat těžké stroje.

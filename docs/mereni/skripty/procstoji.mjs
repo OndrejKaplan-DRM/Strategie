@@ -1,0 +1,14 @@
+// proč stojí technická dílna: node procstoji.mjs a b mapy semínka od do
+const S0 = process.env.SRC || '/home/claude/svetlolom/src';
+const { MAPS } = await import(S0 + '/data/maps.js'), { buildMap } = await import(S0 + '/sim/mapgen.js'), { World } = await import(S0 + '/sim/world.js'), { AI } = await import(S0 + '/sim/ai.js'), { UNITS } = await import(S0 + '/data/units.js');
+const [, , a, b, mapy, sem, od, doo] = process.argv, h = (t) => [...t].reduce((q, z) => (q * 31 + z.charCodeAt(0)) % 999983, 7), V = {};
+const puv = AI.prototype.train;
+AI.prototype.train = function (save, danger) { puv.call(this, save, danger); const { W, p, D } = this; if (W.t < +od || W.t > +doo) return; const f = p.faction, q = (V[f] ||= { n: 0, stoji: 0 }); const T = this.bs.filter((x) => x.ready && x.type === this.F.tech); 
+  for (const x of T) { q.n++; if (x.queue.length) continue; q.stoji++; const add = (k) => (q[k] = (q[k] || 0) + 1);
+    // nejlepší druh dílny podle cíle
+    const cil = this.cil || {}; let vse = 0; const mam = {}; const cena = (t) => UNITS[t].cost[0] + UNITS[t].cost[1]; for (const u of this.us) { mam[u.type] = (mam[u.type] || 0) + cena(u.type); vse += cena(u.type); } for (const y of this.bs) for (const z of y.queue) if (z.kind === 'u' && !UNITS[z.type].worker) { mam[z.type] = (mam[z.type] || 0) + cena(z.type); vse += cena(z.type); }
+    const pl = (t) => ((mam[t] || 0) + 0.5 * cena(t)) / ((vse + cena(t)) * Math.max(0.004, cil[t]));
+    const l = x.def.train.filter((t) => t in cil).sort((s, t) => pl(s) - pl(t)), t = l[0]; if (!t) { add('nemá co'); continue; } const c = UNITS[t].cost;
+    if (danger) add('v ohrožení'); else if (p.supUsed + UNITS[t].sup > p.supMax) add('zázemí'); else if (pl(t) > 1.2) add('má jich dost'); else if (p.R < c[1]) add('helium'); else if (p.J < c[0]) add(save ? (save.vse ? 'šetří na centrálu' : 'málo J, šetří na stavbu') : 'málo J'); else if (save && p.J < c[0] + save[0] * (save.vse ? 1 : 0.75)) add('rezerva na stavbu'); else add('jiné'); } };
+for (const map of mapy.split(',')) for (const s of sem.split(',')) for (const o of [0, 1]) { const fs = o ? [b, a] : [a, b], W = new World(buildMap(structuredClone(MAPS[map])), fs.map((f, i) => ({ faction: f, start: 4 === MAPS[map].players ? i * 2 : i })), { seed: h([s, map, a, b, 'vyrovnany', 'vyrovnany', o].join()), style: ['vyrovnany', 'vyrovnany'], mista: true, udalosti: true, zver: true }); W.ai = W.players.filter((p) => !p.neutral).map((p) => new AI(W, p, 2)); while (!W.over && W.t < +doo) { W.step(); W.events.length = 0; } }
+for (const f in V) { const q = V[f]; console.log(f, `stojí ${Math.round((100 * q.stoji) / q.n)} % |`, Object.entries(q).filter(([k]) => !['n', 'stoji'].includes(k)).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k} ${Math.round((100 * v) / q.n)} %`).join(', ')); }

@@ -56,6 +56,8 @@ platí dál.
 - Když mu dochází iridium, přestěhuje se na nové ložisko. Dřív po dvanácté minutě často hladověl.
 - Na druhou centrálu opravdu ušetří. Dřív někdy pět minut seděl na 300 iridia a kupoval jen nejlevnější jednotky, nejčastěji Molot.
 - Neposílá dělníky jednoho za druhým na staveniště, které hlídají dravci.
+- Helium mu neleží ve skladu. Když se hromadí, přidá těžké stroje a postaví na ně další dílnu.
+- Bunkry staví jen Důstojník. Veliteli se vojsko zavřené v bunkru nevyplácelo, chybělo mu v poli.
 - Když je přesné místo pro centrálu zabrané, postaví ji vedle.
 - Důstojník útočí stejně často a stejně velkým vojskem jako dřív, jen líp složeným. Velitel je o dost silnější.
 

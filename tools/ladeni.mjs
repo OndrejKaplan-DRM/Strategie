@@ -6,7 +6,18 @@
 // ladeni.json: {"nytar.strepiny": [0.1, 0.4], …} rozsah, ve kterém se číslo smí hýbat; výchozí je to, co je teď v datech.
 import { readFileSync } from 'node:fs';
 import { UNITS } from '../src/data/units.js';
-import { DRUHY, nahodnaBitva, nahoda, nejmensi, podil, presnost, rovnovaha, rysy, tabulky } from './smesi.mjs';
+import {
+  DRUHY,
+  ulozModel,
+  nahodnaBitva,
+  nahoda,
+  nejmensi,
+  podil,
+  presnost,
+  rovnovaha,
+  rysy,
+  tabulky,
+} from './smesi.mjs';
 
 const DVOJICE = ['hut-priliv', 'priliv-chor', 'chor-hut'],
   [co, soubor, ...arg] = process.argv.slice(2),
@@ -83,15 +94,29 @@ const nacti = (l) =>
       .filter((q) => q.startsWith('{'))
       .map((q) => JSON.parse(q)),
   FAZE = [
+    ['raná', false, 0.5, true],
     ['střední', false, 0.9],
     ['pozdní', true, 1.15],
-  ];
+  ],
+  // kam má která dvojice mířit (raná, střední, pozdní). Není to všude nula: Molot musí mít na začátku za stejné peníze navrch, protože
+  // jeho dělníci stavějí místo těžby a vojska má v partii míň.
+  CIL = { 'hut-priliv': [0.25, 0, 0], 'priliv-chor': [0.05, 0, 0], 'chor-hut': [0.15, 0.03, 0.03] };
 function vysledky(modely, z, strop, presne) {
   return modely.flatMap((m) =>
-    FAZE.map(([jm, pozdni, s]) => ({
+    FAZE.map(([jm, pozdni, s, jenPrvni], i) => ({
       d: m.f + '-' + m.g,
       jm,
-      ...rovnovaha(uprava(m, z), m.f, m.g, pozdni, strop * s, presne ? 700 : 220, presne ? 5000 : 900),
+      cil: CIL[m.f + '-' + m.g][i],
+      ...rovnovaha(
+        uprava(jenPrvni ? m.rane : m, z),
+        m.f,
+        m.g,
+        pozdni,
+        strop * s,
+        presne ? 700 : 220,
+        presne ? 5000 : 900,
+        jenPrvni
+      ),
     }))
   );
 }
@@ -99,8 +124,8 @@ function vysledky(modely, z, strop, presne) {
 function cena(V, z) {
   let c = 0;
   for (const r of V) {
-    c += 100 * r.v * r.v;
-    for (const s of [r.a, r.b]) c += 14 * Math.max(0, Math.max(...s) - 0.6) ** 2;
+    c += 100 * (r.v - r.cil) ** 2;
+    if (r.jm !== 'raná') for (const s of [r.a, r.b]) c += 14 * Math.max(0, Math.max(...s) - 0.6) ** 2;
   }
   for (const k in z) c += 0.12 * z[k] * z[k] + 0.03 * Math.abs(z[k]);
   return c;
@@ -124,11 +149,18 @@ const cislo = (k, z) => +(TED[k] + z * sirka(k)).toPrecision(3),
 function modelyZ(l) {
   const P = nacti(l);
   return DVOJICE.map((d) => {
-    const m = nauc(
-      P.filter((q) => q.d === d),
+    const Q = P.filter((q) => q.d === d),
+      m = nauc(
+        Q.filter((q) => q.p >= 0),
+        d
+      );
+    m.rane = nauc(
+      Q.filter((q) => q.p < 0),
       d
     );
-    console.log(`${d}: ${P.filter((q) => q.d === d).length} bitev, model vysvětlí ${Math.round(m.r2 * 100)} %`);
+    console.log(
+      `${d}: ${Q.length} bitev, model vysvětlí ${Math.round(m.r2 * 100)} %, u raných ${Math.round(m.rane.r2 * 100)} %`
+    );
     return m;
   });
 }
@@ -137,13 +169,18 @@ function hledej(l) {
     strop = i < 0 ? 0.2 : +l.splice(i, 2)[1],
     modely = modelyZ(l),
     R = nahoda(5);
-  console.log('\nCo udělá posun na druhý konec rozsahu (společný účinek na celé vojsko z té jednotky):');
+  console.log('\nCo udělá posun na druhý konec rozsahu (společný účinek na celé vojsko z té jednotky, / v rané fázi):');
   for (const k of KLICE)
     console.log(
       `  ${k.padEnd(24)} ${TED[k]} v [${ROZSAH[k]}]  ` +
         modely
           .filter((m) => k in m.D)
-          .map((m) => `${m.f}-${m.g} ${(m.D[k][0] * (narod(k) === m.f ? 1 : -1)).toFixed(2)}`)
+          .map((m) =>
+            [m, m.rane]
+              .map((q) => (q.D[k][0] * (narod(k) === m.f ? 1 : -1)).toFixed(2))
+              .join(' / ')
+              .replace(/^/, `${m.f}-${m.g} `)
+          )
           .join('   ')
     );
   let z = Object.fromEntries(KLICE.map((k) => [k, 0]));
@@ -169,9 +206,17 @@ function hledej(l) {
   );
 }
 function zkus([json, ...l]) {
+  const zapis = l.includes('--zapis');
+  l = l.filter((q) => q !== '--zapis');
   const U = JSON.parse(json),
     modely = modelyZ(l),
     z = Object.fromEntries(Object.keys(U).map((k) => [k, (U[k] - TED[k]) / sirka(k)]));
   vypis(vysledky(modely, z, 0.2, true));
+  // předběžné tabulky pro soupeře; konečné patří z čerstvých bitev (tools/smesi.mjs --zapis)
+  if (zapis)
+    ulozModel(
+      Object.fromEntries(modely.map((m) => [m.f + '-' + m.g, { ...uprava(m, z), rane: uprava(m.rane, z) }])),
+      nacti(l).length
+    );
 }
 ({ hraj, hledej, zkus })[co](arg);

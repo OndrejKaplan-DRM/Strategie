@@ -43,19 +43,21 @@ const podil = (k, l) => {
   return l.map((t) => (k[t] || 0) / s);
 };
 const arg = process.argv.slice(2);
-/** Jedna bitva dvou náhodných směsí; vrátí záznam pro model. */
+/** Jedna bitva dvou náhodných směsí; vrátí záznam pro model. Každá čtvrtá je raná: jen první výrobna, malá vojska, bez výzkumu. */
 export function nahodnaBitva(d, R, navic = {}) {
   const [f, g] = d.split('-'),
-    pozdni = R() < 0.6,
-    tech = pozdni ? (R() < 0.5 ? 1 : 2) : R() < 0.5 ? 0 : 1,
-    A = smes(f, R, pozdni, 0.36),
-    B = smes(g, R, pozdni, 0.36),
+    rana = R() < 0.25,
+    pozdni = !rana && R() < 0.6,
+    tech = rana ? 0 : pozdni ? (R() < 0.5 ? 1 : 2) : R() < 0.5 ? 0 : 1,
+    A = smes(f, R, pozdni, rana ? 0.2 : 0.36, rana),
+    B = smes(g, R, pozdni, rana ? 0.2 : 0.36, rana),
     obr = R() < 0.5,
     zapis = [],
-    volby = { tech, faze: R(), sem: 1 + Math.floor(R() * 1e6), zapis },
-    v = obr ? -bitva(g, B, f, A, volby) : bitva(f, A, g, B, volby);
+    volby = { tech, faze: R(), sem: 1 + Math.floor(R() * 1e6), zapis };
+  if (rana) Object.assign(volby, { prvni: 700 + 900 * R(), vlna: 250, vln: 2 });
+  const v = obr ? -bitva(g, B, f, A, volby) : bitva(f, A, g, B, volby);
   if (obr) zapis.reverse();
-  return { d, tech, p: +pozdni, v: +v.toFixed(3), A: zapis[0], B: zapis[1], ...navic };
+  return { d, tech, p: rana ? -1 : +pozdni, v: +v.toFixed(3), A: zapis[0], B: zapis[1], ...navic };
 }
 function hraj() {
   uprav();
@@ -203,16 +205,23 @@ function model() {
     const [f, g] = d.split('-'),
       Q = P.filter((q) => q.d === d);
     if (Q.length < 200) continue;
-    const m = (out[d] = nauc(Q, f, g));
+    const m = (out[d] = nauc(
+        Q.filter((q) => q.p >= 0),
+        f,
+        g
+      )),
+      rane = Q.filter((q) => q.p < 0);
+    m.rane = rane.length > 100 ? nauc(rane, f, g) : m;
     console.log(`\n${d}: ${Q.length} bitev, průměr ${m.pr.toFixed(3)}, model vysvětlí ${Math.round(m.r2 * 100)} %`);
     console.log(''.padEnd(11) + DRUHY[g].map((t) => jm(t).padStart(10)).join(''));
     DRUHY[f].forEach((t, i) => console.log(jm(t).padEnd(11) + m.M[i].map((v) => v.toFixed(2).padStart(10)).join('')));
-    for (const [co, pozdni, h] of [
+    for (const [co, pozdni, h, jenPrvni] of [
+      ['raná fáze', false, 0.1, true],
       ['střední fáze', false, strop],
       ['pozdní fáze', true, strop],
       ['pozdní, helia dost', true, 0.36],
     ]) {
-      const r = rovnovaha(m, f, g, pozdni, h);
+      const r = rovnovaha(jenPrvni ? m.rane : m, f, g, pozdni, h, 700, 5000, jenPrvni);
       (zprava.dvojice[d] ||= { r2: m.r2, faze: [] }).faze.push({
         jm: co,
         helium: h,
@@ -238,7 +247,7 @@ function zakladni(out) {
       [false, 0.18, false],
       [true, 0.22, false],
     ].forEach(([pozdni, strop, jenPrvni], faze) => {
-      const r = rovnovaha(m, f, g, pozdni, strop, 700, 5000, jenPrvni);
+      const r = rovnovaha(jenPrvni ? m.rane : m, f, g, pozdni, strop, 700, 5000, jenPrvni);
       for (const [kdo, koho, x] of [
         [f, g, r.a],
         [g, f, r.b],
@@ -256,7 +265,7 @@ function zakladni(out) {
   }
   return Z;
 }
-function ulozModel(out, bitev) {
+export function ulozModel(out, bitev) {
   const c = (M) => JSON.stringify(M.map((r) => r.map((v) => Math.round(v * 100)))),
     radky = (o, jak) =>
       Object.entries(o)

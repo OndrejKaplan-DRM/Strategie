@@ -10,7 +10,7 @@ Původní strategie v reálném čase (druh hry jako StarCraft I, vlastní svět
 3. `DECISIONS.md` – proč je to takhle (a co už bylo zamítnuté).
 4. `.std/lessons.md` a sekce Varování v `.std/digest.md` – poučení z deníku.
 5. Podle úkolu: `ARCHITECTURE.md` (kód), `docs/GRAFIKA.md` (modely, povrchy, oheň), `docs/ZVUK.md` (databáze zvuků, hudba, hlasy),
-   `docs/VYVAZENI.md` (jak se měří a ladí síla národů), `docs/PRIBEH.md` (nová kostra příběhu, čeká na schválení) a `docs/SVET.md` (fyzika
+   `docs/VYVAZENI.md` (jak se měří a ladí síla národů), `docs/PRIBEH.md` (nová kostra příběhu, schválená 24. 12. 2026) a `docs/SVET.md` (fyzika
    světa se zdroji, Ondřejovy poznámky), `docs/SROVNANI_STARCRAFT.md` (co ještě chybí a co stojí za to), `docs/MAP.md` (seznam souborů),
    `docs/VYDANI.md` (program pro Windows, web, jeden soubor; veřejné vydání spouští jen Ondřej).
 

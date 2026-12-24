@@ -20,7 +20,7 @@ export const DRUHY = {
 const PRVNI = { hut: ['nytar', 'topic'], priliv: ['hejno', 'jezovka'], chor: ['tenor', 'sopran', 'fuga'] },
   POZDNI = new Set(['vzducholod', 'vyhen', 'manta', 'leviatan', 'flazolet', 'requiem']),
   helium = (t) => (UNITS[t].cost[1] * 1.15) / (UNITS[t].cost[0] + UNITS[t].cost[1] * 1.15);
-function nahoda(sem) {
+export function nahoda(sem) {
   let a = (sem * 2654435761) >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -70,9 +70,10 @@ const podil = (k, l) => {
   return l.map((t) => (k[t] || 0) / s);
 };
 const arg = process.argv.slice(2),
-  KOLEM = arg.includes('--kolem');
+  KOLEM = arg.includes('--kolem'),
+  NALEZENA = 'docs/mereni/orakulum.json';
 /** Jedna bitva dvou náhodných směsí; vrátí záznam pro model. Každá čtvrtá je raná: jen první výrobna, malá vojska, bez výzkumu. */
-export function nahodnaBitva(d, R, navic = {}) {
+function nahodnaBitva(d, R) {
   const [f, g] = d.split('-'),
     rana = R() < 0.25,
     pozdni = !rana && R() < (KOLEM ? 0.45 : 0.6),
@@ -87,7 +88,7 @@ export function nahodnaBitva(d, R, navic = {}) {
   if (rana) Object.assign(volby, { prvni: 700 + 900 * R(), vlna: 250, vln: 2 });
   const v = obr ? -bitva(g, B, f, A, volby) : bitva(f, A, g, B, volby);
   if (obr) zapis.reverse();
-  return { d, tech, p: rana ? -1 : +pozdni, v: +v.toFixed(3), A: zapis[0], B: zapis[1], ...navic };
+  return { d, tech, p: rana ? -1 : +pozdni, v: +v.toFixed(3), A: zapis[0], B: zapis[1] };
 }
 function hraj() {
   uprav();
@@ -121,13 +122,13 @@ export function nejmensi(X, y, pokuta) {
 }
 const pary = (n) => Array.from({ length: n }, (_, i) => i).flatMap((i, _, l) => l.slice(i + 1).map((k) => [i, k]));
 /** Z čeho model skládá výsledek: druh proti druhu a dvojice druhů ve vlastním vojsku. */
-export const rysy = (x, y) => [
+const rysy = (x, y) => [
   ...x.flatMap((u) => y.map((w) => u * w)),
   ...pary(x.length).map(([i, k]) => 2 * x[i] * x[k]),
   ...pary(y.length).map(([i, k]) => -2 * y[i] * y[k]),
 ];
 /** Koeficienty zpátky na tabulky: M (druh proti druhu ve směsi), QA a QB (souhra ve vlastním vojsku). */
-export function tabulky(w, n, m) {
+function tabulky(w, n, m) {
   const ctverec = (n, o) => {
     const Q = Array.from({ length: n }, () => Array(n).fill(0));
     pary(n).forEach(([i, k], q) => (Q[i][k] = Q[k][i] = w[o + q]));
@@ -140,12 +141,12 @@ export function tabulky(w, n, m) {
   };
 }
 /** Kolik rozdílů model vysvětlí (0–1) a průměrný výsledek. */
-export function presnost(X, y, w) {
+function presnost(X, y, w) {
   const pr = y.reduce((s, v) => s + v, 0) / y.length,
     zb = X.reduce((s, r, i) => s + (y[i] - r.reduce((q, v, k) => q + v * w[k], 0)) ** 2, 0);
   return { r2: 1 - zb / y.reduce((s, v) => s + (v - pr) ** 2, 0), pr };
 }
-export function nauc(P, f, g) {
+function nauc(P, f, g) {
   const X = P.map((q) => rysy(podil(q.A, DRUHY[f]), podil(q.B, DRUHY[g]))),
     y = P.map((q) => q.v),
     w = nejmensi(X, y, 0.8);
@@ -166,7 +167,7 @@ function kandidati(f, pozdni, strop, kolik, jenPrvni) {
   return zasoba.get(k);
 }
 /** Rovnováha: obě strany si vybírají vojsko co nejlíp, helia smí být nejvýš `strop` ceny. */
-export function rovnovaha(m, f, g, pozdni, strop, kol = 700, kolik = 5000, jenPrvni = false) {
+function rovnovaha(m, f, g, pozdni, strop, kol = 700, kolik = 5000, jenPrvni = false) {
   const a = DRUHY[f],
     b = DRUHY[g],
     KA = kandidati(f, pozdni, strop, kolik, jenPrvni),
@@ -214,8 +215,7 @@ function model() {
     },
     strop = cis('--helium', 0.2),
     zapis = arg.includes('--zapis'),
-    iJson = arg.indexOf('--json'),
-    json = iJson < 0 ? null : arg.splice(iJson, 2)[1],
+    nalezena = JSON.parse(readFileSync(NALEZENA, 'utf8')),
     P = arg
       .filter((q) => !q.startsWith('--'))
       .flatMap((q) => readFileSync(q, 'utf8').split('\n'))
@@ -229,8 +229,7 @@ function model() {
         .sort((p, q) => q[1] - p[1])
         .map(([t, q]) => `${UNITS[t].name} ${Math.round(q * 100)}`)
         .join(', '),
-    out = {},
-    zprava = { bitev: P.length, dvojice: {} };
+    out = {};
   for (const d of ['hut-priliv', 'priliv-chor', 'chor-hut']) {
     const [f, g] = d.split('-'),
       Q = P.filter((q) => q.d === d);
@@ -252,20 +251,36 @@ function model() {
       ['pozdní, helia dost', true, 0.36],
     ]) {
       const r = rovnovaha(jenPrvni ? m.rane : m, f, g, pozdni, h, 700, 5000, jenPrvni);
-      (zprava.dvojice[d] ||= { r2: m.r2, faze: [] }).faze.push({
-        jm: co,
-        helium: h,
-        v: +r.v.toFixed(3),
-        a: pct(DRUHY[f], r.a),
-        b: pct(DRUHY[g], r.b),
-      });
       console.log(
         `  ${co.padEnd(19)} rovnováha ${r.v >= 0 ? '+' : ''}${r.v.toFixed(2)} | ${pct(DRUHY[f], r.a)}  ×  ${pct(DRUHY[g], r.b)}`
       );
     }
+    console.log('  ' + shoda(m, ['stredni', 'pozdni'].map((jm) => nalezena[`${d} ${jm}`]).filter(Boolean), f, g));
   }
-  if (json) writeFileSync(json, JSON.stringify(zprava, null, 1) + '\n');
   if (zapis) ulozModel(out, P.length);
+}
+/** Jak dobře tabulka předpoví bitvy vojsk, která našlo hledání: soupeř se podle ní rozhoduje právě tam. */
+function shoda(m, hry, f, g) {
+  const Z = hry.flatMap((h) =>
+      h.A.flatMap((a, i) => {
+        const x = podil(a, DRUHY[f]);
+        return h.B.map((b, j) => {
+          const y = podil(b, DRUHY[g]);
+          return [
+            m.M.reduce((s, r, k) => s + x[k] * r.reduce((q, v, l) => q + v * y[l], 0), 0) +
+              kvad(x, m.QA) -
+              kvad(y, m.QB),
+            h.M[i][j],
+          ];
+        });
+      })
+    ),
+    pr = (k) => Z.reduce((s, q) => s + q[k], 0) / Z.length,
+    [a, b] = [pr(0), pr(1)],
+    s2 = (k, p) => Math.sqrt(Z.reduce((s, q) => s + (q[k] - p) ** 2, 0)),
+    kor = Z.reduce((s, q) => s + (q[0] - a) * (q[1] - b), 0) / (s2(0, a) * s2(1, b)),
+    odch = Z.reduce((s, q) => s + Math.abs(q[0] - q[1]), 0) / Z.length;
+  return `proti ${Z.length} dvojicím nalezených vojsk: korelace ${kor.toFixed(2)}, obvyklá chyba ${odch.toFixed(2)}`;
 }
 /**
  * Osvědčená vojska národa proti národu v každé fázi a jak často se která hrají. Raná fáze: napůl to, co vyhraje první střety, a napůl
@@ -274,7 +289,7 @@ function model() {
  */
 function zakladni(out) {
   const Z = {},
-    nalezena = JSON.parse(readFileSync('docs/mereni/orakulum.json', 'utf8')),
+    nalezena = JSON.parse(readFileSync(NALEZENA, 'utf8')),
     spetka = (l, m, kolik) => {
       const v = l.map((t) => 1 / (1 + 6 * helium(t))),
         s = v.reduce((p, q) => p + q, 0);
@@ -324,7 +339,7 @@ function zakladni(out) {
   }
   return Z;
 }
-export function ulozModel(out, bitev) {
+function ulozModel(out, bitev) {
   const c = (M) => JSON.stringify(M.map((r) => r.map((v) => Math.round(v * 100)))),
     radky = (o, jak) =>
       Object.entries(o)
@@ -389,7 +404,6 @@ export function obvykle(f, g, faze) {
 `
   );
 }
-export { podil, nahoda };
 if (process.argv[1]?.endsWith('smesi.mjs')) {
   if (arg[0] === '--model') model();
   else hraj();

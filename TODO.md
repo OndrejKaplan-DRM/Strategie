@@ -21,6 +21,9 @@
 
 - [ ] **Dokončit 2.4: srovnat partie** (stav a postup: `docs/PREDAVKA_2026-12-22.md`, „Kde se skončilo 24. 12.“). Pak zkoušky a vydání.
 
+- [ ] **Tři zkušební úrovně hned po 2.4** (Ondřej 24. 12. ve 20:08): základní (malá mapa, tři stavby, dělník a jedna bojová jednotka, postavit daný
+      počet staveb a jednotek a porazit slabého soupeře), střední (bez vrcholných technologií, soupeř hraje naplno a je kousek napřed), plná
+      (bez omezení). K tomu plán na dvanáct úrovní, kde nové věci přibývají vynálezem, nálezem nebo převzetím od nepřítele.
 - [ ] **První epizoda příběhu** (Ondřej schválil 24. 12. v 9:40: tři tisíce let, každá epizoda za jiný národ, začít hned po 2.4). Kostra je v
       `docs/PRIBEH.md`. Tři mise za Závod Delta (Ticho, Cizí stroj, Zběhové), nálezy, jejich laboratoř a přehled. Scénář
       čeká na přečtení, kostra první mise je ve větvi `epizoda1`. Jména, texty a hlasy se změní **najednou**, před nahráváním mu říct cenu.

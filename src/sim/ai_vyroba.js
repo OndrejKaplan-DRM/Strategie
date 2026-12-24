@@ -163,7 +163,8 @@ export const AiVyroba = {
         const c = UNITS[t].cost,
           s = plnost(t);
         if (p.J < c[0] + (save ? save[0] * res : 0) || p.R < c[1] + (save ? save[1] * res : 0)) continue;
-        if (c[1] && D.id && p.R - bokem(t) < c[1]) continue;
+        // za helium jen to, co ve vojsku chybí; čeho je dost, to počká, dokud se helium nehromadí
+        if (c[1] && D.id && (p.R - bokem(t) < c[1] || (s > 1.2 && p.R < 350))) continue;
         if (s < bs) {
           bs = s;
           best = t;

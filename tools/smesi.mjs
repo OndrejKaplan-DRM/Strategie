@@ -237,31 +237,37 @@ function model() {
   if (json) writeFileSync(json, JSON.stringify(zprava, null, 1) + '\n');
   if (zapis) ulozModel(out, P.length);
 }
-/** Základní vojsko národa proti národu v každé fázi: rovnováha, k ní osmina od všeho, aby soupeř nestavěl jen dva druhy. */
+/**
+ * Základní vojsko národa proti národu v každé fázi: rovnováha a k ní osmina od všeho, aby soupeř nestavěl jen dva druhy.
+ * Raná fáze je napůl to, co vyhraje první střety, a napůl to, co se z první výrobny hodí později: ty jednotky přece budou žít dál.
+ */
 function zakladni(out) {
-  const Z = {};
+  const Z = {},
+    cast = (kdo, x, l) => {
+      const v = l.map((t) => x[DRUHY[kdo].indexOf(t)]),
+        s = v.reduce((p, q) => p + q, 0) || 1;
+      return v.map((q) => q / s);
+    };
   for (const [d, m] of Object.entries(out)) {
-    const [f, g] = d.split('-');
-    [
-      [false, 0.1, true],
-      [false, 0.18, false],
-      [true, 0.22, false],
-    ].forEach(([pozdni, strop, jenPrvni], faze) => {
-      const r = rovnovaha(jenPrvni ? m.rane : m, f, g, pozdni, strop, 700, 5000, jenPrvni);
-      for (const [kdo, koho, x] of [
-        [f, g, r.a],
-        [g, f, r.b],
-      ]) {
-        const l = DRUHY[kdo].filter((t) => (jenPrvni ? PRVNI[kdo].includes(t) : pozdni || !POZDNI.has(t))),
-          v = l.map((t) => 1 / (1 + 6 * helium(t))),
+    const [f, g] = d.split('-'),
+      rana = rovnovaha(m.rane, f, g, false, 0.1, 700, 5000, true),
+      stredni = rovnovaha(m, f, g, false, 0.18),
+      pozdni = rovnovaha(m, f, g, true, 0.22);
+    for (const [kdo, koho, k] of [
+      [f, g, 'a'],
+      [g, f, 'b'],
+    ]) {
+      const brzy = DRUHY[kdo].filter((t) => !POZDNI.has(t));
+      Z[kdo + '-' + koho] = [
+        [PRVNI[kdo], cast(kdo, rana[k], PRVNI[kdo]).map((q, i) => (q + cast(kdo, stredni[k], PRVNI[kdo])[i]) / 2)],
+        [brzy, cast(kdo, stredni[k], brzy)],
+        [DRUHY[kdo], pozdni[k]],
+      ].map(([l, x]) => {
+        const v = l.map((t) => 1 / (1 + 6 * helium(t))),
           s = v.reduce((p, q) => p + q, 0);
-        (Z[kdo + '-' + koho] ||= [])[faze] = {};
-        l.forEach(
-          (t, i) =>
-            (Z[kdo + '-' + koho][faze][t] = Math.round(100 * (0.86 * x[DRUHY[kdo].indexOf(t)] + (0.14 * v[i]) / s)))
-        );
-      }
-    });
+        return Object.fromEntries(l.map((t, i) => [t, Math.round(100 * (0.86 * x[i] + (0.14 * v[i]) / s))]));
+      });
+    }
   }
   return Z;
 }

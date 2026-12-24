@@ -97,27 +97,27 @@ const Q = {
 // základní vojsko podle fáze (jen první výrobna, s technickou stavbou, s letectvem a kolosy): podíly na ceně v procentech
 const Z = {
   'hut-priliv': [
-    { nytar: 59, topic: 41 },
+    { nytar: 78, topic: 22 },
     { nytar: 51, topic: 2, beran: 40, houfnice: 6, magnet: 2 },
     { nytar: 43, topic: 2, beran: 12, houfnice: 2, magnet: 1, vzducholod: 1, vyhen: 39 },
   ],
   'priliv-hut': [
-    { hejno: 93, jezovka: 7 },
+    { hejno: 50, jezovka: 50 },
     { hejno: 5, jezovka: 44, zelva: 28, pistolnice: 22, sirena: 1 },
     { hejno: 4, jezovka: 32, zelva: 40, pistolnice: 21, sirena: 1, manta: 1, leviatan: 1 },
   ],
   'priliv-chor': [
-    { hejno: 79, jezovka: 21 },
+    { hejno: 43, jezovka: 57 },
     { hejno: 5, jezovka: 45, zelva: 19, pistolnice: 30, sirena: 1 },
     { hejno: 4, jezovka: 38, zelva: 16, pistolnice: 39, sirena: 1, manta: 1, leviatan: 1 },
   ],
   'chor-priliv': [
-    { tenor: 92, sopran: 5, fuga: 3 },
+    { tenor: 64, sopran: 25, fuga: 10 },
     { tenor: 35, sopran: 45, fuga: 18, kanon: 2, kantor: 1 },
     { tenor: 24, sopran: 46, fuga: 25, kanon: 1, kantor: 1, flazolet: 2, requiem: 1 },
   ],
   'chor-hut': [
-    { tenor: 56, sopran: 42, fuga: 3 },
+    { tenor: 67, sopran: 31, fuga: 3 },
     { tenor: 52, sopran: 13, fuga: 2, kanon: 31, kantor: 1 },
     { tenor: 41, sopran: 18, fuga: 2, kanon: 12, kantor: 1, flazolet: 3, requiem: 24 },
   ],

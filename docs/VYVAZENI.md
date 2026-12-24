@@ -169,7 +169,7 @@ Partií 648, z toho 8 bez vítěze do 40 minut. Obvyklá délka 12 minut.
 ## Tažení
 
 Mise se vyvažují zvlášť, rovnost národů v nich není cílem. Za hráče hraje jednoduchý bot (`test/mise.mjs`), který neumí schopnosti ani
-obcházení, takže je to spodní odhad pozorného hráče. Výhry z osmi partií na misi a obtížnost, v závorce verze 2.3:
+obcházení, takže je to spodní odhad pozorného hráče. Výhry z osmi partií na misi a obtížnost, v závorce verze 2.1:
 
 | Mise          | Lehká | Střední | Těžká |
 | ------------- | ----- | ------- | ----- |

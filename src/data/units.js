@@ -537,7 +537,7 @@ export const UNITS = {
       refract: 0.5,
     },
     dostrel: 1.5,
-    desc: 'Její paprsek se o cíl zlomí a poloviční silou zasáhne ještě jednoho.',
+    desc: 'Paprsek se o cíl zlomí a poloviční silou zasáhne ještě jednoho. Kov strojů rozžhaví, a ublíží jim proto víc.',
   },
   fuga: {
     f: 'chor',

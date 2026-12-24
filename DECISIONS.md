@@ -118,8 +118,10 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
   vyvažovat a hráč by ji četl jako území. Účel je, aby jednotky u základny vynikly.
 - **23. 12. 2026 (O → K)** – Oheň vyřadí štíty Plutonu o polovinu rychleji. Proč: Ondřejův nápad se supravodivostí a křehkostí na teplo;
   zároveň dává pěchotě Molotu srozumitelnou odpověď na sklo.
-- **24. 12. 2026 (K)** – Dravci nechávají Benthos i stavět vedle sebe a zůstanou tam jako stráž. Proč: pravidla stavbu zamítala, takže se
-  Benthos nemohl rozšiřovat na hlídaná ložiska, aniž by zaútočil na zvířata, která si ho jinak nevšímají.
+- **24. 12. 2026 (K)** – Dravce musí z ložiska vyčistit každý, i Benthos. Zkoušela jsem, aby Benthos směl stavět vedle nich: třetí
+  základnu pak měl o minutu a půl dřív a vyhrával 80 % partií. Výhoda mu zůstává v tom, že na něj sami nezaútočí a chvíli si vybere on.
+- **24. 12. 2026 (K)** – Soupeř má pro všechny národy stejný stavební plán a nakupuje podle změřeného modelu smíšených bitev, ne podle
+  soubojů dvojic. Proč: jinak partie měří, jak dobře jsem napsala plán, ne jak silný je národ.
 - **24. 12. 2026 (K)** – Výsadek počítače patří k útoku a přistává zároveň s ním. Proč: samostatné výsadky padaly do vojska, které stálo doma.
 - **23. 12. 2026 (K)** – Proti kolosům má každý národ svou zbraň: Molot Solenoid, Benthos Alpheus, Pluton letku a Pulsar. Proč: vojsko
   kolosů bylo v každé tabulce nejsilnější a Benthos na něj neměl nic. Lepší dát protizbraň než kolosy udělat slabé: na ty se hráč těší.

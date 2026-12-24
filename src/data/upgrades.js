@@ -6,7 +6,7 @@ export const UPGRADES = {
     pro: ['nytar', 'baterie', 'houfnice'],
     cost: [125, 100],
     time: 55,
-    desc: 'Střely Korditu a Bastionu zraní i nejbližší okolí cíle, granáty Megatonu mají o pětinu větší dosah výbuchu.',
+    desc: 'Střepiny z ran Bastionu zraní i nejbližší okolí cíle, z ran Korditu o něco méně. Granáty Megatonu mají o pětinu větší dosah výbuchu.',
   },
   dalkomer: {
     name: { hut: 'Dálkoměr' },

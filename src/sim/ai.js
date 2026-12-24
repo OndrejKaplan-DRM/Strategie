@@ -1,8 +1,9 @@
 // Soupeř. Hraje stejnými příkazy jako člověk a vidí jen to, co vidí jeho vojsko.
 import { rng } from '../core/math.js';
 import { command } from './commands.js';
-import { DIFFS, PLANS } from './ai_plany.js';
+import { DIFFS, plan } from './ai_plany.js';
 import { AiVojsko } from './ai_vojsko.js';
+import { AiObrana } from './ai_obrana.js';
 import { AiPodpora } from './ai_podpora.js';
 import { AiHospodarstvi } from './ai_hospodarstvi.js';
 import { AiVyroba } from './ai_vyroba.js';
@@ -27,7 +28,7 @@ export class AI {
     this.style = (Array.isArray(st) ? st[p.id] : st) || cil || losem;
     // chuť k útoku: jednou vyrazí dřív s menším vojskem, podruhé později s větším (Rekrut vždy stejně)
     this.chut = diff ? this.R.range(0.8, 1.25) : 1;
-    this.plan = PLANS[p.faction][this.style];
+    this.plan = plan(p.F, this.style);
     this.known = new Map();
     this.home = { ...W.map.starts[p.start] };
     this.state = 'home';
@@ -56,6 +57,7 @@ export class AI {
     if (k % 20 === 0) this.look();
     if (k % this.D.every === 0) this.economy();
     if (k % 10 === 5) this.army();
+    if (k % 10 === 8) this.ukryj();
     if (this.D.micro && k % (this.D.micro > 1 ? 7 : 16) === 3) this.micro();
   }
   /** Zapamatuje si, co je právě vidět. */
@@ -113,4 +115,4 @@ export class AI {
     return this.bs.filter((b) => b.def.hq);
   }
 }
-Object.assign(AI.prototype, AiVojsko, AiPodpora, AiHospodarstvi, AiVyroba, AiVysadek, AiZver);
+Object.assign(AI.prototype, AiVojsko, AiObrana, AiPodpora, AiHospodarstvi, AiVyroba, AiVysadek, AiZver);

@@ -2,6 +2,7 @@
 import { UNITS } from '../src/data/units.js';
 import { SMYSLY, ZVER, ZVIRATA } from '../src/data/zver.js';
 import { MAPS } from '../src/data/maps.js';
+import { AI } from '../src/sim/ai.js';
 import { World } from '../src/sim/world.js';
 import { buildMap, obrazy } from '../src/sim/mapgen.js';
 import { command } from '../src/sim/commands.js';
@@ -186,29 +187,21 @@ for (const [f, d, ma] of [
     zk('Benthos si dravce rozzlobí, když zaútočí', !!ud.dravec);
   }
 }
-// stavba na doupěti: Molotu ji dravci nedovolí, Benthosu ano a zůstanou hlídat vedle ní
-for (const f of ['hut', 'priliv']) {
+// stavba na doupěti: dravci ji nedovolí nikomu, ani Benthosu, kterého jinak nechávají být
+for (const f of ['hut', 'priliv', 'chor']) {
+  const W = svet(f);
+  stado(W, 'mixopterus', 40, 30, 3);
+  zk(`${f} na doupěti stavět nesmí`, canPlace(W, W.players[0], W.players[0].F.hq, 38, 28) !== '');
+}
+// soupeř to ví: k ložisku, které dravci hlídají, dělníka nepošle a nejdřív tam vyrazí vojsko (Benthos kdysi stavbu zkoušel donekonečna)
+for (const f of ['hut', 'priliv', 'chor']) {
   const W = svet(f),
-    s = stado(W, 'mixopterus', 40, 30, 3),
-    typ = W.players[0].F.hq,
-    proc = canPlace(W, W.players[0], typ, 38, 28);
-  zk(`${f} na doupěti ${f === 'hut' ? 'stavět nesmí' : 'stavět smí'}`, (proc === '') === (f === 'priliv'), proc);
-  if (f === 'hut') continue;
-  const b = W.addBuilding(typ, 0, 38, 28, 1),
-    v = W.addUnit('poustevnik', 0, 36, 33);
-  command(W, 0, [v.id], { t: 'hold' });
-  bez(W, 25);
-  const u = s.ids.map((id) => W.get(id));
-  zk('dravci zůstali u stavby', u.every((e) => e && hyp(e.x - b.x, e.z - b.z) < 9), u.map((e) => hyp(e.x - b.x, e.z - b.z).toFixed(1)).join()); // prettier-ignore
-  zk('a dělníka si nevšímají', v.hp === v.hpMax && u.every((e) => e.tgt !== v.id), v.hp);
-  const n = W.addUnit('nytar', 1, 45, 33);
-  n.def = { ...n.def, w: null };
-  command(W, 1, [n.id], { t: 'hold' });
-  bez(W, 1.5);
-  zk(
-    'nepřítele tam loví',
-    u.some((e) => e.tgt === n.id)
-  );
+    ai = new AI(W, W.players[0], 2),
+    s = stado(W, 'mixopterus', 40, 30, 3);
+  ai.look();
+  ai.doupata = new Map([[s.id, { id: s.id, x: 40, z: 30, sila: 500, n: 3 }]]);
+  zk(`${f}: ložisko u doupěte je pro soupeře hlídané`, !!ai.hlidano({ x: 42, z: 32 }));
+  zk(`${f}: vzdálené ložisko hlídané není`, !ai.hlidano({ x: 70, z: 10 }));
 }
 // kořist nehoní donekonečna a doma se zahojí
 {

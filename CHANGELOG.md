@@ -19,10 +19,9 @@ platí dál.
   Macrocheira a Eunice.
 - Plaché houfy utečou před vojskem. Když se to stane poblíž základny, dozvíš se to, i když nevidíš, kdo jde.
 - Krotké zvíře si přivedeš pravým tlačítkem (stačí jeden dělník) a ono pak samo nosí iridium. Bez dozoru ho může odvést soupeř.
-- Dravci hlídají vzdálenější ložiska. Než tam začneš stavět, musíš je vyčistit (Benthos nemusí); za každého je
-  iridium.
-- Každý národ dráždí jiný smysl: Molot dupe a houfy plaší zdaleka, Benthos voní povědomě, takže ho dravci nechají být i stavět, Pluton je tichý, ale jeho
-  světlo dravce láká.
+- Dravci hlídají vzdálenější ložiska. Než tam začneš stavět, musíš je vyčistit; za každého je iridium.
+- Každý národ dráždí jiný smysl: Molot dupe a houfy plaší zdaleka, Benthos voní povědomě, takže na něj dravci sami nezaútočí,
+  Pluton je tichý, ale jeho světlo dravce láká.
 - Ve vlastní hře jde zvěř vypnout, v Kronice má svou kapitolu. V tažení zatím nežije.
 
 **Obydlená zem**
@@ -35,10 +34,17 @@ platí dál.
 - Každý národ má zbraň na kolosy: Molot Solenoid, Benthos Alpheus, Pluton letku a Pulsar. Pluton navíc dostal odpověď na Impaktory
   (Paragon). Kolosy jsou o něco slabší, zůstávají ale nejsilnější jednotkou, na kterou se šetří.
 - **Oheň vyřadí štíty Plutonu o polovinu rychleji.** Sklo nemá rádo teplo.
-- Čísla jsou změřená ve třech vrstvách: rané střety, dlouhé bitvy a celé partie na všech sedmi mapách (`docs/VYVAZENI.md`).
+- Hromada Korditů už neporazí každé vojsko Plutonu: střepiny jejich střel berou okolí jen lehce, Refractor strojům ubírá víc.
+  Impaktor vydrží o šestinu víc, Thermit a Megaton mají silnější ránu, takže se Molotu vyplatí vojsko míchat.
+- Čísla jsou změřená ve čtyřech vrstvách: rané střety, dlouhé bitvy, nejlepší vojska, na která je helium, a celé partie na všech sedmi
+  mapách (`docs/VYVAZENI.md`).
 
 **Soupeř**
 
+- **Chytřeji nakupuje.** Vojsko skládá podle toho, co viděl u tebe, a helium si rozděluje, aby se dostal i k drahým strojům. Dřív ho
+  rozházel za levnější jednotky a Pulsary skoro nestavěl.
+- Dělníci před vojskem utečou k jiné základně nebo za centrálu a po boji se vrátí. Přepady na tvé dělníky dělá míň často, ale na místo,
+  které hlídáš nejhůř.
 - Když mu dochází iridium, přestěhuje se na nové ložisko. Dřív po dvanácté minutě často hladověl.
 - Když je přesné místo pro centrálu zabrané, postaví ji vedle.
 

@@ -1,4 +1,5 @@
-// Co soupeř nakupuje: tabulky z měření (src/data/souhra.js), cílové složení vojska a šetření na jednotku, která nejvíc chybí.
+// Soupeř: co nakupuje (tabulky z měření v src/data/souhra.js, cílové složení, šetření helia), stejný plán pro všechny národy
+// a bezpečí jeho dělníků.
 import { UNITS } from '../src/data/units.js';
 import { BUILDINGS } from '../src/data/buildings.js';
 import { prinos, spolu, zaklad } from '../src/data/souhra.js';
@@ -7,6 +8,8 @@ import { AI } from '../src/sim/ai.js';
 import { vejdeSeDoHelia } from '../src/sim/ai_vyroba.js';
 import { buildMap } from '../src/sim/mapgen.js';
 import { MAPS } from '../src/data/maps.js';
+import { FACTIONS } from '../src/data/factions.js';
+import { plan } from '../src/sim/ai_plany.js';
 let ok = 0,
   chyb = 0;
 const over = (co, v, info = '') => {
@@ -145,6 +148,67 @@ for (const f of N) {
   over('a Refractory taky', koupeno.sopran >= 3, JSON.stringify(koupeno));
   over('helium neleží ladem', p.R < 160, p.R);
 }
+// plán staveb je pro všechny národy jeden a každá stavba v něm existuje
+for (const styl of ['vyrovnany', 'spech', 'hospodar']) {
+  const l = N.map((f) => plan(FACTIONS[f], styl));
+  over(
+    `plán ${styl}: stejné kroky u všech národů`,
+    l.every((p) => p.length === l[0].length && p.every((k, i) => k[1] === l[0][i][1] && k[2] === l[0][i][2]))
+  );
+  over(
+    `plán ${styl}: stavby existují a patří národu`,
+    l.every((p, i) => p.every((k) => BUILDINGS[k[0]]?.f === N[i]))
+  );
+  over(
+    `plán ${styl}: jde po řadě`,
+    l[0].every((k, i) => !i || k[2] >= l[0][i - 1][2])
+  );
+}
+// dělníci před vojskem utečou a po boji se vrátí; na dva slabé nájezdníky si troufnou sami
+for (const [kolik, utecou] of [
+  [8, true],
+  [2, false],
+]) {
+  const { W, ai } = svet('hut', 'chor', []),
+    h = W.builds.find((b) => b.owner === 0),
+    t = W.treesNear(h.x, h.z, 11),
+    del = W.units.filter((u) => u.owner === 0 && u.def.worker);
+  for (let i = 0; i < 6; i++) del.push(W.addUnit('kovar', 0, h.x + 4 + (i % 3), h.z + 4 + (i >> 1)));
+  del.forEach((u, i) => ai.cmd([u.id], { t: 'gather', id: t[i % t.length].id }));
+  for (let i = 0; i < 100; i++) W.step();
+  const nepr = [];
+  for (let i = 0; i < kolik; i++)
+    nepr.push(W.addUnit('tenor', 1, t[0].x + (i % 4) * 0.8, t[0].z + (i >> 2) * 0.8 + 1.5));
+  W.fog.sees = () => true;
+  W.step(); // zařadí je do mřížky, ve které se hledá okolí
+  ai.look();
+  ai.ukryj();
+  const pryc = del.filter((u) => !u.dead && ai.pryc?.has(u.id)),
+    blizko = del.filter((u) => nepr.some((q) => Math.hypot(q.x - u.x, q.z - u.z) < 3.4));
+  over(
+    `${kolik} útočníků: dělníci ${utecou ? 'na dosah utečou' : 'zůstanou'}`,
+    blizko.length > 0 && (utecou ? blizko.every((u) => pryc.includes(u)) : !pryc.length),
+    `${pryc.length} z ${blizko.length}`
+  );
+  if (!utecou) continue;
+  const vzd = () =>
+    Math.min(...del.filter((u) => !u.dead && ai.pryc.has(u.id)).map((u) => Math.hypot(u.x - t[0].x, u.z - t[0].z)));
+  for (let i = 0; i < 60; i++) W.step();
+  over('a jsou dál od nich', vzd() > 6 && vzd() < 99, vzd().toFixed(1));
+  for (const u of nepr) W.kill(u, null);
+  for (let i = 0; i < 200; i++) {
+    W.step();
+    if (i % 10 === 0) {
+      ai.look();
+      ai.ukryj();
+    }
+  }
+  over(
+    'po boji zase těží',
+    ai.pryc.size === 0 && del.filter((u) => !u.dead).every((u) => u.order.t === 'gather'),
+    del.map((u) => u.order.t).join()
+  );
+}
 over('odpověď na cizí vojsko něco přinese', zisk.reduce((a, b) => a + b, 0) / zisk.length > 0.05);
-console.log(`nákup soupeře: ${ok} v pořádku, ${chyb} chyb`);
+console.log(`soupeř: ${ok} v pořádku, ${chyb} chyb`);
 process.exit(chyb ? 1 : 0);

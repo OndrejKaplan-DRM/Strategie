@@ -14,7 +14,7 @@
     "dev": "node tools/pack.mjs --dev",
     "build": "node tools/pack.mjs",
     "offline": "node tools/offline.mjs",
-    "test": "node test/models.mjs && node test/pravidla.mjs && node test/zver.mjs && node test/preprava.mjs && node test/vysadek.mjs && node test/snimek.mjs && node test/druhy.mjs && node test/mapy.mjs && node test/zvuky.mjs && node test/klavesy.mjs && eslint src tools test && node tools/denik.mjs",
+    "test": "node test/models.mjs && node test/pravidla.mjs && node test/zver.mjs && node test/preprava.mjs && node test/vysadek.mjs && node test/souper.mjs && node test/snimek.mjs && node test/druhy.mjs && node test/mapy.mjs && node test/zvuky.mjs && node test/klavesy.mjs && eslint src tools test && node tools/denik.mjs",
     "zkousky": "node tools/zkousky.mjs",
     "tazeni": "node test/mise.mjs vse 0,1 1",
     "format": "prettier --write \"{src,tools,test,desktop}/**/*.{js,mjs,cjs}\" --log-level warn"

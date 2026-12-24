@@ -1,7 +1,9 @@
 # Vloží naměřené tabulky do docs/VYVAZENI.md (mezi značky <!-- tab:… --> a <!-- /tab -->).
 #   node tools/rane.mjs --json docs/mereni/rane.json
 #   node tools/vojska.mjs vse --json docs/mereni/vojska.json
-#   node tools/otevreni.mjs hraz,zebra 1,2 > docs/mereni/partie_1.jsonl   (a totéž pro zrcadlo,kotel)
+#   node tools/smesi.mjs hut-priliv,priliv-chor,chor-hut 1500 1 > out/smesi_1.jsonl   (a druhé vlákno se semínkem 2)
+#   node tools/smesi.mjs --model out/smesi_*.jsonl --json docs/mereni/smesi.json --zapis
+#   node tools/otevreni.mjs hraz,zebra,acheron,kotel 1 > docs/mereni/partie_1.jsonl   (a totéž pro zrcadlo,lethe,lambda)
 #   python3 tools/vyvazeni.py
 import collections, glob, json, math, pathlib, re
 
@@ -54,6 +56,15 @@ def vojska():
     return t
 
 
+def smesi():
+    d = json.loads((MER / 'smesi.json').read_text())
+    r = [[f'{J[a]} – {J[b]}', q['jm'].replace('fáze', '').strip(' ,'), f"{round(100 * q['helium'])} %", f"**{cislo(q['v'])}**", q['a'], q['b']]
+         for a, b in DVOJICE for q in d['dvojice'][f'{a}-{b}']['faze']]
+    return (tabulka(['Dvojice', 'Fáze', 'Helia nejvýš', 'Rovnováha', 'Nejlepší vojsko prvního', 'Nejlepší vojsko druhého'], r)
+            + f"\n\nBitev {d['bitev']}, model vysvětlí {min(round(100 * q['r2']) for q in d['dvojice'].values())} až "
+            + f"{max(round(100 * q['r2']) for q in d['dvojice'].values())} % rozdílů mezi nimi.")
+
+
 def partie():
     P = {}
     for f in sorted(glob.glob(str(MER / 'partie*.jsonl'))):
@@ -85,7 +96,7 @@ def partie():
 
 
 s = DOK.read_text()
-for jm, fn in (('rane', rane), ('vojska', vojska), ('partie', partie)):
+for jm, fn in (('rane', rane), ('vojska', vojska), ('smesi', smesi), ('partie', partie)):
     s, n = re.subn(rf'(<!-- tab:{jm} -->\n).*?(<!-- /tab -->)', lambda m: m[1] + '\n' + fn() + '\n\n' + m[2], s, flags=re.S)
     assert n == 1, jm
 DOK.write_text(s)

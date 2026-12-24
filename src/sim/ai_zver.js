@@ -1,6 +1,5 @@
 // Soupeř a zvěř: přivede si krotká zvířata, pamatuje si, kde viděl dravce, a než někam pošle stavět, dá místo vyčistit.
 import { BUILDINGS } from '../data/buildings.js';
-import { SMYSLY } from '../data/zver.js';
 import { hyp } from '../core/math.js';
 
 const HLIDA = 11; // jak daleko od ložiska dravci ještě vadí stavbě
@@ -33,9 +32,9 @@ export const AiZver = {
         this.krotka = s.ids.map((id) => W.get(id)).find((e) => e && e.zv.pan < 0 && W.fog.sees(p.team, e)) || null;
     }
   },
-  /** Hlídají u místa dravci, o kterých ví? Benthosu nevadí. */
+  /** Hlídají u místa dravci, o kterých ví? Stavět vedle nich nesmí nikdo, ani Benthos, kterého jinak nechávají být. */
   hlidano(b) {
-    if (!this.doupata || !SMYSLY[this.p.faction].drav) return null;
+    if (!this.doupata) return null;
     for (const d of this.doupata.values()) if (hyp(d.x - b.x, d.z - b.z) < HLIDA) return d;
     return null;
   },

@@ -252,11 +252,6 @@ function korist(W, u, s) {
   return best;
 }
 function drave(W, s, us) {
-  // na doupěti teď stojí stavba: přesune se vedle ní
-  if (W.nav.isBlocked(W.nav.idx(s.hx, s.hz))) {
-    const q = najdi(W, s.hx, s.hz, oblast(W, us[0]), 1.2);
-    if (q) [s.hx, s.hz] = q;
-  }
   let odkud = null;
   for (const u of us) if (W.t - u.hurtT < 0.5) odkud = W.get(u.hitBy) || odkud;
   const p = odkud && hrac(W, odkud);

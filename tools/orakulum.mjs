@@ -9,6 +9,7 @@ import { appendFileSync, writeFileSync, existsSync, readFileSync } from 'node:fs
 import { availableParallelism } from 'node:os';
 import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads';
 import { UNITS } from '../src/data/units.js';
+import { UPGRADES } from '../src/data/upgrades.js';
 import { DRUHY, nahoda, nejmensi, obmena } from './smesi.mjs';
 import { bitva, cenaHry } from './vojska.mjs';
 import { nastav, uprav } from './uprava.mjs';
@@ -250,6 +251,11 @@ export async function znovu(stare, { uprava = [], n = 24, kolik = 5 } = {}) {
     M = A.map((_, i) => B.map((_, j) => prumer(v.slice((i * B.length + j) * n, (i * B.length + j + 1) * n))));
   return { ...stare, ...cenaHry(M), A, B, M };
 }
+/** Kterého národa se číslo týká. */
+const ci = (k) => {
+  const co = k.split('.')[0]; // jednotka, národ nebo výzkum
+  return UNITS[co]?.f || (co in DRUHY ? co : Object.keys(UPGRADES[co].name)[0]);
+};
 /**
  * Co udělá každé číslo s rovnováhou: bitvy vojsk, která se opravdu hrají, a v každé jsou všechna zkoumaná čísla náhodně posunutá.
  * Malá změna pravidel posune cenu hry přesně o průměrný posun těchhle bitev, takže stačí jedno měření na všechna čísla najednou.
@@ -257,7 +263,7 @@ export async function znovu(stare, { uprava = [], n = 24, kolik = 5 } = {}) {
 async function citlivost(stare, rozsahy, n, R) {
   const [f, g] = stare.d.split('-'),
     F = FAZE[stare.faze],
-    K = Object.keys(rozsahy).filter((k) => [f, g].includes(UNITS[k.split('.')[0]]?.f)),
+    K = Object.keys(rozsahy).filter((k) => [f, g].includes(ci(k))),
     vyber = (v) => {
       let u = R();
       for (let i = 0; i < v.length; i++) if ((u -= v[i]) < 0) return i;

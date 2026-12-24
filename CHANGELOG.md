@@ -31,19 +31,23 @@ platí dál.
 
 **Síla národů**
 
-- Každý národ má zbraň na kolosy: Molot Solenoid, Benthos Alpheus, Pluton letku a Pulsar. Pluton navíc dostal odpověď na Impaktory
-  (Paragon). Kolosy jsou o něco slabší, zůstávají ale nejsilnější jednotkou, na kterou se šetří.
+- **Benthos měl vojsko, na které nebyla odpověď**: Diadema s Archelony a trochou Alpheů porážela ve střední fázi všechno, co Molot postavil.
+  Našlo ho hledání, které obě strany nechává střídavě vymýšlet vojsko proti tomu druhému. Diadema teď dává těžkým strojům jen o 2 víc (4) a
+  Alpheus má slabší ránu (21,5 místo 23). Zato kolosům dá Alpheus o 36 víc, takže i Benthos na ně má zbraň.
+- **Anaerobiosis** nechává těla bojovat po smrtelném zásahu půl vteřiny místo celé. Byl to zdaleka nejsilnější výzkum ve hře.
+- Každý národ má něco na kolosy: Molot Solenoid, Benthos Alpheus, Pluton letku a Pulsar. Kolosy jsou o něco slabší, zůstávají ale
+  nejsilnější jednotkou, na kterou se šetří.
 - **Oheň vyřadí štíty Plutonu o polovinu rychleji.** Sklo nemá rádo teplo.
-- Hromada Korditů už neporazí každé vojsko Plutonu: střepiny jejich střel berou okolí jen lehce, Refractor strojům ubírá víc a Pulsar
-  má silnější ránu. Impaktor, Thermit a Megaton jsou o něco lepší, takže se Molotu vyplatí vojsko míchat.
-- Ranému hejnu Ocypodů ubyla desetina zdraví, Archelon a Cetus naopak vydrží víc.
-- Čísla jsou změřená ve čtyřech vrstvách: rané střety, dlouhé bitvy, nejlepší vojska, na která je helium, a celé partie na všech sedmi
-  mapách (`docs/VYVAZENI.md`).
+- Hromada Korditů už neporazí každé vojsko Plutonu: střepiny jejich střel berou okolí jen lehce, Refractor strojům ubírá víc, Paragon a Pulsar
+  mají silnější ránu proti těžkým. Impaktor, Thermit a Megaton jsou o něco lepší, takže se Molotu vyplatí vojsko míchat.
+- Ranému hejnu Ocypodů ubyla desetina zdraví.
+- Čísla jsou změřená třemi způsoby: rané střety, hledání vojsk bez odpovědi a celé partie na všech sedmi mapách (`docs/VYVAZENI.md`).
 
 **Soupeř**
 
-- **Chytřeji nakupuje.** Vojsko skládá podle toho, co viděl u tebe, a helium si rozděluje, aby se dostal i k drahým strojům. Dřív ho
-  rozházel za levnější jednotky a Pulsary skoro nestavěl.
+- **Chytřeji nakupuje.** Zná vojska, která se osvědčila, vybere to, které platí na tvoje, a helium si rozděluje, aby se dostal i k drahým
+  strojům. Dřív ho rozházel za levnější jednotky a Pulsary skoro nestavěl.
+- Výzkumy bere podle toho, co mu dají nejvíc, a výrobny staví podle vojska, které chce.
 - Dělníci před vojskem utečou k jiné základně nebo za centrálu a po boji se vrátí. Přepady na tvé dělníky dělá míň často, ale na místo,
   které hlídáš nejhůř.
 - Když mu dochází iridium, přestěhuje se na nové ložisko. Dřív po dvanácté minutě často hladověl.

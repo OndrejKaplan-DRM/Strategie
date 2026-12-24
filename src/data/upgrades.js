@@ -57,7 +57,7 @@ export const UPGRADES = {
     cost: [175, 150],
     time: 70,
     req: 'hlubina',
-    vydrz: 0.5, // o kolik vteřin přežijí smrtelný zásah; celá vteřina byla nejsilnější výzkum ve hře (docs/VYVAZENI.md)
+    vydrz: 0.55, // o kolik vteřin přežijí smrtelný zásah; celá vteřina byla nejsilnější výzkum ve hře (docs/VYVAZENI.md)
     desc: 'Tělo vydrží bez kyslíku: pozemní tvorové bojují po smrtelném zásahu ještě půl vteřiny.',
   },
   // Pluton
@@ -98,7 +98,7 @@ export const UPGRADES = {
     next: 'utok2',
     desc: {
       hut: 'Střely s wolframovým jádrem: jednotky i věže dávají o 12 % větší poškození a proniknou jedním bodem pancíře.',
-      priliv: 'Zoubky z magnetitu, jaké má chroustnatka: všichni tvorové dávají o 10 % větší poškození.',
+      priliv: 'Zoubky z magnetitu, jaké má chroustnatka: všichni tvorové dávají o 12 % větší poškození.',
       chor: 'Všechny emitory září ve stejné fázi: o 18 % větší poškození.',
     },
   },
@@ -110,7 +110,7 @@ export const UPGRADES = {
     prev: 'utok1',
     desc: {
       hut: 'Dalších 12 % poškození a další bod proniknutého pancíře.',
-      priliv: 'Dalších 10 % poškození.',
+      priliv: 'Dalších 12 % poškození.',
       chor: 'Dalších 18 % poškození.',
     },
   },

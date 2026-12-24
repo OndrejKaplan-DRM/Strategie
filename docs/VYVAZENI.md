@@ -5,12 +5,12 @@ prevazujici vyhodu“, a znovu 23. 12.: „porovnani sil vsech ras, aby nektera 
 měření na to nestačí, každé umí něco zakrýt. Měří se proto tři věci a musí vyjít všechny, čtvrtá (výzkum) hlídá, aby jedna z nich
 nestála na jediném vylepšení.
 
-| Co                                              | Nástroj              | Co by jiné měření zakrylo               | Jak dlouho   |
-| ----------------------------------------------- | -------------------- | --------------------------------------- | ------------ |
-| rané střety prvních jednotek bez výzkumu        | `tools/rane.mjs`     | bezmocný začátek                        | čtvrt minuty |
-| **vojska, na která by nebyla odpověď**, hledaná | `tools/orakulum.mjs` | silné vojsko, které nikoho nenapadlo    | 45 minut     |
-| co přidá který výzkum                           | `tools/vyzkum.mjs`   | jedno vylepšení, které rozhoduje samo   | 9 minut      |
-| celé partie počítačů na všech mapách            | `tools/otevreni.mjs` | hospodářství, mapy, stavby, výsadky     | 40 minut     |
+| Co                                              | Nástroj              | Co by jiné měření zakrylo             | Jak dlouho   |
+| ----------------------------------------------- | -------------------- | ------------------------------------- | ------------ |
+| rané střety prvních jednotek bez výzkumu        | `tools/rane.mjs`     | bezmocný začátek                      | čtvrt minuty |
+| **vojska, na která by nebyla odpověď**, hledaná | `tools/orakulum.mjs` | silné vojsko, které nikoho nenapadlo  | 45 minut     |
+| co přidá který výzkum                           | `tools/vyzkum.mjs`   | jedno vylepšení, které rozhoduje samo | 9 minut      |
+| celé partie počítačů na všech mapách            | `tools/otevreni.mjs` | hospodářství, mapy, stavby, výsadky   | 40 minut     |
 
 **Jak číst čísla v prvních třech tabulkách.** Obě strany mají vojsko za stejné peníze. Číslo říká, o kolik lépe z bitvy vyšla strana v řádku:
 0 je rovnost, ±1 naprostá převaha. **Rovnováha** je výsledek, když si obě strany vybírají složení co nejlíp (řešení maticové hry). Cíl
@@ -152,22 +152,24 @@ _Čtyři světla_ na těžkou jsou záměrně nejtvrdší: útok proti času, vl
 
 ## Co se kvůli číslům měnilo ve verzi 2.4
 
-Měřilo se už s transportéry a zvěří. První kolo (23. 12. večer) spravilo vojska bez odpovědi, druhé (24. 12. v noci) to, co tabulka
-vybraných vojsk neviděla. V závorce je číslo z verze 2.3.
+Měřilo se už s transportéry a zvěří. V závorce je číslo z verze 2.3.
 
-| Nález                                                                          | Úprava                                                                                                            |
-| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Vojsko kolosů Molotu nemělo u Benthosu odpověď                                 | Alpheus dává kolosům o 36 víc (nic); Tokamak 800 zdraví (860) a škoda 45 (48)                                     |
-| Ani kolosy Benthosu a Plutonu nesměly zůstat bez odpovědi                      | Solenoid proti kolosům +18 (14); Cetus 950 zdraví (860), aby se vyplatil; Eclipse škoda 14 (15), 440 zdraví (430) |
-| Impaktory vyhrávaly nad vším, co Pluton postavil                               | Paragon +4 proti těžkým (nic), Pulsar škoda 15,5 (14) a +8 proti těžkým (6)                                       |
-| Smíšené vojsko Molotu porážel Benthos jen o vlásek                             | Archelon 370 zdraví (355) a +5 proti těžkým (nic), Diadema +4,5 (4)                                               |
-| Pěchota Molotu neměla na Pluton nic zvláštního                                 | oheň vyřadí štíty Plutonu o polovinu rychleji                                                                     |
-| **Hromada Korditů porážela všechno, na co má Pluton helium** (rovnováha −0,29) | střepiny Korditu berou okolí 15 % rány (40), Refractor +4 proti strojům (nic)                                     |
-| Molotu se nevyplácelo nic kromě Korditu                                        | Impaktor 320 zdraví (290), Thermit škoda 10 (9), Megaton 57 (52)                                                  |
-| Samotné hejno Ocypodů bylo na začátku nejlepší vojsko proti oběma              | Ocypode 70 zdraví (77)                                                                                            |
+| Nález                                                                                         | Úprava                                                                                             |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **Diadema s Archelony a trochou Alpheů porážela ve střední fázi každé vojsko Molotu**         | Diadema proti těžkým +2 (4), Alpheus škoda 21,5 (23)                                               |
+| **Kordit s Tokamakem a pár Solenoidy neměl v pozdní fázi u Plutonu odpověď** (−0,41)          | Refractor +12 a Pulsar +10 proti kolosům (nic), Tokamak škoda 41 (48) a 800 zdraví (860)           |
+| Pestré vojsko Plutonu s jedním Eclipse a Vectorem nemělo v pozdní fázi odpověď u Benthosu     | Eclipse škoda 13 (15), výzkum útoku dává Benthosu 12 % (10)                                        |
+| **Anaerobiosis posouvala každou bitvu o polovinu převahy**, dvakrát víc než druhý nejsilnější | tělo bojuje po smrtelném zásahu 0,55 s (1 s)                                                       |
+| Vojsko kolosů Molotu nemělo odpověď ani u Benthosu                                            | Alpheus dává kolosům o 36 víc (nic)                                                                |
+| Ani kolosy Benthosu a Plutonu nesměly zůstat bez odpovědi                                     | Solenoid proti kolosům +18 (14); Cetus 950 zdraví (860), aby se vyplatil; Eclipse 440 zdraví (430) |
+| Impaktory vyhrávaly nad vším, co Pluton postavil                                              | Paragon +4 proti těžkým (nic), Pulsar škoda 15,5 (14) a +8 proti těžkým (6)                        |
+| Pěchota Molotu neměla na Pluton nic zvláštního                                                | oheň vyřadí štíty Plutonu o polovinu rychleji                                                      |
+| Hromada Korditů porážela všechno, na co má Pluton helium                                      | střepiny Korditu berou okolí 15 % rány (40), Refractor +4 proti strojům (nic)                      |
+| Molotu se nevyplácelo nic kromě Korditu                                                       | Impaktor 320 zdraví (290), Thermit škoda 10 (9), Megaton 57 (52)                                   |
+| Samotné hejno Ocypodů bylo na začátku nejlepší vojsko proti oběma                             | Ocypode 70 zdraví (77)                                                                             |
 
-**Čtyři chyby, které vypadaly jako síla národa.** Stojí za zapamatování, protože každá pohnula výsledkem partií o desítky bodů a žádná
-nebyla v číslech jednotek:
+**Co vypadalo jako síla národa, a nebyla to pravda.** Stojí za zapamatování, protože každá z těch chyb pohnula výsledkem partií o desítky bodů
+a žádná nebyla v číslech jednotek:
 
 1. Benthos nemohl založit základnu vedle dravců, ale soupeř to nevěděl a zkoušel to donekonečna. Partie ukazovaly, že prohrává s Molotem
    41 : 59.
@@ -175,9 +177,10 @@ nebyla v číslech jednotek:
 3. Vojsko Benthosu na doupě sice došlo, ale dravci si ho nevšímají a ono jich taky ne, takže se vrátilo s prázdnou. Brzy vyhrával, pozdě
    hladověl.
 4. Stavební plány soupeře se lišily národ od národa a nákup vojska šel podle soubojů dvojic. Partie pak měřily, jak dobře je napsaný plán.
+5. Soupeř čekal u nepřítele stokrát větší vojsko, než měl (procenta místo podílů), a dokud neviděl všechno, stavěl skoro jen jeden druh.
+   Pluton k tomu zakládal jednu Resonance Core za druhou, i když ty první stály bez helia. Proti Benthosu vyhrával 8 % partií.
 
-Proto se před laděním čísel vždycky nejdřív porovná hospodářství v míru (kolik kdo do osmé minuty vytěžil): když se liší o víc než pár
-procent, není na vině žádná jednotka.
+Proto se před laděním čísel vždycky nejdřív porovná hospodářství v míru (kolik kdo do osmé minuty vytěží) a co soupeř opravdu nakupuje.
 
 ## Co se kvůli číslům měnilo ve verzi 2.1
 
@@ -197,14 +200,17 @@ procent, není na vině žádná jednotka.
 
 ## Když chceš ladit dál
 
-1. Podívej se, jestli partie nerozhoduje hospodářství nebo rozum soupeře, viz čtyři chyby výš.
-2. Zjisti, co která změna udělá, všechny naráz: do souboru zapiš čísla a rozsahy, ve kterých se smějí hýbat
-   (`{"nytar.strepiny": [0.1, 0.4], "beran.hp": [278, 335]}`), pusť `node tools/ladeni.mjs hraj` (12 minut na dvou jádrech) a
-   `node tools/ladeni.mjs hledej`. Vypíše účinek každého čísla a nejmenší sadu změn, po které jsou národy vyrovnané. Je to návrh:
-   zaokrouhli ho, ověř přes `zkus` a potom **novými bitvami** (`tools/smesi.mjs`), model se ve svých vlastních datech plete ve svůj prospěch.
-3. Zapiš čísla do `src/data/units.js`, pusť `node tools/duely.mjs` (tabulka protiváh v nápovědě) a `tools/smesi.mjs --model … --zapis`
-   (podle ní nakupuje soupeř).
-4. Přeměř všechny čtyři vrstvy (příkazy jsou v hlavičce `tools/vyvazeni.py`) a pusť `python3 tools/vyvazeni.py`, vloží tabulky sem.
-5. `npm test`, projdi boty tažení (`npm run tazeni`, asi minuta), zvedni `RULES` v `src/game/ukladani.js`.
+1. Podívej se, jestli partie nerozhoduje hospodářství nebo rozum soupeře, viz pět chyb výš.
+2. Najdi vojska bez odpovědi: `node tools/orakulum.mjs vse --kol 4 --json out/o.json --zapis out/o.jsonl` (45 minut).
+3. Zjisti, která čísla rovnováhou hýbou, všechna naráz: `node tools/orakulum.mjs --znovu out/o.json --citlivost '{"vyhen.w.dmg":[38,45], …}' --n 1700`
+   (7 minut). Hledej číslo, které pohne jednou dvojicí a druhou nechá být.
+4. Zkus je: `node tools/orakulum.mjs --znovu out/o.json --uprav '{"vyhen.w.dmg":41}'` (2 minuty). Skutečný posun bývá větší než součet z tabulky,
+   protože si strany vybírají jiná vojska.
+5. Zapiš je do `src/data/units.js` a **hledej znovu** (`--json` se stejným souborem začne z vojsk, která už zná). Na nová čísla si obě strany
+   najdou nová vojska a rovnováha se zase kousek pohne.
+6. Pusť `node tools/duely.mjs` (tabulka protiváh v nápovědě), výsledek hledání ulož jako `docs/mereni/orakulum.json` a z bitev, které přitom vznikly,
+   nauč soupeře nakupovat: `node tools/smesi.mjs --model out/o.jsonl … --zapis`.
+7. Přeměř všechny vrstvy (příkazy jsou v hlavičce `tools/vyvazeni.py`) a pusť `python3 tools/vyvazeni.py`, vloží tabulky sem.
+8. `npm test`, projdi boty tažení (`npm run tazeni`, asi minuta), zvedni `RULES` v `src/game/ukladani.js`.
 
 Slepé cesty jsou v deníku (`.std/journal.jsonl`) a v `docs/PREDAVKA_2026-12-22.md`.

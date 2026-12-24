@@ -1,8 +1,9 @@
 # Příběh, který se skládá z nálezů
 
-**Stav: návrh, do hry z něj nic nešlo.** Přepracováno 24. 12. 2026 podle Ondřejových poznámek (najdeš je doslova na konci `docs/SVET.md`).
-Živá verze, kam píše připomínky: [Příběh z nálezů](https://claude.ai/artifact/8o1ioXLmFxKrdNJY1ipWiR#1419d0c3-c367). Čeká se na odpověď na tři
-otázky na konci. Planeta, ztroskotání a tabulky pro fyzika platí dál ze `SVET.md`, jen místo šesti set let jsou to tři tisíce.
+**Stav: schváleno Ondřejem 24. 12. 2026 v 9:40 („1a 2a 3a“), do hry z něj zatím nic nešlo.** Přepracováno podle jeho poznámek (najdeš je
+doslova na konci `docs/SVET.md`). Živá verze, kam píše připomínky:
+[Příběh z nálezů](https://claude.ai/artifact/8o1ioXLmFxKrdNJY1ipWiR#1419d0c3-c367). Planeta, ztroskotání a tabulky pro fyzika platí dál ze
+`SVET.md`, jen místo šesti set let jsou to tři tisíce.
 
 Hráč na začátku neví nic. Na konci ví, že všechny tři národy pocházejí z jediné lodi, která spadla před třemi tisíci lety. Mezi tím sbírá nálezy a skládá z nich, co se stalo. Kde je v textu odkaz, opírá se příběh o skutečnou věc. Zbytek je naše volba.
 
@@ -183,16 +184,10 @@ Tři osady drží vrak proti vlastním národům, zatímco zrcadla blikají vše
 - Nové jsou nálezy, jejich laboratoř a přehled, osm misí a texty s hlasy. Mapy, vojska i boj dvou osad téhož národa už ve hře jsou.
 - Nejdřív první epizoda, tři mise. Zahraješ si ji a teprve pak zbytek.
 
-## Co rozhodne Ondřej
+## Co Ondřej rozhodl
 
-Stačí odpovědět třeba „1a 2a 3a“.
+1. **Kolik let:** tři tisíce.
+2. **Za koho se hraje:** každá epizoda za jiný národ a finále za všechny. Společný původ má váhu, teprve když jsi byl každým z nich.
+3. **Kdy začít:** první epizodou hned po vydání 2.4. Tři mise za Závod Delta: Ticho, Cizí stroj, Zběhové.
 
-1. **Kolik let?**
-   - a) Tři tisíce. _Doporučuju._
-   - b) Jinak.
-2. **Za koho se hraje?**
-   - a) Každá epizoda za jiný národ a finále za všechny. _Doporučuju:_ společný původ má váhu, teprve když jsi byl každým z nich.
-   - b) Celé tažení za Molot, ostatní poznáváš jako cizí.
-3. **Kdy začít stavět?**
-   - a) První epizodu hned po vydání verze 2.4. _Doporučuju._
-   - b) Nejdřív doladit celý příběh.
+Jména, texty a hlasy se ve hře změní najednou. Před nahráváním se mu řekne cena.

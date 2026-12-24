@@ -52,7 +52,7 @@ export const FACTIONS = {
     tower: 'sasanka',
     build: ['utes', 'polyp', 'vak', 'lihen', 'hlubina', 'vir', 'perlorodka', 'sasanka'],
     start: 6,
-    utok: 0.1,
+    utok: 0.12,
     prurazne: 0,
     glow: '#38f2cf',
     lead: 'Biologové z laboratoře pod ledem, kteří místo prostředí změnili sebe. Živá technologie: jedy, enzymy a smysly mořských tvorů.',

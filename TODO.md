@@ -9,10 +9,6 @@
       dál `docs/ZVUK.md`, část Hudba.
 - [ ] **Která sada Molotu zůstane.** Nová barevná je výchozí, původní je v _Nastavení → Vzhled Molotu_. Až se rozhodne, druhou smazat
       z `assets/mod_puvodni` (11,6 MB).
-- [ ] **Příběh.** Nová kostra podle jeho poznámek z 24. 12. je v záložce
-      [Příběh z nálezů](https://claude.ai/artifact/8o1ioXLmFxKrdNJY1ipWiR#1419d0c3-c367), kopie v `docs/PRIBEH.md`. Čeká na odpověď „1a 2a 3a“ na
-      tři otázky na konci. Potom první epizoda (tři mise za Závod Delta: Ticho, Cizí stroj, Zběhové) s nálezy a laboratoří. Jména, texty
-      a hlasy se změní **najednou** (jeho slova z 23. 12.). Před nahráváním říct cenu.
 - [ ] **Veřejné vydání 2.4.** Actions → Windows → Run workflow, zaškrtnuté „vydat“. Sešna vydání vytvořit nesmí.
 - [ ] **Rychlost na T460.** Zahrát bitvu, v _Nastavení → Údaje o výkonu_ dát _Zkopírovat údaje_ a poslat. Zatím je plynulost jen odhad:
       zkoušky běží bez grafické karty.
@@ -21,6 +17,9 @@
 
 ## Další kroky (podle přínosu)
 
+- [ ] **První epizoda příběhu** (Ondřej schválil 24. 12. v 9:40: tři tisíce let, každá epizoda za jiný národ, začít hned po 2.4). Kostra je v
+      `docs/PRIBEH.md`. Tři mise za Závod Delta (Ticho, Cizí stroj, Zběhové), nálezy, jejich laboratoř a přehled. Nejdřív scénář po
+      replikách k přečtení. Jména, texty a hlasy se změní **najednou**, před nahráváním mu říct cenu.
 - [ ] **Mapa s ostrovy**, kam se bez transportéru nedá, a soupeř, který na ní umí založit druhou základnu (`docs/SROVNANI_STARCRAFT.md`).
 - [ ] **Zvěř v tažení.** Zatím jen ve vlastní hře. Po schválení příběhu by jedna mise mohla stát na ní (chov, který utekl).
 - [ ] Hudba a opravy zvuků, jakmile budou podklady (výše).

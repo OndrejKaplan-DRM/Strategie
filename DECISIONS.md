@@ -108,7 +108,7 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
   každá věta má stupeň jistoty. Přejmenování, texty a hlasy půjdou do hry **najednou, až příběh schválí**.
 - **24. 12. 2026 (O → K)** – Příběh se bude **skládat z nálezů** (`docs/PRIBEH.md`): žádný úvod, čtyři epizody, na mapách bojují odříznuté
   osady, ne celé národy, a společný původ vyjde najevo až na konci. Uplynuly tři tisíce let: 600 je málo na zapomnění, 120 000 moc na
-  dochované stopy. Číslo je klíč k vraku (místo pádu + rychlost ledu × čas). Čeká na Ondřejovo potvrzení.
+  dochované stopy. Číslo je klíč k vraku (místo pádu + rychlost ledu × čas). Ondřej potvrdil 24. 12. v 9:40.
 - **23. 12. 2026 (O → K)** – Zvěř v každé krajině: plachá, krotká a dravá. Rozdíly mezi národy dělají tři smysly: Molot dupe, Benthos voní
   povědomě, Pluton svítí. Proč smysly: drží se fyziky příběhu a jsou to tři páky pro vyvážení začátků. Zvíře nikdy nebojuje na něčí straně,
   krotké jen nosí iridium. V tažení zvěř není, mise mají vlastní děj a rovnováhu.

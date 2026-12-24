@@ -9,6 +9,8 @@
       dál `docs/ZVUK.md`, část Hudba.
 - [ ] **Která sada Molotu zůstane.** Nová barevná je výchozí, původní je v _Nastavení → Vzhled Molotu_. Až se rozhodne, druhou smazat
       z `assets/mod_puvodni` (11,6 MB).
+- [ ] **Scénář první epizody.** 72 replik ke čtení v [dokumentu](https://claude.ai/artifact/8o1ioXLmFxKrdNJY1ipWiR), záložka „Epizoda 1: scénář“.
+      Dokud ho neschválí, nic se nenahrává (asi 1 000 kreditů).
 - [ ] **Veřejné vydání 2.4.** Actions → Windows → Run workflow, zaškrtnuté „vydat“. Sešna vydání vytvořit nesmí.
 - [ ] **Rychlost na T460.** Zahrát bitvu, v _Nastavení → Údaje o výkonu_ dát _Zkopírovat údaje_ a poslat. Zatím je plynulost jen odhad:
       zkoušky běží bez grafické karty.
@@ -17,9 +19,11 @@
 
 ## Další kroky (podle přínosu)
 
+- [ ] **Dokončit 2.4: srovnat partie** (stav a postup: `docs/PREDAVKA_2026-12-22.md`, „Kde se skončilo 24. 12.“). Pak zkoušky a vydání.
+
 - [ ] **První epizoda příběhu** (Ondřej schválil 24. 12. v 9:40: tři tisíce let, každá epizoda za jiný národ, začít hned po 2.4). Kostra je v
-      `docs/PRIBEH.md`. Tři mise za Závod Delta (Ticho, Cizí stroj, Zběhové), nálezy, jejich laboratoř a přehled. Nejdřív scénář po
-      replikách k přečtení. Jména, texty a hlasy se změní **najednou**, před nahráváním mu říct cenu.
+      `docs/PRIBEH.md`. Tři mise za Závod Delta (Ticho, Cizí stroj, Zběhové), nálezy, jejich laboratoř a přehled. Scénář
+      čeká na přečtení, kostra první mise je ve větvi `epizoda1`. Jména, texty a hlasy se změní **najednou**, před nahráváním mu říct cenu.
 - [ ] **Mapa s ostrovy**, kam se bez transportéru nedá, a soupeř, který na ní umí založit druhou základnu (`docs/SROVNANI_STARCRAFT.md`).
 - [ ] **Zvěř v tažení.** Zatím jen ve vlastní hře. Po schválení příběhu by jedna mise mohla stát na ní (chov, který utekl).
 - [ ] Hudba a opravy zvuků, jakmile budou podklady (výše).

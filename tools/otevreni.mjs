@@ -1,7 +1,8 @@
 // Vyvážení bez štěstí na otevření: každá dvojice národů, každá dvojice otevření, obě strany, zadané mapy a semínka.
 // Měření: node tools/otevreni.mjs hraz,zebra 1,2 > out/otevreni_a.log   (54 partií na mapu a semínko, z obou míst; --bez-zvere vypne zvěř)
+// Přerušené měření naváže: node tools/otevreni.mjs hraz,zebra 1 --dal out/a.jsonl >> out/a.jsonl
 // Součet: node tools/otevreni.mjs --souhrn out/otevreni_*.log
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { play } from './match.mjs';
 
 const DVOJICE = [
@@ -12,7 +13,8 @@ const DVOJICE = [
   STYLY = ['vyrovnany', 'spech', 'hospodar'],
   JMENO = { hut: 'Molot', priliv: 'Benthos', chor: 'Pluton' };
 const zver = !process.argv.includes('--bez-zvere'),
-  arg = process.argv.slice(2).filter((q) => q !== '--bez-zvere');
+  arg = process.argv.slice(2).filter((q) => q !== '--bez-zvere'),
+  dal = arg.includes('--dal') ? arg.splice(arg.indexOf('--dal'), 2)[1] : null;
 
 if (arg[0] === '--souhrn') {
   const P = arg
@@ -68,7 +70,13 @@ if (arg[0] === '--souhrn') {
 } else {
   const [mapy = 'hraz', sem = '1'] = arg,
     // každá partie má vlastní semínko: soupeř podle něj losuje, jak brzy útočí, a se společným by se tahle náhoda opakovala všude
-    semeno = (t) => [...t].reduce((h, z) => (h * 31 + z.charCodeAt(0)) % 999983, 7);
+    semeno = (t) => [...t].reduce((h, z) => (h * 31 + z.charCodeAt(0)) % 999983, 7),
+    klic = (p) => [p.s, p.map, p.a, p.b, p.sa, p.sb, p.obr].join(),
+    hotove = new Set(
+      (dal && existsSync(dal) ? readFileSync(dal, 'utf8').split('\n') : [])
+        .filter((l) => l.endsWith('}'))
+        .map((l) => klic(JSON.parse(l)))
+    );
   // mapy a dvojice se střídají nejrychleji, takže i přerušené měření má všechno zastoupené stejně
   for (const s of sem.split(',').map(Number))
     for (const sa of STYLY)
@@ -76,12 +84,14 @@ if (arg[0] === '--souhrn') {
         for (const obr of [0, 1])
           for (const map of mapy.split(','))
             for (const [a, b] of DVOJICE) {
+              const k = klic({ s, map, a, b, sa, sb, obr });
+              if (hotove.has(k)) continue;
               const { W } = play({
                 fs: obr ? [b, a] : [a, b],
                 style: obr ? [sb, sa] : [sa, sb],
                 map,
                 diff: [2, 2],
-                seed: semeno([s, map, a, b, sa, sb, obr].join()),
+                seed: semeno(k),
                 max: 40,
                 mista: true,
                 udalosti: true,

@@ -121,7 +121,7 @@ const PLAN = {
 /** Plán národa: druhy staveb přeložené na jeho vlastní. */
 export const plan = (F, styl) => PLAN[styl].map(([co, n, od]) => [F[co] || co, n, od]);
 export const LAB = {
-  hut: ['utok1', 'hlaven', 'pancir1', 'trist', 'odpich', 'pist', 'dilna', 'dalkomer', 'serie'],
-  priliv: ['utok1', 'pancir1', 'enzym', 'proud', 'jed', 'hlas', 'anaer', 'solna', 'cara'],
-  chor: ['utok1', 'ringwood', 'tah', 'lesk1', 'kvinta', 'vrt', 'partitura', 'imploze', 'seismo'],
+  hut: ['utok1', 'trist', 'hlaven', 'utok2', 'odpich', 'dalkomer', 'pancir1', 'pancir2', 'serie', 'dilna', 'pist'],
+  priliv: ['utok1', 'enzym', 'pancir1', 'anaer', 'jed', 'utok2', 'hlas', 'pancir2', 'solna', 'proud', 'cara'],
+  chor: ['utok1', 'lesk1', 'kvinta', 'vrt', 'utok2', 'ringwood', 'partitura', 'lesk2', 'tah', 'imploze', 'seismo'],
 };

@@ -28,6 +28,8 @@ export class AI {
     this.style = (Array.isArray(st) ? st[p.id] : st) || cil || losem;
     // chuť k útoku: jednou vyrazí dřív s menším vojskem, podruhé později s větším (Rekrut vždy stejně)
     this.chut = diff ? this.R.range(0.8, 1.25) : 1;
+    // které ze svých osvědčených vojsk bude stavět, dokud neuvidí, co má nepřítel
+    this.vkus = this.R.range(0, 1);
     this.plan = plan(p.F, this.style);
     this.known = new Map();
     this.home = { ...W.map.starts[p.start] };

@@ -53,7 +53,7 @@ export const TECH = {
   ],
   priliv: [
     [],
-    ['utok1', 'pancir1', 'proud', 'jed'],
+    ['utok1', 'pancir1', 'enzym', 'jed'],
     ['utok1', 'utok2', 'pancir1', 'pancir2', 'proud', 'solna', 'jed', 'enzym', 'anaer', 'cara'],
   ],
   chor: [[], ['utok1', 'lesk1', 'tah', 'kvinta'], ['utok1', 'utok2', 'lesk1', 'lesk2', 'tah', 'kvinta', 'imploze']],
@@ -74,13 +74,13 @@ const map = buildMap({
   }),
   cost = (u) => u.cost[0] + u.cost[1] * 1.15,
   Z = 26;
-/** Jedna bitva; vrátí −1…1: o kolik víc (podle ceny) zničila strana A. */
+/** Jedna bitva; vrátí −1…1: o kolik víc (podle ceny) zničila strana A. `vyzkum` = [výzkumy A, výzkumy B] místo stupně `tech`. */
 export function bitva(
   fa,
   A,
   fb,
   B,
-  { tech = 1, faze = 0, sem = 1, prvni = 1800, vlna = 500, vln = 5, kazdych = 22, zapis = null } = {}
+  { tech = 1, vyzkum = null, faze = 0, sem = 1, prvni = 1800, vlna = 500, vln = 5, kazdych = 22, zapis = null } = {}
 ) {
   const W = new World(
       map,
@@ -95,7 +95,7 @@ export function bitva(
     ztr = [0, 0];
   W.players.forEach((p, i) => {
     p.bonus = 1;
-    for (const id of TECH[st[i].f][tech]) W.finishResearch(p, id, { x: 0, z: 0 });
+    for (const id of vyzkum ? vyzkum[i] : TECH[st[i].f][tech]) W.finishResearch(p, id, { x: 0, z: 0 });
   });
   const posila = (o, kolik, x) => {
     const s = st[o],

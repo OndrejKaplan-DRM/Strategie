@@ -1,5 +1,6 @@
 // Boj: zbraně, střely, plošné efekty, poškození. Výběr cílů je v cile.js, hořící zem a pole v zony.js.
 import { TAU, clamp, hyp, turn, wrapA } from '../core/math.js';
+import { UPGRADES } from '../data/upgrades.js';
 import { moveTo } from './pohyb.js';
 import { STRILNA, acquire, canHit, edgeDist, targetable, weaponRange } from './cile.js';
 
@@ -336,12 +337,11 @@ export function hurt(W, t, dmg, src, o = {}) {
   if (t.hp > 0) return;
   if (t.kind === 'u' && t.def.tags.includes('tvor') && !t.def.worker && !t.def.air && p.tech.has('anaer')) {
     t.hp = 1;
-    t.posledni = W.t + ANAER;
+    t.posledni = W.t + UPGRADES.anaer.vydrz;
     t.vrah = src ? src.id : 0;
     W.emit({ e: 'anaer', id: t.id, x: t.x, z: t.z });
   } else W.kill(t, src);
 }
-const ANAER = 1;
 
 export function stepCombat(W, dt) {
   // Příliv se hojí, Chór lesk, přebíjení

@@ -1,19 +1,27 @@
-// Zkušební úpravy čísel bez zásahu do dat: --uprav '{"kanon.w.bonus.tezky":8,"chor.ohen":1.5}'. Klíč začíná jednotkou nebo národem.
+// Zkušební úpravy čísel bez zásahu do dat: --uprav '{"kanon.w.bonus.tezky":8,"chor.ohen":1.5}'. Klíč začíná jednotkou, národem nebo výzkumem.
 import { UNITS } from '../src/data/units.js';
 import { FACTIONS } from '../src/data/factions.js';
+import { UPGRADES } from '../src/data/upgrades.js';
 
+/** Nastaví čísla a vrátí, jaká tam byla předtím. */
+export function nastav(Z) {
+  const bylo = {};
+  for (const k in Z) {
+    const [kdo, ...cesta] = k.split('.'),
+      posl = cesta.pop();
+    let o = UNITS[kdo] || FACTIONS[kdo] || UPGRADES[kdo];
+    if (!o) throw new Error('neznám ' + kdo);
+    for (const q of cesta) o = o[q] ||= {};
+    bylo[k] = o[posl];
+    o[posl] = Z[k];
+  }
+  return bylo;
+}
 export function uprav(argv = process.argv) {
   const i = argv.indexOf('--uprav');
   if (i < 0) return '';
   const Z = JSON.parse(argv[i + 1]);
-  for (const k in Z) {
-    const [kdo, ...cesta] = k.split('.'),
-      posl = cesta.pop();
-    let o = UNITS[kdo] || FACTIONS[kdo];
-    if (!o) throw new Error('neznám ' + kdo);
-    for (const q of cesta) o = o[q] ||= {};
-    o[posl] = Z[k];
-  }
+  nastav(Z);
   argv.splice(i, 2);
   return Object.entries(Z)
     .map(([k, v]) => `${k} = ${v}`)

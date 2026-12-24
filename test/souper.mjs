@@ -2,7 +2,7 @@
 // a bezpečí jeho dělníků.
 import { UNITS } from '../src/data/units.js';
 import { BUILDINGS } from '../src/data/buildings.js';
-import { prinos, spolu, zaklad } from '../src/data/souhra.js';
+import { obvykle, osvedcena, prinos, spolu, vyber } from '../src/data/souhra.js';
 import { World } from '../src/sim/world.js';
 import { AI } from '../src/sim/ai.js';
 import { vejdeSeDoHelia } from '../src/sim/ai_vyroba.js';
@@ -32,20 +32,32 @@ const N = ['hut', 'priliv', 'chor'],
 for (const f of N)
   for (const g of N)
     for (const faze of [0, 1, 2]) {
-      const z = zaklad(f, g, faze),
-        s = Object.values(z).reduce((a, b) => a + b, 0),
+      const l = osvedcena(f, g, faze),
         jm = `${f} proti ${g}, fáze ${faze}`;
-      over(jm + ': podíly dají sto', Math.abs(s - 100) < 6, s);
-      over(
-        jm + ': jen vlastní jednotky',
-        Object.keys(z).every((t) => UNITS[t]?.f === f)
-      );
-      if (faze < 2)
+      over(jm + ': má z čeho vybírat', l.length > 0 && l.every(([w]) => w > 0));
+      for (const z of [...l.map((q) => q[1]), obvykle(f, g, faze)]) {
+        const s = Object.values(z).reduce((a, b) => a + b, 0);
+        over(jm + ': podíly dají sto', Math.abs(s - 100) < 6, s);
         over(
-          jm + ': bez letectva a kolosů',
-          POZDNI.every((t) => !z[t])
+          jm + ': jen vlastní jednotky',
+          Object.keys(z).every((t) => UNITS[t]?.f === f)
         );
-      over(jm + ': stačí na to helium', helium(z) < 0.27, helium(z).toFixed(2));
+        if (faze < 2)
+          over(
+            jm + ': bez letectva a kolosů',
+            POZDNI.every((t) => !z[t])
+          );
+        over(jm + ': stačí na to helium', helium(z) < 0.27, helium(z).toFixed(2));
+      }
+      // vkus vybírá podle toho, jak často se které vojsko hraje
+      const krat = l.map(() => 0);
+      for (let i = 0; i < 200; i++) krat[l.findIndex((q) => q[1] === vyber(l, (i + 0.5) / 200))]++;
+      const vse = l.reduce((s, q) => s + q[0], 0);
+      over(
+        jm + ': vkus dodržuje četnosti',
+        l.every(([w], i) => Math.abs(krat[i] / 200 - w / vse) < 0.02),
+        krat.join()
+      );
     }
 for (const f of N)
   for (const g of N)
@@ -91,6 +103,13 @@ for (const f of N) {
   ai.prijem = { t: 1e9, J: 0, R: 0, podil: 0.12 };
   const chudy = ai.slozeni(jde);
   over(`${f}: málo helia → levné vojsko`, helium(chudy) <= 0.13 + 0.03, helium(chudy).toFixed(2));
+  // co čeká u nepřítele, má dát dohromady jedničku, ať už viděl nic, něco, nebo všechno (jednou to bylo stokrát víc a nákup ujel)
+  for (const videl of [{}, { [jde[0]]: 0.3 }, { [jde[0]]: 1 }]) {
+    ai.comp = videl;
+    const s = Object.values(ai.ciziVojsko(1)).reduce((a, b) => a + b, 0);
+    over(`${f}: čekané vojsko nepřítele dá jedničku`, Math.abs(s - 1) < 0.05, s);
+  }
+  ai.comp = {};
   over(`${f}: podíly dají jedničku`, Math.abs(Object.values(chudy).reduce((a, b) => a + b, 0) - 1) < 1e-6);
   // vojsko, které uvidí, musí cílem pohnout směrem, kterým ukazuje tabulka
   const nepr = druhy(g).filter((t) => UNITS[t].w);
@@ -98,7 +117,7 @@ for (const f of N) {
     ai.comp = { [t]: 1 };
     ai.prijem.podil = 0.3;
     const a = ai.slozeni(jde),
-      z = zaklad(f, g, 1),
+      z = vyber(osvedcena(f, g, 1), ai.vkus),
       s = jde.reduce((q, r) => q + (z[r] || 2), 0),
       // základní vojsko, upravené jen na to, kolik je helia
       b = vejdeSeDoHelia(
@@ -171,6 +190,10 @@ for (const styl of ['vyrovnany', 'spech', 'hospodar']) {
   over('chce Paragony a Refractory → Threshold', ai.chybiVyrobna() === 'zkusebna', ai.chybiVyrobna());
   ai.cil = { tenor: 0.2, kanon: 0.8 };
   over('chce Pulsary → Resonance Core', ai.chybiVyrobna() === 'kur', ai.chybiVyrobna());
+  ai.lelkuje = { kur: 0.6 };
+  over('Resonance Core lelkuje bez helia → druhé nechybí', ai.chybiVyrobna() === 'zkusebna', ai.chybiVyrobna());
+  ai.lelkuje = { kur: 0.6, zkusebna: 0.4 };
+  over('všechno lelkuje → nechybí nic', ai.chybiVyrobna() === null, ai.chybiVyrobna());
 }
 // dělníci před vojskem utečou a po boji se vrátí; na dva slabé nájezdníky si troufnou sami
 for (const [kolik, utecou] of [

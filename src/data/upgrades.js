@@ -57,7 +57,8 @@ export const UPGRADES = {
     cost: [175, 150],
     time: 70,
     req: 'hlubina',
-    desc: 'Tělo vydrží bez kyslíku: pozemní tvorové bojují po smrtelném zásahu ještě vteřinu.',
+    vydrz: 0.5, // o kolik vteřin přežijí smrtelný zásah; celá vteřina byla nejsilnější výzkum ve hře (docs/VYVAZENI.md)
+    desc: 'Tělo vydrží bez kyslíku: pozemní tvorové bojují po smrtelném zásahu ještě půl vteřiny.',
   },
   // Pluton
   vrt: {

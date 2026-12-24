@@ -75,10 +75,12 @@ export const AiHospodarstvi = {
     for (const [co, n, at] of this.plan) {
       const vyr = co === 'vyrobna',
         type = vyr ? this.chybiVyrobna() : co;
-      if ((vyr ? done(F.basic) + done(F.tech) + done(F.air) : done(type)) >= n) continue;
+      if (!type || (vyr ? done(F.basic) + done(F.tech) + done(F.air) : done(type)) >= n) continue;
       const d = BUILDINGS[type];
       if (d.hq && (nouze || done(type) >= D.bases + (ruda ? 1 : 0) || (thin && done(type) >= 2))) continue;
       if (d.well && !this.freeWell()) continue;
+      // technická dílna, ze které vojsko skoro nic nechce, počká na letectvo, které ji potřebuje (Pluton proti Benthosu)
+      if (type === F.tech && !done(type) && sup < 56 && this.zajem(F.tech) < 0.12) continue;
       if (sup < at && p.J < 700) break;
       if (W.missing(p, d)) {
         if (this.bs.some((b) => b.type === d.req[0] && !b.ready)) break;
@@ -119,7 +121,7 @@ export const AiHospodarstvi = {
         if (b.ready && b.def.lab && !b.queue.length) {
           const items = labItems(W, p, b.def);
           for (const id of LAB[p.faction]) {
-            const it = items.find((q) => q === id || UPGRADES[q].prev === id);
+            const it = items.includes(id) ? id : null;
             if (!it || p.tech.has(it) || (p.res && p.res.has(it))) continue;
             const u = UPGRADES[it];
             if (u.req && !p.done[u.req]) continue;
@@ -139,7 +141,7 @@ export const AiHospodarstvi = {
       this.bs.filter((b) => !b.ready && b.def.train && !b.def.hq).length < 2
     ) {
       const t = this.chybiVyrobna();
-      if (this.bs.filter((b) => b.type === t).length < 5 + Math.min(3, Math.floor(p.J / 700))) this.construct(t);
+      if (t && this.bs.filter((b) => b.type === t).length < 5 + Math.min(3, Math.floor(p.J / 700))) this.construct(t);
     }
   },
   /** Kolik iridia zbývá dělníkům na dosah centrály. */

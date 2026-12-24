@@ -1,8 +1,8 @@
 # Vloží naměřené tabulky do docs/VYVAZENI.md (mezi značky <!-- tab:… --> a <!-- /tab -->).
 #   node tools/rane.mjs --json docs/mereni/rane.json
-#   node tools/vojska.mjs vse --json docs/mereni/vojska.json
-#   node tools/smesi.mjs hut-priliv,priliv-chor,chor-hut 1500 1 > out/smesi_1.jsonl   (a druhé vlákno se semínkem 2)
-#   node tools/smesi.mjs --model out/smesi_*.jsonl --json docs/mereni/smesi.json --zapis
+#   node tools/orakulum.mjs vse --kol 4 --json docs/mereni/orakulum.json --zapis out/orakulum.jsonl   (asi 40 minut)
+#   node tools/vyzkum.mjs 900 1 > out/vyzkum_1.jsonl   (a druhé vlákno se semínkem 2), pak --vysledek … --json docs/mereni/vyzkum.json
+#   node tools/smesi.mjs --model out/orakulum.jsonl out/smesi_*.jsonl --zapis   (tabulka, podle které nakupuje soupeř)
 #   node tools/otevreni.mjs hraz,zebra,acheron,kotel 1 > docs/mereni/partie_1.jsonl   (a totéž pro zrcadlo,lethe,lambda)
 #   python3 tools/vyvazeni.py
 import collections, glob, json, math, pathlib, re
@@ -15,9 +15,7 @@ MAPA = {'hraz': 'Přehrada Sigma', 'zrcadlo': 'Solné zrcadlo', 'zebra': 'Ossari
         'lethe': 'Lethe', 'lambda': 'Relé Lambda'}
 STYL = {'vyrovnany': 'vyrovnané', 'spech': 'rychlý útok', 'hospodar': 'hospodářské'}
 PRVNI = {'hut': ('Kordit', 'Thermit'), 'priliv': ('Ocypode', 'Diadema'), 'chor': ('Paragon', 'Refractor')}
-SLOZENI = {'hut': ['pěchota', 'obrněnci', 'dělostřelba', 'obři', 'vzduch', 'protiletadlo', 'směs'],
-           'priliv': ['roj', 'krunýře', 'výstřely', 'obři', 'vzduch', 'směs'],
-           'chor': ['úder', 'paprsky', 'pulsary', 'obři', 'vzduch', 'směs']}
+JEDNOTKY = dict(re.findall(r"^  (\w+): \{\n(?:    .*\n)*?    name: '([^']+)'", (KOREN / 'src/data/units.js').read_text(), re.M))
 
 
 def cislo(x):
@@ -45,24 +43,41 @@ def rane():
     return t
 
 
-def vojska():
-    d = json.loads((MER / 'vojska.json').read_text())
-    t = tabulka(['Dvojice', 'Rovnováha', 'Bez výzkumu', 'Půlka výzkumů', 'Všechny výzkumy'],
-                [[f'{J[a]} – {J[b]}', f"**{cislo(d[f'{a}-{b}']['v'])}**", *map(cislo, d[f'{a}-{b}']['tech'])] for a, b in DVOJICE])
-    for a, b in DVOJICE:
-        t += f'\n\n**{J[a]} proti {J[b]}**\n\n'
-        t += tabulka([f'{J[a]} ↓ {J[b]} →', *SLOZENI[b]],
-                     [[n, *map(cislo, r)] for n, r in zip(SLOZENI[a], d[f'{a}-{b}']['M'])])
-    return t
+def vojsko(m):
+    return ', '.join(f'{JEDNOTKY[t]} {round(100 * q)}' for t, q in sorted(m.items(), key=lambda q: -q[1]))
 
 
-def smesi():
-    d = json.loads((MER / 'smesi.json').read_text())
-    r = [[f'{J[a]} – {J[b]}', q['jm'].replace('fáze', '').strip(' ,'), f"{round(100 * q['helium'])} %", f"**{cislo(q['v'])}**", q['a'], q['b']]
-         for a, b in DVOJICE for q in d['dvojice'][f'{a}-{b}']['faze']]
-    return (tabulka(['Dvojice', 'Fáze', 'Helia nejvýš', 'Rovnováha', 'Nejlepší vojsko prvního', 'Nejlepší vojsko druhého'], r)
-            + f"\n\nBitev {d['bitev']}, model vysvětlí {min(round(100 * q['r2']) for q in d['dvojice'].values())} až "
-            + f"{max(round(100 * q['r2']) for q in d['dvojice'].values())} % rozdílů mezi nimi.")
+def orakulum():
+    d = json.loads((MER / 'orakulum.json').read_text())
+    r, t = [], ''
+    for jm, faze in (('stredni', 'střední'), ('pozdni', 'pozdní')):
+        for a, b in DVOJICE:
+            q = d[f'{a}-{b} {jm}']
+            r.append([f'{J[a]} – {J[b]}', faze, f"**{cislo(q['v'])}**", f"{len(q['A'])} × {len(q['B'])}"])
+    for jm, faze in (('stredni', 'střední'), ('pozdni', 'pozdní')):
+        for a, b in DVOJICE:
+            q = d[f'{a}-{b} {jm}']
+            M, l = q['M'], []
+            for i in sorted(range(len(q['A'])), key=lambda i: -q['x'][i]):
+                if q['x'][i] >= 0.08:
+                    j = min(range(len(q['B'])), key=lambda j: M[i][j])
+                    l.append([J[a], vojsko(q['A'][i]), vojsko(q['B'][j]), cislo(-M[i][j])])
+            for j in sorted(range(len(q['B'])), key=lambda j: -q['y'][j]):
+                if q['y'][j] >= 0.08:
+                    i = max(range(len(q['A'])), key=lambda i: M[i][j])
+                    l.append([J[b], vojsko(q['B'][j]), vojsko(q['A'][i]), cislo(M[i][j])])
+            t += f'\n\n**{J[a]} a {J[b]}, {faze} fáze**\n\n' + tabulka(['Kdo', 'Silné vojsko', 'Co na něj platí', 'O kolik'], l)
+    return tabulka(['Dvojice', 'Fáze', 'Rovnováha', 'Vojsk v tabulce'], r) + t
+
+
+def vyzkum():
+    d = json.loads((MER / 'vyzkum.json').read_text())
+    r = []
+    for f in J:
+        a, b = [g for g in J if g != f]
+        for q in d[f][:6]:
+            r.append([J[f], q['jmeno'], q['cena'], f"{J[a]} {cislo(q[a])}, {J[b]} {cislo(q[b])}"])
+    return tabulka(['Národ', 'Výzkum', 'Cena', 'O kolik posune bitvu'], r)
 
 
 def partie():
@@ -96,7 +111,7 @@ def partie():
 
 
 s = DOK.read_text()
-for jm, fn in (('rane', rane), ('vojska', vojska), ('smesi', smesi), ('partie', partie)):
+for jm, fn in (('rane', rane), ('orakulum', orakulum), ('vyzkum', vyzkum), ('partie', partie)):
     s, n = re.subn(rf'(<!-- tab:{jm} -->\n).*?(<!-- /tab -->)', lambda m: m[1] + '\n' + fn() + '\n\n' + m[2], s, flags=re.S)
     assert n == 1, jm
 DOK.write_text(s)

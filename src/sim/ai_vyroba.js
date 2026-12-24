@@ -1,9 +1,9 @@
-// Soupeř: co vyrábět. Cílové složení vojska vychází z toho, co jednotky ve smíšené bitvě opravdu přidají (src/data/souhra.js),
-// z vojska, které u nepřítele viděl, a z helia, na které má. Helium se rozděluje do přihrádek, aby vyšlo i na drahé jednotky.
+// Soupeř: co vyrábět. Vyjde z vojsk, která se osvědčila ve skutečných bitvách (src/data/souhra.js, našlo je tools/orakulum.mjs), vybere to,
+// které platí na vojsko, co u nepřítele viděl, a trochu ho upraví podle toho, co jednotky ve směsi přidají a na co má helium. Helium se rozděluje do přihrádek, aby vyšlo i na drahé jednotky.
 import { UNITS } from '../data/units.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { hyp } from '../core/math.js';
-import { prinos, spolu, zaklad } from '../data/souhra.js';
+import { obvykle, osvedcena, prinos, spolu, vyber } from '../data/souhra.js';
 
 const cena = (t) => UNITS[t].cost[0] + UNITS[t].cost[1],
   naHelium = (t) => UNITS[t].cost[1] / cena(t),
@@ -46,7 +46,12 @@ export const AiVyroba = {
     }
     return Math.min(0.42, z.podil + Math.min(0.2, p.R / 1500));
   },
-  /** Co má nepřítel: co viděl, a dokud neviděl dost, tak obvyklé vojsko jeho národa. */
+  /** Národ prvního živého nepřítele. */
+  protivnik() {
+    const { W, p } = this;
+    return W.players.find((o) => o.alive && !o.neutral && !W.ally(o.id, p.id))?.faction || p.faction;
+  },
+  /** Co má nepřítel (podíly, dohromady 1): co viděl, a dokud neviděl dost, tak obvyklé vojsko jeho národa. */
   ciziVojsko(faze) {
     const { W, p } = this,
       videl = this.comp || {},
@@ -56,39 +61,54 @@ export const AiVyroba = {
     if (s < 0.95) {
       const cizi = W.players.filter((o) => o.alive && !o.neutral && !W.ally(o.id, p.id));
       for (const o of cizi) {
-        const z = zaklad(o.faction, p.faction, faze);
-        for (const t in z) b[t] = (b[t] || 0) + ((1 - s) * z[t]) / cizi.length;
+        const z = obvykle(o.faction, p.faction, faze);
+        for (const t in z) b[t] = (b[t] || 0) + ((1 - s) * z[t]) / 100 / cizi.length;
       }
     }
     return b;
   },
   /** Cílové složení vojska z druhů, které jde teď vyrobit: podíly na jeho ceně. */
   slozeni(druhy) {
-    const { p, D, W } = this,
+    const { p, D } = this,
       faze = p.done[this.F.air] ? 2 : p.done[this.F.tech] ? 1 : 0,
-      cizi = W.players.find((o) => o.alive && !o.neutral && !W.ally(o.id, p.id))?.faction || p.faction,
-      z = zaklad(p.faction, cizi, faze),
+      cizi = this.protivnik(),
       n = druhy.length,
-      s0 = druhy.reduce((s, t) => s + (z[t] || 2), 0),
-      a0 = druhy.map((t) => (z[t] || 2) / s0),
-      ven = (v) => Object.fromEntries(druhy.map((t, i) => [t, v[i]]));
-    if (!D.id) return ven(a0);
+      naJednicku = (m) => {
+        const v = druhy.map((t) => m[t] || 2),
+          s = v.reduce((a, b) => a + b, 0);
+        return v.map((q) => q / s);
+      },
+      ven = (v) => Object.fromEntries(druhy.map((t, i) => [t, v[i]])),
+      vzory = osvedcena(p.faction, cizi, faze),
+      muj = vyber(vzory, this.vkus);
+    if (!D.id) return ven(naJednicku(muj));
     const b = Object.entries(this.ciziVojsko(faze)),
       h = druhy.map(naHelium),
       strop = this.heliaNaVojsko(),
       proti = druhy.map((t) => b.reduce((s, [q, k]) => s + k * prinos(t, q), 0)),
       S = druhy.map((t) => druhy.map((q) => spolu(t, q, cizi))),
-      // čeká se od něj tohle; za každé uhnutí od osvědčeného základu se platí, protože tabulka je jen odhad
-      hodnota = (v) => {
+      // jak má bitva dopadnout: co přidá každý druh proti tomu, co má nepřítel, a jak se ty druhy doplňují
+      odhad = (v) => {
         let s = 0;
         for (let i = 0; i < n; i++) {
-          let g = proti[i] - OPATRNOST[D.id] * Math.log(v[i] / a0[i] + 1e-9);
+          let g = proti[i];
           for (let k = 0; k < n; k++) g += v[k] * S[i][k];
           s += v[i] * g;
         }
         return s;
       };
-    let v = vejdeSeDoHelia(a0, h, strop),
+    // vyjde se z osvědčeného vojska: dokud nic neviděl, z toho svého, pak z toho, které na to nejlíp platí
+    let a0 = null,
+      nej = -1e9;
+    const videl = Math.min(1, soucet(this.comp || {}));
+    for (const [, m] of vzory) {
+      const v = vejdeSeDoHelia(naJednicku(m), h, strop),
+        q = videl * odhad(v) + (m === muj ? 0.08 : 0);
+      if (q > nej) [nej, a0] = [q, v];
+    }
+    // za každé uhnutí od něj se platí, protože tabulka je jen odhad
+    const hodnota = (v) => odhad(v) - OPATRNOST[D.id] * v.reduce((s, q, i) => s + q * Math.log(q / a0[i] + 1e-9), 0);
+    let v = a0,
       c = hodnota(v);
     for (let krok = 0.24; krok > 0.02; krok /= 2)
       for (let i = 0; i < 3 * n; i++) {
@@ -121,15 +141,24 @@ export const AiVyroba = {
     if (mam > p.R) for (const t in u) u[t] *= p.R / mam;
     return u;
   },
-  /** Která výrobna chybí nejvíc: kolik práce jí cílové vojsko dá na jednu stojící. První technickou a leteckou zakládá plán. */
+  /** Jaký díl obvyklého vojska proti tomuhle nepříteli se vyrábí v dané dílně. */
+  zajem(typ) {
+    const z = vyber(osvedcena(this.p.faction, this.protivnik(), 1), this.vkus),
+      s = soucet(z) || 1;
+    return BUILDINGS[typ].train.reduce((q, t) => q + (z[t] || 0) / s, 0);
+  },
+  /**
+   * Která výrobna chybí nejvíc: kolik práce jí cílové vojsko dá na jednu stojící. Druh, jehož výrobny lelkují (třeba Resonance Core bez
+   * helia), nechybí. Vrátí null, když nechybí žádná. První technickou a leteckou zakládá plán.
+   */
   chybiVyrobna() {
     const { F, p, W } = this;
-    let co = F.basic,
+    let co = null,
       nej = 0;
     for (const typ of [F.basic, F.tech, F.air]) {
       const d = BUILDINGS[typ],
         n = this.bs.filter((b) => b.type === typ).length + this.planned(typ);
-      if (!n || W.missing(p, d)) continue;
+      if (!n || W.missing(p, d) || this.lelkuje?.[typ] > 0.25) continue;
       let prace = 0;
       for (const t of d.train) prace += ((this.cil?.[t] || 0) * UNITS[t].time) / cena(t);
       if (prace / n > nej) {
@@ -137,7 +166,19 @@ export const AiVyroba = {
         co = typ;
       }
     }
-    return co;
+    return this.cil ? co : F.basic;
+  },
+  /** Jak velká část výroben kterého druhu poslední půlminutu stála. */
+  vytizeni(prod) {
+    const L = (this.lelkuje ||= {}),
+      k = Math.min(0.5, this.D.every / 400),
+      stoji = {},
+      vse = {};
+    for (const b of prod) {
+      vse[b.type] = (vse[b.type] || 0) + 1;
+      if (!b.queue.length) stoji[b.type] = (stoji[b.type] || 0) + 1;
+    }
+    for (const t in vse) L[t] = (L[t] || 0) + ((stoji[t] || 0) / vse[t] - (L[t] || 0)) * k;
   },
   train(save, danger) {
     const { W, p, D } = this,
@@ -162,13 +203,23 @@ export const AiVyroba = {
       nosic = !danger && this.chceNosic() ? this.F.nosic : '',
       res = danger ? 0 : save?.vse ? 1 : save ? 0.75 : 0,
       bokem = (t) => Object.keys(ucet).reduce((s, q) => s + (q === t ? 0 : ucet[q]), 0),
-      // drahá jednotka má helium našetřené a chybí na ni už jen kousek iridia: levné chvíli počkají
-      draha = D.id
-        ? jde.find((t) => {
-            const c = UNITS[t].cost;
-            return c[0] > 200 && plnost(t) < 0.9 && p.R - bokem(t) >= c[1] && p.J < c[0] && p.J > c[0] * 0.5;
-          })
-        : null;
+      // Jednotka, která ve vojsku chybí, má volnou výrobnu i helium, jen na ni ještě není iridium: levné chvíli počkají, jinak by iridium
+      // pořád ukusovaly a na dražší by nikdy nedošlo. Na kolosa se čeká, až když je půlka pohromadě.
+      volna = (t) => prod.some((b) => !b.queue.length && b.def.train.includes(t)),
+      draha =
+        D.id && !danger
+          ? jde.find((t) => {
+              const c = UNITS[t].cost;
+              return (
+                c[0] > 75 &&
+                p.J < c[0] &&
+                p.J > (c[0] > 200 ? c[0] * 0.5 : 0) &&
+                plnost(t) < 0.8 &&
+                p.R - bokem(t) >= c[1] &&
+                volna(t)
+              );
+            })
+          : null;
     for (const b of prod) {
       if (b.queue.length >= (p.J > 500 ? 2 : 1)) continue;
       if (nosic && b.def.train.includes(nosic) && p.supUsed + 2 <= p.supMax) {
@@ -182,8 +233,9 @@ export const AiVyroba = {
         const c = UNITS[t].cost,
           s = plnost(t);
         if (p.J < c[0] + (save ? save[0] * res : 0) || p.R < c[1] + (save ? save[1] * res : 0)) continue;
-        // za helium jen to, co ve vojsku chybí; čeho je dost, to počká, dokud se helium nehromadí
-        if (c[1] && D.id && (p.R - bokem(t) < c[1] || (s > 1.2 && p.R < 350))) continue;
+        // za helium jen to, co ve vojsku chybí; čeho je dost, to počká, dokud se helium nehromadí. Ani potom ne to, co ve vojsku nemá
+        // co dělat: levný Catalyst by jinak vyjídal iridium Paragonům
+        if (c[1] && D.id && (p.R - bokem(t) < c[1] || s > (p.R < 350 ? 1.2 : 2.5))) continue;
         if (s < bs) {
           bs = s;
           best = t;
@@ -194,6 +246,7 @@ export const AiVyroba = {
         pridej(best);
       }
     }
+    this.vytizeni(prod);
     const r = this.rallyPoint();
     for (const b of prod)
       if (!b.rally || hyp(b.rally.x - r.x, b.rally.z - r.z) > 5)

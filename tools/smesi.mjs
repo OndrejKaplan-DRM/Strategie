@@ -1,10 +1,14 @@
 // Smíšená vojska: tisíce bitev náhodných směsí za stejné peníze. Souboj dvou druhů o samotě totiž neřekne, co jednotka přidá
 // vojsku (letadlo porazí tank, ale v bitvě ho dřív sestřelí pěchota vedle něj).
 //   node tools/smesi.mjs hut-priliv,priliv-chor,chor-hut 1500 1 >> out/smesi.jsonl    odehraje 1 500 bitev na dvojici od semínka 1
-//   node tools/smesi.mjs --model out/smesi*.jsonl [--helium 0.2] [--json soubor] [--zapis]   spočítá model a nejlepší vojska
+//   … --kolem   nebere úplně náhodná vojska, ale obměny těch, která soupeř doopravdy staví (podle dnešní souhra.js): tam musí být model
+//               přesný, protože si z něj vybírá, a každý výběr maxima si najde místo, kde se model plete ve svůj prospěch
+//   node tools/smesi.mjs --model out/orakulum.jsonl out/smesi*.jsonl [--helium 0.2] [--zapis]   spočítá model a nejlepší vojska
 // Model: výsledek = Σ aᵢbⱼMᵢⱼ + vlastní souhra jednotek (Q). S --zapis se uloží do src/data/souhra.js, podle něj soupeř nakupuje.
+// Základní vojska bere z docs/mereni/orakulum.json: našlo je hledání ve skutečných bitvách, model sám je odhaduje hůř.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { UNITS } from '../src/data/units.js';
+import { obvykle } from '../src/data/souhra.js';
 import { uprav } from './uprava.mjs';
 import { bitva } from './vojska.mjs';
 
@@ -38,19 +42,45 @@ function smes(f, R, pozdni, strop, jenPrvni = false) {
     if (h <= strop && Object.values(m).some((q) => q > 0.05)) return m;
   }
 }
+/** Obměna vojska, které soupeř staví: cestou od základu minulé fáze k základu téhle, podíly zašuměné, občas druh chybí nebo přibude. */
+export function obmena(f, g, faze, R, strop) {
+  const D = faze ? DRUHY[f].filter((t) => faze > 1 || !POZDNI.has(t)) : PRVNI[f];
+  for (;;) {
+    const u = faze ? R() : 1,
+      Z = [obvykle(f, g, Math.max(0, faze - 1)), obvykle(f, g, faze)],
+      m = {};
+    let s = 0;
+    for (const t of D) {
+      const zak = (1 - u) * (Z[0][t] || 0) + u * (Z[1][t] || 0),
+        sum = Math.sqrt(-2 * Math.log(R() + 1e-9)) * Math.cos(6.2832 * R());
+      let v = zak * Math.exp(0.8 * sum);
+      if (R() < 0.12) v = 0;
+      if (R() < 0.12) v += 60 * R();
+      if (v > 0) s += m[t] = v;
+    }
+    if (!(s > 0)) continue;
+    let h = 0;
+    for (const t in m) h += (m[t] /= s) * helium(t);
+    for (const t in m) if (m[t] < 0.02) delete m[t];
+    if (h <= strop && Object.keys(m).length) return m;
+  }
+}
 const podil = (k, l) => {
   const s = Object.values(k).reduce((a, b) => a + b, 0);
   return l.map((t) => (k[t] || 0) / s);
 };
-const arg = process.argv.slice(2);
+const arg = process.argv.slice(2),
+  KOLEM = arg.includes('--kolem');
 /** Jedna bitva dvou náhodných směsí; vrátí záznam pro model. Každá čtvrtá je raná: jen první výrobna, malá vojska, bez výzkumu. */
 export function nahodnaBitva(d, R, navic = {}) {
   const [f, g] = d.split('-'),
     rana = R() < 0.25,
-    pozdni = !rana && R() < 0.6,
+    pozdni = !rana && R() < (KOLEM ? 0.45 : 0.6),
     tech = rana ? 0 : pozdni ? (R() < 0.5 ? 1 : 2) : R() < 0.5 ? 0 : 1,
-    A = smes(f, R, pozdni, rana ? 0.2 : 0.36, rana),
-    B = smes(g, R, pozdni, rana ? 0.2 : 0.36, rana),
+    vojsko = (x, y) =>
+      KOLEM && R() < 0.85 ? obmena(x, y, rana ? 0 : 1 + pozdni, R, 0.32) : smes(x, R, pozdni, rana ? 0.2 : 0.36, rana),
+    A = vojsko(f, g),
+    B = vojsko(g, f),
     obr = R() < 0.5,
     zapis = [],
     volby = { tech, faze: R(), sem: 1 + Math.floor(R() * 1e6), zapis };
@@ -238,35 +268,58 @@ function model() {
   if (zapis) ulozModel(out, P.length);
 }
 /**
- * Základní vojsko národa proti národu v každé fázi: rovnováha a k ní osmina od všeho, aby soupeř nestavěl jen dva druhy.
- * Raná fáze je napůl to, co vyhraje první střety, a napůl to, co se z první výrobny hodí později: ty jednotky přece budou žít dál.
+ * Osvědčená vojska národa proti národu v každé fázi a jak často se která hrají. Raná fáze: napůl to, co vyhraje první střety, a napůl
+ * to, co se z první výrobny hodí později (ty jednotky přece budou žít dál). Střední a pozdní vojska našlo tools/orakulum.mjs.
+ * Každé dostane špetku od všeho, aby soupeř nestavěl jen dva druhy a uměl uhnout.
  */
 function zakladni(out) {
   const Z = {},
-    cast = (kdo, x, l) => {
-      const v = l.map((t) => x[DRUHY[kdo].indexOf(t)]),
-        s = v.reduce((p, q) => p + q, 0) || 1;
-      return v.map((q) => q / s);
+    nalezena = JSON.parse(readFileSync('docs/mereni/orakulum.json', 'utf8')),
+    spetka = (l, m, kolik) => {
+      const v = l.map((t) => 1 / (1 + 6 * helium(t))),
+        s = v.reduce((p, q) => p + q, 0);
+      return Object.fromEntries(
+        l.map((t, i) => [t, Math.round(100 * ((1 - kolik) * (m[t] || 0) + (kolik * v[i]) / s))])
+      );
+    },
+    zPrvni = (kdo, m) => {
+      const s = PRVNI[kdo].reduce((q, t) => q + (m[t] || 0), 0) || 1;
+      return Object.fromEntries(PRVNI[kdo].map((t) => [t, (m[t] || 0) / s]));
     };
   for (const [d, m] of Object.entries(out)) {
     const [f, g] = d.split('-'),
-      rana = rovnovaha(m.rane, f, g, false, 0.1, 700, 5000, true),
-      stredni = rovnovaha(m, f, g, false, 0.18),
-      pozdni = rovnovaha(m, f, g, true, 0.22);
-    for (const [kdo, koho, k] of [
-      [f, g, 'a'],
-      [g, f, 'b'],
+      rana = rovnovaha(m.rane, f, g, false, 0.1, 700, 5000, true);
+    for (const [kdo, koho, k, vojska, vahy] of [
+      [f, g, 'a', 'A', 'x'],
+      [g, f, 'b', 'B', 'y'],
     ]) {
-      const brzy = DRUHY[kdo].filter((t) => !POZDNI.has(t));
+      const hraje = (jm) => {
+          const o = nalezena[`${d} ${jm}`],
+            l = o[vojska]
+              .map((v, i) => [o[vahy][i], v])
+              .sort((p, q) => q[0] - p[0])
+              .slice(0, 3)
+              .filter((q) => q[0] > 0.08),
+            s = l.reduce((p, q) => p + q[0], 0);
+          return l.map(([w, v]) => [Math.round((100 * w) / s), v]);
+        },
+        stredni = hraje('stredni'),
+        brzy = zPrvni(kdo, Object.fromEntries(DRUHY[kdo].map((t, i) => [t, rana[k][i]])));
       Z[kdo + '-' + koho] = [
-        [PRVNI[kdo], cast(kdo, rana[k], PRVNI[kdo]).map((q, i) => (q + cast(kdo, stredni[k], PRVNI[kdo])[i]) / 2)],
-        [brzy, cast(kdo, stredni[k], brzy)],
-        [DRUHY[kdo], pozdni[k]],
-      ].map(([l, x]) => {
-        const v = l.map((t) => 1 / (1 + 6 * helium(t))),
-          s = v.reduce((p, q) => p + q, 0);
-        return Object.fromEntries(l.map((t, i) => [t, Math.round(100 * (0.86 * x[i] + (0.14 * v[i]) / s))]));
-      });
+        stredni.map(([w, v]) => {
+          const pak = zPrvni(kdo, v);
+          return [w, spetka(PRVNI[kdo], Object.fromEntries(PRVNI[kdo].map((t) => [t, (brzy[t] + pak[t]) / 2])), 0.1)];
+        }),
+        stredni.map(([w, v]) => [
+          w,
+          spetka(
+            DRUHY[kdo].filter((t) => !POZDNI.has(t)),
+            v,
+            0.07
+          ),
+        ]),
+        hraje('pozdni').map(([w, v]) => [w, spetka(DRUHY[kdo], v, 0.07)]),
+      ];
     }
   }
   return Z;
@@ -297,7 +350,7 @@ ${radky(out, (m) => c(m.M))}
 const Q = {
 ${radky(Q, c)}
 };
-// základní vojsko podle fáze (jen první výrobna, s technickou stavbou, s letectvem a kolosy): podíly na ceně v procentech
+// osvědčená vojska podle fáze (jen první výrobna, s technickou stavbou, s letectvem a kolosy): [jak často, podíly na ceně v procentech]
 const Z = {
 ${radky(zakladni(out), (m) => JSON.stringify(m))}
 };
@@ -314,14 +367,23 @@ export function spolu(a, b, g) {
   const f = UNITS[a].f;
   return (Q[f + '-' + g]?.[I[f].indexOf(a)]?.[I[f].indexOf(b)] || 0) / 100;
 }
-/** Základní vojsko národa f proti národu g ve fázi 0 až 2; proti vlastnímu národu průměr obou ostatních. */
-export function zaklad(f, g, faze) {
-  if (Z[f + '-' + g]) return Z[f + '-' + g][faze];
-  const [a, b] = Object.keys(I)
-      .filter((k) => k !== f)
-      .map((k) => Z[f + '-' + k][faze]),
+/** Osvědčená vojska národa f proti národu g ve fázi 0 až 2: [jak často, podíly]; proti vlastnímu národu ta, která platí na oba ostatní. */
+export const osvedcena = (f, g, faze) =>
+  Z[f + '-' + g]?.[faze] ||
+  Object.keys(I)
+    .filter((k) => k !== f)
+    .flatMap((k) => Z[f + '-' + k][faze].map(([w, m]) => [w / 2, m]));
+/** Jedno z nich; vkus 0 až 1 vybírá které, častější mají větší díl. */
+export function vyber(l, vkus = 0) {
+  let u = vkus * l.reduce((s, q) => s + q[0], 0);
+  return (l.find((q) => (u -= q[0]) < 0) || l[0])[1];
+}
+/** Průměr přes ně: co se od národa čeká, dokud není vidět. */
+export function obvykle(f, g, faze) {
+  const l = osvedcena(f, g, faze),
+    s = l.reduce((q, [w]) => q + w, 0),
     v = {};
-  for (const t of I[f]) if (a[t] || b[t]) v[t] = ((a[t] || 0) + (b[t] || 0)) / 2;
+  for (const [w, m] of l) for (const t in m) v[t] = (v[t] || 0) + (m[t] * w) / s;
   return v;
 }
 `

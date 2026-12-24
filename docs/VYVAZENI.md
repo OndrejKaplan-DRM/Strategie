@@ -2,18 +2,19 @@
 
 Zadání (Ondřej, 22. 12. 2026): „dobre odlad, aby vsechny byly na bitevnim poli v dlouhych bitvach rovnocenne a zadna neziskala univerzalni
 prevazujici vyhodu“, a znovu 23. 12.: „porovnani sil vsech ras, aby nektera nemela ultimatni univerzalni vyhodu nad vsemi ostatnimi“. Jedno
-měření na to nestačí, každé umí něco zakrýt. Měří se proto čtyři věci a musí vyjít všechny.
+měření na to nestačí, každé umí něco zakrýt. Měří se proto tři věci a musí vyjít všechny, čtvrtá (výzkum) hlídá, aby jedna z nich
+nestála na jediném vylepšení.
 
-| Co                                       | Nástroj              | Co by jiné měření zakrylo                  | Jak dlouho   |
-| ---------------------------------------- | -------------------- | ------------------------------------------ | ------------ |
-| rané střety prvních jednotek bez výzkumu | `tools/rane.mjs`     | bezmocný začátek                           | čtvrt minuty |
-| dlouhé bitvy vybraných vojsk s posilami  | `tools/vojska.mjs`   | vojsko, na které není odpověď              | 4 minuty     |
-| nejlepší vojska, **na která je helium**  | `tools/smesi.mjs`    | národ, který má dobrá vojska jen na papíře | 12 minut     |
-| celé partie počítačů na všech mapách     | `tools/otevreni.mjs` | hospodářství, mapy, stavby, výsadky        | 40 minut     |
+| Co                                              | Nástroj              | Co by jiné měření zakrylo               | Jak dlouho   |
+| ----------------------------------------------- | -------------------- | --------------------------------------- | ------------ |
+| rané střety prvních jednotek bez výzkumu        | `tools/rane.mjs`     | bezmocný začátek                        | čtvrt minuty |
+| **vojska, na která by nebyla odpověď**, hledaná | `tools/orakulum.mjs` | silné vojsko, které nikoho nenapadlo    | 45 minut     |
+| co přidá který výzkum                           | `tools/vyzkum.mjs`   | jedno vylepšení, které rozhoduje samo   | 9 minut      |
+| celé partie počítačů na všech mapách            | `tools/otevreni.mjs` | hospodářství, mapy, stavby, výsadky     | 40 minut     |
 
 **Jak číst čísla v prvních třech tabulkách.** Obě strany mají vojsko za stejné peníze. Číslo říká, o kolik lépe z bitvy vyšla strana v řádku:
 0 je rovnost, ±1 naprostá převaha. **Rovnováha** je výsledek, když si obě strany vybírají složení co nejlíp (řešení maticové hry). Cíl
-v dlouhých bitvách je do ±0,15. Univerzální vojsko by poznal řádek bez jediného záporného čísla nebo sloupec bez kladného.
+v dlouhých bitvách je do ±0,1.
 
 ## 1. Rané střety
 
@@ -63,67 +64,35 @@ o 10–15 % menší, takže za stejnou cenu musí být o něco silnější. O v�
 
 <!-- /tab -->
 
-## 2. Dlouhé bitvy
+## 2. Vojska, na která by nebyla odpověď
 
-Dvě vojska, k tomu pět vln posil, světlo se střídá s tmou, tři stupně výzkumu. Každé složení jednoho národa se utká s každým složením
-druhého v devíti podmínkách a se střídáním stran. Sloupce podle výzkumu jsou prosté průměry přes všechna složení.
+Dvě vojska za stejné peníze, k tomu pět vln posil, světlo se střídá s tmou. Střední fáze je bez letectva a kolosů a bez výzkumu nebo s půlkou,
+pozdní má všechno. Helia smí být ve vojsku nejvýš asi pětina ceny, víc ho v partii na vojsko nezbude.
 
-<!-- tab:vojska -->
+Vojska nevybírá člověk. Obě strany začnou třemi, odehrají je každé s každým a pak každá hledá nové, které porazí to, co druhá právě hraje:
+zkusí dvacet dva kandidátů, pět nejlepších znovu, a co vyhraje, přidá do tabulky. Pořád dokola, dokud se dá něco najít. Vybraná vojska
+tu do 24. 12. byla taky, jenže mezi nimi chybělo to nejlepší: **Diadema s Archelony a trochou Alpheů porážela ve verzi 2.3 i v náhledu 2.4 každé vojsko, které
+Molot ve střední fázi postavil** (rovnováha −0,42), a tabulka tvrdila, že je všechno v pořádku.
 
-| Dvojice          | Rovnováha | Bez výzkumu | Půlka výzkumů | Všechny výzkumy |
-| ---------------- | --------- | ----------- | ------------- | --------------- |
-| Molot – Benthos  | **+0,14** | −0,12       | +0,24         | −0,02           |
-| Benthos – Pluton | **−0,02** | +0,01       | −0,18         | +0,08           |
-| Pluton – Molot   | **−0,05** | +0,06       | −0,06         | +0,04           |
+Univerzální vojsko by poznal řádek, ve kterém ani nejlepší odpověď nevyhrává.
 
-**Molot proti Benthos**
-
-| Molot ↓ Benthos → | roj   | krunýře | výstřely | obři  | vzduch | směs  |
-| ----------------- | ----- | ------- | -------- | ----- | ------ | ----- |
-| pěchota           | +0,60 | −0,04   | −0,31    | −0,08 | +0,65  | −0,20 |
-| obrněnci          | −0,07 | −0,30   | +0,06    | +0,14 | +0,62  | 0,00  |
-| dělostřelba       | +0,15 | +0,08   | −0,08    | −0,19 | +0,08  | −0,20 |
-| obři              | +0,54 | +0,24   | +0,34    | +0,46 | −0,06  | +0,26 |
-| vzduch            | −0,04 | −0,85   | +0,42    | −0,11 | +0,51  | −0,68 |
-| protiletadlo      | −0,15 | −0,80   | −0,76    | +0,40 | +0,50  | −0,55 |
-| směs              | +0,21 | −0,04   | +0,22    | +0,13 | +0,27  | +0,03 |
-
-**Benthos proti Pluton**
-
-| Benthos ↓ Pluton → | úder  | paprsky | pulsary | obři  | vzduch | směs  |
-| ------------------ | ----- | ------- | ------- | ----- | ------ | ----- |
-| roj                | +0,01 | +0,62   | −0,66   | +0,07 | +0,69  | −0,07 |
-| krunýře            | −0,30 | +0,18   | −0,38   | +0,26 | +0,43  | −0,20 |
-| výstřely           | +0,71 | +0,68   | −0,08   | −0,42 | −0,54  | −0,14 |
-| obři               | −0,23 | −0,42   | +0,09   | −0,12 | −0,53  | −0,04 |
-| vzduch             | −0,72 | −0,76   | +0,27   | +0,18 | −0,12  | +0,38 |
-| směs               | −0,09 | +0,02   | +0,01   | +0,09 | +0,14  | −0,11 |
-
-**Pluton proti Molot**
-
-| Pluton ↓ Molot → | pěchota | obrněnci | dělostřelba | obři  | vzduch | protiletadlo | směs  |
-| ---------------- | ------- | -------- | ----------- | ----- | ------ | ------------ | ----- |
-| úder             | −0,28   | −0,24    | +0,02       | −0,38 | +0,35  | +0,60        | 0,00  |
-| paprsky          | −0,28   | −0,58    | −0,38       | −0,36 | +0,49  | +0,74        | −0,05 |
-| pulsary          | +0,43   | 0,00     | −0,19       | −0,18 | +0,01  | +0,66        | +0,08 |
-| obři             | +0,11   | −0,17    | +0,45       | +0,14 | +0,24  | −0,02        | +0,42 |
-| vzduch           | −0,66   | −0,83    | +0,11       | +0,38 | −0,20  | −0,57        | +0,02 |
-| směs             | +0,17   | +0,04    | +0,23       | −0,19 | +0,17  | +0,17        | +0,11 |
+<!-- tab:orakulum -->
 
 <!-- /tab -->
 
-## 3. Nejlepší vojska, na která je helium
+Podle stejných vojsk hraje i soupeř (`src/data/souhra.js`): vyjde ze svého oblíbeného, a když vidí, co staví nepřítel, přejde na to, které na to platí.
+Helium si rozděluje do přihrádek, aby se dostalo i na drahé stroje.
 
-Tabulka nahoře počítá s vojskem za stejné peníze, jenže v partii je helia málo: na vojsko z něj připadne asi pětina ceny. Kolosů, Pulsarů
-a Megatonů si proto nikdo nemůže koupit, kolik chce, a rozhoduje, co národ postaví hlavně z iridia. Tohle měření odehraje tisíce bitev
-úplně náhodných směsí, naučí se z nich, co která jednotka smíšenému vojsku přidá, a najde nejlepší vojska obou stran s touhle mezí.
+## 3. Co přidá který výzkum
 
-<!-- tab:smesi -->
+Tisíce bitev s náhodnými sadami výzkumů na obou stranách; číslo říká, o kolik jeden výzkum posune výsledek. Druhý stupeň stojí skoro dvakrát
+tolik co první. Žádný by neměl dávat víc než čtvrtinu převahy: na jednom vylepšení nemá stát celá partie.
+
+<!-- tab:vyzkum -->
 
 <!-- /tab -->
 
-Podle stejných tabulek (`src/data/souhra.js`) nakupuje i soupeř: vyjde ze základního vojska, uhne k tomu, co platí na jednotky, které viděl,
-a helium si rozděluje do přihrádek, aby se dostalo i na drahé stroje.
+Podle téhle tabulky je seřazené i pořadí, ve kterém zkoumá soupeř (`LAB` v `src/sim/ai_plany.js`).
 
 ## 4. Celé partie počítačů
 

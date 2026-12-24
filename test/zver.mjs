@@ -203,6 +203,23 @@ for (const f of ['hut', 'priliv', 'chor']) {
   zk(`${f}: ložisko u doupěte je pro soupeře hlídané`, !!ai.hlidano({ x: 42, z: 32 }));
   zk(`${f}: vzdálené ložisko hlídané není`, !ai.hlidano({ x: 70, z: 10 }));
 }
+// výprava na doupě ho opravdu vyčistí, i když si dravci národa sami nevšímají (Benthos kvůli tomu nikdy nezaložil třetí základnu)
+for (const f of ['hut', 'priliv', 'chor']) {
+  const W = svet(f),
+    ai = new AI(W, W.players[0], 2),
+    s = stado(W, 'mixopterus', 40, 30, 3),
+    typ = { hut: 'nytar', priliv: 'jezovka', chor: 'sopran' }[f],
+    l = Array.from({ length: 16 }, (_, i) => W.addUnit(typ, 0, 22 + (i % 4), 26 + (i >> 2)));
+  W.fog.sees = () => true;
+  ai.look();
+  ai.vyp = { ids: l.map((u) => u.id), m: { x: 40, z: 30, k: 'doupe', id: s.id, open: false }, t: W.t, konec: 0 };
+  ai.cmd(ai.vyp.ids, { t: 'amove', x: 40, z: 30 });
+  for (let i = 0; i < 1000 && ai.vyp && !ai.vyp.konec; i++) {
+    W.step();
+    if (i % 10 === 0) ai.pruzkum([]);
+  }
+  zk(`${f}: výprava doupě vyčistila`, !s.ids.some((id) => W.get(id)), s.ids.filter((id) => W.get(id)).length);
+}
 // kořist nehoní donekonečna a doma se zahojí
 {
   const W = svet('hut'),

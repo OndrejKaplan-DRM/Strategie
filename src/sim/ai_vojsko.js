@@ -128,7 +128,7 @@ export const AiVojsko = {
       v = this.vyp;
     if (v) {
       const ids = v.ids.filter((id) => W.get(id));
-      if (v.m.k === 'doupe' && !W.stada.find((s) => s.id === v.m.id)?.ids.some((id) => W.get(id))) v.m.open = true;
+      if (v.m.k === 'doupe') this.naDravce(v, ids);
       if (v.m.open && !v.konec) {
         v.konec = W.t + (v.m.k === 'hnizdo' ? 25 : v.m.k === 'doupe' ? 1 : 7);
         const h = this.home,

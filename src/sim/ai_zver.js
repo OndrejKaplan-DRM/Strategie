@@ -56,6 +56,23 @@ export const AiZver = {
       if (t) this.cmd([u.id], { t: 'gather', id: t.id });
     }
   },
+  /** Výprava na doupě: na dravce se musí zaútočit rozkazem. Benthosu si sami nevšímají a jeho vojsko by kolem nich jen prošlo. */
+  naDravce(v, ids) {
+    const { W, p } = this,
+      zivi = (W.stada.find((s) => s.id === v.m.id)?.ids || []).map((id) => W.get(id)).filter(Boolean);
+    if (!zivi.length) {
+      v.m.open = true;
+      return;
+    }
+    const vidi = zivi.filter((e) => W.fog.sees(p.team, e));
+    if (!vidi.length) return;
+    for (const id of ids) {
+      const u = W.get(id);
+      if (!u.def.w || (u.tgt && W.get(u.tgt)) || u.order.t === 'attack' || hyp(u.x - v.m.x, u.z - v.m.z) > 14) continue;
+      const e = vidi.reduce((a, b) => (hyp(b.x - u.x, b.z - u.z) < hyp(a.x - u.x, a.z - u.z) ? b : a));
+      this.cmd([id], { t: 'attack', id: e.id });
+    }
+  },
   /** Doupě, které stojí v cestě další základně a na které už má dost vojska. */
   doupeKVycisteni(sila) {
     if (!this.doupata?.size) return null;

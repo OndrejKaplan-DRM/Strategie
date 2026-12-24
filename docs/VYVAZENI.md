@@ -183,24 +183,28 @@ Nová čísla jednotek tedy tažení nerozbila. _Čtyři světla_ na těžkou js
 ## Co se kvůli číslům měnilo ve verzi 2.4
 
 Měřilo se už s transportéry a zvěří. První kolo (23. 12. večer) spravilo vojska bez odpovědi, druhé (24. 12. v noci) to, co tabulka
-vybraných vojsk neviděla.
+vybraných vojsk neviděla. V závorce je číslo z verze 2.3.
 
-| Nález                                                                          | Úprava                                                                                         |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| Vojsko kolosů Molotu nemělo u Benthosu odpověď                                 | Alpheus dává kolosům o 36 víc; Tokamak má 800 zdraví (860) a škodu 45 (48)                     |
-| Kolosy Plutonu a Solenoid proti nim                                            | Eclipse 400 zdraví (430) a škoda 14 (15), Solenoid proti kolosům +18 (14)                      |
-| Impaktory vyhrávaly nad vším, co Pluton postavil                               | Paragon +4 proti těžkým (dřív nic), Pulsar +8 (6)                                              |
-| Smíšené vojsko Molotu porážel Benthos jen o vlásek                             | Archelon +5 proti těžkým (dřív nic), Diadema +4,5 (4), Ocypode 80 zdraví (77), Cetus 900 (860) |
-| Pěchota Molotu neměla na Pluton nic zvláštního                                 | oheň vyřadí štíty Plutonu o polovinu rychleji                                                  |
-| **Hromada Korditů porážela všechno, na co má Pluton helium** (rovnováha −0,29) | střepiny Korditu berou okolí 15 % rány (40), Refractor +4 proti strojům                        |
-| Molotu se nevyplácelo nic kromě Korditu                                        | Impaktor 320 zdraví (278), Thermit škoda 10 (9), Megaton 57 (52)                               |
+| Nález                                                                          | Úprava                                                                                                            |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Vojsko kolosů Molotu nemělo u Benthosu odpověď                                 | Alpheus dává kolosům o 36 víc (nic); Tokamak 800 zdraví (860) a škoda 45 (48)                                     |
+| Ani kolosy Benthosu a Plutonu nesměly zůstat bez odpovědi                      | Solenoid proti kolosům +18 (14); Cetus 950 zdraví (860), aby se vyplatil; Eclipse škoda 14 (15), 440 zdraví (430) |
+| Impaktory vyhrávaly nad vším, co Pluton postavil                               | Paragon +4 proti těžkým (nic), Pulsar škoda 15,5 (14) a +8 proti těžkým (6)                                       |
+| Smíšené vojsko Molotu porážel Benthos jen o vlásek                             | Archelon 370 zdraví (355) a +5 proti těžkým (nic), Diadema +4,5 (4)                                               |
+| Pěchota Molotu neměla na Pluton nic zvláštního                                 | oheň vyřadí štíty Plutonu o polovinu rychleji                                                                     |
+| **Hromada Korditů porážela všechno, na co má Pluton helium** (rovnováha −0,29) | střepiny Korditu berou okolí 15 % rány (40), Refractor +4 proti strojům (nic)                                     |
+| Molotu se nevyplácelo nic kromě Korditu                                        | Impaktor 320 zdraví (290), Thermit škoda 10 (9), Megaton 57 (52)                                                  |
+| Samotné hejno Ocypodů bylo na začátku nejlepší vojsko proti oběma              | Ocypode 70 zdraví (77)                                                                                            |
 
-**Tři chyby, které vypadaly jako síla národa.** Stojí za zapamatování, protože každá pohnula výsledkem partií o desítky bodů a žádná
+**Čtyři chyby, které vypadaly jako síla národa.** Stojí za zapamatování, protože každá pohnula výsledkem partií o desítky bodů a žádná
 nebyla v číslech jednotek:
 
-1. Benthos nemohl založit základnu vedle dravců, ale soupeř to nevěděl a zkoušel to donekonečna. Partie ukazovaly, že prohrává s Molotem 41 : 59.
+1. Benthos nemohl založit základnu vedle dravců, ale soupeř to nevěděl a zkoušel to donekonečna. Partie ukazovaly, že prohrává s Molotem
+   41 : 59.
 2. Oprava mu stavbu vedle dravců dovolila, takže měl třetí základnu o minutu a půl dřív než ostatní a vyhrával 80 %. Dravce teď čistí každý.
-3. Stavební plány soupeře se lišily národ od národa a nákup vojska šel podle soubojů dvojic. Partie pak měřily, jak dobře je napsaný plán.
+3. Vojsko Benthosu na doupě sice došlo, ale dravci si ho nevšímají a ono jich taky ne, takže se vrátilo s prázdnou. Brzy vyhrával, pozdě
+   hladověl.
+4. Stavební plány soupeře se lišily národ od národa a nákup vojska šel podle soubojů dvojic. Partie pak měřily, jak dobře je napsaný plán.
 
 Proto se před laděním čísel vždycky nejdřív porovná hospodářství v míru (kolik kdo do osmé minuty vytěžil): když se liší o víc než pár
 procent, není na vině žádná jednotka.
@@ -223,7 +227,7 @@ procent, není na vině žádná jednotka.
 
 ## Když chceš ladit dál
 
-1. Podívej se, jestli partie nerozhoduje hospodářství nebo rozum soupeře, viz tři chyby výš.
+1. Podívej se, jestli partie nerozhoduje hospodářství nebo rozum soupeře, viz čtyři chyby výš.
 2. Zjisti, co která změna udělá, všechny naráz: do souboru zapiš čísla a rozsahy, ve kterých se smějí hýbat
    (`{"nytar.strepiny": [0.1, 0.4], "beran.hp": [278, 335]}`), pusť `node tools/ladeni.mjs hraj` (12 minut na dvou jádrech) a
    `node tools/ladeni.mjs hledej`. Vypíše účinek každého čísla a nejmenší sadu změn, po které jsou národy vyrovnané. Je to návrh:

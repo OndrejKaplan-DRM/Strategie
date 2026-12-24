@@ -34,8 +34,9 @@ platí dál.
 - Každý národ má zbraň na kolosy: Molot Solenoid, Benthos Alpheus, Pluton letku a Pulsar. Pluton navíc dostal odpověď na Impaktory
   (Paragon). Kolosy jsou o něco slabší, zůstávají ale nejsilnější jednotkou, na kterou se šetří.
 - **Oheň vyřadí štíty Plutonu o polovinu rychleji.** Sklo nemá rádo teplo.
-- Hromada Korditů už neporazí každé vojsko Plutonu: střepiny jejich střel berou okolí jen lehce, Refractor strojům ubírá víc.
-  Impaktor vydrží o šestinu víc, Thermit a Megaton mají silnější ránu, takže se Molotu vyplatí vojsko míchat.
+- Hromada Korditů už neporazí každé vojsko Plutonu: střepiny jejich střel berou okolí jen lehce, Refractor strojům ubírá víc a Pulsar
+  má silnější ránu. Impaktor, Thermit a Megaton jsou o něco lepší, takže se Molotu vyplatí vojsko míchat.
+- Ranému hejnu Ocypodů ubyla desetina zdraví, Archelon a Cetus naopak vydrží víc.
 - Čísla jsou změřená ve čtyřech vrstvách: rané střety, dlouhé bitvy, nejlepší vojska, na která je helium, a celé partie na všech sedmi
   mapách (`docs/VYVAZENI.md`).
 

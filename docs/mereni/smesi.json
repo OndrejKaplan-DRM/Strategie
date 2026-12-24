@@ -1,81 +1,102 @@
 {
- "bitev": 7800,
+ "bitev": 10200,
  "dvojice": {
   "hut-priliv": {
-   "r2": 0.6622979376438187,
+   "r2": 0.6674897947005074,
    "faze": [
+    {
+     "jm": "raná fáze",
+     "helium": 0.1,
+     "v": 0.238,
+     "a": "Kordit 58, Thermit 42",
+     "b": "Ocypode 100"
+    },
     {
      "jm": "střední fáze",
      "helium": 0.2,
-     "v": 0.02,
-     "a": "Kordit 55, Impaktor 44",
+     "v": -0.085,
+     "a": "Kordit 51, Impaktor 45, Megaton 4",
      "b": "Diadema 45, Archelon 31, Alpheus 24"
     },
     {
      "jm": "pozdní fáze",
      "helium": 0.2,
-     "v": 0.098,
-     "a": "Kordit 48, Tokamak 38, Impaktor 15",
-     "b": "Diadema 39, Alpheus 33, Archelon 22, Ocypode 6"
+     "v": 0.044,
+     "a": "Kordit 49, Tokamak 42, Impaktor 9",
+     "b": "Diadema 47, Alpheus 30, Archelon 22"
     },
     {
      "jm": "pozdní, helia dost",
      "helium": 0.36,
-     "v": 0.071,
-     "a": "Kordit 43, Impaktor 35, Tokamak 22",
-     "b": "Alpheus 32, Diadema 32, Archelon 26, Cetus 7, Mobula 2"
+     "v": 0,
+     "a": "Kordit 42, Impaktor 30, Tokamak 28",
+     "b": "Alpheus 37, Archelon 26, Diadema 24, Cetus 10, Mobula 3"
     }
    ]
   },
   "priliv-chor": {
-   "r2": 0.6163428197203165,
+   "r2": 0.6155836568038624,
    "faze": [
+    {
+     "jm": "raná fáze",
+     "helium": 0.1,
+     "v": -0.035,
+     "a": "Ocypode 84, Diadema 16",
+     "b": "Paragon 98, Refractor 2"
+    },
     {
      "jm": "střední fáze",
      "helium": 0.2,
-     "v": -0.008,
-     "a": "Alpheus 54, Diadema 29, Ocypode 17",
+     "v": 0.088,
+     "a": "Diadema 43, Alpheus 42, Archelon 15",
      "b": "Refractor 47, Paragon 27, Slipstream 25"
     },
     {
      "jm": "pozdní fáze",
      "helium": 0.2,
-     "v": -0.018,
-     "a": "Alpheus 52, Diadema 31, Ocypode 17",
-     "b": "Refractor 50, Paragon 26, Slipstream 20, Vector 4"
+     "v": 0.072,
+     "a": "Diadema 46, Alpheus 42, Archelon 12",
+     "b": "Refractor 52, Paragon 26, Slipstream 22"
     },
     {
      "jm": "pozdní, helia dost",
      "helium": 0.36,
-     "v": -0.172,
-     "a": "Diadema 37, Alpheus 35, Archelon 15, Cetus 11",
-     "b": "Refractor 46, Slipstream 35, Eclipse 19"
+     "v": -0.064,
+     "a": "Diadema 33, Alpheus 28, Archelon 21, Mobula 9, Cetus 6, Ocypode 2",
+     "b": "Slipstream 48, Refractor 40, Vector 8, Eclipse 2"
     }
    ]
   },
   "chor-hut": {
-   "r2": 0.6350274993960447,
+   "r2": 0.648685635064578,
    "faze": [
+    {
+     "jm": "raná fáze",
+     "helium": 0.1,
+     "v": 0.365,
+     "a": "Paragon 55, Refractor 45",
+     "b": "Kordit 100"
+    },
     {
      "jm": "střední fáze",
      "helium": 0.2,
-     "v": -0.067,
-     "a": "Paragon 45, Pulsar 34, Refractor 21",
-     "b": "Kordit 82, Impaktor 18"
+     "v": 0.014,
+     "a": "Paragon 54, Pulsar 46",
+     "b": "Kordit 74, Impaktor 26"
     },
     {
      "jm": "pozdní fáze",
      "helium": 0.2,
-     "v": -0.126,
-     "a": "Paragon 39, Refractor 31, Eclipse 28",
-     "b": "Kordit 73, Impaktor 14, Tokamak 14"
+     "v": -0.172,
+     "a": "Paragon 44, Eclipse 27, Refractor 23, Pulsar 6",
+     "b": "Kordit 52, Tokamak 39, Impaktor 9"
     },
     {
      "jm": "pozdní, helia dost",
      "helium": 0.36,
-     "v": -0.089,
-     "a": "Eclipse 32, Pulsar 27, Paragon 25, Refractor 14, Vector 3",
-     "b": "Kordit 44, Tokamak 31, Solenoid 13, Impaktor 10"
+     "v": -0.077,
+     "a": "Pulsar 44, Eclipse 30, Paragon 16, Vector 9",
+     "b": "Tokamak 36, Kordit 36, Solenoid 18, Impaktor 9"
     }
    ]
   }

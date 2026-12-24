@@ -30,7 +30,7 @@ export class AI {
     this.chut = diff ? this.R.range(0.8, 1.25) : 1;
     // které ze svých osvědčených vojsk bude stavět, dokud neuvidí, co má nepřítel
     this.vkus = this.R.range(0, 1);
-    this.plan = plan(p.F, this.style);
+    this.plan = plan(p.F, this.style, this.D);
     this.known = new Map();
     this.home = { ...W.map.starts[p.start] };
     this.state = 'home';

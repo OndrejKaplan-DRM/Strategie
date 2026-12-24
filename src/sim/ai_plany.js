@@ -46,7 +46,7 @@ export const DIFFS = [
   {
     id: 3,
     name: 'Stratég',
-    text: 'Jako Velitel, ale těží o 30 % víc. Přiznaná nefér výhoda.',
+    text: 'Jako Velitel, ale zkoumá ve dvou laboratořích naráz a těží o 30 % víc. Těžba navíc je přiznaná nefér výhoda.',
     every: 6,
     workers: 50,
     bases: 5,
@@ -54,6 +54,7 @@ export const DIFFS = [
     first: 180,
     wave: 24,
     lab: 14,
+    druhaLab: 46, // od jakého zázemí staví druhou laboratoř
     bonus: 1.3,
     prod: 1,
   },
@@ -118,8 +119,11 @@ const PLAN = {
     ['vyrobna', 9, 84],
   ],
 };
-/** Plán národa: druhy staveb přeložené na jeho vlastní. */
-export const plan = (F, styl) => PLAN[styl].map(([co, n, od]) => [F[co] || co, n, od]);
+/** Plán národa: druhy staveb přeložené na jeho vlastní, na nejvyšší obtížnosti s druhou laboratoří. */
+export const plan = (F, styl, D = {}) =>
+  [...PLAN[styl], ...(D.druhaLab ? [['lab', 2, D.druhaLab]] : [])]
+    .sort((a, b) => a[2] - b[2])
+    .map(([co, n, od]) => [F[co] || co, n, od]);
 export const LAB = {
   hut: ['utok1', 'trist', 'hlaven', 'utok2', 'odpich', 'dalkomer', 'pancir1', 'pancir2', 'serie', 'dilna', 'pist'],
   priliv: ['utok1', 'enzym', 'pancir1', 'jed', 'utok2', 'anaer', 'hlas', 'pancir2', 'solna', 'proud', 'cara'],

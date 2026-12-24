@@ -38,13 +38,17 @@ platí dál.
   slabší ránu (41 místo 48) i méně zdraví a Pluton dostal na kolosy zbraň.
 - Každý národ má teď něco na kolosy: Molot Solenoid, Benthos Alpheus, Pluton Refractor a Pulsar. Tokamak a Eclipse jsou o něco slabší, Cetus
   naopak vydrží víc.
-- **Anaerobiosis** nechává těla bojovat po smrtelném zásahu asi půl vteřiny místo celé. Byl to zdaleka nejsilnější výzkum ve hře. Benthos
-  za to dostal silnější výzkum útoku (12 % místo 10).
-- **Oheň vyřadí štíty Plutonu o polovinu rychleji.** Sklo nemá rádo teplo.
+- **Anaerobiosis** nechává těla bojovat po smrtelném zásahu necelou půlvteřinu místo celé a stojí víc. Byl to zdaleka nejsilnější výzkum ve hře.
+  Benthos za to dostal silnější výzkum útoku (12 % místo 10).
+- **Pluton je křehčí, než vypadá.** Oheň vyřadí jeho štíty o polovinu rychleji a Kordit s Impaktorem mají proti sklu silnější ránu.
+- **Molot těží víc.** Jeho dělníci staví sami a mezitím netěží, takže do bitvy nosil o desetinu slabší vojsko. Konvertor teď vytaví z každého nákladu
+  o 18 % víc iridia (6). Kolonie Benthosu roste sama, ale spotřebuje 4 % každého nákladu. Mantle Bore Plutonu čerpá o desetinu míň.
 - Hromada Korditů už neporazí každé vojsko Plutonu: střepiny jejich střel berou okolí jen lehce, Refractor strojům ubírá víc, Paragon a Pulsar
   mají silnější ránu proti těžkým. Impaktor, Thermit a Megaton jsou o něco lepší, takže se Molotu vyplatí vojsko míchat.
-- Ranému hejnu Ocypodů ubyla desetina zdraví.
-- Čísla jsou změřená třemi způsoby: rané střety, hledání vojsk bez odpovědi a celé partie na všech sedmi mapách (`docs/VYVAZENI.md`).
+- **Kašlat na výzkum se nevyplatí.** Zkouška, kterou chtěl Ondřej: jedna strana staví jen základní jednotky a nic nezkoumá. Vyhrává jen rychlým útokem,
+  v delší partii skoro nikdy.
+- Čísla jsou změřená čtyřmi způsoby: rané střety, hledání vojsk bez odpovědi, nerovné souboje a celé partie na všech sedmi mapách
+  (`docs/VYVAZENI.md`).
 
 **Soupeř**
 
@@ -57,6 +61,8 @@ platí dál.
 - Na druhou centrálu opravdu ušetří. Dřív někdy pět minut seděl na 300 iridia a kupoval jen nejlevnější jednotky, nejčastěji Molot.
 - Neposílá dělníky jednoho za druhým na staveniště, které hlídají dravci.
 - Helium mu neleží ve skladu. Když se hromadí, přidá těžké stroje a postaví na ně další dílnu.
+- Iridium taky ne. Velitel přidává dílny a zázemí podle toho, kolik mu zbývá, a nezakládá další, dokud ty první stojí.
+- **Stratég** zkoumá ve dvou laboratořích naráz.
 - Bunkry staví jen Důstojník. Veliteli se vojsko zavřené v bunkru nevyplácelo, chybělo mu v poli.
 - Když je přesné místo pro centrálu zabrané, postaví ji vedle.
 - Důstojník útočí stejně často a stejně velkým vojskem jako dřív, jen líp složeným. Velitel je o dost silnější.

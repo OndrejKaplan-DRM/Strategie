@@ -129,7 +129,8 @@ export const AiHospodarstvi = {
             if (p.tech.size >= D.lab) break;
             if (p.J >= u.cost[0] + (save ? 60 : 0) && p.R >= u.cost[1] && sup > 26) {
               this.cmd([b.id], { t: 'research', id: it });
-            } else if (!save && D.id > 1 && sup > 34 && p.tech.size < (W.t - 230) / 70) save = u.cost; // na další vylepšení se šetří
+            } else if (!save && D.id > 1 && sup > 34 && p.tech.size < (W.t - 230) / (D.druhaLab ? 45 : 70))
+              save = u.cost; // na další vylepšení se šetří
             break;
           }
         }

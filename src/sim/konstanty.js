@@ -6,4 +6,4 @@ export const WELL_DARK = 2.1,
 /** Ložisko: nejvíc iridia a kolik ho na slunci za sekundu odkryje praskající skála. */
 export const TREE_MAX = 1100,
   TREE_GROW = 0.42,
-  VRT = 1.1; // iridium za sekundu z jednoho hlubinného vrtu
+  VRT = 1; // iridium za sekundu z jednoho hlubinného vrtu

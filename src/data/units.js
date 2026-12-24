@@ -38,7 +38,7 @@ export const UNITS = {
     time: 13,
     sup: 1,
     tags: ['lehky', 'stroj'],
-    w: { mine: 0.2, kind: 'proj', proj: 'nyt', dmg: 9, range: 5.5, cd: 0.78, wind: 0.08, speed: 26, air: true },
+    w: { mine: 0.2, kind: 'proj', proj: 'nyt', dmg: 9, bonus: { sklo: 0.5 }, range: 5.5, cd: 0.78, wind: 0.08, speed: 26, air: true },
     trist: 0.9, // s tříštivou municí: dosah střepin a jejich podíl na ráně
     strepiny: 0.15,
     dostrel: 1.5, // o kolik polí dál střílí po výzkumu (cile.js, PRODLOUZI)
@@ -86,7 +86,7 @@ export const UNITS = {
     time: 32,
     sup: 3,
     tags: ['tezky', 'stroj'],
-    w: { kind: 'melee', dmg: 28, bonus: { tezky: 12, stavba: 18 }, range: 0.5, cd: 1.5, wind: 0.32 },
+    w: { kind: 'melee', dmg: 28, bonus: { tezky: 12, stavba: 18, sklo: 6 }, range: 0.5, cd: 1.5, wind: 0.32 },
     charge: { min: 3, max: 8, speed: 9.5, stun: 0.9, push: 1.4, cd: 9 },
     desc: 'Rozeběhne se proti vzdálenějšímu cíli, odhodí ho a omráčí.',
   },
@@ -258,7 +258,7 @@ export const UNITS = {
     name: 'Ocypode',
     kod: 'Ocypode legio',
     role: 'Útočník zblízka',
-    hp: 70,
+    hp: 75,
     armor: 0,
     speed: 4.3,
     r: 0.46,

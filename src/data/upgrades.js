@@ -54,10 +54,10 @@ export const UPGRADES = {
   anaer: {
     name: { priliv: 'Anaerobiosis' },
     pro: 'zem',
-    cost: [175, 150],
-    time: 70,
+    cost: [200, 200],
+    time: 90,
     req: 'hlubina',
-    vydrz: 0.55, // o kolik vteřin přežijí smrtelný zásah; celá vteřina byla nejsilnější výzkum ve hře (docs/VYVAZENI.md)
+    vydrz: 0.45, // o kolik vteřin přežijí smrtelný zásah; celá vteřina byla nejsilnější výzkum ve hře (docs/VYVAZENI.md)
     desc: 'Tělo vydrží bez kyslíku: pozemní tvorové bojují po smrtelném zásahu ještě půl vteřiny.',
   },
   // Pluton

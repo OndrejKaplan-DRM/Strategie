@@ -75,6 +75,15 @@ národa), `foto.mjs` (libovolná scéna), `bitva.mjs`, `efekty.mjs`, `titul.mjs`
   (`command()` ho vrací). Benthos půl dne „prohrával na síle“, a přitom mu pravidla zamítala každou novou základnu vedle dravců.
 - Ruční spuštění workflow z cloudové sešny vrací 403, viz `docs/VYDANI.md`.
 
+## Souběžné sešny (od 24. 12. 2026)
+
+| Sešna  | Větev           | Co dělá                                                                                |
+| ------ | --------------- | -------------------------------------------------------------------------------------- |
+| hlavní | `vyvoj`, `main` | verze 2.4: vyrovnanost, soupeř, vydání, dokumenty                                      |
+| úrovně | `urovne`        | tři zkušební úrovně podle `docs/ZADANI_UROVNE.md` (tam je i tabulka, kdo smí co měnit) |
+
+Do cizí větve se neposílá. Deník `.std/journal.jsonl` se při slučování spojuje řádek po řádku.
+
 ## Standardy
 
 Repo je napojené na [STANDARDS](https://github.com/OndrejKaplan-DRM/STANDARDS) (etapa S2). `std` = `python3 <klon STANDARDS>/scripts/std.py`.

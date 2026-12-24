@@ -1,0 +1,34 @@
+// skutečné bitvy z partií přehrané v aréně: stejné jednotky, zdraví i výzkum, jen na rovině a naráz
+// node arena.mjs a b sa sb mapy semínka do
+import { availableParallelism } from 'node:os'; import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+const S0 = process.env.SRC || '/home/claude/svetlolom/src';
+if (isMainThread) {
+  const [, , a, b, sa, sb, mapy, sem, doo = '600'] = process.argv, l = [];
+  for (const s of sem.split(',')) for (const m of mapy.split(',')) for (const st of sa.split('+')) for (const sj of sb.split('+')) for (const o of [0, 1]) l.push([a, b, st, sj, m, s, o]);
+  const V = []; let i = 0;
+  await Promise.all(Array.from({ length: availableParallelism() }, () => new Promise((ok) => { const w = new Worker(new URL(import.meta.url), { workerData: { doo: +doo } }), dal = () => (i < l.length ? w.postMessage(l[i++]) : (w.postMessage(null), ok())); w.on('message', (v) => { V.push(...v); dal(); }); w.on('error', (e) => { console.error(e); ok(); }); dal(); })));
+  const vyp = (jm, q) => { if (q.length < 5) return; const w = q.map((v) => Math.sqrt(v.sA + v.sB)), W = w.reduce((s, v) => s + v, 0), p = (f) => q.reduce((s, v, k) => s + f(v) * w[k], 0) / W, se = (f) => { const m = p(f); return Math.sqrt(q.reduce((s, v, k) => s + (w[k] * (f(v) - m)) ** 2, 0)) / W; }, r = (v) => Math.log((v.lB + 60) / (v.lA + 60)), ar = (v) => Math.log((v.aB + 60) / (v.aA + 60)), d = (v) => r(v) - ar(v);
+    console.log(jm.padEnd(24), `bitev ${String(q.length).padStart(3)} | síly ${a}:${b} ${Math.exp(p((v) => Math.log(v.sA / v.sB))).toFixed(2)} | ve hře zničil:ztratil ${Math.exp(p(r)).toFixed(2)} | v aréně ${Math.exp(p(ar)).toFixed(2)} | hra/aréna ${Math.exp(p(d)).toFixed(2)} (${Math.exp(p(d) - 1.96 * se(d)).toFixed(2)}–${Math.exp(p(d) + 1.96 * se(d)).toFixed(2)})`); };
+  vyp('všechny', V); vyp('do 7 min', V.filter((v) => v.t < 420)); vyp('po 7 min', V.filter((v) => v.t >= 420));
+  for (const k of ['A', 'B', '-']) vyp({ A: 'u základny ' + a, B: 'u základny ' + b, '-': 'v poli' }[k], V.filter((v) => v.kde === k));
+  vyp('velké', V.filter((v) => v.sA + v.sB > 1600)); vyp('tma', V.filter((v) => v.L < 0.4)); vyp('světlo', V.filter((v) => v.L > 0.6));
+  vyp('Molot níž', V.filter((v) => v.vys < 0)); vyp('Molot výš', V.filter((v) => v.vys > 0)); vyp('stejně vysoko', V.filter((v) => v.vys === 0));
+} else {
+  const { MAPS } = await import(S0 + '/data/maps.js'), { buildMap } = await import(S0 + '/sim/mapgen.js'), { World } = await import(S0 + '/sim/world.js'), { AI } = await import(S0 + '/sim/ai.js'), { command } = await import(S0 + '/sim/commands.js');
+  const sem = (t) => [...t].reduce((h, z) => (h * 31 + z.charCodeAt(0)) % 999983, 7), hyp = Math.hypot, sila = (u) => (u.def.cost[0] + u.def.cost[1]) * (0.35 + (0.65 * (u.hp + (u.lesk || 0))) / (u.hpMax + (u.leskMax || 0))), cena = (u) => u.def.cost[0] + u.def.cost[1];
+  const rovina = buildMap({ id: 'v', w: 84, h: 52, sym: 1, seed: 3, biome: 'plane', ground: 1, shapes: [], ramps: [], bases: [], flora: 0, light: {} });
+  const arena = (S, tech, L, fs) => { const W = new World(rovina, fs.map((f, i) => ({ faction: f, team: i })), { seed: 5, light: { lock: L }, empty: true, noEnd: true }), ai = W.players.map((p) => new AI(W, p, 2)); W.players.forEach((p, i) => { for (const id of tech[i]) W.finishResearch(p, id, { x: 0, z: 0 }); }); const z = [0, 0];
+    for (const o of [0, 1]) { const l = [...S[o]].sort((x, y) => (x.r || 5) - (y.r || 5)); let rad = 0, sir = 0; const ids = []; for (const q of l) { const r = 1.1; if (sir + r > 15) { sir = 0; rad += 1.7; } const u = W.addUnit(q.t, o, 42 + (o ? 1 : -1) * (6 + rad), 18.5 + sir + r / 2); sir += r; u.hp = Math.max(1, u.hpMax * q.h); if (u.leskMax) u.lesk = u.leskMax * q.l; ids.push(u.id); } command(W, o, ids, { t: 'amove', x: o ? 20 : 64, z: 26 }); }
+    for (let n = 0; n < 60 * 20; n++) { W.step(); for (const e of W.events) if (e.e === 'death' && e.kind === 'u') z[e.owner] += cena(e.ent); W.events.length = 0; for (const a of ai) { const k = W.tick + a.off; if (k % 20 === 0) a.look(); if (k % 7 === 3) a.micro(); } if (n % 20 === 0) { const c = [0, 0]; for (const u of W.units) if (!u.dead) { c[u.owner]++; if (u.order.t === 'idle' && !u.tgt) command(W, u.owner, [u.id], { t: 'amove', x: u.owner ? 20 : 64, z: 26 }); } if (!c[0] || !c[1]) break; } } return z; };
+  parentPort.on('message', (m) => { if (!m) return process.exit(0); const [a, b, sa, sb, map, s, o] = m, fs = o ? [b, a] : [a, b], ia = o, ib = 1 - o;
+    const W = new World(buildMap(structuredClone(MAPS[map])), fs.map((f, i) => ({ faction: f, start: 4 === MAPS[map].players ? i * 2 : i })), { seed: sem([s, map, a, b, sa, sb, o].join()), style: o ? [sb, sa] : [sa, sb], mista: true, udalosti: true, zver: true });
+    W.ai = W.players.filter((p) => !p.neutral).map((p) => new AI(W, p, 2)); const B = [], hotove = [];
+    while (!W.over && W.t < workerData.doo) { W.step(); W.events.length = 0; if (W.tick % 10) continue; for (const q of B) q.nx = q.nz = q.n = 0;
+      for (const u of W.units) { if (u.dead || u.zv || u.def.worker || u.owner > 1 || !u.def.cost[0]) continue; const t = u.tgt && W.get(u.tgt); const boj = (W.t - u.hurtT < 1.5 && u.hitBy && W.get(u.hitBy)?.owner === 1 - u.owner) || (t && t.kind === 'u' && !t.dead && t.owner === 1 - u.owner && !t.def.worker && u.def.w && hyp(t.x - u.x, t.z - u.z) < (u.def.w.range || 1) + 1.6); if (!boj) continue;
+        let q = B.find((k) => hyp(k.x - u.x, k.z - u.z) < 13); if (!q) { q = { x: u.x, z: u.z, t: W.t, L: W.light.at(u.x, u.z), S: [new Map(), new Map()], tech: W.players.slice(0, 2).map((p) => [...p.tech]), vy: [[], []] }; q.nx = q.nz = q.n = 0; B.push(q); }
+        q.nx += u.x; q.nz += u.z; q.n++; q.konec = W.t; q.vy[u.owner].push(W.level(u.x, u.z)); if (!q.S[u.owner].has(u.id)) q.S[u.owner].set(u.id, { t: u.type, h: u.hp / u.hpMax, l: u.leskMax ? u.lesk / u.leskMax : 0, r: u.def.w?.range, s: sila(u), c: cena(u) }); }
+      for (let i = B.length - 1; i >= 0; i--) { const q = B[i]; if (q.n) { q.x += (q.nx / q.n - q.x) * 0.4; q.z += (q.nz / q.n - q.z) * 0.4; } if (W.t - q.konec > 6 || W.t > workerData.doo - 1) { B.splice(i, 1); const sm = (k) => [...q.S[k].values()].reduce((r, v) => r + v.s, 0), zt = (k) => [...q.S[k]].reduce((r, [id, v]) => r + (W.get(id) ? 0 : v.c), 0), sA = sm(ia), sB = sm(ib);
+          if (sA > 250 && sB > 250) { let kde = '-', kd = 22; for (const h of W.builds) if (!h.dead && h.def.hq && h.owner < 2) { const d = hyp(h.x - q.x, h.z - q.z); if (d < kd) { kd = d; kde = h.owner === ia ? 'A' : 'B'; } } const z = arena([[...q.S[0].values()], [...q.S[1].values()]], q.tech, q.L < 0.5 ? 0 : 1, fs), pr = (l) => l.reduce((r, v) => r + v, 0) / (l.length || 1), dv = pr(q.vy[ia]) - pr(q.vy[ib]);
+            hotove.push({ t: q.t, L: q.L, sA, sB, lA: zt(ia), lB: zt(ib), aA: z[ia], aB: z[ib], kde, vys: Math.abs(dv) < 0.25 ? 0 : dv }); } } } }
+    parentPort.postMessage(hotove); });
+}

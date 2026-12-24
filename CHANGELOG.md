@@ -10,7 +10,8 @@ platí dál.
 - Každý národ má svůj: **Dural** (Molot) se čtyřmi velkými rotory na nosnících nad trupem spouští rampu, **Nautilus** (Benthos) nese vojsko
   ve schránce, **Tesseract** (Pluton) ho drží v magnetickém poli, dobíjí mu štíty a vysadí všechny naráz. Vejde se osm míst.
 - Naloží se pravým tlačítkem, vysadí klávesou nebo tlačítkem na místo, za letu i přes útesy. Na dotyku stačí ťuknout.
-- Soupeř výsadky dělá a brání se jim. Když nepřítel vysadí u tvé základny, ozve se poradce a místo zabliká na malé mapě.
+- Soupeř výsadky dělá a brání se jim. Stroj vyletí napřed a vojsko vyrazí tak, aby oba dorazili zároveň; před přesilou se otočí. Když
+  nepřítel vysadí u tvé základny, ozve se poradce a místo zabliká na malé mapě.
 
 **Zvěř**
 
@@ -29,6 +30,18 @@ platí dál.
 - Kolem staveb a na cestách, kudy se hodně chodí, se krajina mění: u Molotu betonové panely a ušlapaná struska, u Benthosu povlak, u Plutonu
   slinuté sklo. Jednotky jsou na ní u základny líp vidět. Je to jen obraz, na pravidla nemá vliv, a uloží se s pozicí.
 
+**Síla národů**
+
+- Každý národ má zbraň na kolosy: Molot Solenoid, Benthos Alpheus, Pluton letku a Pulsar. Pluton navíc dostal odpověď na Impaktory
+  (Paragon). Kolosy jsou o něco slabší, zůstávají ale nejsilnější jednotkou, na kterou se šetří.
+- **Oheň vyřadí štíty Plutonu o polovinu rychleji.** Sklo nemá rádo teplo.
+- Čísla jsou změřená ve třech vrstvách: rané střety, dlouhé bitvy a celé partie na všech sedmi mapách (`docs/VYVAZENI.md`).
+
+**Soupeř**
+
+- Když mu dochází iridium, přestěhuje se na nové ložisko. Dřív po dvanácté minutě často hladověl.
+- Když je přesné místo pro centrálu zabrané, postaví ji vedle.
+
 **Vzhled a texty**
 
 - Krystaly iridia jsou granátově červené a jemně rezavě žhnou, takže se nepletou s modrou Plutonu.
@@ -37,6 +50,9 @@ platí dál.
 **Opravy**
 
 - Nautilus se kreslil o třetinu menší a nenakláněl se spirálou ke kameře, Dural byl o osminu menší. Měřítko modelu se nepoužívalo.
+- Některé starší modely měly díry (stěny Kombinátu a Arzenálu, střecha Aerodoku a další). Všechny jsou přepečené a hlídá to zkouška.
+- Meteorit už nemůže zasypat krystaly místo, kam se staví nová základna.
+- Na telefonu jde ťuknout na letící stroj, i když se míří vedle trupu.
 
 ## 2.3.0 (23. 12. 2026)
 

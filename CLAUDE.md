@@ -10,8 +10,9 @@ Původní strategie v reálném čase (druh hry jako StarCraft I, vlastní svět
 3. `DECISIONS.md` – proč je to takhle (a co už bylo zamítnuté).
 4. `.std/lessons.md` a sekce Varování v `.std/digest.md` – poučení z deníku.
 5. Podle úkolu: `ARCHITECTURE.md` (kód), `docs/GRAFIKA.md` (modely, povrchy, oheň), `docs/ZVUK.md` (databáze zvuků, hudba, hlasy),
-   `docs/VYVAZENI.md` (jak se měří a ladí síla národů), `docs/SROVNANI_STARCRAFT.md` (co ještě chybí a co stojí za to), `docs/MAP.md` (seznam souborů), `docs/VYDANI.md` (program pro Windows, web, jeden
-   soubor; veřejné vydání spouští jen Ondřej).
+   `docs/VYVAZENI.md` (jak se měří a ladí síla národů), `docs/PRIBEH.md` (nová kostra příběhu, čeká na schválení) a `docs/SVET.md` (fyzika
+   světa se zdroji, Ondřejovy poznámky), `docs/SROVNANI_STARCRAFT.md` (co ještě chybí a co stojí za to), `docs/MAP.md` (seznam souborů),
+   `docs/VYDANI.md` (program pro Windows, web, jeden soubor; veřejné vydání spouští jen Ondřej).
 
 ## Kdo je Ondřej a jak s ním
 
@@ -58,6 +59,8 @@ národa), `foto.mjs` (libovolná scéna), `bitva.mjs`, `efekty.mjs`, `titul.mjs`
 9. Hlášky (`src/data/hlasy.js`, texty misí) jsou namluvené: změna slova znamená novou nahrávku (`docs/ZVUK.md`, část Hlasy), jinak
    `test/zvuky.mjs` spadne. Klíč ElevenLabs je jen v tajných proměnných repa; nežádat o něj, nevypisovat. Před placenou dávkou říct cenu.
 10. Nové nastavení patří do `SCHEMA` v `src/core/settings.js`; nabídka, uložení i návrat k výchozímu vzniknou samy.
+11. Příběh, jména a texty se nemění po kouskách: až Ondřej schválí `docs/PRIBEH.md`, půjde to do hry najednou i s hlasy (jeho rozhodnutí
+    z 23. 12. 2026).
 
 ## Pasti, na kterých už někdo stál
 
@@ -68,6 +71,8 @@ národa), `foto.mjs` (libovolná scéna), `bitva.mjs`, `efekty.mjs`, `titul.mjs`
 - `T.sim()` zahazuje události; `V.all = true` potřebuje ještě `terrain.revealAll()`; po `addUnit` běží půl vteřiny růst (kus vypadá rozbitý).
 - Kreslení delší než 2 s v jednom volání shodí slabou kartu. Drahé věci dělit.
 - `pkill -f` zabije i vlastní shell. Vždy podle čísla procesu.
+- **Soupeř, který nestaví nebo nekupuje** (24. 12. 2026): než se začnou měnit čísla jednotek, vypsat odmítnuté rozkazy i s důvodem
+  (`command()` ho vrací). Benthos půl dne „prohrával na síle“, a přitom mu pravidla zamítala každou novou základnu vedle dravců.
 - Ruční spuštění workflow z cloudové sešny vrací 403, viz `docs/VYDANI.md`.
 
 ## Standardy

@@ -276,6 +276,52 @@ for (const f of ['hut', 'priliv', 'chor']) {
     proc = canPlace(W, W.players[0], 'majak', Math.floor(e.x - 0.5), Math.floor(e.z - 0.5));
   zk('v doupěti dravce se nestaví', proc.includes('dravec'), proc);
 }
+// u startů a prvního dalšího ložiska dravci dělníky neloví
+for (const def of Object.values(MAPS)) {
+  const W = new World(
+      buildMap(structuredClone(def)),
+      ['hut', 'chor'].map((faction, i) => ({ faction, start: def.players === 4 ? i * 2 : i })),
+      { seed: 3, zver: true }
+    ),
+    S = W.map.starts,
+    dalsi = W.map.bases.filter((b) => !S.some((s) => hyp(s.x - b.x, s.z - b.z) < 3)),
+    prvni = S.map((s) => dalsi.reduce((a, b) => (hyp(b.x - s.x, b.z - s.z) < hyp(a.x - s.x, a.z - s.z) ? b : a))),
+    D = W.stada.filter((s) => W.get(s.ids[0]).def.zver === 'drava');
+  zk(`${def.id}: dravci tu žijí`, D.length > 1, D.length);
+  zk(
+    `${def.id}: dravci nechají těžaře na pokoji`,
+    D.every((s) => prvni.every((b) => hyp(b.x - s.hx, b.z - s.hz) - s.dal > 6.5)),
+    D.map((s) => Math.min(...prvni.map((b) => hyp(b.x - s.hx, b.z - s.hz) - s.dal)).toFixed(1)).join()
+  );
+}
+// k rozestavěné stavbě, kterou hlídají dravci, soupeř další dělníky neposílá
+{
+  const W = new World(
+      buildMap(structuredClone(MAPS.hraz)),
+      [
+        { faction: 'hut', start: 0 },
+        { faction: 'chor', start: 1 },
+      ],
+      { seed: 3, zver: true }
+    ),
+    p = W.players[0],
+    h = W.map.starts[0],
+    ai = new AI(W, p, 2);
+  for (let i = 0; i < 6; i++) W.addUnit('kovar', 0, h.x + 4 + (i % 3), h.z + 4 + (i >> 1));
+  ai.look();
+  const b = W.addBuilding('kotelna', 0, Math.round(h.x + 8), Math.round(h.z + 2), 0.1);
+  for (const u of ai.ws) ai.cmd([u.id], { t: 'idle' });
+  W.step();
+  ai.look();
+  ai.assign(ai.hqs());
+  const stavi = () => ai.ws.filter((u) => ['repair', 'construct'].includes(u.order.t) && u.order.id === b.id).length;
+  zk('na volné staveniště dělníka pošle', stavi() > 0, stavi());
+  ai.doupata = new Map([[1, { id: 1, x: b.x + 4, z: b.z, sila: 900, n: 3 }]]);
+  ai.pastevec();
+  zk('od dravců ho odvolá', stavi() === 0, stavi());
+  ai.assign(ai.hqs());
+  zk('a jiného tam nepošle', stavi() === 0, stavi());
+}
 // červ v noře se nehne ani o kus
 {
   const W = svet('hut'),

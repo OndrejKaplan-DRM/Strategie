@@ -71,7 +71,7 @@ pozdní má všechno. Helia smí být ve vojsku nejvýš asi pětina ceny, víc 
 
 Vojska nevybírá člověk. Obě strany začnou třemi, odehrají je každé s každým a pak každá hledá nové, které porazí to, co druhá právě hraje:
 zkusí dvacet dva kandidátů, pět nejlepších znovu, a co vyhraje, přidá do tabulky. Pořád dokola, dokud se dá něco najít. Vybraná vojska
-tu do 24. 12. byla taky, jenže mezi nimi chybělo to nejlepší: **Diadema s Archelony a trochou Alpheů porážela ve verzi 2.3 i v náhledu 2.4 každé vojsko, které
+tu do 24. 12. byla taky, jenže mezi nimi chybělo to nejlepší: **Diadema s Archelony a trochou Alpheů porážela v náhledu 2.4 každé vojsko, které
 Molot ve střední fázi postavil** (rovnováha −0,42), a tabulka tvrdila, že je všechno v pořádku.
 
 Univerzální vojsko by poznal řádek, ve kterém ani nejlepší odpověď nevyhrává.

@@ -45,6 +45,15 @@ for (const [id, def] of vsechny) {
           m.wells.filter((t) => hyp(t.x - s.x, t.z - s.z) < 14).length
       );
       if (new Set(kolik).size > 1) vady.push(`nestejné začátky: ${kolik.join(', ')}`);
+      // na zahalené místo nesmí dělníci narazit při těžbě: ve hnízdě spí stráže (na Relé Lambda jich to stálo tři až sedm)
+      const dalsi = m.bases.filter((b) => !m.starts.some((s) => hyp(s.x - b.x, s.z - b.z) < 3)),
+        doma = m.starts.flatMap((s) => [
+          s,
+          dalsi.reduce((a, b) => (hyp(b.x - s.x, b.z - s.z) < hyp(a.x - s.x, a.z - s.z) ? b : a)),
+        ]);
+      for (const q of m.mista)
+        if (doma.some((b) => hyp(b.x - q.x, b.z - q.z) - 0.8 * q.r < 8))
+          vady.push(`zahalené místo ${q.x},${q.z} otevřou dělníci při těžbě`);
     }
   }
   n++;

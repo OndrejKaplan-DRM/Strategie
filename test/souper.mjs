@@ -240,6 +240,29 @@ for (const [kolik, utecou] of [
     del.map((u) => u.order.t).join()
   );
 }
+// Na druhou centrálu dojde i při rychlém útoku. Dřív soupeř seděl na 300 až 350 iridia: šetřil tři čtvrtiny ceny a zbytek mu ukusovaly
+// jednotky za 50, takže ji Molot stavěl v šesté minutě, nebo vůbec, a uměl zatím kupovat jen Kordity.
+for (const f of N) {
+  const W = new World(
+    buildMap(structuredClone(MAPS.hraz)),
+    [0, 1].map((start) => ({ faction: f, start })),
+    { seed: 11, style: ['spech', 'spech'], mista: true, zver: true }
+  );
+  W.ai = W.players.filter((p) => !p.neutral).map((p) => new AI(W, p, 2));
+  const kdy = [0, 0];
+  let sedi = 0;
+  while (W.t < 285 && !W.over) {
+    W.step();
+    W.events.length = 0;
+    if (W.tick % 20) continue;
+    for (const i of [0, 1]) {
+      if (W.players[i].J >= 300 && W.t > 60) sedi++;
+      if (!kdy[i] && W.builds.filter((b) => !b.dead && b.owner === i && b.def.hq).length > 1) kdy[i] = W.t;
+    }
+  }
+  over(`${f}: druhá centrála při rychlém útoku do 4:45`, kdy[0] && kdy[1], kdy.map((t) => t.toFixed(0)).join());
+  over(`${f}: nesedí na iridiu`, sedi < 60, sedi);
+}
 over('odpověď na cizí vojsko něco přinese', zisk.reduce((a, b) => a + b, 0) / zisk.length > 0.05);
 console.log(`soupeř: ${ok} v pořádku, ${chyb} chyb`);
 process.exit(chyb ? 1 : 0);

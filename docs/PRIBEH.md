@@ -27,6 +27,8 @@ Delší doba by navíc nepomohla. Lidé se tělem za 120 000 let skoro nezměnil
 
 Prozradí to archiv Plutonu. Je v něm třiadvacet různých událostí se stejným časem a stroje je měly za poškozené záznamy. Ve skutečnosti uplynulo 22 × 136,1 + 41 = 3 035 let.
 
+Druhá cesta k témuž číslu leží v kronice Delty (epizoda 1). Z vyříznuté strany 40 zůstal na straně 41 otisk „rok 243\_ od založení města“. Rok 2 435 a šest set let nového letopočtu dají 3 035. Obě cesty se potkají ve čtvrté epizodě.
+
 ## Proč na čísle záleží: ukáže, kde leží loď
 
 Příď lodi zůstala na ledu a ledovec ji odnesl. Kdo ji chce najít, potřebuje tři údaje a každý národ má jen jeden.
@@ -126,7 +128,9 @@ Pořád se staví, těží a bojuje. Příběh leží v nálezech, které se nos
 
 ### 1. Molot, Závod Delta: přežít
 
-1. **Ticho.** Žádný úvod. Tma, šest strojů a spojení neodpovídá. Postav základnu a vydrž, než přijde světlo. _Nález:_ starý šroub ve šrotu.
+Scénář větu po větě: `EPIZODA_1.md`.
+
+1. **Ticho.** Žádný úvod. Tma, šest strojů a spojení neodpovídá. Postav základnu a vydrž, než přijde světlo. _Nález:_ starý šroub v ledu.
 2. **Cizí stroj.** První střet s Plutonem. _Nález:_ matice z jeho vraku pasuje na náš šroub.
 3. **Zběhové.** Spojení se vrátí a s ním Vossova garda, která má Deltu zatknout. Molot proti Molotu. _Nález:_ kronika, které chybí začátek.
 

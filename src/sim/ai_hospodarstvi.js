@@ -91,7 +91,7 @@ export const AiHospodarstvi = {
         if (this.construct(type)) return;
         continue;
       }
-      if (!save && (p.J < d.cost[0] || p.R + 25 >= d.cost[1])) save = d.cost;
+      if (!save && (p.J < d.cost[0] || p.R + 25 >= d.cost[1])) save = d.hq ? this.naZakladnu(d.cost) : d.cost;
       break;
     }
     // věže u ložisek, když přišel nájezd
@@ -110,7 +110,7 @@ export const AiHospodarstvi = {
       D.id > 0 &&
       !danger &&
       p.done[F.basic] &&
-      p.J > 220 &&
+      p.J > 220 + (save?.vse ? save[0] : 0) &&
       (p.count[UNITS.nytar.id] || 0) > 5 &&
       this.bs.filter((b) => b.def.posadka).length < Math.min(D.id, hqs.length)
     )
@@ -136,13 +136,23 @@ export const AiHospodarstvi = {
     // přebytek: další výrobny
     if (
       D.id > 0 &&
-      p.J > (D.id > 1 ? 320 + (save ? 60 : 0) : 650) &&
+      p.J > (D.id > 1 ? 320 + (save ? Math.max(60, save[0] - 200) : 0) : 650) &&
       sup > (D.id > 1 ? 20 : 40) &&
       this.bs.filter((b) => !b.ready && b.def.train && !b.def.hq).length < 2
     ) {
       const t = this.chybiVyrobna();
       if (t && this.bs.filter((b) => b.type === t).length < 5 + Math.min(3, Math.floor(p.J / 700))) this.construct(t);
     }
+  },
+  /**
+   * Na novou centrálu se chvíli šetří vedle vojska. Když to trvá, dostane přednost: jednotky za 50 iridia by ze skladu pořád ukusovaly,
+   * na centrálu by nikdy nedošlo a na dražší jednotky taky ne.
+   */
+  naZakladnu(cena) {
+    const { W } = this;
+    if (W.t - (this.setriT ?? -99) > 6) this.setriOd = W.t;
+    this.setriT = W.t;
+    return W.t - this.setriOd > 10 ? Object.assign([...cena], { vse: true }) : cena;
   },
   /** Kolik iridia zbývá dělníkům na dosah centrály. */
   iridiumU(h) {
@@ -223,7 +233,7 @@ export const AiHospodarstvi = {
           if (spot) break;
         }
     }
-    if (!spot) return false;
+    if (!spot || this.uDravcu(type, spot.cx, spot.cz)) return false;
     if (d.f === 'priliv' && !d.hq) return this.cmd([], { t: 'build', type, ...spot });
     const w = this.ws
       .filter((u) => (u.order.t === 'gather' && !u.queue.length) || u.order.t === 'idle')
@@ -315,7 +325,7 @@ export const AiHospodarstvi = {
       }
     if (this.F.id === 'hut')
       for (const b of this.bs)
-        if (!b.ready) {
+        if (!b.ready && !this.hlidano(b)) {
           const on = this.ws.filter((u) => u.order.t === 'construct' && u.order.id === b.id).length,
             w = b.def.train || b.def.hq ? (this.ws.length > 16 ? 2 : 1) : 1;
           if (on < w && !this.ws.some((u) => u.order.t === 'build')) {

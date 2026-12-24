@@ -13,7 +13,8 @@ const HOUF = 5, // kolik kusů má plaché stádo
   PAR = 2, // a kolik krotkých zvířat žije u každé základny
   UTEK = 10, // jak daleko houf odběhne, v polích
   KLID = 14, // za kolik sekund bez rušení se zase vrátí domů
-  DALEKO = 15, // dál od doupěte dravec kořist nehoní
+  DALEKO = 15, // dál od doupěte dravec kořist nehoní (stádo může mít méně: s.dal)
+  POKOJ = 18, // tak daleko od startů a prvních dalších ložisek musí doupě být, aby dravci nežrali dělníky při práci
   VZTEK = 12; // s, po které si dravec pamatuje, kdo na něj zaútočil
 /** Kolik iridia přinese krotké zvíře najednou a jak dlouho se mezitím pase. */
 export const NESE = 8,
@@ -78,16 +79,28 @@ export function zalozZver(W) {
         d: Math.min(...O.map((f) => f(b.x, b.z)).map(([x, z]) => hyp(x - start.x, z - start.z))),
       }))
       .sort((a, b) => a.d - b.d || a.b.x - b.b.x);
+  const doma = [start, dal[0]?.b].filter(Boolean).flatMap((b) => O.map((f) => f(b.x, b.z))),
+    odDomova = (p, b) =>
+      Math.min(...doma.filter(([x, z]) => hyp(x - b.x, z - b.z) > 1).map(([x, z]) => hyp(x - p[0], z - p[1])));
   const kolem = (b, kdo, vzdal, uhel, r) => {
     const c = oblast(W, b),
-      p = najdi(W, b.x + Math.cos(b.ang + uhel) * vzdal, b.z + Math.sin(b.ang + uhel) * vzdal, c, r);
+      misto = (u) => najdi(W, b.x + Math.cos(b.ang + u) * vzdal, b.z + Math.sin(b.ang + u) * vzdal, c, r);
+    let p = misto(uhel);
+    if (p && b !== start && odDomova(p, b) < POKOJ)
+      p = [0.5, -0.5, 1, 0]
+        .map((q) => misto(uhel + q * Math.PI))
+        .reduce((a, q) => (q && odDomova(q, b) > odDomova(a, b) ? q : a), p);
     if (!p) return;
+    // těžaře u prvního dalšího ložiska dravci nechají být, i když je doupě hned vedle
+    const dosah = Math.min(DALEKO, Math.max(6, odDomova(p, b) - 7));
     O.forEach((f, k) => {
       if (b.once && k >= b.once) return;
       const q = f(...p),
         [t, n] = kdo(k),
         i = W.nav.idx(...q);
-      if (W.nav.clear[i]) stado(W, D[t], q[0], q[1], n);
+      if (!W.nav.clear[i]) return;
+      const s = stado(W, D[t], q[0], q[1], n);
+      if (t === 'drava') s.dal = dosah;
     });
   };
   // čísla startů jdou po obrazech stejně, jak je zakládá mapgen
@@ -238,7 +251,7 @@ function korist(W, u, s) {
     bd = 1e9;
   W.near(u.x, u.z, 12, (e) => {
     const p = hrac(W, e);
-    if (!p || e.kind !== 'u' || e.hidden || !canHit(u, e) || hyp(e.x - s.hx, e.z - s.hz) > DALEKO) return;
+    if (!p || e.kind !== 'u' || e.hidden || !canHit(u, e) || hyp(e.x - s.hx, e.z - s.hz) > (s.dal ?? DALEKO)) return;
     let R = SMYSLY[p.faction].drav;
     R = R && R + noc;
     if (s.zlT > W.t && s.zlob === p.team) R = Math.max(R, 10);

@@ -34,9 +34,12 @@ platí dál.
 - **Benthos měl vojsko, na které nebyla odpověď**: Diadema s Archelony a trochou Alpheů porážela ve střední fázi všechno, co Molot postavil.
   Našlo ho hledání, které obě strany nechává střídavě vymýšlet vojsko proti tomu druhému. Diadema teď dává těžkým strojům jen o 2 víc (4) a
   Alpheus má slabší ránu (21,5 místo 23). Zato kolosům dá Alpheus o 36 víc, takže i Benthos na ně má zbraň.
-- **Anaerobiosis** nechává těla bojovat po smrtelném zásahu půl vteřiny místo celé. Byl to zdaleka nejsilnější výzkum ve hře.
-- Každý národ má něco na kolosy: Molot Solenoid, Benthos Alpheus, Pluton letku a Pulsar. Kolosy jsou o něco slabší, zůstávají ale
-  nejsilnější jednotkou, na kterou se šetří.
+- **Molot měl takové vojsko v pozdní hře**: Kordit s Tokamakem a pár Solenoidy porážel všechno, co proti němu Pluton postavil. Tokamak má
+  slabší ránu (41 místo 48) i méně zdraví a Pluton dostal na kolosy zbraň.
+- Každý národ má teď něco na kolosy: Molot Solenoid, Benthos Alpheus, Pluton Refractor a Pulsar. Tokamak a Eclipse jsou o něco slabší, Cetus
+  naopak vydrží víc.
+- **Anaerobiosis** nechává těla bojovat po smrtelném zásahu asi půl vteřiny místo celé. Byl to zdaleka nejsilnější výzkum ve hře. Benthos
+  za to dostal silnější výzkum útoku (12 % místo 10).
 - **Oheň vyřadí štíty Plutonu o polovinu rychleji.** Sklo nemá rádo teplo.
 - Hromada Korditů už neporazí každé vojsko Plutonu: střepiny jejich střel berou okolí jen lehce, Refractor strojům ubírá víc, Paragon a Pulsar
   mají silnější ránu proti těžkým. Impaktor, Thermit a Megaton jsou o něco lepší, takže se Molotu vyplatí vojsko míchat.
@@ -51,6 +54,8 @@ platí dál.
 - Dělníci před vojskem utečou k jiné základně nebo za centrálu a po boji se vrátí. Přepady na tvé dělníky dělá míň často, ale na místo,
   které hlídáš nejhůř.
 - Když mu dochází iridium, přestěhuje se na nové ložisko. Dřív po dvanácté minutě často hladověl.
+- Na druhou centrálu opravdu ušetří. Dřív někdy pět minut seděl na 300 iridia a kupoval jen nejlevnější jednotky, nejčastěji Molot.
+- Neposílá dělníky jednoho za druhým na staveniště, které hlídají dravci.
 - Když je přesné místo pro centrálu zabrané, postaví ji vedle.
 - Důstojník útočí stejně často a stejně velkým vojskem jako dřív, jen líp složeným. Velitel je o dost silnější.
 
@@ -64,6 +69,8 @@ platí dál.
 - Nautilus se kreslil o třetinu menší a nenakláněl se spirálou ke kameře, Dural byl o osminu menší. Měřítko modelu se nepoužívalo.
 - Některé starší modely měly díry (stěny Kombinátu a Arzenálu, střecha Aerodoku a další). Všechny jsou přepečené a hlídá to zkouška.
 - Meteorit už nemůže zasypat krystaly místo, kam se staví nová základna.
+- **Relé Lambda:** u první další základny leželo zahalené místo tak blízko, že si dělníci při těžbě sami otevřeli hnízdo a stráže jich několik
+  zabily. Místo je teď dál a dravci z vedlejšího ložiska těžaře neloví. Na ostatních mapách to hlídá zkouška.
 - Na telefonu jde ťuknout na letící stroj, i když se míří vedle trupu.
 
 ## 2.3.0 (23. 12. 2026)

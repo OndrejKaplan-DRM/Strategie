@@ -2,7 +2,7 @@
 import { BUILDINGS } from '../data/buildings.js';
 import { hyp } from '../core/math.js';
 
-const HLIDA = 11; // jak daleko od ložiska dravci ještě vadí stavbě
+const HLIDA = 13; // jak daleko od ložiska dravci ještě vadí stavbě
 
 /** Metody třídy AI (this = soupeř). */
 export const AiZver = {
@@ -39,7 +39,12 @@ export const AiZver = {
     for (const d of this.doupata.values()) if (hyp(d.x - b.x, d.z - b.z) < HLIDA) return d;
     return null;
   },
-  /** Jeden dělník dojde pro krotké zvíře a vrátí se k práci. Stavitel, který míří k dravcům, se otočí. */
+  /** Stojí nebo má stát stavba na dosah dravců? Kdo tam jde stavět, toho sežerou. */
+  uDravcu(type, cx, cz) {
+    const r = BUILDINGS[type].size / 2;
+    return this.hlidano({ x: cx + r, z: cz + r });
+  },
+  /** Jeden dělník dojde pro krotké zvíře a vrátí se k práci. Stavitel, který míří k dravcům nebo tam staví, se otočí. */
   pastevec() {
     const { W } = this;
     if (!W.stada.length) return;
@@ -51,8 +56,9 @@ export const AiZver = {
       if (w && this.cmd([w.id], { t: 'ochoc', id: a.id })) this.pastT = W.t + 25;
     }
     for (const u of this.ws) {
-      const o = u.order;
-      if (o.t !== 'build' || !BUILDINGS[o.type].hq || !this.hlidano({ x: o.cx + 2.5, z: o.cz + 2.5 })) continue;
+      const o = u.order,
+        b = o.t === 'construct' || o.t === 'repair' ? W.get(o.id) : null;
+      if (!(o.t === 'build' ? this.uDravcu(o.type, o.cx, o.cz) : b && !b.ready && this.hlidano(b))) continue;
       const t = W.treesNear(this.home.x, this.home.z, 11)[0];
       if (t) this.cmd([u.id], { t: 'gather', id: t.id });
     }
@@ -74,10 +80,10 @@ export const AiZver = {
       this.cmd([id], { t: 'attack', id: e.id });
     }
   },
-  /** Doupě, které stojí v cestě další základně a na které už má dost vojska. */
+  /** Doupě u vlastní rozestavěné stavby nebo v cestě další základně, na které už má dost vojska. */
   doupeKVycisteni(sila) {
     if (!this.doupata?.size) return null;
-    const b = this.nextBase(true),
+    const b = this.bs.find((h) => (h.def.hq || !h.ready) && this.hlidano(h)) || this.nextBase(true),
       d = b && this.hlidano(b);
     return d && sila > d.sila * 1.9 ? { x: d.x, z: d.z, k: 'doupe', id: d.id, open: false } : null;
   },

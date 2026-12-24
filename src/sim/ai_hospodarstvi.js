@@ -55,8 +55,8 @@ export const AiHospodarstvi = {
         this.bs.filter((b) => !b.ready && b.def.sup).reduce((s, b) => s + b.def.sup, 0) + this.planned(F.supply) * 8;
     if (
       p.supMax < p.cap &&
-      free + growing < Math.min(18, 2.5 + prodCap * (D.id ? 0.95 : 0.5)) &&
-      this.buildingNow(F.supply) < (sup > 50 ? 3 : 1) + (free < 2 ? 1 : 0)
+      free + growing < Math.min(D.id > 1 ? 28 : 18, 2.5 + prodCap * (D.id ? 0.95 : 0.5)) &&
+      this.buildingNow(F.supply) < (sup > 50 ? (sup > 80 && D.id > 1 ? 4 : 3) : 1) + (free < 2 ? 1 : 0)
     ) {
       if (this.construct(F.supply)) return;
       if (p.J < 100 && free <= 2) return;
@@ -154,8 +154,10 @@ export const AiHospodarstvi = {
       sup > (D.id > 1 ? 20 : 40) &&
       this.bs.filter((b) => !b.ready && b.def.train && !b.def.hq).length < 2
     ) {
-      const t = this.chybiVyrobna();
-      if (t && this.bs.filter((b) => b.type === t).length < 5 + Math.min(3, Math.floor(p.J / 700))) this.construct(t);
+      // Velitel staví dílny, dokud mu iridium leží ladem: s pevným stropem pěti mu ho v desáté minutě zbývalo až 900
+      const t = this.chybiVyrobna(),
+        strop = 5 + (D.id > 1 ? Math.min(5, Math.floor(p.J / 250)) : Math.min(3, Math.floor(p.J / 700)));
+      if (t && this.bs.filter((b) => b.type === t).length < strop) this.construct(t);
     }
   },
   /**

@@ -177,6 +177,9 @@ export const AiVyroba = {
    */
   chybiVyrobna() {
     const { F, p, W } = this;
+    // Základní dílny stojí, když chybí iridium nebo zázemí, a to další dílna nespraví. Molot takhle dřív zakládal třetí a čtvrtý Kombinát,
+    // přestože ty první půlku času stály.
+    if (this.lelkuje?.[F.basic] > 0.25) return null;
     let co = null,
       nej = 0;
     for (const typ of [F.basic, F.tech, F.air]) {

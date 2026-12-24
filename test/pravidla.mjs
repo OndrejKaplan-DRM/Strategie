@@ -1,6 +1,7 @@
 // Zkoušky pravidel bez obrazu: každá zbraň zraňuje, co má; schopnosti, zahalená místa a události dělají, co slibují; partie jde zopakovat.
 import { UNITS } from '../src/data/units.js';
 import { MAPS } from '../src/data/maps.js';
+import { UPGRADES } from '../src/data/upgrades.js';
 import { World } from '../src/sim/world.js';
 import { AI } from '../src/sim/ai.js';
 import { buildMap } from '../src/sim/mapgen.js';
@@ -92,7 +93,7 @@ for (const u of Object.values(UNITS)) {
     W.step();
     if (c.posledni && !c.dead) zil++;
   }
-  zk('Anaerobiosis prodlouží boj', zil > 10 && zil < 40, `${zil} kroků`);
+  zk('Anaerobiosis prodlouží boj', Math.abs(zil - UPGRADES.anaer.vydrz * 20) <= 1.01, `${zil} kroků`);
   zk('a pak tělo opravdu padne', c.dead);
 }
 // zahalená místa

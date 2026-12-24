@@ -1,4 +1,5 @@
-// Soupeř: výsadky. Transportér doma nabere malou skupinu, obletí mapu po kraji, vysadí ji k ložiskům a když ji tam tísní, odveze ji domů.
+// Soupeř: výsadky. Patří k útoku: transportér nabere malou skupinu a obletí mapu po kraji, vojsko vyrazí tak, aby došlo k frontě
+// zároveň s ním. Vysazení loví dělníky a odletí, než se obránci vrátí. Vidí-li stroj na místě přesilu, vůbec nesedá.
 import { hyp } from '../core/math.js';
 import { volno } from './posadka.js';
 import { pristani } from './preprava.js';
@@ -12,6 +13,9 @@ const KOHO = {
 /** Kdy smí první výsadek a jak dlouho je mezi dvěma, podle obtížnosti. Rekrut nevysazuje. */
 const KDY = [null, [540, 270], [400, 160], [340, 130]];
 const KRAJ = 3; // jak daleko od okraje mapy se letí
+const PODIL = 0.3; // jaký díl útočícího vojska smí letět, aby fronta neoslabla
+const POCHOD = 2.6; // jak rychle jde smíšené vojsko
+const PO_BOJI = 3; // o kolik vteřin po začátku boje na frontě má stroj dosednout
 
 /** Cesta po kraji mapy z bodu a do bodu b, tou stranou, kudy je to blíž. Vrací body, bez začátku. */
 export function poKraji(map, a, b) {
@@ -96,31 +100,55 @@ export const AiVysadek = {
     cesta.forEach((q, i) => this.cmd([c.id], { t: 'move', ...q, queue: i > 0 }));
     this.cmd([c.id], { t: 'vyloz', x: kam.x, z: kam.z, queue: cesta.length > 0 });
   },
-  /** Jeden krok výsadku. volni = vojsko, které je doma a nemá co dělat. */
-  vysadek(volni) {
+  /** Kolik síly tam má nepřítel, pokud je to vidět: vojsko a věže. */
+  silaU(x, z, r) {
+    const e = this.enemiesNear(x, z, r);
+    return (
+      this.power(e.filter((q) => q.kind === 'u' && !q.def.worker)) +
+      e.filter((q) => q.kind === 'b' && q.def.tower && q.ready).length * 140
+    );
+  },
+  /** Chystá se útok: část vojska poletí nepříteli do zad. */
+  zahajVysadek(volni) {
     const { W, D } = this,
       k = KDY[D.id];
-    if (!k) return;
-    const v = this.vys;
-    if (!v) {
-      if (W.t < Math.max(k[0], this.vysT || 0) || W.t - (this.defT ?? -99) < 12) return;
-      const c = (this.nosice || []).find((u) => !u.dead && volno(u) === u.def.naklad && u.hp > u.hpMax * 0.6);
-      if (!c) return;
-      const chut = KOHO[this.p.faction],
-        r = this.rallyPoint();
-      let mist = D.id > 1 ? c.def.naklad : 6;
-      const l = volni
-        .filter((u) => chut.includes(u.type) && u.order.t === 'idle' && u.hp > u.hpMax * 0.7)
-        .filter((u) => hyp(u.x - r.x, u.z - r.z) < 22)
-        .sort((a, b) => chut.indexOf(a.type) - chut.indexOf(b.type) || a.id - b.id)
-        .filter((u) => u.def.sup <= mist && ((mist -= u.def.sup), true));
-      if (l.reduce((q, u) => q + u.def.sup, 0) < (D.id > 1 ? 6 : 4)) return;
-      const kam = this.kdeVysadit();
-      if (!kam) return;
-      this.vys = { faze: 'nalozit', c: c.id, ids: l.map((u) => u.id), kam, t: W.t };
-      this.cmd([c.id, ...this.vys.ids], { t: 'naloz' });
-      return;
+    if (!k || this.vys || W.t < Math.max(k[0], this.vysT || 0)) return;
+    const c = (this.nosice || []).find((u) => !u.dead && volno(u) === u.def.naklad && u.hp > u.hpMax * 0.6);
+    if (!c) return;
+    const chut = KOHO[this.p.faction],
+      r = this.rallyPoint(),
+      celkem = volni.reduce((q, u) => q + u.def.sup, 0);
+    let mist = Math.min(D.id > 1 ? c.def.naklad : 6, celkem * PODIL);
+    const l = volni
+      .filter((u) => chut.includes(u.type) && u.order.t === 'idle' && u.hp > u.hpMax * 0.7)
+      .filter((u) => hyp(u.x - r.x, u.z - r.z) < 22)
+      .sort((a, b) => chut.indexOf(a.type) - chut.indexOf(b.type) || a.id - b.id)
+      .filter((u) => u.def.sup <= mist && ((mist -= u.def.sup), true));
+    if (l.reduce((q, u) => q + u.def.sup, 0) < 4) return;
+    const kam = this.kdeVysadit();
+    if (!kam) return;
+    this.vys = { faze: 'nalozit', c: c.id, ids: l.map((u) => u.id), kam, t: W.t };
+    this.cmd([c.id, ...this.vys.ids], { t: 'naloz' });
+  },
+  /** Ještě se letí a vojsko má počkat, aby na nepřítele přišlo zároveň? t = cíl útoku. */
+  cekaNaVysadek(t, x, z) {
+    const v = this.vys,
+      c = v && !v.utok && this.W.get(v.c);
+    if (!c || (v.faze !== 'nalozit' && v.faze !== 'let')) return false;
+    let d = v.faze === 'nalozit' ? 12 : 0, // nakládání stojí čas jako kus cesty
+      p = c;
+    for (const q of v.faze === 'let' ? [c.order, ...c.queue] : poKraji(this.W.map, c, v.kam)) {
+      if (q.x === undefined) continue;
+      d += hyp(q.x - p.x, q.z - p.z);
+      p = q;
     }
+    return d / c.def.speed > hyp(t.x - x, t.z - z) / POCHOD + PO_BOJI;
+  },
+  /** Jeden krok výsadku, který už běží. */
+  vysadek() {
+    const { W, D } = this,
+      v = this.vys;
+    if (!v) return;
     const c = W.get(v.c),
       us = v.ids.map((i) => W.get(i)).filter(Boolean),
       venku = us.filter((u) => !u.v),
@@ -146,6 +174,14 @@ export const AiVysadek = {
         // těžce poškozený vyloží, kde může
         const zbyva = (c.hp + c.lesk) / (c.hpMax + c.leskMax);
         if (zbyva < 0.4 && c.order.t !== 'vyloz' && pristani(W, c.x, c.z) >= 0) this.cmd([c.id], { t: 'vyloz' });
+        // otočí se, dokud nikdo nevystoupil: útok se cestou zhroutil, nebo je u cíle vidět přesila
+        if (D.id > 1 && zbyva >= 0.4 && !venku.length) {
+          const d = hyp(c.x - v.kam.x, c.z - v.kam.z);
+          if (d > 16 ? v.utok && this.state !== 'attack' : this.silaU(v.kam.x, v.kam.z, 11) > this.power(c.uv) * 1.3) {
+            this.letVysadit(c, this.rallyPoint());
+            return dal('domu');
+          }
+        }
         if (c.order.t === 'idle' || W.t - v.t > 90) this.letVysadit(c, v.kam);
         return;
       }
@@ -178,13 +214,10 @@ export const AiVysadek = {
     v.ordT = W.t + 1.5;
     const x = us.reduce((q, u) => q + u.x, 0) / us.length,
       z = us.reduce((q, u) => q + u.z, 0) / us.length,
-      e = this.enemiesNear(x, z, 11),
-      sila =
-        this.power(e.filter((q) => q.kind === 'u' && !q.def.worker)) +
-        e.filter((q) => q.kind === 'b' && q.def.tower && q.ready).length * 140,
+      sila = this.silaU(x, z, 11),
       moje = this.power(us),
-      delnici = e.some((q) => q.def.worker),
-      snese = W.t - v.t < 6 ? 2.8 : 1.6; // prvních pár vteřin riskují víc, jinak by let byl zbytečný
+      delnici = this.enemiesNear(x, z, 11).some((q) => q.def.worker),
+      snese = W.t - v.t < 6 ? 1.8 : 1.2; // prvních pár vteřin riskují víc, jinak by let byl zbytečný
     if (c && D.id > 1 && us.length > 1 && (sila > moje * snese || (!delnici && W.t - v.t > 30))) {
       this.cmd([c.id, ...us.map((u) => u.id)], { t: 'naloz' });
       return dal('odvoz');

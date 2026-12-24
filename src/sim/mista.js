@@ -168,8 +168,8 @@ export function stepUdalosti(W) {
   }
   W.emit({ e: 'udalost', k, x: a.x, z: a.z, v: a.v, za: a.t1 - W.t });
 }
-/** Meteorit padá tam, kam to mají všichni podobně daleko a kde nikdo nestaví. */
-function mistoDopadu(W) {
+/** Meteorit padá tam, kam to mají všichni podobně daleko, kde nikdo nestaví a kde krystaly nezaberou místo pro základnu. */
+export function mistoDopadu(W) {
   const { w, h, flat } = W.map,
     S = W.players.filter((p) => p.alive && !p.neutral).map((p) => W.map.starts[p.start]);
   let best = null,
@@ -183,6 +183,7 @@ function mistoDopadu(W) {
     if (Math.min(...D) < 20) continue;
     let bl = 0;
     for (const b of W.builds) if (!b.dead && hyp(b.x - x, b.z - z) < 9) bl += 30;
+    for (const b of W.map.bases) if (hyp(b.x - x, b.z - z) < 8) bl += 60;
     const s = Math.max(...D) - Math.min(...D) + bl;
     if (s < bs) {
       bs = s;

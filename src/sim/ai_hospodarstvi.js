@@ -4,9 +4,11 @@ import { BUILDINGS } from '../data/buildings.js';
 import { UPGRADES } from '../data/upgrades.js';
 import { hyp } from '../core/math.js';
 import { labItems } from './commands.js';
-import { findSpot } from './place.js';
+import { canPlace, findSpot } from './place.js';
 import { duel } from '../data/vs.js';
 import { MIX, LAB } from './ai_plany.js';
+
+const DOCHAZI = 900; // pod tolik iridia u centrály se hledá nové ložisko
 
 /** Metody třídy AI (this = soupeř). */
 export const AiHospodarstvi = {
@@ -60,13 +62,21 @@ export const AiHospodarstvi = {
       if (this.construct(F.supply)) return;
       if (p.J < 100 && free <= 2) return;
     }
-    // plán staveb
     let save = null;
-    const done = (t) => this.bs.filter((b) => b.type === t).length + this.planned(t);
+    // Vytěžená základna už neživí. Kde zbývá míň než dvě ložiska, tam má nová centrála přednost i před vojskem.
+    const prazdne = D.id > 0 ? rh.filter((h) => this.iridiumU(h) < DOCHAZI).length : 0,
+      nouze = prazdne > 0 && hqs.length - prazdne + this.planned(F.hq) < Math.min(2, D.bases);
+    if (nouze && !danger && this.nextBase()) {
+      const c = BUILDINGS[F.hq].cost;
+      if (p.J >= c[0] && p.R >= c[1] && this.construct(F.hq)) return;
+      save = Object.assign([...c], { vse: true }); // šetří se na ni celá cena, jinak by ji vojsko pořád ukusovalo
+    }
+    // plán staveb
+    const done = (t) => this.bs.filter((b) => b.type === t).length + this.planned(t) - (t === F.hq ? prazdne : 0);
     for (const [type, n, at] of this.plan) {
       if (done(type) >= n) continue;
       const d = BUILDINGS[type];
-      if (d.hq && (done(type) >= D.bases + (ruda ? 1 : 0) || (thin && done(type) >= 2))) continue;
+      if (d.hq && (nouze || done(type) >= D.bases + (ruda ? 1 : 0) || (thin && done(type) >= 2))) continue;
       if (d.well && !this.freeWell()) continue;
       if (sup < at && p.J < 700) break;
       if (W.missing(p, d)) {
@@ -78,7 +88,7 @@ export const AiHospodarstvi = {
         if (this.construct(type)) return;
         continue;
       }
-      if (p.J < d.cost[0] || p.R + 25 >= d.cost[1]) save = d.cost;
+      if (!save && (p.J < d.cost[0] || p.R + 25 >= d.cost[1])) save = d.cost;
       break;
     }
     // věže u ložisek, když přišel nájezd
@@ -130,6 +140,10 @@ export const AiHospodarstvi = {
       const t = p.R > 250 ? F.tech : F.basic;
       if (this.bs.filter((b) => b.type === t).length < 5) this.construct(t);
     }
+  },
+  /** Kolik iridia zbývá dělníkům na dosah centrály. */
+  iridiumU(h) {
+    return this.W.treesNear(h.x, h.z, 10.5).reduce((s, t) => s + t.amt, 0);
   },
   queued(type) {
     let n = 0;
@@ -207,7 +221,7 @@ export const AiHospodarstvi = {
         const d = UNITS[t],
           s = ((cnt[t] || 0) + 0.5) / ((n + 1) * (mix[t] / tot));
         const c = d.cost,
-          res = danger ? 0 : save ? 0.75 : 0;
+          res = danger ? 0 : save?.vse ? 1 : save ? 0.75 : 0;
         if (p.R < c[1]) {
           if (s < 0.5 && c[1] - p.R < 60) continue;
           continue;
@@ -239,7 +253,8 @@ export const AiHospodarstvi = {
     if (d.hq) {
       const b = this.nextBase();
       if (!b) return false;
-      spot = { cx: Math.round(b.x - 2.5), cz: Math.round(b.z - 2.5) };
+      spot = this.mistoCentraly(type, b);
+      if (!spot) return false;
     } else if (d.well) {
       const w = this.freeWell();
       if (!w) return false;
@@ -300,6 +315,19 @@ export const AiHospodarstvi = {
     const ok = this.cmd([w[0].id], { t: 'build', type, ...spot });
     return ok;
   },
+  /** Přesné místo u ložiska, nebo co nejblíž, když tam něco překáží. Kde to nejde vůbec, tam se chvíli nevrací. */
+  mistoCentraly(type, b) {
+    const { W, p } = this,
+      x = Math.round(b.x - 2.5),
+      z = Math.round(b.z - 2.5);
+    for (let r = 0; r <= 3; r++)
+      for (let dz = -r; dz <= r; dz++)
+        for (let dx = -r; dx <= r; dx++)
+          if (Math.max(Math.abs(dx), Math.abs(dz)) === r && !canPlace(W, p, type, x + dx, z + dz))
+            return { cx: x + dx, cz: z + dz };
+    (this.nejde ||= {})[b.x + '_' + b.z] = W.t + 45;
+    return null;
+  },
   /** Nejvýhodnější volné ložisko. Kde hlídají dravci, tam se staví až po vyčištění (i = i hlídaná). */
   nextBase(i) {
     const { W, p } = this;
@@ -307,6 +335,7 @@ export const AiHospodarstvi = {
       bs = 1e9;
     const s = W.map.starts[p.start];
     for (const b of W.map.bases) {
+      if (this.nejde?.[b.x + '_' + b.z] > W.t) continue;
       if (
         W.builds.some(
           (q) => !q.dead && q.def.hq && hyp(q.x - b.x, q.z - b.z) < 7 && (q.owner === p.id || this.known.has(q.id))

@@ -1,6 +1,7 @@
 // Pravidla umístění staveb: co nejde (canPlace) a čeho by hráč později litoval (vyhrada).
 import { BUILDINGS } from '../data/buildings.js';
 import { UNITS } from '../data/units.js';
+import { SMYSLY } from '../data/zver.js';
 import { TAU, hyp } from '../core/math.js';
 
 /** Vrací '' když se smí stavět, jinak důvod česky. */
@@ -50,8 +51,9 @@ export function canPlace(W, p, type, cx, cz, ignore = 0) {
   )
     return 'Kolonie sem ještě nedorostla.';
   for (const u of W.units) {
-    // zvěř stavbě uhne sama, jen dravec ne
-    if (u.dead || u.def.air || u.id === ignore || u.owner === p.id || (u.zv && u.def.zver !== 'drava')) continue;
+    // zvěř stavbě uhne sama; dravec jen tomu, koho nechává být
+    if (u.dead || u.def.air || u.id === ignore || u.owner === p.id) continue;
+    if (u.zv && (u.def.zver !== 'drava' || !SMYSLY[p.faction].drav)) continue;
     if (Math.abs(u.x - x) < s / 2 + u.r * 0.7 && Math.abs(u.z - z) < s / 2 + u.r * 0.7)
       return u.zv ? 'Místo hlídá dravec.' : 'Stojí tam cizí jednotka.';
   }

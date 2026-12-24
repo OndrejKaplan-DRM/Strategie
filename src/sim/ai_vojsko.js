@@ -199,7 +199,7 @@ export const AiVojsko = {
       cz = median(us.map((u) => u.z));
       this.center = { x: cx, z: cz };
     }
-    this.vysadek(mode === 'home' ? us : rest);
+    this.vysadek();
     // obrana
     let worst = null,
       wv = 0;
@@ -272,15 +272,16 @@ export const AiVojsko = {
       // bez dělníků už nic nepřibude a oslabeného soupeře je škoda nechat dýchat
       const last = W.t > 150 && !this.ws.length && !this.bs.some((b) => b.def.hq && b.queue.length),
         easy = pow > 250 && W.players.some((o) => o.alive && o.shown && !W.ally(o.id, p.id));
+      const leti = this.vys && !this.vys.utok && ['nalozit', 'let'].includes(this.vys.faze); // výsadek k tomuhle útoku je už na cestě
       const ready =
-        ((last || easy) && us.length > 0) ||
+        ((last || easy || leti) && us.length > 0) ||
         ((sup >= need || full) &&
           (W.t > D.first * this.chut * (this.style === 'spech' ? 0.7 : this.style === 'hospodar' ? 1.3 : 1) || full) &&
           (full || W.t > (this.atkAt ?? -1e9) + (D.gap || 0)));
       if (ready) {
         const t = this.target();
         if (!t) return;
-        if (D.id > 0 && !full && !last && !easy && naskok >= 0) {
+        if (D.id > 0 && !full && !last && !easy && !leti && naskok >= 0) {
           // načasování podle světla
           const eta = hyp(t.x - cx, t.z - cz) / 2.6,
             L = W.light.at(t.x, t.z, W.t + eta),
@@ -297,6 +298,14 @@ export const AiVojsko = {
           }
         }
         this.waitLight = 0;
+        if (!last && !easy) {
+          if (!this.vys) {
+            this.zahajVysadek(us);
+            if (this.vys) return;
+          }
+          if (this.cekaNaVysadek(t, cx, cz)) return;
+        }
+        if (this.vys) this.vys.utok = true;
         this.state = 'attack';
         this.stateT = W.t;
         this.waveN++;

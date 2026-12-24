@@ -18,8 +18,9 @@ platí dál.
   Macrocheira a Eunice.
 - Plaché houfy utečou před vojskem. Když se to stane poblíž základny, dozvíš se to, i když nevidíš, kdo jde.
 - Krotké zvíře si přivedeš pravým tlačítkem (stačí jeden dělník) a ono pak samo nosí iridium. Bez dozoru ho může odvést soupeř.
-- Dravci hlídají vzdálenější ložiska. Než tam začneš stavět, musíš je vyčistit; za každého je iridium.
-- Každý národ dráždí jiný smysl: Molot dupe a houfy plaší zdaleka, Benthos voní povědomě a dravci ho nechají být, Pluton je tichý, ale jeho
+- Dravci hlídají vzdálenější ložiska. Než tam začneš stavět, musíš je vyčistit (Benthos nemusí); za každého je
+  iridium.
+- Každý národ dráždí jiný smysl: Molot dupe a houfy plaší zdaleka, Benthos voní povědomě, takže ho dravci nechají být i stavět, Pluton je tichý, ale jeho
   světlo dravce láká.
 - Ve vlastní hře jde zvěř vypnout, v Kronice má svou kapitolu. V tažení zatím nežije.
 
@@ -44,13 +45,13 @@ pozice platí dál.
 
 **Je vidět, co je co**
 
-- **Jednotky a stavby se odlišují od země.** Mají tenký obrys v barvě hráče (*Nastavení → Obrys jednotek*: žádný, jemný, výrazný), sytější
+- **Jednotky a stavby se odlišují od země.** Mají tenký obrys v barvě hráče (_Nastavení → Obrys jednotek_: žádný, jemný, výrazný), sytější
   nátěr a plech do studené oceli místo hnědé. V noci kolem sebe nesou kaluž světla.
 - **Molot má novou sadu strojů a staveb.** Každá stavba má vlastní barvu a značku podle toho, k čemu je: žlutý Energoblok s bleskem,
   chromový Kondenzátor s fialovým heliem, olivový Arzenál s náboji, oranžový Kombinát, modrobílý Aerodok, bílý Blok VX s tyrkysovým sklem.
   Stroje dostaly výrazné díly: Karbid žlutou stavební výstroj, Kordit světlý pancíř, Thermit oranžovou nádrž, Impaktor pruhovanou radlici,
   Solenoid modrou palubu a měděné vinutí, Megaton olivovou palubu a pruhy na hlavni, Aerostat modré pruhy, Tokamak žhavý prstenec a znak
-  záření. Barva hráče je na všech. Původní sada zůstala v archivu a vrátí ji *Nastavení → Vzhled Molotu* (ne v jednosouborové verzi).
+  záření. Barva hráče je na všech. Původní sada zůstala v archivu a vrátí ji _Nastavení → Vzhled Molotu_ (ne v jednosouborové verzi).
 - **Těží se iridium a helium-3** (dřív ruda a voda). Iridium jsou modře zářící krystaly, helium stoupá z fialových průduchů. Když vybereš
   dělníka, zdroje se jemně rozzáří; najetí myší řekne, co to je, kolik zbývá a k čemu je to dobré.
 - **Ocypode** je houf dvanácti krabů místo hejna ryb.
@@ -69,7 +70,7 @@ pozice platí dál.
 **Ze StarCraftu chybělo, teď je** (celé srovnání: `docs/SROVNANI_STARCRAFT.md`)
 
 - **Kasemata**, bunkr Molotu: vejdou se čtyři pěší stroje, střílejí ven o pole dál a nic je netrefí, dokud stojí. Na kopuli svítí
-  kontrolka za každého uvnitř. Nastupuje se pravým tlačítkem, tlačítkem *Obsadit*, nebo rovnou z výrobny přes místo srazu. Staví ji
+  kontrolka za každého uvnitř. Nastupuje se pravým tlačítkem, tlačítkem _Obsadit_, nebo rovnou z výrobny přes místo srazu. Staví ji
   a obsazuje i soupeř.
 - **Radar** Bloku VX: jednou za minutu ukáže na deset vteřin kus mapy kdekoli, i to, co v něm číhá. Mířit jde i do malé mapy.
 - **Uložená místa kamery** na `F3`, `F4`, `F6` a `F7` (se Shiftem uložit).
@@ -78,8 +79,8 @@ pozice platí dál.
 
 - Viditelné tlačítko **Menu** (nastavení, uložit, nahrát) a pauza, vlastní rozložení desky na výšku i na šířku.
 - Palcová lišta: výběr rámečkem, celé vojsko, dělník, základna, skok na místo boje, dosahy, zrušení výběru, čtyři skupiny a přepínač, jestli
-  vojsko cestou útočí. Stavba se umísťuje tažením a potvrzuje tlačítkem *Postavit*. Podržení příkazu ukáže popis.
-- Nápověda mluví o prstech, ne o myši. *Nastavení → Rozložení* jde přepnout ručně.
+  vojsko cestou útočí. Stavba se umísťuje tažením a potvrzuje tlačítkem _Postavit_. Podržení příkazu ukáže popis.
+- Nápověda mluví o prstech, ne o myši. _Nastavení → Rozložení_ jde přepnout ručně.
 
 **Drobnosti:** 18 nových vět kvůli novým jménům surovin, krabům a ztrátám; Kronika vysvětluje, co se těží a proč; divák na telefonu nevidí
 povely, které nemůže dát. Rovnováha národů se po přidání bunkru přeměřila (216 partií) a drží.
@@ -98,7 +99,7 @@ Hra mluví. Pravidla se nezměnila, uložené pozice a záznamy z verze 2.1 plat
   Benthos latinsky (zápisky biologů ze staré lodi), Pluton anglicky (palubní protokol). Poradci a příběh jsou česky u všech, protože na ně
   hráč musí reagovat hned. Překlad cizích hlášek je dál v bublině.
 - **Každý národ zní jinak:** Molot z vysílačky a z reproduktorů strojů, Benthos z hloubky a přes šepot, Pluton jako mysl v krystalu.
-- **Nastavení → Řeč jednotek:** *Podle národa*, nebo *Česky* (pak mluví česky i Benthos a Pluton).
+- **Nastavení → Řeč jednotek:** _Podle národa_, nebo _Česky_ (pak mluví česky i Benthos a Pluton).
 - **Vypravěč** přečte zadání mise, tlačítkem u textu ho pustíš znovu.
 - **Rozhovory v misích** počkají, až postava domluví; poradce do příběhu nevstupuje.
 - **Kronika:** jednotka se po kliknutí představí a její věta zůstane pod jménem i s překladem.
@@ -114,23 +115,23 @@ hráče. Pravidla se změnila, záznamy a uložené hry z verze 2.0 v ní nejdou
   zbraní; vybrané jednotky (nejvýš dvanáct) mají navíc každá svůj kruh. Barvy stran dostane i minimapa. Ťuknutí ho rozsvítí na tři
   vteřiny, podržení na celou dobu. Neprozradí nic, co hráč nevidí.
 - **Uložené pozice:** vlastní jméno, obrázek bojiště, kolik jich chceš. Otevřou se hned a platí i pro mise. `F5` uloží rychle, `F9` se
-  vrátí. Hra se sama uloží při pauze, odchodu i skrytí okna a po pádu prohlížeče z ní zůstane záchranný záznam. V pauze je *Uložit*,
-  *Nahrát*, *Začít znovu* a *Ovládání*; co nejde vzít zpátky, se nejdřív zeptá. Od téhle verze pozice přežijí i ladění čísel jednotek.
-- **Vlastní hra** místo volné bitvy: týmy (každý sám, dva na dva, jeden proti třem), čtyři druhy hry (*Zničení*, *Náhlá smrt*, *Závod
-  o rudu*, *Jatka*), zásoby na začátku, velikost ložisek, strop vojska, známý nebo odkrytý terén, startovní místa.
-- **Tři nové mapy:** *Acheron* (lávová řeka se třemi brody), *Lethe* (zatopený kráter), *Relé Lambda* (čtyři hráči kolem náhorní plošiny).
+  vrátí. Hra se sama uloží při pauze, odchodu i skrytí okna a po pádu prohlížeče z ní zůstane záchranný záznam. V pauze je _Uložit_,
+  _Nahrát_, _Začít znovu_ a _Ovládání_; co nejde vzít zpátky, se nejdřív zeptá. Od téhle verze pozice přežijí i ladění čísel jednotek.
+- **Vlastní hra** místo volné bitvy: týmy (každý sám, dva na dva, jeden proti třem), čtyři druhy hry (_Zničení_, _Náhlá smrt_, _Závod
+  o rudu_, _Jatka_), zásoby na začátku, velikost ložisek, strop vojska, známý nebo odkrytý terén, startovní místa.
+- **Tři nové mapy:** _Acheron_ (lávová řeka se třemi brody), _Lethe_ (zatopený kráter), _Relé Lambda_ (čtyři hráči kolem náhorní plošiny).
   Voda se vlní bez pravidelné mřížky.
 
 - **Schopnosti podle národa**, každý má tři větve výzkumu, které vyplývají z jeho příběhu:
-  - *Molot* – ráže, pancíř s opravami a průmysl. Rány mají větší sílu, ale asi pětina jde vedle. Nové: Tříštivá munice, Dálkoměr, Polní
+  - _Molot_ – ráže, pancíř s opravami a průmysl. Rány mají větší sílu, ale asi pětina jde vedle. Nové: Tříštivá munice, Dálkoměr, Polní
     dílna, Sériová výroba. Solenoid umí sundat letce.
-  - *Benthos* – jedy a enzymy, smysly, tělo. Nové: Conotoxin (jed homolice), Hydrolasis (enzymy rozloží padlého), Linea Lateralis
+  - _Benthos_ – jedy a enzymy, smysly, tělo. Nové: Conotoxin (jed homolice), Hydrolasis (enzymy rozloží padlého), Linea Lateralis
     (postranní čára cítí pohyb v mlze), Anaerobiosis (život bez kyslíku). Velká těla odolají tlaku výbuchů.
-  - *Pluton* – hlubinná těžba, krystaly a světlo, tlak a pole. Nové: Mantle Bore (ruda přímo z pláště), Ringwoodite (víc vody), Seismic
+  - _Pluton_ – hlubinná těžba, krystaly a světlo, tlak a pole. Nové: Mantle Bore (ruda přímo z pláště), Ringwoodite (víc vody), Seismic
     Array (cítí kroky na dálku), Implosion Core (výbuch dovnitř, který stáhne jednotky k sobě).
 - **Zahalená místa.** Na každé mapě leží ostrůvky husté mlhy. Skrývají opuštěný sklad, spící stroj, hnízdo s Prastarým, starý vysílač,
   úlomek zrcadla, nebo miny. Co kde je, se v každé partii losuje; soutěžní mapy to mají souměrné.
-- **Události:** pád meteoritu plného rudy, výpadek zrcadel, písečná bouře. V nastavení bitvy je volba *Neznámo* (vypnuto, jen místa, vše).
+- **Události:** pád meteoritu plného rudy, výpadek zrcadel, písečná bouře. V nastavení bitvy je volba _Neznámo_ (vypnuto, jen místa, vše).
 - **Kronika** si zapisuje, co už jsi v terénu objevil.
 - **Zvuk od začátku:** databáze 1024 volně použitelných zvuků (68 skupin, česky popsaných), z ní 288 ve hře. Vzdálené rány znějí jinak než
   blízké, krajina má ozvěnu, vítr a noc podle mapy, vojsko v záběru hučí.
@@ -167,7 +168,7 @@ Reakce na hodnocení 2,5 z 5: nová grafika od základu, pravidla hry zůstala s
   Nové názvy mají i všechny jednotky, stavby, vylepšení, mapy, postavy a mise, dialogy jsou vážnější.
 - **Hlasy:** umělá čeština je pryč. Jednotky zatím odpovídají zvukem a titulkem, skutečné hlasy přijdou v další verzi.
 - **Program pro Windows** na stránce Releases.
-- Ukazatel výkonu (F8 nebo Nastavení) a údaje ke zkopírování; verze a sestavení v *O hře*.
+- Ukazatel výkonu (F8 nebo Nastavení) a údaje ke zkopírování; verze a sestavení v _O hře_.
 - Opravy: ovládací panel zakrýval nastavení otevřené z pauzy; uložení nové hry mazalo starší uložené hry; krajina za okrajem mapy
   prosvítala z neprozkoumané tmy; po každé partii zůstával v paměti grafiky zbytek krajiny.
 

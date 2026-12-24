@@ -186,6 +186,30 @@ for (const [f, d, ma] of [
     zk('Benthos si dravce rozzlobí, když zaútočí', !!ud.dravec);
   }
 }
+// stavba na doupěti: Molotu ji dravci nedovolí, Benthosu ano a zůstanou hlídat vedle ní
+for (const f of ['hut', 'priliv']) {
+  const W = svet(f),
+    s = stado(W, 'mixopterus', 40, 30, 3),
+    typ = W.players[0].F.hq,
+    proc = canPlace(W, W.players[0], typ, 38, 28);
+  zk(`${f} na doupěti ${f === 'hut' ? 'stavět nesmí' : 'stavět smí'}`, (proc === '') === (f === 'priliv'), proc);
+  if (f === 'hut') continue;
+  const b = W.addBuilding(typ, 0, 38, 28, 1),
+    v = W.addUnit('poustevnik', 0, 36, 33);
+  command(W, 0, [v.id], { t: 'hold' });
+  bez(W, 25);
+  const u = s.ids.map((id) => W.get(id));
+  zk('dravci zůstali u stavby', u.every((e) => e && hyp(e.x - b.x, e.z - b.z) < 9), u.map((e) => hyp(e.x - b.x, e.z - b.z).toFixed(1)).join()); // prettier-ignore
+  zk('a dělníka si nevšímají', v.hp === v.hpMax && u.every((e) => e.tgt !== v.id), v.hp);
+  const n = W.addUnit('nytar', 1, 45, 33);
+  n.def = { ...n.def, w: null };
+  command(W, 1, [n.id], { t: 'hold' });
+  bez(W, 1.5);
+  zk(
+    'nepřítele tam loví',
+    u.some((e) => e.tgt === n.id)
+  );
+}
 // kořist nehoní donekonečna a doma se zahojí
 {
   const W = svet('hut'),

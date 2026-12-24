@@ -41,7 +41,7 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
 - **21. 12. 2026 (K)** – Uložená hra = semínko a seznam rozkazů (od 22. 12. to platí pro záznamy, pozice mají i snímek). Zadarmo z toho jsou záznamy, divák a zkoušky na shodu. Cena: v simulaci
   nesmí být náhoda ani čas mimo svět a změna pravidel staré partie zneplatní.
 
-- **22. 12. 2026 (O)** – Hra se jmenuje **Dinferno**. Světlolom se Ondřejovi špatně vyslovoval. V příběhu je to přezdívka planety *Inferno d*.
+- **22. 12. 2026 (O)** – Hra se jmenuje **Dinferno**. Světlolom se Ondřejovi špatně vyslovoval. V příběhu je to přezdívka planety _Inferno d_.
 - **22. 12. 2026 (O + K)** – Národy mají jména podle toho, čím jsou: **Molot** (kladivo: těžký průmysl), **Benthos** (život na dně: živá
   technologie), **Pluton** (podsvětí a hlubinná hornina: fyzika a chemie pláště). Zavrženo: Huť, Příliv, Chór (infantilní), Wolfram,
   Abyssalis, Axiom (nic neříkají o tom, co národ je). Vnitřní id (`hut`, `priliv`, `chor`, `kovar`…) zůstala: jsou v uložených hrách,
@@ -56,7 +56,7 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
 - **22. 12. 2026 (K)** – Vyvážení se měří dvěma nezávislými způsoby (`docs/VYVAZENI.md`): dlouhé bitvy složených vojsk a celé partie
   počítačů. Souboje po dvou jednotkách nestačí: Aerostat v nich vypadal dobře a v bitvě prohrával všude.
 - **22. 12. 2026 (K)** – Zahalená místa jsou souměrná (oba hráči mají stejně blízko ke stejnému), obsah se losuje. Proč: překvapení ano, ale
-  nesmí rozhodnout partii. Kdo je nechce, vypne *Neznámo*.
+  nesmí rozhodnout partii. Kdo je nechce, vypne _Neznámo_.
 - **22. 12. 2026 (O)** – Technický pohled na jednu klávesu, který zazáří a zase zmizí, aby nerušil přirozenost hry. **(K)** Klávesa levý `Alt`:
   Ctrl patří skupinám, Shift řazení rozkazů, Enter dialogům. Překryv řeší splynutí křivek i barev: dosahy jedné strany mají společný obrys
   a sytost plochy ukazuje, kolik zbraní tam dostřelí. Zavrženo: kruh kolem každé jednotky zvlášť (u třiceti jednotek nečitelná změť).
@@ -71,7 +71,7 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
 
 - **23. 12. 2026 (O → K)** – Ondřej nechal volbu jazyka na mně („nevím, jestli v angličtině, v češtině, nebo i to, plus třeba v latině“).
   Platí všechny tři: Molot česky, Benthos latinsky, Pluton anglicky, poradci, příběh a vypravěč česky. Proč: řeč patří k původu národa
-  a po dvou vteřinách se pozná, kdo mluví; co hráč musí pochopit hned, je česky. Pojistka: nastavení *Řeč jednotek → Česky*, nahrávky jsou
+  a po dvou vteřinách se pozná, kdo mluví; co hráč musí pochopit hned, je česky. Pojistka: nastavení _Řeč jednotek → Česky_, nahrávky jsou
   hotové v obou verzích. Zavrženo: všechno česky (národy splynou), všechno anglicky (nic pro českého hráče).
 - **23. 12. 2026 (K)** – Každý druh jednotky má vlastní hlas a národ vlastní zpracování; celá role se nahrává jedním dechem a teprve pak
   stříhá. Proč: samotné „Rozumím.“ přečte model bez charakteru.
@@ -88,7 +88,7 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
   (nejodolnější kov, palivo pro fúzi), a obě mohou svítit každá jinou barvou. Zavrženo: ruda a voda (nic neříkají a nesvítí).
 - **23. 12. 2026 (K)** – Ocypode jsou krabi (jméno patří skutečnému rychlému krabovi z pláží). Čísla jednotky se nezměnila.
 - **23. 12. 2026 (O → K)** – Budovy lidí schovat a navrhnout rozeznatelné varianty. Původní sada je v `assets/mod_puvodni` a v nastavení
-  *Vzhled Molotu*; nová dává každé stavbě barvu a značku podle účelu. Totéž stroje („krásné, jen až příliš barevně sjednocené“): každý má
+  _Vzhled Molotu_; nová dává každé stavbě barvu a značku podle účelu. Totéž stroje („krásné, jen až příliš barevně sjednocené“): každý má
   vlastní výrazné díly, barva hráče zůstává na všech.
 - **23. 12. 2026 (K)** – Stavění škodlivá místa **nezakazuje, varuje** oranžově a chce druhé kliknutí; úplně zakázané je jen zazdění průduchu
   a ložiska. Proč: někdy hráč cestu zastavět chce (hradba), ale průduch bez rafinerie nechce nikdy.
@@ -106,6 +106,9 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
 - **23. 12. 2026 (O)** – Příběh se vypráví jako **řetěz fyzikálních a společenských příčin**, který by fyzik, biolog ani sociolog
   nerozporoval, a stojí na ztroskotání (nouze vysvětlí boj o kus země zblízka). Pluton nemá fotosyntézu. Návrh je v `docs/SVET.md`,
   každá věta má stupeň jistoty. Přejmenování, texty a hlasy půjdou do hry **najednou, až příběh schválí**.
+- **24. 12. 2026 (O → K)** – Příběh se bude **skládat z nálezů** (`docs/PRIBEH.md`): žádný úvod, čtyři epizody, na mapách bojují odříznuté
+  osady, ne celé národy, a společný původ vyjde najevo až na konci. Uplynuly tři tisíce let: 600 je málo na zapomnění, 120 000 moc na
+  dochované stopy. Číslo je klíč k vraku (místo pádu + rychlost ledu × čas). Čeká na Ondřejovo potvrzení.
 - **23. 12. 2026 (O → K)** – Zvěř v každé krajině: plachá, krotká a dravá. Rozdíly mezi národy dělají tři smysly: Molot dupe, Benthos voní
   povědomě, Pluton svítí. Proč smysly: drží se fyziky příběhu a jsou to tři páky pro vyvážení začátků. Zvíře nikdy nebojuje na něčí straně,
   krotké jen nosí iridium. V tažení zvěř není, mise mají vlastní děj a rovnováhu.
@@ -115,6 +118,9 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
   vyvažovat a hráč by ji četl jako území. Účel je, aby jednotky u základny vynikly.
 - **23. 12. 2026 (O → K)** – Oheň vyřadí štíty Plutonu o polovinu rychleji. Proč: Ondřejův nápad se supravodivostí a křehkostí na teplo;
   zároveň dává pěchotě Molotu srozumitelnou odpověď na sklo.
+- **24. 12. 2026 (K)** – Dravci nechávají Benthos i stavět vedle sebe a zůstanou tam jako stráž. Proč: pravidla stavbu zamítala, takže se
+  Benthos nemohl rozšiřovat na hlídaná ložiska, aniž by zaútočil na zvířata, která si ho jinak nevšímají.
+- **24. 12. 2026 (K)** – Výsadek počítače patří k útoku a přistává zároveň s ním. Proč: samostatné výsadky padaly do vojska, které stálo doma.
 - **23. 12. 2026 (K)** – Proti kolosům má každý národ svou zbraň: Molot Solenoid, Benthos Alpheus, Pluton letku a Pulsar. Proč: vojsko
   kolosů bylo v každé tabulce nejsilnější a Benthos na něj neměl nic. Lepší dát protizbraň než kolosy udělat slabé: na ty se hráč těší.
 

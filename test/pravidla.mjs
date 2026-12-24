@@ -5,6 +5,7 @@ import { World } from '../src/sim/world.js';
 import { AI } from '../src/sim/ai.js';
 import { buildMap } from '../src/sim/mapgen.js';
 import { command } from '../src/sim/commands.js';
+import { mistoDopadu } from '../src/sim/mista.js';
 import { canPlace, vyhrada } from '../src/sim/place.js';
 import { ozivni, sejmi } from '../src/game/snimek.js';
 
@@ -137,6 +138,29 @@ for (const k of ['meteor', 'vypadek', 'boure']) {
   if (k === 'meteor') zk('meteorit zraní a nechá rudu', (u.dead || u.hp < u.hpMax) && W.trees.length > n0);
   if (k === 'vypadek') zk('světlo se vrátí', W.light.vypadek === null);
   if (k === 'boure') zk('bouře zkracuje dohled a přejde', W.fog.sight(u) > r0 * 1.3 && !W.boure);
+}
+// meteorit nezasype místo pro základnu: po každém dopadu jde na všech volných ložiskách stavět centrála
+{
+  let padlo = 0;
+  const zasypane = [];
+  for (const id in MAPS) {
+    if (MAPS[id].mise) continue;
+    const W = new World(buildMap(structuredClone(MAPS[id])), [{ faction: 'hut' }, { faction: 'chor' }], { seed: 4, udalosti: true, noEnd: true, reveal: true }); // prettier-ignore
+    for (let i = 0; i < 14; i++) {
+      const c = mistoDopadu(W);
+      if (!c) continue;
+      padlo++;
+      W.ud.akt = { k: 'meteor', t0: W.t, t1: W.t, ...c };
+      bez(W, 0.1);
+    }
+    for (const b of W.map.bases)
+      if (!W.builds.some((q) => q.def.hq && Math.hypot(q.x - b.x, q.z - b.z) < 7)) {
+        const proc = canPlace(W, W.players[0], 'pec', Math.round(b.x - 2.5), Math.round(b.z - 2.5));
+        if (proc) zasypane.push(`${id} ${b.x},${b.z}: ${proc}`);
+      }
+  }
+  zk('meteority v této zkoušce padají', padlo > 80, padlo);
+  zk('po meteoritech jde všude postavit centrála', !zasypane.length, zasypane.join(' | '));
 }
 // stejné semínko → stejná partie
 {

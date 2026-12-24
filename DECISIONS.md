@@ -5,6 +5,9 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
 
 ## Postup a správa repa
 
+- **24. 12. 2026 (O, K)** – Dvě sešny souběžně, každá na své větvi a se svým strojem: hlavní (`vyvoj`, `main`) vydává 2.4, druhá (`urovne`) staví zkušební
+  úrovně. Proč: Ondřej chtěl využít kredity, které jinak propadnou, a přesun hlavní sešny by ukončil běžící měření. Kdo smí co měnit, je
+  v `docs/ZADANI_UROVNE.md`. Víc než dvě sešny naráz si lezou do stejných souborů.
 - **22. 12. 2026 (O)** – Paměť sešen patří do repa (`CLAUDE.md`, `TODO.md`, `DECISIONS.md`, `docs/PREDAVKA_*.md`), standardy a deník podle
   STANDARDS. Důvod: další sešny začínají s prázdnou hlavou.
 - **22. 12. 2026 (O)** – Nad repem `Strategie` má AI plnou kontrolu: pracuje se rovnou v `main`, bez schvalování.
@@ -34,6 +37,16 @@ Kdo rozhodl: **O** = Ondřej, **K** = Kristína (AI) v mezích zadání. Totéž
 
 ## Obsah a pravidla
 
+- **24. 12. 2026 (O)** – Úrovně s přibývajícími možnostmi: plán na deset až dvanáct, nové věci přijdou vynálezem, nálezem nebo převzetím od nepřítele. Nejdřív
+  tři zkušební: základní (test, že hráč hru chápe), střední (bez vrcholných technologií, soupeř kousek napřed), plná bez omezení.
+- **24. 12. 2026 (O)** – Nesmí platit „vykašli se na upgrady, stav jen základní jednotky – vyhraješ“. Hlídá to zkouška `tools/souboje.mjs zaklad`: strana bez výzkumu
+  smí vyhrát rychlým útokem, dlouhou partii ne.
+- **24. 12. 2026 (O, K)** – Raději méně upgradů a hra, která šlape bez problémů. 2.4 zůstává u 33 kroků (StarCraft jich má přes sto), další přibudou po dvou až třech
+  na národ v každé verzi, každý přeměřený a takový, který změní způsob boje.
+- **24. 12. 2026 (K)** – Nejvyšší obtížnost se zesiluje rozumem, ne surovinami: Stratég zkoumá ve dvou laboratořích, přídavek k těžbě zůstává 30 %. Proč: Ondřej chce
+  schopného soupeře na mapu 128 × 128, ne podvodníka.
+- **24. 12. 2026 (K)** – Velitel staví dílny podle toho, kolik mu leží ladem, a nezakládá další, dokud základní stojí. Proč: pevný strop pěti dílen nechával Molotu
+  až 900 iridia ve skladu a já to dvě verze léčila čísly jednotek a těžby. Berličky (daň Benthosu, Kordit proti sklu) jsou zase pryč.
 - **22. 12. 2026 (O)** – „Těžit jantar z jantarového stromu je divné.“ → **ruda** z ložisek (na slunci praská skála a odkrývá novou, proto
   ve světle dorůstá) a **voda** sražená z páry horkých průduchů. Pravidla zůstala stejná, změnil se vzhled, texty a hlasy.
 - **22. 12. 2026 (K)** – `RULES` 1.0.2 se nezvyšuje, dokud se nezmění simulace. Uložené hry z verze 1 platí dál.

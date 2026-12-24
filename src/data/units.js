@@ -38,7 +38,7 @@ export const UNITS = {
     time: 13,
     sup: 1,
     tags: ['lehky', 'stroj'],
-    w: { mine: 0.2, kind: 'proj', proj: 'nyt', dmg: 9, bonus: { sklo: 0.5 }, range: 5.5, cd: 0.78, wind: 0.08, speed: 26, air: true },
+    w: { mine: 0.2, kind: 'proj', proj: 'nyt', dmg: 9, range: 5.5, cd: 0.78, wind: 0.08, speed: 26, air: true },
     trist: 0.9, // s tříštivou municí: dosah střepin a jejich podíl na ráně
     strepiny: 0.15,
     dostrel: 1.5, // o kolik polí dál střílí po výzkumu (cile.js, PRODLOUZI)
@@ -528,8 +528,8 @@ export const UNITS = {
     tags: ['lehky', 'sklo'],
     w: {
       kind: 'beam',
-      dmg: 16.5,
-      bonus: { lehky: 5, stroj: 4, obr: 12 },
+      dmg: 18.5,
+      bonus: { lehky: 5, stroj: 2, obr: 12 },
       range: 6.2,
       cd: 1.1,
       wind: 0.12,

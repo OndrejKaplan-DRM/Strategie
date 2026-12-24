@@ -10,11 +10,13 @@
 - **Svítící plochy zeslabuj podle denního světla** a jejich barvu drž tmavou, jinak ve dne vypadají jako oranžový nebo bílý nátěr.
 - **Dělení souborů skriptem + shoda dvou celých partií** (stejné semínko před a po) dovolí přeskládat i simulaci bez obav.
 - **Nevyrovnané partie nejdřív znamenají nestejné hospodářství nebo rozum soupeře, ne čísla jednotek.** Porovnej v míru vytěžené suroviny po
-  minutách, vypiš odmítnuté rozkazy a co soupeř chce a kupuje. Pět takových chyb pohnulo výsledkem o 20–40 bodů. Důkaz: `docs/VYVAZENI.md`.
+  minutách, vypiš odmítnuté rozkazy, co soupeř chce a kupuje **a co mu leží ve skladu**. Když přídavek surovin výsledkem nepohne, ztrácí se
+  jinde: strop pěti dílen nechával ladem až 900 iridia. Šest takových chyb pohnulo výsledkem o 20–40 bodů. Důkaz: `docs/VYVAZENI.md`.
 - **Vojska k porovnání nevybírej, nech si je hledat obě strany.** Předem vybraná ukazovala rovnost, hledání našlo dvě vojska, na která druhá
   strana neměla odpověď (0,42 a 0,41). Pak citlivost všech čísel z jednoho měření. Rozsah: hry se skládáním vojska. `tools/orakulum.mjs`.
 - **Každý měřený zápas potřebuje vlastní semínko.** Se společným se náhodná povaha soupeře opakuje ve všech partiích a výsledek uhne
-  o 6–12 bodů, i když interval spolehlivosti vypadá těsně. Rozsah: všechna měření s losováním. Důkaz: `tools/otevreni.mjs`.
+  o 6–12 bodů, i když interval spolehlivosti vypadá těsně. **A každé kolo nová semínka:** tři kola se stejnými byla jedno a totéž měření
+  (29 : 7, s novými 12 : 23). Rozsah: všechna měření s losováním. Důkaz: `tools/otevreni.mjs`.
 - **Rozehraná hra jde uložit, jen když je její stav čistá data.** Funkce a uzávěry v misích se musely přepsat na jména akcí. Rozsah: všechny
   hry s ukládáním, myslet na to od začátku. Důkaz: `src/game/snimek.js`, `test/snimek.mjs`.
 - **Sjednocený obrys mnoha kruhů** kresli jako pole vzdáleností se směsí „větší vyhrává“ a čáru dej tam, kde je nula. Žádné počítání

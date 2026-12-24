@@ -21,7 +21,7 @@ export const FACTIONS = {
     start: 6,
     utok: 0.12, // o kolik zvedne poškození jeden stupeň výzkumu útoku
     prurazne: 1, // a kolik bodů pancíře k tomu střely proniknou
-    vytez: 1.18, // staví dělníci sami a do bitvy by jinak chodilo o desetinu slabší vojsko (docs/VYVAZENI.md)
+    vytez: 1.08, // staví dělníci sami a těží při tom míň, tohle to srovná (docs/VYVAZENI.md)
     glow: '#ff7a1e',
     lead: 'Stavební divize, která zůstala na povrchu bez dodávek. Litina, pára a velké ráže: méně přesné, zato k neudolání.',
     traits: [
@@ -29,7 +29,7 @@ export const FACTIONS = {
       ['Těžká montáž', 'Stavbu musí postavit Karbid. Víc strojů staví rychleji a umějí i opravovat.'],
       [
         'Hutní mistři',
-        'Konvertor vytaví z každého nákladu iridia o 18 % víc. Solenoid sbírá po bitvě vraky a vrací je do výroby.',
+        'Konvertor vytaví z každého nákladu iridia o 8 % víc. Solenoid sbírá po bitvě vraky a vrací je do výroby.',
       ],
       ['Hrubá síla', 'Asi pětina ran jde vedle. Kde dopadnou, tam zasáhnou všechno kolem.'],
     ],
@@ -54,15 +54,11 @@ export const FACTIONS = {
     start: 6,
     utok: 0.12,
     prurazne: 0,
-    vytez: 0.96, // stavby rostou samy a dělníci při nich těží dál
     glow: '#38f2cf',
     lead: 'Biologové z laboratoře pod ledem, kteří místo prostředí změnili sebe. Živá technologie: jedy, enzymy a smysly mořských tvorů.',
     traits: [
       ['Noční lov', 'Ve tmě se hojí a pohybují rychleji. Na světle se nehojí.'],
-      [
-        'Živá kolonie',
-        'Stavby rostou samy, ale jen poblíž jiné hotové stavby kolonie. Živí se iridiem: z každého nákladu ubude 4 %.',
-      ],
+      ['Živá kolonie', 'Stavby rostou samy, ale jen poblíž jiné hotové stavby kolonie.'],
       ['Číhání', 'Diadema, která ve tmě stojí, je po chvíli neviditelná.'],
       [
         'Hlubinná těla',

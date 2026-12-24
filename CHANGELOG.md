@@ -40,9 +40,9 @@ platí dál.
   naopak vydrží víc.
 - **Anaerobiosis** nechává těla bojovat po smrtelném zásahu necelou půlvteřinu místo celé a stojí víc. Byl to zdaleka nejsilnější výzkum ve hře.
   Benthos za to dostal silnější výzkum útoku (12 % místo 10).
-- **Pluton je křehčí, než vypadá.** Oheň vyřadí jeho štíty o polovinu rychleji a Kordit s Impaktorem mají proti sklu silnější ránu.
-- **Molot těží víc.** Jeho dělníci staví sami a mezitím netěží, takže do bitvy nosil o desetinu slabší vojsko. Konvertor teď vytaví z každého nákladu
-  o 18 % víc iridia (6). Kolonie Benthosu roste sama, ale spotřebuje 4 % každého nákladu. Mantle Bore Plutonu čerpá o desetinu míň.
+- **Pluton je křehčí, než vypadá.** Oheň vyřadí jeho štíty o polovinu rychleji a Impaktor má proti sklu silnější ránu. Mantle Bore čerpá
+  o desetinu míň, po dvacáté minutě kvůli němu Pluton vyhrával skoro všechno.
+- Konvertor Molotu vytaví z každého nákladu o 8 % víc iridia (6), protože jeho dělníci staví sami a mezitím netěží.
 - Hromada Korditů už neporazí každé vojsko Plutonu: střepiny jejich střel berou okolí jen lehce, Refractor strojům ubírá víc, Paragon a Pulsar
   mají silnější ránu proti těžkým. Impaktor, Thermit a Megaton jsou o něco lepší, takže se Molotu vyplatí vojsko míchat.
 - **Kašlat na výzkum se nevyplatí.** Zkouška, kterou chtěl Ondřej: jedna strana staví jen základní jednotky a nic nezkoumá. Vyhrává jen rychlým útokem,

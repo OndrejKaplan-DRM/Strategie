@@ -4,6 +4,7 @@
 #   node tools/vyzkum.mjs 900 1 > out/vyzkum_1.jsonl   (a druhé vlákno se semínkem 2), pak --vysledek … --json docs/mereni/vyzkum.json
 #   node tools/smesi.mjs --model out/orakulum.jsonl out/smesi_*.jsonl --zapis   (tabulka, podle které nakupuje soupeř)
 #   node tools/otevreni.mjs hraz,zebra,acheron,kotel 1 > docs/mereni/partie_1.jsonl   (a totéž pro zrcadlo,lethe,lambda)
+#   node tools/souboje.mjs zaklad hraz,lethe 1 --styl vyrovnany > docs/mereni/souboje_1.jsonl   (a totéž pro zebra,zrcadlo; úrovně: uroven:3-2 kotel)
 #   python3 tools/vyvazeni.py
 import collections, glob, json, math, pathlib, re
 
@@ -92,8 +93,15 @@ def partie():
     for a, b in DVOJICE:
         Q = [q for q in hotove if (q['a'], q['b']) == (a, b)]
         k = sum(q['vitez'] == a for q in Q)
-        r.append([f'{J[a]} – {J[b]}', f'{k} : {len(Q) - k}', f'{100 * k / len(Q):.0f} %', wilson(k, len(Q))])
-    t = tabulka(['Dvojice', 'Výhry', 'Podíl prvního', '95% interval'], r) + '\n\n'
+        # soupeř si vybírá vyrovnané otevření v polovině partií, rychlý útok a hospodářské ve čtvrtině
+        vaz = {'vyrovnany': 0.5, 'spech': 0.25, 'hospodar': 0.25}
+        ve_hre = 0
+        for sa in STYL:
+            for sb in STYL:
+                H = [q for q in Q if (q['sa'], q['sb']) == (sa, sb)]
+                ve_hre += vaz[sa] * vaz[sb] * (sum(q['vitez'] == a for q in H) + 1) / (len(H) + 2)
+        r.append([f'{J[a]} – {J[b]}', f'{k} : {len(Q) - k}', f'{100 * k / len(Q):.0f} %', wilson(k, len(Q)), f'{100 * ve_hre:.0f} %'])
+    t = tabulka(['Dvojice', 'Výhry', 'Podíl prvního', '95% interval', 'Podíl podle četnosti otevření'], r) + '\n\n'
     r = []
     for f in J:
         Q = [q for q in hotove if f in (q['a'], q['b'])]
@@ -110,8 +118,26 @@ def partie():
     return t + f'\n\nPartií {len(P)}, z toho {len(P) - len(hotove)} bez vítěze do 40 minut. Obvyklá délka {T[len(T) // 2] / 60:.0f} minut.'
 
 
+def souboje():
+    P = [json.loads(l) for f in sorted(glob.glob(str(MER / 'souboje_[0-9]*.jsonl'))) for l in open(f)]
+    urovne = ['Rekrut', 'Důstojník', 'Velitel', 'Stratég']
+    podil = lambda Q: f"{sum(q['vyhra'] == 1 for q in Q)} z {len(Q)}" if Q else '–'
+    t = ''
+    for druh in dict.fromkeys(q['druh'] for q in P):
+        Q = [q for q in P if q['druh'] == druh and q['vyhra'] is not None]
+        x, y = (druh.split(':')[1].split('-') + ['', ''])[:2] if ':' in druh else ('', '')
+        jm = 'jen základní jednotky bez výzkumu proti normální hře' if druh == 'zaklad' else f'{urovne[int(x)]} proti úrovni {urovne[int(y)]}'
+        T = sorted(q['t'] for q in P if q['druh'] == druh)
+        t += f"**Výhry první strany: {jm}** ({', '.join(MAPA[m] for m in MAPA if any(q['map'] == m for q in Q))})\n\n"
+        t += tabulka(['První strana', *[f'proti {J[b]}' for b in J]], [[J[a], *[podil([q for q in Q if (q['a'], q['b']) == (a, b)]) for b in J]] for a in J])
+        useky = [('do 9 minut', 0, 540), ('9 až 11', 540, 660), ('11 až 15', 660, 900), ('nad 15', 900, 1e9)]
+        t += '\n\n' + tabulka(['Partie skončila', *[u[0] for u in useky], 'celkem', 'obvyklá délka'],
+                              [['výhry první strany', *[podil([q for q in Q if u[1] <= q['t'] < u[2]]) for u in useky], podil(Q), f'{T[len(T) // 2] / 60:.0f} minut']]) + '\n\n'
+    return t.strip()
+
+
 s = DOK.read_text()
-for jm, fn in (('rane', rane), ('orakulum', orakulum), ('vyzkum', vyzkum), ('partie', partie)):
+for jm, fn in (('rane', rane), ('orakulum', orakulum), ('vyzkum', vyzkum), ('partie', partie), ('souboje', souboje)):
     s, n = re.subn(rf'(<!-- tab:{jm} -->\n).*?(<!-- /tab -->)', lambda m: m[1] + '\n' + fn() + '\n\n' + m[2], s, flags=re.S)
     assert n == 1, jm
 DOK.write_text(s)

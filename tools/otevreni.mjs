@@ -14,7 +14,9 @@ const DVOJICE = [
   JMENO = { hut: 'Molot', priliv: 'Benthos', chor: 'Pluton' };
 const zver = !process.argv.includes('--bez-zvere'),
   arg = process.argv.slice(2).filter((q) => q !== '--bez-zvere'),
-  dal = arg.includes('--dal') ? arg.splice(arg.indexOf('--dal'), 2)[1] : null;
+  volba = (jm) => (arg.includes(jm) ? arg.splice(arg.indexOf(jm), 2)[1] : null),
+  dal = volba('--dal'),
+  jen = volba('--dvojice'); // třeba hut-priliv,chor-hut
 
 if (arg[0] === '--souhrn') {
   const P = arg
@@ -83,7 +85,7 @@ if (arg[0] === '--souhrn') {
       for (const sb of STYLY)
         for (const obr of [0, 1])
           for (const map of mapy.split(','))
-            for (const [a, b] of DVOJICE) {
+            for (const [a, b] of DVOJICE.filter((d) => !jen || jen.split(',').includes(d.join('-')))) {
               const k = klic({ s, map, a, b, sa, sb, obr });
               if (hotove.has(k)) continue;
               const { W } = play({

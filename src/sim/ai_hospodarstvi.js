@@ -104,15 +104,16 @@ export const AiHospodarstvi = {
     ) {
       if (this.construct(F.tower)) this.raids = 0;
     }
-    // bunkr na straně k nepříteli, když je kým ho obsadit
+    // Bunkr na straně k nepříteli, když je kým ho obsadit. Staví ho jen Důstojník: Veliteli jeho cena i posádka chybějí v poli
+    // (Molot bez bunkrů vyhrál nad Molotem s bunkry 24 : 12).
     if (
       F.bunkr &&
-      D.id > 0 &&
+      D.id === 1 &&
       !danger &&
       p.done[F.basic] &&
       p.J > 220 + (save?.vse ? save[0] : 0) &&
       (p.count[UNITS.nytar.id] || 0) > 5 &&
-      this.bs.filter((b) => b.def.posadka).length < Math.min(D.id, hqs.length)
+      !this.bs.some((b) => b.def.posadka)
     )
       this.construct(F.bunkr);
     // výzkum

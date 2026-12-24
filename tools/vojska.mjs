@@ -80,7 +80,7 @@ export function bitva(
   A,
   fb,
   B,
-  { tech = 1, faze = 0, sem = 1, prvni = 1800, vlna = 500, vln = 5, kazdych = 22 } = {}
+  { tech = 1, faze = 0, sem = 1, prvni = 1800, vlna = 500, vln = 5, kazdych = 22, zapis = null } = {}
 ) {
   const W = new World(
       map,
@@ -91,7 +91,7 @@ export function bitva(
       { seed: sem, light: { phase: faze, period: 170 }, empty: true, noEnd: true }
     ),
     ai = W.players.map((p) => new AI(W, p, 2)),
-    st = [fa, fb].map((f, o) => ({ f, mix: o ? B : A, dluh: {}, dal: 0, x: o ? 74 : 10, cil: o ? 10 : 74 })),
+    st = [fa, fb].map((f, o) => ({ f, mix: o ? B : A, dluh: {}, penize: 0, koupeno: {}, cil: o ? 10 : 74 })),
     ztr = [0, 0];
   W.players.forEach((p, i) => {
     p.bonus = 1;
@@ -99,15 +99,19 @@ export function bitva(
   });
   const posila = (o, kolik, x) => {
     const s = st[o],
-      ids = [];
+      ids = [],
+      l = [];
+    s.penize += kolik;
     for (const t in s.mix) s.dluh[t] = (s.dluh[t] || 0) + kolik * s.mix[t];
-    const l = [];
-    for (const t in s.dluh) {
-      const c = cost(UNITS[t]);
-      while (s.dluh[t] >= c * 0.5) {
-        s.dluh[t] -= c;
-        l.push(t);
-      }
+    // kupuje se druh, kterému do podílu chybí nejvíc, dokud jsou peníze: pestrá vojska tak stojí na začátku stejně jako jednoduchá
+    for (;;) {
+      const t = Object.keys(s.dluh).reduce((a, b) => (s.dluh[b] > s.dluh[a] ? b : a)),
+        c = cost(UNITS[t]);
+      if (s.penize < c * 0.5) break;
+      s.dluh[t] -= c;
+      s.penize -= c;
+      s.koupeno[t] = (s.koupeno[t] || 0) + c;
+      l.push(t);
     }
     // pěchota a krátké zbraně dopředu, děla dozadu
     l.sort((a, b) => (UNITS[a].w?.range || 5) - (UNITS[b].w?.range || 5));
@@ -153,6 +157,7 @@ export function bitva(
       if (n > vln * kazdych * 20 && (!z[0] || !z[1])) break;
     }
   }
+  if (zapis) zapis.push(st[0].koupeno, st[1].koupeno);
   return (ztr[1] - ztr[0]) / Math.max(1, ztr[0] + ztr[1]);
 }
 /** Cena maticové hry a nejlepší směsi obou stran (fiktivní hra). */

@@ -12,6 +12,8 @@ export function edgeDist(a, b) {
   }
   return Math.max(0, hyp(a.x - b.x, a.z - b.z) - b.r - a.r);
 }
+/** Který výzkum prodlouží dostřel; o kolik, to má jednotka u sebe (dostrel). */
+const PRODLOUZI = { nytar: 'hlaven', sopran: 'tah', kanon: 'tah' };
 /** Komu dálkoměr prodlouží dostřel. */
 const DALEKO = new Set(['houfnice', 'vyhen', 'baterie']);
 /** O kolik dál se střílí ze střílny bunkru. */
@@ -21,10 +23,8 @@ export function weaponRange(W, e) {
   if (!w) return 0;
   let r = w.range;
   const t = W.players[e.owner].tech;
-  if (e.type === 'nytar' && t.has('hlaven')) r += 1.5;
+  if (t.has(PRODLOUZI[e.type])) r += e.def.dostrel;
   if (DALEKO.has(e.type) && t.has('dalkomer')) r += 1;
-  if (e.type === 'sopran' && t.has('tah')) r += 1.5;
-  if (e.type === 'kanon' && t.has('tah')) r += 2;
   return e.v ? r + STRILNA : r; // ze střílny bunkru se střílí dál
 }
 export function canHit(a, t) {

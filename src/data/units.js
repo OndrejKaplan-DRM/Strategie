@@ -39,7 +39,9 @@ export const UNITS = {
     sup: 1,
     tags: ['lehky', 'stroj'],
     w: { mine: 0.2, kind: 'proj', proj: 'nyt', dmg: 9, range: 5.5, cd: 0.78, wind: 0.08, speed: 26, air: true },
-    trist: 0.9,
+    trist: 0.9, // s tříštivou municí: dosah střepin a jejich podíl na ráně
+    strepiny: 0.15,
+    dostrel: 1.5, // o kolik polí dál střílí po výzkumu (cile.js, PRODLOUZI)
     desc: 'Levný střelec s tlakovou kulovnicí. Dostřelí i na vzdušné cíle.',
   },
   topic: {
@@ -59,7 +61,7 @@ export const UNITS = {
     tags: ['lehky', 'stroj'],
     w: {
       kind: 'cone',
-      dmg: 9,
+      dmg: 10,
       bok: 0.4,
       bonus: { lehky: 2, tvor: 2 },
       range: 2.3,
@@ -75,7 +77,7 @@ export const UNITS = {
     name: 'Impaktor',
     kod: 'B-40',
     role: 'Průrazný stroj',
-    hp: 278,
+    hp: 320,
     armor: 2,
     speed: 3.3,
     r: 0.82,
@@ -106,7 +108,7 @@ export const UNITS = {
       rozptyl: 1.4,
       kind: 'arty',
       proj: 'granat',
-      dmg: 52,
+      dmg: 57,
       bonus: { tezky: 16 },
       range: 11.5,
       min: 3.5,
@@ -527,13 +529,14 @@ export const UNITS = {
     w: {
       kind: 'beam',
       dmg: 16.5,
-      bonus: { lehky: 5 },
+      bonus: { lehky: 5, stroj: 4 },
       range: 6.2,
       cd: 1.1,
       wind: 0.12,
       air: true,
       refract: 0.5,
     },
+    dostrel: 1.5,
     desc: 'Její paprsek se o cíl zlomí a poloviční silou zasáhne ještě jednoho.',
   },
   fuga: {
@@ -571,6 +574,7 @@ export const UNITS = {
     sup: 3,
     tags: ['tezky', 'sklo'],
     w: { kind: 'canon', dmg: 14, step: 6, voices: 3, bonus: { tezky: 8 }, range: 10, width: 0.55, cd: 3.4, wind: 0.5 },
+    dostrel: 2,
     desc: 'Tři pulzy po sobě, každý silnější než předchozí. Paprsek projde vším v řadě.',
   },
   flazolet: {

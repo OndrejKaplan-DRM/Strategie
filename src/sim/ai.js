@@ -5,6 +5,7 @@ import { DIFFS, PLANS } from './ai_plany.js';
 import { AiVojsko } from './ai_vojsko.js';
 import { AiPodpora } from './ai_podpora.js';
 import { AiHospodarstvi } from './ai_hospodarstvi.js';
+import { AiVyroba } from './ai_vyroba.js';
 import { AiVysadek } from './ai_vysadek.js';
 import { AiZver } from './ai_zver.js';
 
@@ -37,7 +38,6 @@ export class AI {
     this.off = p.id * 3;
     this.hurtT = -99;
     this.waitLight = 0;
-    this.enemyAir = 0;
     this.pausedT = 0;
     this.scoutT = 0;
   }
@@ -61,8 +61,7 @@ export class AI {
   /** Zapamatuje si, co je právě vidět. */
   look() {
     const { W, p } = this;
-    let air = 0,
-      val = 0;
+    let val = 0;
     const comp = {};
     this.us = [];
     this.ws = [];
@@ -77,7 +76,6 @@ export class AI {
         if (!u.def.worker) {
           val += v;
           comp[u.type] = (comp[u.type] || 0) + v;
-          if (u.def.air) air += v;
         }
       }
     }
@@ -86,7 +84,6 @@ export class AI {
       this.seenT = W.t;
       this.seen = Math.max(val, (this.seen || 0) * Math.exp(-dt / 95));
     }
-    if (val > 200) this.enemyAir += (air / val - this.enemyAir) * 0.12;
     if (val > 150) {
       const C = (this.comp ||= {});
       for (const t in C) C[t] *= 0.94;
@@ -116,4 +113,4 @@ export class AI {
     return this.bs.filter((b) => b.def.hq);
   }
 }
-Object.assign(AI.prototype, AiVojsko, AiPodpora, AiHospodarstvi, AiVysadek, AiZver);
+Object.assign(AI.prototype, AiVojsko, AiPodpora, AiHospodarstvi, AiVyroba, AiVysadek, AiZver);

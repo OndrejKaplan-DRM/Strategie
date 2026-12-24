@@ -20,7 +20,16 @@ const TAGS = {
   vzduch: 'letec',
   stavba: 'stavba',
 };
-const BON = { lehky: 'lehkým', tezky: 'těžkým', stavba: 'stavbám', vzduch: 'letcům', obr: 'kolosům', tvor: 'tvorům' };
+const BON = {
+  lehky: 'lehkým',
+  tezky: 'těžkým',
+  stavba: 'stavbám',
+  vzduch: 'letcům',
+  obr: 'kolosům',
+  tvor: 'tvorům',
+  stroj: 'strojům',
+  sklo: 'krystalu',
+};
 const num = (v) => (Math.round(v * 10) / 10).toString().replace('.', ',');
 
 /** Pořadí ve výběru: bojovníci podle ceny, dělníci a stavby nakonec. */

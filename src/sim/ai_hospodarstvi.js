@@ -5,8 +5,7 @@ import { UPGRADES } from '../data/upgrades.js';
 import { hyp } from '../core/math.js';
 import { labItems } from './commands.js';
 import { canPlace, findSpot } from './place.js';
-import { duel } from '../data/vs.js';
-import { MIX, LAB } from './ai_plany.js';
+import { LAB } from './ai_plany.js';
 
 const DOCHAZI = 900; // pod tolik iridia u centrály se hledá nové ložisko
 
@@ -138,7 +137,7 @@ export const AiHospodarstvi = {
       this.bs.filter((b) => !b.ready && b.def.train && !b.def.hq).length < 2
     ) {
       const t = p.R > 250 ? F.tech : F.basic;
-      if (this.bs.filter((b) => b.type === t).length < 5) this.construct(t);
+      if (this.bs.filter((b) => b.type === t).length < 5 + Math.min(3, Math.floor(p.J / 700))) this.construct(t);
     }
   },
   /** Kolik iridia zbývá dělníkům na dosah centrály. */
@@ -164,84 +163,6 @@ export const AiHospodarstvi = {
     for (const h of this.hqs())
       if (h.ready) for (const w of W.wells) if (!w.taken && hyp(w.x - h.x, w.z - h.z) < 11) return w;
     return null;
-  },
-  train(save, danger) {
-    const { W, p, D } = this,
-      mixes = MIX[p.faction],
-      stage = p.done[this.F.air] ? 2 : p.done[this.F.tech] ? 1 : 0,
-      mix = { ...mixes[stage] };
-    // reakce na letectvo
-    if (this.enemyAir > 0.25) {
-      for (const k in mix) {
-        const w = UNITS[k].w;
-        if (w && !w.air) mix[k] *= 0.45;
-        else if (w) mix[k] *= 1.4;
-      }
-    }
-    // odpověď na to, co u nepřítele viděl
-    if (D.id > 0 && this.comp) {
-      let s = 0;
-      for (const t in this.comp) s += this.comp[t];
-      if (s > 0.12)
-        for (const k in mix)
-          if (UNITS[k].w) {
-            let e = 0;
-            for (const t in this.comp) e += (this.comp[t] / s) * duel(k, t);
-            mix[k] *= Math.exp(e * (D.id > 1 ? 1.25 : 0.6));
-          }
-    }
-    const cnt = {},
-      tot = Object.values(mix).reduce((a, b) => a + b, 0);
-    let n = 0;
-    for (const u of this.us) {
-      cnt[u.type] = (cnt[u.type] || 0) + 1;
-      n++;
-    }
-    for (const b of this.bs)
-      for (const q of b.queue)
-        if (q.kind === 'u' && !UNITS[q.type].worker) {
-          cnt[q.type] = (cnt[q.type] || 0) + 1;
-          n++;
-        }
-    if (D.id === 0 && n > 16) return;
-    const prod = this.bs
-      .filter((b) => b.ready && b.def.train && !b.def.hq)
-      .sort((a, b) => b.def.cost[1] - a.def.cost[1]);
-    const nosic = !danger && this.chceNosic() ? this.F.nosic : '';
-    for (const b of prod) {
-      if (b.queue.length >= (p.J > 500 ? 2 : 1)) continue;
-      if (nosic && b.def.train.includes(nosic) && p.supUsed + 2 <= p.supMax) {
-        if (this.cmd([b.id], { t: 'train', type: nosic })) continue;
-      }
-      if (this.R() > D.prod) continue;
-      let best = null,
-        bs = 1e9;
-      for (const t of b.def.train) {
-        if (!mix[t] || W.missing(p, UNITS[t])) continue;
-        const d = UNITS[t],
-          s = ((cnt[t] || 0) + 0.5) / ((n + 1) * (mix[t] / tot));
-        const c = d.cost,
-          res = danger ? 0 : save?.vse ? 1 : save ? 0.75 : 0;
-        if (p.R < c[1]) {
-          if (s < 0.5 && c[1] - p.R < 60) continue;
-          continue;
-        }
-        if (p.J < c[0] + (save ? save[0] * res : 0) || p.R < c[1] + (save ? save[1] * res : 0)) continue;
-        if (s < bs) {
-          bs = s;
-          best = t;
-        }
-      }
-      if (best && p.supUsed + UNITS[best].sup <= p.supMax) {
-        this.cmd([b.id], { t: 'train', type: best });
-        cnt[best] = (cnt[best] || 0) + 1;
-        n++;
-      }
-    }
-    const r = this.rallyPoint();
-    for (const b of prod)
-      if (!b.rally || hyp(b.rally.x - r.x, b.rally.z - r.z) > 5)
-        b.rally = { x: r.x + (b.seed - 0.5) * 4, z: r.z + (((b.seed * 7) % 1) - 0.5) * 4, id: 0 };
   },
   construct(type) {
     const { W, p } = this,

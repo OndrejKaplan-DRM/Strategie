@@ -1,104 +1,177 @@
-// Vyvažování: kdo ve svém složení prohrává se vším, dostane přidáno, kdo vyhrává se vším, ubráno. Klíčová jednotka složení
-// se násobí (poškození i výdrž), dokud průměry složení neleží u nuly. node tools/ladeni.mjs [kol] [--rychle] [--json soubor]
-import { writeFileSync } from 'node:fs';
+// Ladění čísel jednotek: bitvy náhodných směsí (tools/smesi.mjs), ve kterých se navíc náhodně mění zadaná čísla. Z jednoho měření
+// je pak vidět, co udělá každá změna sama i všechny dohromady, a hledá se nejmenší sada, po které jsou národy vyrovnané.
+//   node tools/ladeni.mjs hraj ladeni.json 1600 1 >> out/ladeni.jsonl      1 600 bitev na dvojici od semínka 1
+//   node tools/ladeni.mjs hledej ladeni.json out/ladeni*.jsonl [--helium 0.2]
+//   node tools/ladeni.mjs zkus ladeni.json '{"tenor.hp":95}' out/ladeni*.jsonl    co model čeká od téhle úpravy
+// ladeni.json: {"nytar.strepiny": [0.1, 0.4], …} rozsah, ve kterém se číslo smí hýbat; výchozí je to, co je teď v datech.
+import { readFileSync } from 'node:fs';
 import { UNITS } from '../src/data/units.js';
-import { SLOZENI, bitva, cenaHry } from './vojska.mjs';
+import { DRUHY, nahodnaBitva, nahoda, nejmensi, podil, presnost, rovnovaha, rysy, tabulky } from './smesi.mjs';
 
-const KLIC = {
-    hut: { pěchota: 'nytar', obrněnci: 'beran', dělostřelba: 'houfnice', obři: 'vyhen', vzduch: 'vzducholod' },
-    priliv: { roj: 'hejno', krunýře: 'zelva', výstřely: 'pistolnice', obři: 'leviatan', vzduch: 'manta' },
-    chor: { úder: 'tenor', paprsky: 'sopran', pulsary: 'kanon', obři: 'requiem', vzduch: 'flazolet' },
+const DVOJICE = ['hut-priliv', 'priliv-chor', 'chor-hut'],
+  [co, soubor, ...arg] = process.argv.slice(2),
+  ROZSAH = JSON.parse(readFileSync(soubor, 'utf8')),
+  KLICE = Object.keys(ROZSAH),
+  kam = (k) => {
+    const c = k.split('.'),
+      posl = c.pop();
+    let o = UNITS[c.shift()];
+    for (const q of c) o = o[q] ||= {};
+    return [o, posl];
   },
-  F = ['hut', 'priliv', 'chor'],
-  arg = process.argv.slice(2).filter((a) => !a.startsWith('--')),
-  KOL = +(arg[0] || 6),
-  R = process.argv.includes('--rychle'),
-  J = process.argv.indexOf('--json'),
-  zaklad = structuredClone(
-    Object.fromEntries(
-      Object.entries(UNITS).map(([k, u]) => [k, { hp: u.hp, lesk: u.lesk, dmg: u.w?.dmg, bonus: u.w?.bonus }])
-    )
-  ),
-  s = {}; // logaritmus násobku síly
-const nastav = () => {
-  for (const k in s) {
-    const u = UNITS[k],
-      z = zaklad[k],
-      m = Math.exp(s[k] / 2);
-    u.hp = z.hp * m;
-    if (z.lesk) u.lesk = z.lesk * m;
-    if (u.w) {
-      u.w.dmg = z.dmg * m;
-      if (z.bonus) u.w.bonus = Object.fromEntries(Object.entries(z.bonus).map(([a, b]) => [a, b * m]));
+  TED = Object.fromEntries(KLICE.map((k) => [k, kam(k)[0][kam(k)[1]] ?? 0])),
+  sirka = (k) => ROZSAH[k][1] - ROZSAH[k][0],
+  nastav = (k, v) => {
+    const [o, p] = kam(k);
+    o[p] = v;
+  },
+  narod = (k) => UNITS[k.split('.')[0]].f;
+
+function hraj([n = '500', sem = '1']) {
+  const R = nahoda(+sem * 104729 + 7);
+  for (let i = 0; i < +n; i++)
+    for (const d of DVOJICE) {
+      const z = {};
+      for (const k of KLICE)
+        if (d.includes(narod(k)) && R() < 0.5) nastav(k, (z[k] = +(ROZSAH[k][0] + R() * sirka(k)).toPrecision(3)));
+      console.log(JSON.stringify(nahodnaBitva(d, R, { z })));
+      for (const k in z) nastav(k, TED[k]);
     }
-  }
-};
-for (let kolo = 0; kolo <= KOL; kolo++) {
-  nastav();
-  const m = {},
-    n = {},
-    ceny = {},
-    poT = [0, 0, 0].map(() => ({ hut: 0, priliv: 0, chor: 0 }));
-  let c = 0;
-  for (const [f, g] of [
-    ['hut', 'priliv'],
-    ['priliv', 'chor'],
-    ['chor', 'hut'],
-  ]) {
-    const M = Object.entries(SLOZENI[f]).map(([ki, a]) =>
-      Object.entries(SLOZENI[g]).map(([kj, b]) => {
-        let v = 0,
-          q = 0;
-        for (const tech of R ? [0, 2] : [0, 1, 2])
-          for (const faze of R ? [0.15] : [0.1, 0.6]) {
-            const w =
-              (q + c) % 2
-                ? -bitva(g, b, f, a, { tech, faze, sem: 3 + c })
-                : bitva(f, a, g, b, { tech, faze, sem: 3 + c });
-            v += w;
-            poT[tech][f] += w;
-            poT[tech][g] -= w;
-            q++;
-            c++;
-          }
-        v /= q;
-        m[f + ki] = (m[f + ki] || 0) + v;
-        n[f + ki] = (n[f + ki] || 0) + 1;
-        m[g + kj] = (m[g + kj] || 0) - v;
-        n[g + kj] = (n[g + kj] || 0) + 1;
-        return v;
-      })
-    );
-    ceny[f + '-' + g] = cenaHry(M);
-  }
-  for (const k in m) m[k] /= n[k];
-  console.log(
-    `kolo ${kolo} cena her ${Object.entries(ceny)
-      .map(([k, v]) => k + ' ' + v.v.toFixed(2))
-      .join(
-        ', '
-      )} | národ podle výzkumu ${F.map((f) => f + ' ' + poT.map((p) => ((p[f] / c) * 3).toFixed(2)).join('/')).join(', ')}`
-  );
-  console.log(
-    '  průměr složení ' +
-      F.map((f) =>
-        Object.keys(SLOZENI[f])
-          .map((k) => `${k} ${m[f + k].toFixed(2)}`)
-          .join(' ')
-      ).join(' | ')
-  );
-  if (kolo === KOL) break;
-  const eta = 0.55 * (kolo > KOL * 0.6 ? 0.55 : 1);
-  for (const f of F)
-    for (const k in KLIC[f]) {
-      const u = KLIC[f][k];
-      s[u] = Math.max(-0.7, Math.min(0.9, (s[u] || 0) - eta * m[f + k]));
-    }
-  console.log(
-    '  násobky síly ' +
-      Object.entries(s)
-        .map(([k, v]) => `${k} ${Math.exp(v).toFixed(2)}`)
-        .join(' ')
-  );
-  if (J > 0) writeFileSync(process.argv[J + 1], JSON.stringify(s));
 }
+/** Model dvojice: tabulky pro dnešní čísla a ke každému klíči, o kolik se s ním pohne řádek nebo sloupec jeho jednotky. */
+function nauc(P, d) {
+  const [f, g] = d.split('-'),
+    a = DRUHY[f],
+    b = DRUHY[g],
+    K = KLICE.filter((k) => d.includes(narod(k))),
+    X = P.map((q) => {
+      const x = podil(q.A, a),
+        y = podil(q.B, b),
+        r = rysy(x, y);
+      for (const k of K) {
+        const t = k.split('.')[0],
+          s = ((q.z[k] ?? TED[k]) - TED[k]) / sirka(k),
+          [kdo, proti] = narod(k) === f ? [x[a.indexOf(t)], y] : [y[b.indexOf(t)], x];
+        r.push(s * kdo, ...proti.map((u) => s * kdo * u));
+      }
+      return r;
+    }),
+    y = P.map((q) => q.v),
+    zaklad = rysy(podil(P[0].A, a), podil(P[0].B, b)).length,
+    // společný účinek čísla se učí volně, odchylky proti jednotlivým soupeřům jen když je data opravdu ukážou
+    pokuta = X[0].map((_, i) => (i < zaklad ? 0.8 : (i - zaklad) % 8 ? 5 : 0.5)),
+    w = nejmensi(X, y, pokuta),
+    D = {};
+  K.forEach((k, i) => (D[k] = w.slice(zaklad + i * 8, zaklad + i * 8 + 8)));
+  return { ...tabulky(w, a.length, b.length), ...presnost(X, y, w), D, f, g };
+}
+/** Tabulky dvojice po úpravě (z = posun každého čísla v násobcích rozsahu). */
+function uprava(m, z) {
+  const M = m.M.map((r) => [...r]);
+  for (const k in m.D) {
+    if (!z[k]) continue;
+    const t = k.split('.')[0],
+      [c, ...od] = m.D[k];
+    if (narod(k) === m.f) od.forEach((v, j) => (M[DRUHY[m.f].indexOf(t)][j] += z[k] * (c + v)));
+    else od.forEach((v, i) => (M[i][DRUHY[m.g].indexOf(t)] += z[k] * (c + v)));
+  }
+  return { M, QA: m.QA, QB: m.QB };
+}
+const nacti = (l) =>
+    l
+      .flatMap((q) => readFileSync(q, 'utf8').split('\n'))
+      .filter((q) => q.startsWith('{'))
+      .map((q) => JSON.parse(q)),
+  FAZE = [
+    ['střední', false, 0.9],
+    ['pozdní', true, 1.15],
+  ];
+function vysledky(modely, z, strop, presne) {
+  return modely.flatMap((m) =>
+    FAZE.map(([jm, pozdni, s]) => ({
+      d: m.f + '-' + m.g,
+      jm,
+      ...rovnovaha(uprava(m, z), m.f, m.g, pozdni, strop * s, presne ? 700 : 220, presne ? 5000 : 900),
+    }))
+  );
+}
+/** Čím menší, tím lepší: vyrovnané dvojice v obou fázích, pestrá vojska a málo zásahů. */
+function cena(V, z) {
+  let c = 0;
+  for (const r of V) {
+    c += 100 * r.v * r.v;
+    for (const s of [r.a, r.b]) c += 14 * Math.max(0, Math.max(...s) - 0.6) ** 2;
+  }
+  for (const k in z) c += 0.12 * z[k] * z[k] + 0.03 * Math.abs(z[k]);
+  return c;
+}
+const cislo = (k, z) => +(TED[k] + z * sirka(k)).toPrecision(3),
+  sestava = (f, s) =>
+    DRUHY[f]
+      .map((t, i) => [t, s[i]])
+      .filter((q) => q[1] > 0.03)
+      .sort((p, q) => q[1] - p[1])
+      .map(([t, q]) => `${UNITS[t].name} ${Math.round(q * 100)}`)
+      .join(', '),
+  vypis = (V) => {
+    for (const r of V) {
+      const [f, g] = r.d.split('-');
+      console.log(
+        `  ${r.d.padEnd(12)} ${r.jm.padEnd(8)} ${r.v >= 0 ? '+' : ''}${r.v.toFixed(2)} | ${sestava(f, r.a)}  ×  ${sestava(g, r.b)}`
+      );
+    }
+  };
+function modelyZ(l) {
+  const P = nacti(l);
+  return DVOJICE.map((d) => {
+    const m = nauc(
+      P.filter((q) => q.d === d),
+      d
+    );
+    console.log(`${d}: ${P.filter((q) => q.d === d).length} bitev, model vysvětlí ${Math.round(m.r2 * 100)} %`);
+    return m;
+  });
+}
+function hledej(l) {
+  const i = l.indexOf('--helium'),
+    strop = i < 0 ? 0.2 : +l.splice(i, 2)[1],
+    modely = modelyZ(l),
+    R = nahoda(5);
+  console.log('\nCo udělá posun na druhý konec rozsahu (společný účinek na celé vojsko z té jednotky):');
+  for (const k of KLICE)
+    console.log(
+      `  ${k.padEnd(24)} ${TED[k]} v [${ROZSAH[k]}]  ` +
+        modely
+          .filter((m) => k in m.D)
+          .map((m) => `${m.f}-${m.g} ${(m.D[k][0] * (narod(k) === m.f ? 1 : -1)).toFixed(2)}`)
+          .join('   ')
+    );
+  let z = Object.fromEntries(KLICE.map((k) => [k, 0]));
+  console.log('\nDnes:');
+  vypis(vysledky(modely, z, strop, true));
+  let c = cena(vysledky(modely, z, strop), z);
+  const meze = (k, v) => {
+    const lo = (ROZSAH[k][0] - TED[k]) / sirka(k),
+      hi = (ROZSAH[k][1] - TED[k]) / sirka(k);
+    return Math.min(hi, Math.max(lo, v));
+  };
+  for (let krok = 0, sil = 0.5; krok < 420; krok++) {
+    if (krok % 140 === 139) sil /= 2;
+    const q = { ...z };
+    for (const k of KLICE) if (R() < 0.3) q[k] = R() < 0.25 ? 0 : meze(k, q[k] + (R() + R() - 1) * sil);
+    const nova = cena(vysledky(modely, q, strop), q);
+    if (nova < c) [z, c] = [q, nova];
+  }
+  console.log('\nNávrh:');
+  vypis(vysledky(modely, z, strop, true));
+  console.log(
+    JSON.stringify(Object.fromEntries(KLICE.filter((k) => Math.abs(z[k]) > 0.04).map((k) => [k, cislo(k, z[k])])))
+  );
+}
+function zkus([json, ...l]) {
+  const U = JSON.parse(json),
+    modely = modelyZ(l),
+    z = Object.fromEntries(Object.keys(U).map((k) => [k, (U[k] - TED[k]) / sirka(k)]));
+  vypis(vysledky(modely, z, 0.2, true));
+}
+({ hraj, hledej, zkus })[co](arg);

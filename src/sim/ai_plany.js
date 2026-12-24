@@ -1,4 +1,4 @@
-// Soupeř: úrovně obtížnosti, stavební plány, složení vojska a pořadí výzkumu pro každý národ. Jen data.
+// Soupeř: úrovně obtížnosti, stavební plány a pořadí výzkumu pro každý národ. Jen data; složení vojska je v src/data/souhra.js.
 export const DIFFS = [
   {
     id: 0,
@@ -68,6 +68,7 @@ export const PLANS = {
       ['kovarna', 2, 17],
       ['pec', 2, 22],
       ['rysovna', 1, 27],
+      ['jimka', 2, 26],
       ['valcovna', 1, 28],
       ['jimka', 3, 34],
       ['valcovna', 2, 44],
@@ -85,6 +86,7 @@ export const PLANS = {
       ['jimka', 1, 16],
       ['kovarna', 3, 20],
       ['valcovna', 1, 26],
+      ['jimka', 2, 28],
       ['pec', 2, 30],
       ['rysovna', 1, 34],
       ['valcovna', 2, 44],
@@ -99,6 +101,7 @@ export const PLANS = {
       ['kovarna', 1, 16],
       ['jimka', 1, 19],
       ['kovarna', 2, 24],
+      ['jimka', 2, 27],
       ['valcovna', 1, 30],
       ['rysovna', 1, 32],
       ['jimka', 3, 36],
@@ -118,6 +121,7 @@ export const PLANS = {
       ['vak', 1, 14],
       ['utes', 2, 19],
       ['lihen', 2, 21],
+      ['vak', 2, 25],
       ['hlubina', 1, 28],
       ['perlorodka', 1, 30],
       ['vak', 3, 36],
@@ -136,6 +140,7 @@ export const PLANS = {
       ['lihen', 2, 12],
       ['lihen', 3, 18],
       ['vak', 1, 22],
+      ['vak', 2, 28],
       ['hlubina', 1, 31],
       ['utes', 2, 33],
       ['perlorodka', 1, 37],
@@ -151,6 +156,7 @@ export const PLANS = {
       ['lihen', 1, 15],
       ['vak', 1, 18],
       ['lihen', 2, 24],
+      ['vak', 2, 27],
       ['utes', 3, 32],
       ['hlubina', 1, 32],
       ['vak', 3, 36],
@@ -170,6 +176,7 @@ export const PLANS = {
       ['kalich', 1, 13],
       ['zkusebna', 2, 18],
       ['klenba', 2, 22],
+      ['kalich', 2, 25],
       ['ladirna', 1, 27],
       ['kur', 1, 29],
       ['kalich', 3, 33],
@@ -188,6 +195,7 @@ export const PLANS = {
       ['zkusebna', 2, 12],
       ['kalich', 1, 16],
       ['zkusebna', 3, 22],
+      ['kalich', 2, 25],
       ['ladirna', 1, 28],
       ['klenba', 2, 30],
       ['kur', 1, 38],
@@ -203,6 +211,7 @@ export const PLANS = {
       ['zkusebna', 1, 16],
       ['kalich', 1, 19],
       ['zkusebna', 2, 25],
+      ['kalich', 2, 27],
       ['kur', 1, 32],
       ['kalich', 3, 34],
       ['ladirna', 1, 36],
@@ -216,26 +225,8 @@ export const PLANS = {
     ],
   },
 };
-// Složení vojska: podíly podle fáze (raná, střední, pozdní)
-export const MIX = {
-  hut: [
-    { nytar: 5, topic: 2.2 },
-    { nytar: 5, topic: 2.2, beran: 1.6, houfnice: 1.2, magnet: 0.5 },
-    { nytar: 4, topic: 1.8, beran: 1.7, houfnice: 1.6, magnet: 0.6, vzducholod: 0.7, vyhen: 0.7 },
-  ],
-  priliv: [
-    { hejno: 3, jezovka: 4 },
-    { hejno: 3, jezovka: 4, zelva: 1.8, pistolnice: 1.4, sirena: 0.5 },
-    { hejno: 2, jezovka: 4, zelva: 2, pistolnice: 1.4, sirena: 0.6, manta: 1.3, leviatan: 0.8 },
-  ],
-  chor: [
-    { tenor: 3, sopran: 2 },
-    { tenor: 3, sopran: 3, fuga: 1.2, kanon: 1, kantor: 0.4 },
-    { tenor: 3, sopran: 3, fuga: 1.2, kanon: 1.2, kantor: 0.5, flazolet: 1.4, requiem: 0.6 },
-  ],
-};
 export const LAB = {
-  hut: ['utok1', 'trist', 'pancir1', 'hlaven', 'odpich', 'dilna', 'dalkomer', 'pist', 'serie'],
+  hut: ['utok1', 'hlaven', 'pancir1', 'trist', 'odpich', 'pist', 'dilna', 'dalkomer', 'serie'],
   priliv: ['utok1', 'pancir1', 'enzym', 'proud', 'jed', 'hlas', 'anaer', 'solna', 'cara'],
-  chor: ['utok1', 'lesk1', 'tah', 'kvinta', 'vrt', 'partitura', 'imploze', 'ringwood', 'seismo'],
+  chor: ['utok1', 'ringwood', 'tah', 'lesk1', 'kvinta', 'vrt', 'partitura', 'imploze', 'seismo'],
 };

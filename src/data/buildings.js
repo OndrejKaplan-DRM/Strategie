@@ -123,6 +123,7 @@ export const BUILDINGS = {
     h: 2.2,
     w: { kind: 'proj', proj: 'nyt2', dmg: 21.5, mine: 0.2, range: 7.2, cd: 0.95, wind: 0.05, speed: 30, air: true },
     trist: 0.9,
+    strepiny: 0.4,
     desc: 'Obranná věž. Střílí na zem i do vzduchu a odhalí číhající.',
   },
   kasemata: {

@@ -530,7 +530,7 @@ function land(W, s) {
           !!e.def.air === s.tAir &&
           hyp(e.x - s.tx, e.z - s.tz) < src.def.trist + e.r
         )
-          hurt(W, e, D(e) * 0.4, src, { ranged: 1 });
+          hurt(W, e, D(e) * src.def.strepiny, src, { ranged: 1 });
       });
   }
   W.emit({ e: 'land', proj: s.proj, x: s.tx, z: s.tz, air: s.tAir, r: w.splash || 0, tid: s.tid, owner: s.owner });

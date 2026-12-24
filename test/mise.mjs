@@ -4,11 +4,11 @@ import { World } from '../src/sim/world.js';
 import { AI } from '../src/sim/ai.js';
 import { command } from '../src/sim/commands.js';
 import { findSpot } from '../src/sim/place.js';
-import { MISSIONS, Mission } from '../src/game/missions.js';
+import { MISSIONS, Mission, mise } from '../src/game/missions.js';
 import { rng, hyp } from '../src/core/math.js';
 const fmt = (t) => `${(t / 60) | 0}:${String((t | 0) % 60).padStart(2, '0')}`;
 export function run(id, { diff = 1, seed = 1, max = 40, skill = 1, idle = false, verbose = false } = {}) {
-  const def = MISSIONS.find((m) => m.id === id),
+  const def = mise(id),
     S = { ff: false },
     ms = new Mission(def, S, diff),
     map = buildMap(structuredClone(def.map)),
@@ -151,6 +151,66 @@ const BOT = {
         0,
         army.filter((u) => u.order.t === 'idle' && hyp(u.x - 25, u.z - 47) > 8).map((u) => u.id),
         { t: 'amove', x: 25, z: 47 }
+      );
+  },
+  ticho: (W, me, M, R, k) => () => {
+    if (W.tick % Math.round(30 / k)) return;
+    const h = W.get(M.hq);
+    if (!h) return;
+    const ma = (i) => M.goals.find((e) => e.id === i),
+      g = (i) => ma(i) && !ma(i).done,
+      n = (t) => W.builds.filter((b) => !b.dead && b.owner === 0 && b.type === t).length,
+      ws = own(W, (u) => u.def.worker),
+      army = own(W, (u) => !u.def.worker);
+    for (const u of ws)
+      if (u.order.t === 'idle') {
+        const b = W.builds.find((q) => !q.dead && q.owner === 0 && (!q.ready || q.hp < q.hpMax * 0.6)),
+          t = W.treesNear(h.x, h.z, 12)[0];
+        if (b || t) command(W, 0, [u.id], b ? { t: 'repair', id: b.id } : { t: 'gather', id: t.id });
+      }
+    if (g('opr')) {
+      if (W.t > 14 && ws.every((u) => u.order.t !== 'repair'))
+        command(
+          W,
+          0,
+          ws.map((u) => u.id),
+          { t: 'repair', id: h.id }
+        );
+      return;
+    }
+    if (h.queue.length < 1 && ws.length < 16) command(W, 0, [h.id], { t: 'train', type: 'kovar' });
+    const cur = W.builds.some((b) => b.owner === 0 && !b.ready && !b.dead) || ws.some((u) => u.order.t === 'build');
+    if (!cur) {
+      if (!n('kotelna')) place(W, me, R, 'kotelna', h.x, h.z);
+      else if (ma('kov') && !n('kovarna')) place(W, me, R, 'kovarna', h.x + 5, h.z - 4);
+      else if (me.supMax - me.supUsed < 5) place(W, me, R, 'kotelna', h.x, h.z);
+      else if (me.J > 240 && n('kovarna') && n('kovarna') < 3) place(W, me, R, 'kovarna', h.x + 5, h.z - 4);
+    }
+    for (const b of W.builds)
+      if (b.owner === 0 && b.type === 'kovarna' && b.ready && b.queue.length < 2)
+        command(W, 0, [b.id], { t: 'train', type: 'nytar' });
+    // když se ví o věci v ledu, dojde pro ni jeden stroj
+    const v = M.nalezy?.[0];
+    if (v?.stav === 'lezi' && army.length > 4 && k >= 1 && !army.some((u) => u.order.nalez)) {
+      command(W, 0, [army[0].id], { t: 'move', x: v.x, z: v.z });
+      army[0].order.nalez = 1;
+    } else if (v?.stav === 'nese' && W.get(v.kdo).order.t === 'idle')
+      command(W, 0, [v.kdo], { t: 'move', x: h.x + 3, z: h.z + 3 });
+    const foe = W.units.find((u) => !u.dead && u.owner === 1 && hyp(u.x - h.x, u.z - h.z) < 24),
+      volni = army.filter((u) => u.id !== v?.kdo && !u.order.nalez);
+    if (foe)
+      command(
+        W,
+        0,
+        volni.filter((u) => u.order.t !== 'amove').map((u) => u.id),
+        { t: 'amove', x: foe.x, z: foe.z }
+      );
+    else
+      command(
+        W,
+        0,
+        volni.filter((u) => u.order.t === 'idle' && hyp(u.x - 24, u.z - 49) > 8).map((u) => u.id),
+        { t: 'amove', x: 24, z: 49 }
       );
   },
   svetla: (W, me, M, R, k) => {

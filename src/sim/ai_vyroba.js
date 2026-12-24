@@ -1,6 +1,7 @@
 // Soupeř: co vyrábět. Cílové složení vojska vychází z toho, co jednotky ve smíšené bitvě opravdu přidají (src/data/souhra.js),
 // z vojska, které u nepřítele viděl, a z helia, na které má. Helium se rozděluje do přihrádek, aby vyšlo i na drahé jednotky.
 import { UNITS } from '../data/units.js';
+import { BUILDINGS } from '../data/buildings.js';
 import { hyp } from '../core/math.js';
 import { prinos, spolu, zaklad } from '../data/souhra.js';
 
@@ -120,12 +121,30 @@ export const AiVyroba = {
     if (mam > p.R) for (const t in u) u[t] *= p.R / mam;
     return u;
   },
+  /** Která výrobna chybí nejvíc: kolik práce jí cílové vojsko dá na jednu stojící. První technickou a leteckou zakládá plán. */
+  chybiVyrobna() {
+    const { F, p, W } = this;
+    let co = F.basic,
+      nej = 0;
+    for (const typ of [F.basic, F.tech, F.air]) {
+      const d = BUILDINGS[typ],
+        n = this.bs.filter((b) => b.type === typ).length + this.planned(typ);
+      if (!n || W.missing(p, d)) continue;
+      let prace = 0;
+      for (const t of d.train) prace += ((this.cil?.[t] || 0) * UNITS[t].time) / cena(t);
+      if (prace / n > nej) {
+        nej = prace / n;
+        co = typ;
+      }
+    }
+    return co;
+  },
   train(save, danger) {
     const { W, p, D } = this,
       prod = this.bs.filter((b) => b.ready && b.def.train && !b.def.hq).sort((a, b) => b.def.cost[1] - a.def.cost[1]),
       jde = [...new Set(prod.flatMap((b) => b.def.train))].filter((t) => !UNITS[t].naklad && !W.missing(p, UNITS[t]));
     if (!jde.length) return;
-    const cil = this.slozeni(jde),
+    const cil = (this.cil = this.slozeni(jde)),
       ucet = this.prihradky(cil),
       mam = {};
     let n = 0,

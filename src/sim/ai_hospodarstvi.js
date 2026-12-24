@@ -72,8 +72,10 @@ export const AiHospodarstvi = {
     }
     // plán staveb
     const done = (t) => this.bs.filter((b) => b.type === t).length + this.planned(t) - (t === F.hq ? prazdne : 0);
-    for (const [type, n, at] of this.plan) {
-      if (done(type) >= n) continue;
+    for (const [co, n, at] of this.plan) {
+      const vyr = co === 'vyrobna',
+        type = vyr ? this.chybiVyrobna() : co;
+      if ((vyr ? done(F.basic) + done(F.tech) + done(F.air) : done(type)) >= n) continue;
       const d = BUILDINGS[type];
       if (d.hq && (nouze || done(type) >= D.bases + (ruda ? 1 : 0) || (thin && done(type) >= 2))) continue;
       if (d.well && !this.freeWell()) continue;
@@ -132,11 +134,11 @@ export const AiHospodarstvi = {
     // přebytek: další výrobny
     if (
       D.id > 0 &&
-      p.J > (D.id > 1 ? 380 + (save ? 60 : 0) : 650) &&
+      p.J > (D.id > 1 ? 320 + (save ? 60 : 0) : 650) &&
       sup > (D.id > 1 ? 20 : 40) &&
       this.bs.filter((b) => !b.ready && b.def.train && !b.def.hq).length < 2
     ) {
-      const t = p.R > 250 ? F.tech : F.basic;
+      const t = this.chybiVyrobna();
       if (this.bs.filter((b) => b.type === t).length < 5 + Math.min(3, Math.floor(p.J / 700))) this.construct(t);
     }
   },

@@ -157,12 +157,20 @@ for (const styl of ['vyrovnany', 'spech', 'hospodar']) {
   );
   over(
     `plán ${styl}: stavby existují a patří národu`,
-    l.every((p, i) => p.every((k) => BUILDINGS[k[0]]?.f === N[i]))
+    l.every((p, i) => p.every((k) => k[0] === 'vyrobna' || BUILDINGS[k[0]]?.f === N[i]))
   );
   over(
     `plán ${styl}: jde po řadě`,
     l[0].every((k, i) => !i || k[2] >= l[0][i - 1][2])
   );
+}
+// další výrobna je ta, kterou cílové vojsko potřebuje: bez Pulsarů nestaví soupeř druhé Resonance Core, bez Korditů druhý Arzenál
+{
+  const { ai } = svet('chor', 'priliv', ['zkusebna', 'kur', 'majak']);
+  ai.cil = { tenor: 0.5, sopran: 0.5 };
+  over('chce Paragony a Refractory → Threshold', ai.chybiVyrobna() === 'zkusebna', ai.chybiVyrobna());
+  ai.cil = { tenor: 0.2, kanon: 0.8 };
+  over('chce Pulsary → Resonance Core', ai.chybiVyrobna() === 'kur', ai.chybiVyrobna());
 }
 // dělníci před vojskem utečou a po boji se vrátí; na dva slabé nájezdníky si troufnou sami
 for (const [kolik, utecou] of [

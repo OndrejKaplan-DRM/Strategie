@@ -19,8 +19,9 @@ export const AiZver = {
         continue;
       }
       if (u.def.zver === 'drava') {
-        const l = s.ids.map((id) => W.get(id)).filter((e) => e && W.fog.sees(p.team, e));
-        if (l.length)
+        // vidět stačí jednoho: dravci žijí po dvou až třech a podcenit doupě znamená přijít o půl raného vojska
+        const l = s.ids.map((id) => W.get(id)).filter(Boolean);
+        if (l.some((e) => W.fog.sees(p.team, e)))
           this.doupata.set(s.id, {
             id: s.id,
             x: s.hx,
@@ -78,6 +79,6 @@ export const AiZver = {
     if (!this.doupata?.size) return null;
     const b = this.nextBase(true),
       d = b && this.hlidano(b);
-    return d && sila > d.sila * 1.25 ? { x: d.x, z: d.z, k: 'doupe', id: d.id, open: false } : null;
+    return d && sila > d.sila * 1.9 ? { x: d.x, z: d.z, k: 'doupe', id: d.id, open: false } : null;
   },
 };

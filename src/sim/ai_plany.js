@@ -59,7 +59,8 @@ export const DIFFS = [
   },
 ];
 // Stavební plány: [druh stavby, kolik jich má být, od jakého využitého zázemí]. Pro všechny národy stejné: rozdíl mezi nimi má dělat
-// národ, ne to, že jeden plán zakládá třetí základnu o minutu dřív (to kdysi rozhodovalo celé partie).
+// národ, ne to, že jeden plán zakládá třetí základnu o minutu dřív (to kdysi rozhodovalo celé partie). „vyrobna“ = tolik výroben celkem;
+// která přibude, to vyplyne z vojska, které chce stavět (ai_vyroba.js, chybiVyrobna).
 const PLAN = {
   vyrovnany: [
     ['supply', 1, 9],
@@ -71,13 +72,13 @@ const PLAN = {
     ['lab', 1, 27],
     ['tech', 1, 28],
     ['well', 3, 34],
-    ['tech', 2, 44],
-    ['basic', 3, 48],
+    ['vyrobna', 4, 44],
+    ['vyrobna', 5, 48],
     ['hq', 3, 54],
     ['air', 1, 62],
     ['well', 5, 66],
-    ['tech', 3, 76],
-    ['air', 2, 82],
+    ['vyrobna', 7, 74],
+    ['vyrobna', 8, 82],
     ['hq', 4, 88],
   ],
   spech: [
@@ -91,11 +92,11 @@ const PLAN = {
     ['hq', 2, 30],
     ['lab', 1, 34],
     ['well', 3, 42],
-    ['tech', 2, 44],
+    ['vyrobna', 5, 44],
     ['hq', 3, 56],
     ['air', 1, 66],
-    ['tech', 3, 76],
-    ['air', 2, 84],
+    ['vyrobna', 7, 76],
+    ['vyrobna', 8, 84],
   ],
   hospodar: [
     ['supply', 1, 9],
@@ -108,17 +109,17 @@ const PLAN = {
     ['lab', 1, 32],
     ['well', 3, 36],
     ['hq', 3, 42],
-    ['tech', 2, 44],
-    ['basic', 4, 54],
+    ['vyrobna', 4, 44],
+    ['vyrobna', 6, 54],
     ['air', 1, 62],
     ['well', 5, 64],
-    ['tech', 4, 76],
+    ['vyrobna', 8, 74],
     ['hq', 4, 80],
-    ['air', 2, 84],
+    ['vyrobna', 9, 84],
   ],
 };
 /** Plán národa: druhy staveb přeložené na jeho vlastní. */
-export const plan = (F, styl) => PLAN[styl].map(([co, n, od]) => [F[co], n, od]);
+export const plan = (F, styl) => PLAN[styl].map(([co, n, od]) => [F[co] || co, n, od]);
 export const LAB = {
   hut: ['utok1', 'hlaven', 'pancir1', 'trist', 'odpich', 'pist', 'dilna', 'dalkomer', 'serie'],
   priliv: ['utok1', 'pancir1', 'enzym', 'proud', 'jed', 'hlas', 'anaer', 'solna', 'cara'],

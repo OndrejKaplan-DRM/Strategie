@@ -1,5 +1,5 @@
 // Nabídka: výběr mise tažení se zadáním, úkoly a náhledem mapy.
-import { MISSIONS } from '../game/missions.js';
+import { VSECHNY_MISE, epizoda, hlasyMise, rada } from '../game/missions.js';
 import { buildMap } from '../sim/mapgen.js';
 import { store } from '../core/settings.js';
 import { mapPreview } from './minimap.js';
@@ -20,28 +20,38 @@ export const MenuTazeni = {
     const l = el('div', 'mlist scroll'),
       B = el('div', 'brief pan');
     g.append(l, B);
-    const open = (i) => i === 0 || done[MISSIONS[i - 1].id] || done[MISSIONS[i].id] || a.dev;
+    const L = VSECHNY_MISE,
+      open = (i) => {
+        const r = rada(L[i]),
+          k = r.indexOf(L[i]);
+        return k === 0 || done[r[k - 1].id] || done[L[i].id] || a.dev;
+      },
+      // jméno tiché mise se hráč dozví až na jejím konci
+      jmeno = (m) => (m.tise && !done[m.id] ? m.sub : m.name);
     let cur =
       sel ??
       Math.max(
         0,
-        MISSIONS.findIndex((m) => !done[m.id])
+        L.findIndex((m) => !done[m.id])
       );
     let diff = store.get('tazeniObt', 1),
       cteno = -1;
     // zadání čte vypravěč: samo jen napoprvé po výběru mise, pak na tlačítko
     const cti = () =>
       a.audio?.cti(
-        `hlas_m${cur + 1}`,
-        MISSIONS[cur].brief.map((_, i) => `m${cur + 1}z${i}`)
+        hlasyMise(L[cur]),
+        L[cur].brief.map((_, i) => `m${cur + 1}z${i}`)
       );
     const draw = () => {
       l.innerHTML = '';
-      MISSIONS.forEach((m, i) => {
+      L.forEach((m, i) => {
+        const e = epizoda(m),
+          k = rada(m).indexOf(m);
+        if (e && !k) l.append(el('h3', 'epi', `Epizoda ${e.id}: ${e.name}`));
         const b = el(
           'button',
           `mi f-${m.f}${i === cur ? ' on' : ''}${open(i) ? '' : ' lock'}`,
-          `<div class="em">${icon(m.f)}</div><div><b>${i + 1}. ${m.name}</b><span>${m.sub}</span></div><div class="st">${done[m.id] ? icon('fajfka') : open(i) ? '' : icon('zamek')}</div>`
+          `<div class="em">${icon(m.f)}</div><div><b>${k + 1}. ${jmeno(m)}</b><span>${m.tise && !done[m.id] ? 'Zadání nepřišlo' : m.sub}</span></div><div class="st">${done[m.id] ? icon('fajfka') : open(i) ? '' : icon('zamek')}</div>`
         );
         b.onclick = () => {
           cur = i;
@@ -50,9 +60,10 @@ export const MenuTazeni = {
         };
         l.append(b);
       });
-      const m = MISSIONS[cur];
+      const m = L[cur],
+        ukoly = m.tise && !done[m.id] ? ['Zjistíš na místě'] : m.goals;
       B.className = `brief pan f-${m.f}`;
-      B.innerHTML = `<h2>${m.name}<button class="cist" aria-label="Přečíst zadání znovu" title="Přečíst zadání znovu">${icon('zvuk')}</button></h2><div class="scroll" style="flex:1;min-height:0">${m.brief.map((t) => `<p>${t}</p>`).join('')}<div class="mrow"><canvas class="mprev"></canvas><div><h2 style="font-size:1.2em">Úkoly</h2><ul>${m.goals.map((t) => `<li>${t}</li>`).join('')}</ul></div></div></div><div class="opt"><span>Obtížnost</span>${seg(
+      B.innerHTML = `<h2>${jmeno(m)}<button class="cist"${m.brief.length ? '' : ' hidden'} aria-label="Přečíst zadání znovu" title="Přečíst zadání znovu">${icon('zvuk')}</button></h2><div class="scroll" style="flex:1;min-height:0">${m.brief.map((t) => `<p>${t}</p>`).join('')}<div class="mrow"><canvas class="mprev"></canvas><div><h2 style="font-size:1.2em">Úkoly</h2><ul>${ukoly.map((t) => `<li>${t}</li>`).join('')}</ul></div></div></div><div class="opt"><span>Obtížnost</span>${seg(
         [
           [0, 'Lehká'],
           [1, 'Střední'],

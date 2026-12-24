@@ -1,6 +1,6 @@
 // Nabídka ve hře: pauza, konec partie s grafem a závěr tažení.
 import { COLORS } from '../data/factions.js';
-import { MISSIONS } from '../game/missions.js';
+import { MISSIONS, VSECHNY_MISE, rada } from '../game/missions.js';
 import { el } from './hud.js';
 import { mmss } from './spolecne.js';
 
@@ -108,7 +108,9 @@ export const MenuHra = {
     m.append(this.nav(it));
     m.querySelector('button').dataset.first = 1;
     if (S.mission) {
-      m.append(el('div', 'dd', S.mission.def.goals.map((t) => '• ' + t).join('<br>')));
+      // tichá mise úkoly předem neprozradí, ukáže jen ty, o kterých už hráč ví
+      const l = S.mission.def.tise ? S.mission.goals.map((g) => g.text) : S.mission.def.goals;
+      m.append(el('div', 'dd', l.map((t) => '• ' + t).join('<br>')));
     }
   },
   /** Návrat na obrazovku konce ze seznamu pozic. */
@@ -126,7 +128,8 @@ export const MenuHra = {
     const m = el(
       'div',
       'mid',
-      `<h1>${o.watch ? 'Konec záznamu' : o.win ? 'Vítězství' : 'Porážka'}</h1><p style="margin:-.2em 0 .8em;color:var(--dim)">${o.text ? o.text + ' ' : ''}${S.title}, ${mmss(W.t)}</p>`
+      // tichá mise se jmenuje až teď
+      `<h1>${o.watch ? 'Konec záznamu' : o.win ? (S.mission?.def.tise ? S.mission.def.name : 'Vítězství') : 'Porážka'}</h1><p style="margin:-.2em 0 .8em;color:var(--dim)">${o.text ? o.text + ' ' : ''}${S.title}, ${mmss(W.t)}</p>`
     );
     s.append(m);
     const r = el('div', 'res2'),
@@ -156,16 +159,18 @@ export const MenuHra = {
       return q;
     };
     if (S.mission && o.win) {
-      const i = MISSIONS.findIndex((q) => q.id === S.mission.def.id);
-      if (MISSIONS[i + 1])
+      const r = rada(S.mission.def),
+        dalsi = r[r.indexOf(S.mission.def) + 1];
+      if (dalsi)
         add(
           'Další mise',
           () => {
-            a.toMenu('tazeni', i + 1);
+            a.toMenu('tazeni', VSECHNY_MISE.indexOf(dalsi));
           },
           'go'
         ).dataset.first = 1;
-      else add('Konec tažení', () => a.toMenu('zaver'), 'go').dataset.first = 1;
+      else if (r === MISSIONS) add('Konec tažení', () => a.toMenu('zaver'), 'go').dataset.first = 1;
+      else add('Do tažení', () => a.toMenu('tazeni'), 'go').dataset.first = 1;
     } else add('Hrát znovu', () => a.restart(), 'go').dataset.first = 1;
     if (!o.win && !o.watch && a.poz.seznam().length)
       add('Nahrát pozici', () => this.open('pozice', { zpet: 'konec2' }));

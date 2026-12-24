@@ -3,7 +3,6 @@ import { M1 } from './mise/pec.js';
 import { M2 } from './mise/svetla.js';
 import { M3 } from './mise/ladicky.js';
 import { M4 } from './mise/zlom.js';
-
 import { E1A } from './mise/ticho.js';
 
 export { Mission } from './mise/skript.js';
@@ -14,3 +13,8 @@ export const EPIZODY = [{ id: 1, name: 'Závod Delta', f: 'hut', mise: [E1A] }];
 /** Všechny mise, ať patří kamkoli; hledá se v nich podle jména. */
 export const VSECHNY_MISE = [...MISSIONS, ...EPIZODY.flatMap((e) => e.mise)];
 export const mise = (id) => VSECHNY_MISE.find((m) => m.id === id);
+export const epizoda = (m) => EPIZODY.find((e) => e.mise.includes(m));
+/** Řada, do které mise patří: tažení, nebo její epizoda. Odemyká se po jedné. */
+export const rada = (m) => epizoda(m)?.mise || MISSIONS;
+/** Soubor s hlasy mise; epizoda má pro všechny své mise jeden. */
+export const hlasyMise = (m) => (m.epizoda ? `hlas_e${m.epizoda}` : `hlas_m${MISSIONS.indexOf(m) + 1}`);

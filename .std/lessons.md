@@ -8,11 +8,12 @@
   jinak než nástroj.
 - **Test cyklu najde, co počty kreslení ne.** Po každé partii zůstávalo v grafice 106 geometrií. Rozsah: všechny hry s více partiemi.
 - **Svítící plochy zeslabuj podle denního světla** a jejich barvu drž tmavou, jinak ve dne vypadají jako oranžový nebo bílý nátěr.
-- **Skeny s barvou ve vrcholech** (Poly Haven `rock_07`) po sloučení zčernají; před zapečením násobení odpojit.
-- **Matoucí snímek nejdřív ověř.** Kus těsně po `addUnit` roste a vypadá rozbitý; tmavý čtverec při skrytém HUD je portrét.
 - **Dělení souborů skriptem + shoda dvou celých partií** (stejné semínko před a po) dovolí přeskládat i simulaci bez obav.
-- **Rovnováhu měř ve třech vrstvách** (rané střety, dlouhé bitvy, celé partie). Průměr zakryje, že národ je v páté minutě bezmocný: rané
-  střety končily 0,72 : 0, dlouhé bitvy byly přitom vyrovnané. Rozsah: hry s více stranami. Důkaz: `docs/VYVAZENI.md`.
+- **Nevyrovnané partie nejdřív znamenají nestejné hospodářství nebo rozum soupeře, ne čísla jednotek.** Porovnej vytěžené suroviny
+  a počet základen po minutách v míru a vypiš odmítnuté rozkazy. Čtyři takové chyby pohnuly výsledkem o 20–40 bodů, čísla o 5. Rozsah:
+  hry, kde síly stran měří počítač proti počítači. Důkaz: `docs/VYVAZENI.md`, `test/souper.mjs`, `test/zver.mjs`.
+- **Rovnováhu měř s mezí toho, co si strana může koupit.** Vojska za stejné peníze vyšla vyrovnaná, s vojsky, na která je helium, vedl
+  Molot o 0,29. Náhodné směsi + regrese (`tools/smesi.mjs`) předpověděly partie; citlivost všech čísel dá jedno měření (`tools/ladeni.mjs`).
 - **Každý měřený zápas potřebuje vlastní semínko.** Se společným se náhodná povaha soupeře opakuje ve všech partiích a výsledek uhne
   o 6–12 bodů, i když interval spolehlivosti vypadá těsně. Rozsah: všechna měření s losováním. Důkaz: `tools/otevreni.mjs`.
 - **Rozehraná hra jde uložit, jen když je její stav čistá data.** Funkce a uzávěry v misích se musely přepsat na jména akcí. Rozsah: všechny

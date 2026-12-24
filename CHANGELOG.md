@@ -1,6 +1,6 @@
 # Změny
 
-## 2.4.0 (rozpracováno, 23. 12. 2026)
+## 2.4.0 (24. 12. 2026)
 
 Transportéry, zvěř, obydlená zem a nová podoba krystalů. Pravidla se změnila: záznamy starších verzí v ní nejdou přehrát, uložené pozice
 platí dál.
@@ -48,6 +48,7 @@ platí dál.
   které hlídáš nejhůř.
 - Když mu dochází iridium, přestěhuje se na nové ložisko. Dřív po dvanácté minutě často hladověl.
 - Když je přesné místo pro centrálu zabrané, postaví ji vedle.
+- Důstojník útočí stejně často a stejně velkým vojskem jako dřív, jen líp složeným. Velitel je o dost silnější.
 
 **Vzhled a texty**
 

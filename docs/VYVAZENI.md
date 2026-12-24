@@ -169,16 +169,17 @@ Partií 648, z toho 8 bez vítěze do 40 minut. Obvyklá délka 12 minut.
 ## Tažení
 
 Mise se vyvažují zvlášť, rovnost národů v nich není cílem. Za hráče hraje jednoduchý bot (`test/mise.mjs`), který neumí schopnosti ani
-obcházení, takže je to spodní odhad pozorného hráče. Osm partií na misi a obtížnost, v závorce verze 2.0:
+obcházení, takže je to spodní odhad pozorného hráče. Výhry z osmi partií na misi a obtížnost, v závorce verze 2.3:
 
 | Mise          | Lehká | Střední | Těžká |
 | ------------- | ----- | ------- | ----- |
-| Studený start | 8 (8) | 8 (8)   | 8 (7) |
-| Čtyři světla  | 8 (8) | 8 (8)   | 4 (2) |
-| Rezonance     | 8 (8) | 8 (8)   | 7 (8) |
-| Zlom          | 8 (8) | 8 (8)   | 7 (6) |
+| Studený start | 8 (8) | 8 (8)   | 8 (8) |
+| Čtyři světla  | 8 (8) | 8 (8)   | 5 (4) |
+| Rezonance     | 8 (8) | 8 (8)   | 6 (7) |
+| Zlom          | 8 (8) | 8 (8)   | 7 (7) |
 
-Nová čísla jednotek tedy tažení nerozbila. _Čtyři světla_ na těžkou jsou záměrně nejtvrdší: útok proti času, vlny každých 78 vteřin.
+Chytřejší soupeř by z posledního _Zlomu_ na těžkou udělal zeď (jedna výhra z osmi). Vossova garda proto přišla o přídavek k těžbě.
+_Čtyři světla_ na těžkou jsou záměrně nejtvrdší: útok proti času, vlny každých 78 vteřin.
 
 ## Co se kvůli číslům měnilo ve verzi 2.4
 

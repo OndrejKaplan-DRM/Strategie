@@ -20,14 +20,14 @@ export const DIFFS = [
     name: 'Důstojník',
     text: 'Rozumný soupeř. Rozšiřuje se, vylepšuje a útočí ve vlnách.',
     every: 24,
-    workers: 32,
+    workers: 28, // od 2.4 nakupuje chytřeji; menší hospodářství drží stejně velké vlny jako dřív (Ondřej: náročnost nechat)
     bases: 2,
     micro: 1,
     first: 270,
     wave: 16,
     lab: 5,
     bonus: 1,
-    prod: 0.85,
+    prod: 0.75,
   },
   {
     id: 2,

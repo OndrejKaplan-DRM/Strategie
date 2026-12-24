@@ -40,7 +40,7 @@ export const M4 = {
       diff: [0, 1, 2][d],
       J: 600,
       R: 300,
-      bonus: [1, 1.15, 1.35][d],
+      bonus: [1, 1.1, 1][d], // na těžkou hraje Velitel a ten si od 2.4 poradí i bez přídavku
     },
     { faction: 'priliv', color: 1, name: 'Benthos', start: 1, team: 0, diff: 1, J: 200, R: 50 },
     { faction: 'chor', color: 4, name: 'Pluton', start: 3, team: 0, diff: 1, J: 200, R: 50 },

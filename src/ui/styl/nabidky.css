@@ -419,20 +419,19 @@ h2 {
   margin-bottom: 0.6em;
 }
 .veci {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4em;
-  margin-bottom: 0.45em;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.7em, 1fr));
+  gap: 0.45em 0.25em;
+  margin-bottom: 0.5em;
 }
 .vec {
-  width: 5.1em;
   text-align: center;
 }
 .vec img,
 .vec i {
   display: block;
-  width: 3.6em;
-  height: 3.6em;
+  width: 2.5em;
+  height: 2.5em;
   margin: 0 auto;
   background: #0008;
   border: 1px solid #0008;
@@ -441,10 +440,10 @@ h2 {
 .vec small {
   display: block;
   margin-top: 0.15em;
-  font-size: 0.78em;
+  font-size: 0.72em;
   line-height: 1.1;
   color: var(--dim);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .vec.nove img,
 .vec.nove i {

@@ -129,6 +129,12 @@ export function zbyva(M, W, id, text) {
   if (W.over?.team === W.players[0].team) M.done(id);
   else M.text(id, `${text} (zbývá ${n} ${n === 1 ? 'stavba' : n > 1 && n < 5 ? 'stavby' : 'staveb'})`);
 }
+/** Vymění radu pod úkolem; rada má mluvit o tom, co hráč ještě nemá. */
+export function porad(M, id, tip) {
+  const g = M.goals.find((q) => q.id === id);
+  if (g && g.tip !== tip) g.tip = tip;
+}
+
 /** Vítězství i s větou, co hráč z úrovně získal. */
 export function vyhra(M, text) {
   if (M.over) return;

@@ -1,6 +1,6 @@
 // První úroveň od nabídky po výsledek ve skutečné stránce. Začátek myší a klávesnicí, nebo prstem (TOUCH=1 DPR=2 … 390 844), dál hraje
 // tentýž bot jako v test/urovne.mjs, jen přes stejnou cestu rozkazů jako hráč.
-import { pomucky } from '../uroven_stranka.mjs';
+import { pomucky } from './pomucky_urovni.mjs';
 
 export default async (p, T) => {
   const { prst, jm, stav, ok, klik, na, text, ukoly, hra, odZacatku, nabidka, vlozBota } = await pomucky(p, T);

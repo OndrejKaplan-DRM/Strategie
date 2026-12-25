@@ -29,6 +29,11 @@ const SADA = [
   ['dotyk', 1180, 820, { TOUCH: '1' }],
   ['telefon', 390, 844, { TOUCH: '1', DPR: '2' }],
   ['telefon', 844, 390, { TOUCH: '1', DPR: '2' }],
+  ['uroven', 1536, 864],
+  ['uroven', 390, 844, { TOUCH: '1', DPR: '2' }],
+  ['uroven', 844, 390, { TOUCH: '1', DPR: '2' }],
+  ['urovne_dal', 1536, 864],
+  ['urovne_dal', 390, 844, { TOUCH: '1', DPR: '2' }],
   ['cyklus', 1280, 720],
 ];
 const args = process.argv.slice(2),

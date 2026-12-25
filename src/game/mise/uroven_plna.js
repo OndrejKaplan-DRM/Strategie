@@ -1,10 +1,12 @@
 // ── Úroveň 3: Plné nasazení ──
 // Běžná partie bez zákazů na největší mapě: pět ložisek na hráče, zvěř, zahalená místa i výkyvy světla. Národ soupeře si hráč vybírá.
 import { P, K } from './skript.js';
-import { bezneKonce, odTedka, omez, styl, vyhra, zbyva } from './urovne.js';
+import { bezneKonce, odTedka, omez, povaha, styl, tempo, vyhra, zbyva } from './urovne.js';
 import { FACTIONS } from '../../data/factions.js';
 
 const SOUPERI = ['priliv', 'chor', 'hut'];
+/** Lehká: kolik staveb zázemí smí mít soupeř. Roste tak pomalu, aby hráč stihl postavit druhou základnu dřív, než na něj přijde velké vojsko. */
+const zazemi = (t) => Math.min(2 + t / 75, 9);
 
 export const U3 = {
   id: 'plna',
@@ -108,6 +110,10 @@ export const U3 = {
     for (const p of W.players) W.spawnStart(p);
     styl(W.players[1].ai, 'hospodar'); // žádný rychlý útok: na téhle mapě se má stihnout postavit všechno
     omez(W, U3.vrstva);
+    if (!M.diff) {
+      povaha(W, 1, { first: 330, wave: 14, gap: 110 });
+      tempo(W, 1, zazemi(0));
+    }
     bezneKonce(W);
     W.recount();
     odTedka(M, W);
@@ -116,6 +122,10 @@ export const U3 = {
   deje: {},
   tick(M, W) {
     if (W.over && W.over.team !== W.players[0].team) return M.lose('Základna padla.');
+    if (!M.diff) {
+      tempo(W, 1, zazemi(W.t));
+      W.players[1].ai.waveN = Math.min(W.players[1].ai.waveN, 3);
+    }
     zbyva(M, W, 'kol', 'Znič nepřítele');
     if (W.over) vyhra(M, 'Nepřítel je zničený. Tahle úroveň je poslední zkušební.');
   },

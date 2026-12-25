@@ -206,6 +206,21 @@
 .mob .bmenu .ic {
   width: 20px;
 }
+/* úzký telefon: čtyřmístné suroviny a zázemí 118/120 by jinak tlačítko vytlačily z displeje */
+@media (max-width: 430px) {
+  .mob .bmenu span {
+    display: none;
+  }
+  .mob .bmenu {
+    padding: 8px 12px;
+  }
+  .mob .res {
+    gap: 4px;
+  }
+  .mob .res .r {
+    padding: 0 5px 0 3px;
+  }
+}
 .mob .dialw {
   order: 1;
   width: 100%;
@@ -294,7 +309,7 @@
 .mob .msgs {
   left: 8px;
   right: 74px;
-  top: 104px;
+  top: calc(84px + max(20px, var(--ukoly, 20px)));
   bottom: auto;
 }
 .mob .msg {

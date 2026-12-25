@@ -189,7 +189,8 @@
     transform: scale(1.25);
   }
 }
-.tip {
+/* :not(.msg): hláška typu „tip“ by si jinak vzala polohu nápovědného okénka a zakryla ostatní */
+.tip:not(.msg) {
   position: fixed;
   z-index: 30;
   width: max-content;

@@ -167,7 +167,9 @@ function popis(H) {
     jak =
       k === 'iridium'
         ? `Zbývá <b>${Math.floor(r.amt)}</b>. Pošli sem dělníka pravým tlačítkem, dál nosí sám.`
-        : `Postav na něj <b>${BUILDINGS[H.p.F.well].name}</b> (${BUILDINGS[H.p.F.well].cost[0]} iridia). Pak už teče samo.`;
+        : H.p.ban?.has(H.p.F.well)
+          ? 'V téhle úrovni ho nemáš čím jímat.'
+          : `Postav na něj <b>${BUILDINGS[H.p.F.well].name}</b> (${BUILDINGS[H.p.F.well].cost[0]} iridia). Pak už teče samo.`;
   return `<div class="l"><div class="nm" style="color:${s.barva}">${icon(s.ikona)} ${k === 'iridium' ? 'Krystaly iridia' : 'Heliový průduch'}</div><div class="ds">${jak}</div></div><div class="ds r2">${s.co}<br><b>K čemu:</b> ${s.kcemu}</div>`;
 }
 /** Kliknutí do panelu výběru: zrušit položku fronty, vybrat jednotku, Ctrl celý druh, Shift vyřadit. */

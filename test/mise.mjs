@@ -4,8 +4,9 @@ import { World } from '../src/sim/world.js';
 import { AI } from '../src/sim/ai.js';
 import { command } from '../src/sim/commands.js';
 import { findSpot } from '../src/sim/place.js';
-import { MISSIONS, Mission, mise } from '../src/game/missions.js';
+import { MISSIONS, UROVNE, Mission, mise } from '../src/game/missions.js';
 import { rng, hyp } from '../src/core/math.js';
+import { BOTI_UROVNI } from './boti_urovni.mjs';
 const fmt = (t) => `${(t / 60) | 0}:${String((t | 0) % 60).padStart(2, '0')}`;
 export function run(id, { diff = 1, seed = 1, max = 40, skill = 1, idle = false, verbose = false } = {}) {
   const def = mise(id),
@@ -21,6 +22,8 @@ export function run(id, { diff = 1, seed = 1, max = 40, skill = 1, idle = false,
     empty: true,
     cap: def.cap,
     mista: !!def.map.mista,
+    zver: !!def.zver,
+    udalosti: !!def.udalosti,
   });
   W.ai = W.players.filter((p) => !p.neutral && !p.human && !pl[p.id].noAI).map((p) => new AI(W, p, pl[p.id].diff ?? 1));
   W.mission = ms;
@@ -86,6 +89,7 @@ const place = (W, me, R, type, x, z, o = {}) => {
   return command(W, 0, w ? [w.id] : [], { t: 'build', type, ...s });
 };
 const BOT = {
+  ...BOTI_UROVNI,
   pec: (W, me, M, R, k) => () => {
     if (W.tick % Math.round(30 / k)) return;
     const h = W.get(M.hq);
@@ -333,7 +337,12 @@ const BOT = {
 };
 if (process.argv[1].endsWith('mise.mjs')) {
   const A = process.argv.slice(2).filter((x) => !x.startsWith('-')),
-    ids = A[0] && A[0] !== 'vse' ? [A[0]] : MISSIONS.map((m) => m.id),
+    ids =
+      A[0] === 'urovne'
+        ? UROVNE.map((m) => m.id)
+        : A[0] && A[0] !== 'vse'
+          ? A[0].split(',')
+          : MISSIONS.map((m) => m.id),
     v = process.argv.includes('-v'),
     D = A[1] ? A[1].split(',').map(Number) : [1],
     SD = A[2] ? A[2].split(',').map(Number) : [1],

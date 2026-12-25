@@ -386,3 +386,36 @@ table.sc {
     font-size: clamp(12px, 1.9vh, 16px);
   }
 }
+/* telefon na výšku: graf přes celou šířku a tabulka bez uříznutých sloupců */
+@media (max-width: 480px) {
+  .mid {
+    padding: 1em 1.1em;
+  }
+  .res2 canvas {
+    width: 78vw;
+  }
+  .mid table.sc {
+    font-size: 0.8em;
+  }
+  .mid table.sc td,
+  .mid table.sc th {
+    padding-left: 0.3em;
+    padding-right: 0.3em;
+  }
+}
+/* telefon na šířku: výsledek i s tlačítky se musí vejít na výšku displeje */
+@media (max-height: 480px) {
+  .mid {
+    overflow: auto;
+    padding: 0.7em 1.3em;
+  }
+  .mid h1 {
+    font-size: 2em;
+  }
+  .res2 canvas {
+    height: 8.6em;
+  }
+  .mid .btns {
+    margin-top: 0.6em;
+  }
+}

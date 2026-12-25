@@ -1,0 +1,180 @@
+// Úrovně: zákazy platí pro hráče i soupeře, každá věc národa patří do jedné vrstvy a boti úrovněmi projdou.
+//   node test/urovne.mjs                          rychlá zkouška (je v npm test)
+//   node test/urovne.mjs mereni zakladni 0,1,2 1,2,3,4,5,6,7,8 0.5 [--nic]     tabulka výher a délek; na konci dovednost bota
+import { UNITS } from '../src/data/units.js';
+import { BUILDINGS } from '../src/data/buildings.js';
+import { UPGRADES } from '../src/data/upgrades.js';
+import { FACTIONS, FACTION_IDS } from '../src/data/factions.js';
+import { MAPS } from '../src/data/maps.js';
+import { UROVNE, Mission } from '../src/game/missions.js';
+import { ozivni, sejmi } from '../src/game/snimek.js';
+import { VRSTVY, moznosti, omez, zakazy } from '../src/game/mise/urovne.js';
+import { buildMap } from '../src/sim/mapgen.js';
+import { World } from '../src/sim/world.js';
+import { AI } from '../src/sim/ai.js';
+import { command, labItems } from '../src/sim/commands.js';
+import { run } from './mise.mjs';
+
+const mmss = (t) => `${(t / 60) | 0}:${String((t | 0) % 60).padStart(2, '0')}`;
+
+function mereni([id = 'zakladni', obt = '0,1,2', sem = '1,2,3,4,5,6,7,8', dov = '1']) {
+  const S = sem.split(',').map(Number),
+    vse = [];
+  for (const diff of obt.split(',').map(Number)) {
+    const l = S.map((seed) => {
+      const r = run(id, { diff, seed, skill: +dov, idle: process.argv.includes('--nic'), max: 75 });
+      return { v: r.res === 'win', res: r.res, t: r.t, ztraty: r.lost, zabito: r.killed };
+    });
+    vse.push(...l);
+    console.log(
+      `${id} obt ${diff} dov ${dov}: ${l.filter((r) => r.v).length}/${l.length}  ` +
+        l.map((r) => (r.v ? '✓' : r.res === 'lose' ? '✗' : '?') + mmss(r.t)).join(' ') +
+        `  ztráty ${Math.round(l.reduce((s, r) => s + r.ztraty, 0) / l.length)}`
+    );
+  }
+  const T = vse.map((r) => r.t).sort((a, b) => a - b);
+  console.log(`celkem ${vse.filter((r) => r.v).length}/${vse.length}, medián ${mmss(T[T.length >> 1])}, ${mmss(T[0])} až ${mmss(T.at(-1))}`); // prettier-ignore
+}
+
+/** Uložená pozice úrovně: oživený svět musí s dějem, zákazy i povahou soupeře pokračovat stejně jako původní. Vrací, kdy se rozešel. */
+function ulozeni(def, od, dal) {
+  const mapa = () => buildMap(structuredClone(def.map)),
+    M = new Mission(def, { ff: false }, 1),
+    pl = M.players(),
+    W = new World(mapa(), pl, {
+      seed: 4,
+      light: def.light,
+      noEnd: true,
+      empty: true,
+      cap: def.cap,
+      mista: !!def.map.mista,
+      zver: !!def.zver,
+      udalosti: !!def.udalosti,
+    }),
+    krok = (Q, s) => {
+      for (let i = 0; i < s * 20; i++) {
+        Q.step();
+        Q.events.length = 0;
+      }
+    },
+    otisk = (Q) =>
+      JSON.stringify([
+        Q.rand.state(),
+        Q.players.map((p) => [p.J, p.R, [...p.tech], [...(p.ban || [])]]),
+        Q.units.map((u) => [u.id, u.x, u.z, u.hp, u.order.t]),
+        Q.builds.map((b) => [b.id, b.hp, b.queue.length]),
+        Q.ai.map((a) => a.D),
+        [Q.mission.goals, Q.mission.timers, Q.mission.flags, Q.mission.over],
+      ]);
+  W.ai = W.players.filter((p) => !p.neutral && !p.human && !pl[p.id].noAI).map((p) => new AI(W, p, pl[p.id].diff ?? 1));
+  W.mission = M;
+  M.start(W);
+  krok(W, od);
+  const Q = ozivni(structuredClone(sejmi(W)), mapa(), { ff: false });
+  for (let t = 0; t <= dal; t += 30) {
+    if (otisk(W) !== otisk(Q)) return `${t} s po načtení`;
+    krok(W, 30);
+    krok(Q, 30);
+  }
+  return '';
+}
+
+function zkouska() {
+  let ok = 0,
+    chyb = 0;
+  const over = (co, v, info = '') => {
+    if (v) return ok++;
+    chyb++;
+    console.log('CHYBA', co, info);
+  };
+  // každá stavba, jednotka a výzkum patří právě do jedné vrstvy; na nově přidanou se nesmí zapomenout
+  for (const f of FACTION_IDS) {
+    const vse = [
+        ...Object.values(BUILDINGS).filter((b) => b.f === f && !b.story),
+        ...Object.values(UNITS).filter((u) => u.f === f && !u.neutral),
+        ...Object.values(UPGRADES).filter((u) => u.name[f]),
+      ].map((x) => x.id),
+      l = VRSTVY[f].flat();
+    over(`${f}: všechno má vrstvu`, vse.every((x) => l.includes(x)), vse.filter((x) => !l.includes(x)).join()); // prettier-ignore
+    over(`${f}: nic není navíc ani dvakrát`, l.length === vse.length && new Set(l).size === l.length);
+    for (let v = 1; v <= 3; v++) {
+      const z = new Set(zakazy(f, v)),
+        smi = vse.filter((x) => !z.has(x));
+      // co je povolené, k tomu musí jít dojít: podmínky jsou taky povolené a každá jednotka má svou dílnu
+      for (const x of smi) {
+        const d = BUILDINGS[x] || UNITS[x] || UPGRADES[x],
+          chce = [d.needs, d.prev, ...[].concat(d.req || [])].filter(Boolean);
+        over(`${f}, vrstva ${v}: ${x} má povolené podmínky`, chce.every((q) => !z.has(q)), chce.join()); // prettier-ignore
+        if (d.kind === 'u')
+          over(`${f}, vrstva ${v}: ${x} se má kde vyrobit`, smi.some((b) => BUILDINGS[b]?.train?.includes(x))); // prettier-ignore
+      }
+      const m = moznosti(f, v);
+      over(`${f}, vrstva ${v}: přehled možností sedí`, m.stavby.length + m.stroje.length + m.vyzkum.length === smi.length); // prettier-ignore
+    }
+  }
+  // zákaz v partii: hráč zakázané nepostaví, nevycvičí ani nevyzkoumá a v nabídce laboratoře to není
+  {
+    const W = new World(buildMap(structuredClone(MAPS.hraz)), [{ faction: 'hut' }, { faction: 'chor' }], { seed: 2 }),
+      p = W.players[0],
+      s = W.map.starts[0],
+      lab = W.addBuilding('rysovna', 0, Math.round(s.x) + 6, Math.round(s.z) - 8, 1),
+      dil = W.addBuilding('valcovna', 0, Math.round(s.x) + 6, Math.round(s.z) - 3, 1);
+    W.recount();
+    omez(W, 2);
+    p.J = p.R = 5000;
+    p.supMax = 100;
+    const vyzkum = (id) => command(W, 0, [lab.id], { t: 'research', id });
+    over('první stupeň zkoumat jde', vyzkum('utok1'));
+    lab.queue.length = 0;
+    p.tech.add('utok1');
+    over('druhý stupeň ne', !vyzkum('utok2'));
+    over('Projekt Tokamak ne', !vyzkum('odpich'));
+    const l = labItems(W, p, lab.def);
+    over('nabídka výzkumu drží místa', l.length === lab.def.lab.length && l[0] === 'utok1' && l.at(-1) === '', l.join()); // prettier-ignore
+    over('Tokamak nevycvičí', !command(W, 0, [dil.id], { t: 'train', type: 'vyhen' }));
+    over('Impaktor ano', command(W, 0, [dil.id], { t: 'train', type: 'beran' }));
+    const w = W.units.find((u) => u.owner === 0 && u.def.worker);
+    over('Aerodok nepostaví', !command(W, 0, [w.id], { t: 'build', type: 'dok', cx: 24, cz: 10 }));
+    p.ban = undefined;
+    over('bez zákazu je nabídka jako dřív', labItems(W, p, lab.def).includes('utok2') && labItems(W, p, lab.def).includes('odpich')); // prettier-ignore
+  }
+  // soupeř se v omezené partii nezasekne: zkoumá, co smí, a nic zakázaného nemá
+  for (const f of FACTION_IDS)
+    for (const vrstva of [1, 2]) {
+      const W = new World(
+        buildMap(structuredClone(MAPS.hraz)),
+        [f, 'hut'].map((faction) => ({ faction })),
+        { seed: 5 }
+      );
+      W.ai = W.players.map((p) => new AI(W, p, 2));
+      omez(W, vrstva);
+      while (W.t < 9 * 60 && !W.over) {
+        W.step();
+        W.events.length = 0;
+      }
+      const p = W.players[0],
+        ma = [...W.units, ...W.builds].filter((e) => e.owner === 0).map((e) => e.type),
+        zak = [...new Set([...ma, ...p.tech])].filter((x) => p.ban.has(x));
+      over(`soupeř ${f}, vrstva ${vrstva}: nemá nic zakázaného`, !zak.length, zak.join());
+      over(`soupeř ${f}, vrstva ${vrstva}: staví vojsko`, p.stat.made > 25, p.stat.made);
+      if (vrstva === 2 && W.t > 500)
+        over(`soupeř ${f}: po prvním stupni zkoumá dál`, p.tech.size >= 4, [...p.tech].join());
+    }
+  // první úroveň vyhraje i pomalý bot, a kdo jen stojí, neuspěje
+  const r = run('zakladni', { diff: 1, seed: 3, skill: 0.35 });
+  over('první úroveň: pomalý bot vyhraje', r.res === 'win', `${r.res} v ${mmss(r.t)}`);
+  over('a splní přitom všechny úkoly', r.M.goals.every((g) => g.done), r.M.goals.map((g) => g.text).join()); // prettier-ignore
+  for (const m of UROVNE) {
+    over(`${m.id}: má vrstvu, zadání a úkoly`, m.vrstva > 0 && m.brief.length > 0 && m.goals.length > 0);
+    const kde = ulozeni(m, 200, 120);
+    over(`${m.id}: uložená pozice pokračuje stejně`, !kde, kde);
+    over(`${m.id}: texty jsou krátké`, m.brief.every((t) => t.length < 130), m.brief.map((t) => t.length).join()); // prettier-ignore
+  }
+  over('soupeř patří k jinému národu', Object.keys(FACTIONS).length === 3);
+  console.log(`úrovně: ${ok} v pořádku, ${chyb} chyb`);
+  process.exit(chyb ? 1 : 0);
+}
+
+const arg = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+if (arg[0] === 'mereni') mereni(arg.slice(1));
+else zkouska();

@@ -362,11 +362,12 @@ export function command(W, pid, ids, c) {
     bs = ents.filter((e) => e.kind === 'b');
   return prikaz({ W, p, pid, ents, us, bs, c, q: !!c.queue }) !== false;
 }
-/** Právě dostupné vylepšení v řadě (utok1 → utok2). */
+/** Právě dostupné vylepšení v řadě (utok1 → utok2). Co úroveň zakazuje, je v seznamu prázdné, aby ostatní zůstala na svých místech. */
 export function labItems(W, p, def) {
+  const smi = (k) => k && !p.ban?.has(k);
   return (def.lab || []).map((id) => {
-    let k = id;
-    while (p.tech.has(k) && UPGRADES[k].next) k = UPGRADES[k].next;
+    let k = smi(id) ? id : '';
+    while (p.tech.has(k) && smi(UPGRADES[k].next)) k = UPGRADES[k].next;
     return k;
   });
 }

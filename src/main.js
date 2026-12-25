@@ -320,11 +320,12 @@ class App {
       title: `${M.name}, ${vyjmenuj(players.filter((p) => p.team !== players[0].team).map((p) => p.name))}`,
     });
   }
-  startMission(id, diff) {
+  startMission(id, diff, volby) {
     const m = mise(id);
     this.begin({
       mid: id,
       diff,
+      ...volby,
       seed: 1 + Math.floor(Math.random() * 1e6),
       title: m.tise ? m.sub : m.name, // jméno tiché mise se hráč dozví až na jejím konci
     });

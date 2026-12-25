@@ -468,7 +468,7 @@
 }
 .lezato .msgs {
   top: 54px;
-  left: 64px;
+  left: calc(30% + 16px);
 }
 .lezato .subt {
   bottom: calc(var(--stred) + 50px);

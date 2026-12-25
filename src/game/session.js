@@ -65,8 +65,8 @@ export class Session {
       noEnd: !!def,
       empty: !!def,
       mista: def ? !!def.map.mista : cfg.mista,
-      udalosti: !def && cfg.udalosti,
-      zver: !def && cfg.zver,
+      udalosti: def ? !!def.udalosti : cfg.udalosti,
+      zver: def ? !!def.zver : cfg.zver,
       druh: cfg.druh,
       cil: cfg.cil,
       cap: def?.cap || cfg.cap,
@@ -148,7 +148,9 @@ export class Session {
   home() {
     const l = this.W.builds.find((b) => b.owner === this.me && b.def.hq) ||
         this.W.units.find((u) => u.owner === this.me) || { x: this.W.map.w / 2, z: this.W.map.h / 2 },
-      c = this.mission?.def.cam;
+      d = this.mission?.def,
+      // na telefonu na výšku je vidět užší kus země: mise může mít vlastní začátek, aby na něm byli i dělníci
+      c = (innerWidth < innerHeight && d?.camV) || d?.cam;
     this.V.cam.x = c ? c[0] : l.x;
     this.V.cam.z = c ? c[1] : l.z + 2;
     this.V.cam.gy = undefined;
@@ -463,7 +465,8 @@ export class Session {
     if (b && W.light.lock === null) {
       const l = W.light.at(b.x, b.z) > 0.5;
       if (this.lightWas !== null && l !== this.lightWas) {
-        this.say(l ? 'svetlo' : 'tma', 30);
+        // poradce při setmění mluví o jímání helia; v úrovni, kde ho hráč ještě neumí, mlčí
+        if (l || !this.p.ban?.has(this.p.F.well)) this.say(l ? 'svetlo' : 'tma', 30);
         this.hud.msg(l ? 'Nad základnou se rozednívá.' : 'Nad základnou se stmívá.', l ? 'day' : 'night');
       }
       this.lightWas = l;

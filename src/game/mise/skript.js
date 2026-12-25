@@ -24,7 +24,7 @@ export class Mission {
     this.spots = [];
   }
   players() {
-    return this.def.players(this.diff).map((p, i) => ({ start: i, team: i ? 1 : 0, ...p }));
+    return this.def.players(this.diff, this.S.cfg?.souper).map((p, i) => ({ start: i, team: i ? 1 : 0, ...p }));
   }
   start(W) {
     this.W = W;

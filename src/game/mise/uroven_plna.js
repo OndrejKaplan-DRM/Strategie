@@ -7,12 +7,12 @@ import { FACTIONS } from '../../data/factions.js';
 const SOUPERI = ['priliv', 'chor', 'hut'];
 /**
  * Soupeř roste řízeným tempem, aby partii nerozhodl první střet v osmé minutě: kolik staveb zázemí smí mít, od kdy a jak velké vlny posílá.
- * Na nejtěžší obtížnosti (Stratég) je rychlejší, ale strop má každá.
+ * Na střední a těžkou hraje Velitel a Stratég, ti jsou silnější sami od sebe, proto smějí růst pomaleji než Důstojník na lehkou.
  */
 const TEMPO = [
   { za: 75, nejvys: 9, vlna: 3, D: { first: 330, wave: 14, gap: 110 } },
-  { za: 85, nejvys: 8, vlna: 3, D: { first: 300, wave: 18, gap: 100 } },
-  { za: 72, nejvys: 9, vlna: 3, D: { first: 280, wave: 20, gap: 90 } },
+  { za: 80, nejvys: 8, vlna: 3, D: { first: 300, wave: 18, gap: 100 } },
+  { za: 82, nejvys: 8, vlna: 3, D: { first: 280, wave: 20, gap: 95 } },
 ];
 /** Rada pod úkolem podle toho, kolik má hráč hotových základen. */
 const RADY = [

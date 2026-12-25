@@ -116,6 +116,10 @@ export class Mission {
   look(x, z, d) {
     this.ui('look', x, z, d);
   }
+  /** Krátká psaná zpráva bez hlasu, jako hlásí hra dokončený výzkum. */
+  zprava(text) {
+    this.ui('zprava', text);
+  }
   ping(x, z) {
     this.ui('ping', x, z);
   }
@@ -176,7 +180,8 @@ export class Mission {
         this.dirty = true;
         A?.ui('vyber');
         S.hud.msg('Úkol splněn.', 'ok');
-      } else if (k === 'look') {
+      } else if (k === 'zprava') S.hud.msg(a[0], 'tip', 9);
+      else if (k === 'look') {
         S.input.jump({ x: a[0], z: a[1] });
         if (a[2]) S.V.cam.td = a[2];
       } else if (k === 'ping') {

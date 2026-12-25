@@ -3,6 +3,7 @@
 import { UNITS } from '../../data/units.js';
 import { BUILDINGS } from '../../data/buildings.js';
 import { UPGRADES } from '../../data/upgrades.js';
+import { plan } from '../../sim/ai_plany.js';
 
 /** Co přidá vrstva 1, 2 a 3; vyšší má i všechno z nižších. Každá stavba, jednotka a výzkum národa patří právě do jedné. */
 export const VRSTVY = {
@@ -57,10 +58,29 @@ export function omez(W, vrstva) {
     if (p.ai) p.ai.plan = p.ai.plan.filter(([typ]) => !p.ban.has(typ));
   }
 }
+/** Soupeř bez losu: vždycky stejné otevření a stejná chuť k útoku, aby úroveň nebyla jednou lehká a podruhé těžká. Volat před omez(). */
+export function styl(ai, jaky = 'vyrovnany') {
+  ai.style = jaky;
+  ai.chut = 1;
+  ai.plan = plan(ai.F, jaky, ai.D);
+}
 /** Změní povahu soupeře jen v téhle partii (společnou tabulku obtížností nechá být). */
 export function povaha(W, i, zmeny) {
   const { ai } = W.players[i];
   if (ai) ai.D = { ...ai.D, ...zmeny };
+}
+/**
+ * Tempo soupeře: kolik staveb zázemí smí zrovna mít. Tím je dané i největší vojsko, takže náskok neroste sám od sebe. Volá se z tick();
+ * poprvé v setup(), kde zároveň zmizí zázemí z plánu (viz omez).
+ */
+export function tempo(W, i, kolik) {
+  const p = W.players[i],
+    typ = p.F.supply;
+  let n = 0;
+  for (const b of W.builds) if (!b.dead && b.owner === i && b.type === typ) n++;
+  if (p.ai && W.tick < 2) p.ai.plan = p.ai.plan.filter(([t]) => t !== typ);
+  if (n < kolik) p.ban.delete(typ);
+  else p.ban.add(typ);
 }
 /** Jednotka, kterou má řídit soupeř sám; kusy z M.unit si řídí mise. */
 export function predej(W, ids) {

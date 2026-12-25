@@ -1,9 +1,12 @@
 // Boti, kteří ve zkouškách hrají úrovně za hráče. Dovednost k: 0,35 začátečník (jeden rozkaz za čtrnáct vteřin), 1 klidný hráč.
+// Ve střední a plné úrovni hraje za hráče počítačový soupeř: k < 1 Důstojník, k = 1 Velitel, k > 1 Stratég.
 // Rozkazy dávají přes `dej`: bez prohlížeče je to command(), ve stránce (test/scen/uroven.mjs) stejná cesta jako od myši.
+import { AI } from '../src/sim/ai.js';
 import { command } from '../src/sim/commands.js';
 import { findSpot } from '../src/sim/place.js';
 import { BUILDINGS } from '../src/data/buildings.js';
 import { hyp } from '../src/core/math.js';
+import { styl } from '../src/game/mise/urovne.js';
 
 const moje = (W, f) => W.units.filter((u) => !u.dead && u.owner === 0 && (!f || f(u))),
   delnici = (W) => moje(W, (u) => u.def.worker),
@@ -21,7 +24,34 @@ function postav(W, me, R, dej, typ, x, z) {
   return !!s && !!w && dej([w.id], { t: 'build', type: typ, ...s });
 }
 
+/** Vojsko, jaké napovídá zadání; přepínač --kordity ho vymění za samé základní stroje. */
+const SMES = process.argv.includes('--kordity')
+  ? { nytar: 1 }
+  : { nytar: 0.3, topic: 0.2, beran: 0.28, houfnice: 0.17, magnet: 0.05 };
+/**
+ * Za hráče hraje stejný soupeř jako proti němu; zákazy úrovně si vyškrtne z plánu. Dovednost pod 1 je klidný člověk: rozhoduje se po dvou
+ * vteřinách, dílny mu občas stojí a vyrazí až s pořádným vojskem.
+ */
+const pocitac =
+  (zmeny = {}, jaky = '', smes = null) =>
+  (W, me, M, R, k) => {
+    const ai = new AI(W, me, k < 1 ? 1 : k > 1 ? 3 : 2);
+    if (jaky) styl(ai, jaky);
+    ai.plan = ai.plan.filter(([typ]) => !me.ban?.has(typ));
+    ai.D = { ...ai.D, ...(k < 1 && { every: 40, prod: 0.6 }), ...zmeny };
+    if (smes)
+      ai.slozeni = (druhy) => {
+        const n = druhy.reduce((a, t) => a + (smes[t] || 0), 0) || 1;
+        return Object.fromEntries(druhy.map((t) => [t, (smes[t] || 0) / n]));
+      };
+    me.human = false; // soupeř ložiska zná, ale člověku hra dovolí stavět jen tam, kam se už podíval
+    return () => ai.step();
+  };
+
 export const BOTI_UROVNI = {
+  // drží se zadání: do setmění se brání a teprve potom vyrazí
+  stredni: pocitac({ first: 420, wave: 30 }, 'vyrovnany', SMES),
+  plna: pocitac(),
   /** Začátečník: dělá věci po jedné a v pořadí úkolů, vojsko posílá najednou, až je ho dost. */
   zakladni: (W, me, M, R, k, dej = (l, c) => command(W, 0, l, c)) => {
     let dal = 10 / k; // napřed si přečte zadání

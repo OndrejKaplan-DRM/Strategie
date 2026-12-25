@@ -1,9 +1,9 @@
 // A/B dvou chování soupeře: strana O má navíc A, druhá B. node ab.mjs dvojice mapy semínka '{A}' '{B}' [úroveň]
-import { MAPS } from '/home/claude/svetlolom/src/data/maps.js';
-import { buildMap } from '/home/claude/svetlolom/src/sim/mapgen.js';
-import { World } from '/home/claude/svetlolom/src/sim/world.js';
-import { AI } from '/home/claude/svetlolom/src/sim/ai.js';
-import { uprav } from '/home/claude/svetlolom/tools/uprava.mjs';
+import { MAPS } from '../../src/data/maps.js';
+import { buildMap } from '../../src/sim/mapgen.js';
+import { World } from '../../src/sim/world.js';
+import { AI } from '../../src/sim/ai.js';
+import { uprav } from '../../tools/uprava.mjs';
 const arg = process.argv.slice(2); uprav(arg);
 const [dv, mapy, sem, a = '{}', b = '{}', d = '2'] = arg, A = JSON.parse(a), B = JSON.parse(b);
 const V = {}, T = [];

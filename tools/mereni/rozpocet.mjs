@@ -1,9 +1,9 @@
 // rozpočet národů v čase: vytěženo, za co utraceno, co ztraceno a co zničeno (jen partie, které v daný čas ještě běží)
-import { MAPS } from '/home/claude/svetlolom/src/data/maps.js';
-import { buildMap } from '/home/claude/svetlolom/src/sim/mapgen.js';
-import { World } from '/home/claude/svetlolom/src/sim/world.js';
-import { AI } from '/home/claude/svetlolom/src/sim/ai.js';
-import { UPGRADES } from '/home/claude/svetlolom/src/data/upgrades.js';
+import { MAPS } from '../../src/data/maps.js';
+import { buildMap } from '../../src/sim/mapgen.js';
+import { World } from '../../src/sim/world.js';
+import { AI } from '../../src/sim/ai.js';
+import { UPGRADES } from '../../src/data/upgrades.js';
 const [, , a, b, mapy, casy = '360,540,720,900,1080'] = process.argv, C = casy.split(',').map(Number), sem = (t) => [...t].reduce((h, z) => (h * 31 + z.charCodeAt(0)) % 999983, 7), kill = World.prototype.kill;
 const kat = (e) => (e.kind === 'u' ? (e.def.worker ? 'dělníci' : e.def.naklad ? 'nosiče' : 'vojsko') : e.def.hq ? 'centrály' : e.def.tower || e.def.posadka ? 'věže' : e.def.sup ? 'zázemí' : e.def.well ? 'jímky' : 'výrobny'), cena = (e) => e.def.cost[0] + e.def.cost[1];
 World.prototype.kill = function (e, by) { if (!e.dead && !e.zv && e.owner >= 0 && this.Z?.[e.owner]) { const z = this.Z[e.owner]; z[kat(e)] = (z[kat(e)] || 0) + cena(e); if (by && this.Z[by.owner] && by.owner !== e.owner) this.K[by.owner][kat(e)] = (this.K[by.owner][kat(e)] || 0) + cena(e); } return kill.call(this, e, by); };

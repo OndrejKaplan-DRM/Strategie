@@ -1,9 +1,9 @@
 // průměrné složení vojska počítače podle minut (podíl na ceně), hodnota vojska, výzkum, těžba
-import { MAPS } from '/home/claude/svetlolom/src/data/maps.js';
-import { buildMap } from '/home/claude/svetlolom/src/sim/mapgen.js';
-import { World } from '/home/claude/svetlolom/src/sim/world.js';
-import { AI } from '/home/claude/svetlolom/src/sim/ai.js';
-import { UNITS } from '/home/claude/svetlolom/src/data/units.js';
+import { MAPS } from '../../src/data/maps.js';
+import { buildMap } from '../../src/sim/mapgen.js';
+import { World } from '../../src/sim/world.js';
+import { AI } from '../../src/sim/ai.js';
+import { UNITS } from '../../src/data/units.js';
 const [, , a, b, mapy, casy = '360,540,720,900,1080,1260'] = process.argv, C = casy.split(',').map(Number), sem = (t) => [...t].reduce((h, z) => (h * 31 + z.charCodeAt(0)) % 999983, 7), S = {};
 for (const map of mapy.split(',')) for (const [sa, sb] of [['vyrovnany', 'vyrovnany'], ['hospodar', 'spech'], ['spech', 'hospodar'], ['hospodar', 'hospodar']]) for (const obr of [0, 1]) {
   const fs = obr ? [b, a] : [a, b], W = new World(buildMap(structuredClone(MAPS[map])), fs.map((f, i) => ({ faction: f, start: fs.length * 2 === MAPS[map].players ? i * 2 : i })), { seed: sem([1, map, a, b, sa, sb, obr].join()), style: obr ? [sb, sa] : [sa, sb], mista: true, udalosti: true, zver: true });

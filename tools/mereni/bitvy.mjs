@@ -1,10 +1,10 @@
 // rozbor bitev: kdy a kde se bojovalo, s jakými vojsky a jak to dopadlo
-import { MAPS } from '/home/claude/svetlolom/src/data/maps.js';
-import { buildMap } from '/home/claude/svetlolom/src/sim/mapgen.js';
-import { World } from '/home/claude/svetlolom/src/sim/world.js';
-import { AI } from '/home/claude/svetlolom/src/sim/ai.js';
-import { jenZaklad } from '/home/claude/svetlolom/tools/souboje.mjs';
-import { uprav } from '/home/claude/svetlolom/tools/uprava.mjs';
+import { MAPS } from '../../src/data/maps.js';
+import { buildMap } from '../../src/sim/mapgen.js';
+import { World } from '../../src/sim/world.js';
+import { AI } from '../../src/sim/ai.js';
+import { jenZaklad } from '../../tools/souboje.mjs';
+import { uprav } from '../../tools/uprava.mjs';
 const arg = process.argv.slice(2); uprav(arg);
 const [dv, mapy, sem, jen = ''] = arg, styl = 'vyrovnany', druh = 'zaklad';
 for (const d of dv.split(',')) for (const map of mapy.split(',')) for (const s of sem.split(',').map(Number)) for (const obr of [0, 1]) {

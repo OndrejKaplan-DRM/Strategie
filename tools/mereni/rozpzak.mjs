@@ -1,5 +1,5 @@
 // rozpočet v zrcadle: normální hra (N) proti „jen základní jednotky“ (Z) téhož národa: node rozpzak.mjs národy mapy semínka
-const S0 = process.env.SRC || '/home/claude/svetlolom/src', T0 = S0.replace(/src$/, 'tools');
+const S0 = process.env.SRC || new URL('../../src', import.meta.url).pathname, T0 = S0.replace(/src$/, 'tools');
 const { MAPS } = await import(S0 + '/data/maps.js'), { buildMap } = await import(S0 + '/sim/mapgen.js'), { World } = await import(S0 + '/sim/world.js'), { AI } = await import(S0 + '/sim/ai.js'), { UPGRADES } = await import(S0 + '/data/upgrades.js'), { jenZaklad } = await import(T0 + '/souboje.mjs');
 const [, , dv, mapy, sem, casy = '300,360,420,480,540,600'] = process.argv, C = casy.split(',').map(Number), h = (t) => [...t].reduce((q, z) => (q * 31 + z.charCodeAt(0)) % 999983, 7), kill = World.prototype.kill, cena = (e) => e.def.cost[0] + e.def.cost[1];
 const kat = (e) => (e.kind === 'u' ? (e.def.worker ? 'dělníci' : e.def.naklad ? 'nosiče' : 'vojsko') : e.def.hq ? 'centrály' : e.def.tower || e.def.posadka ? 'věže' : e.def.sup ? 'zázemí' : e.def.well ? 'jímky' : e.def.lab ? 'laboratoř' : e.type === e.F?.tech ? 'technika' : 'dílny');

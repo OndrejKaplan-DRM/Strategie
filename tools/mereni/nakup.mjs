@@ -1,9 +1,9 @@
 // co chce a co kupuje: node nakup.mjs a b mapa sa sb obr národ od do krok
-import { MAPS } from '/home/claude/svetlolom/src/data/maps.js';
-import { buildMap } from '/home/claude/svetlolom/src/sim/mapgen.js';
-import { World } from '/home/claude/svetlolom/src/sim/world.js';
-import { AI } from '/home/claude/svetlolom/src/sim/ai.js';
-import { UNITS } from '/home/claude/svetlolom/src/data/units.js';
+import { MAPS } from '../../src/data/maps.js';
+import { buildMap } from '../../src/sim/mapgen.js';
+import { World } from '../../src/sim/world.js';
+import { AI } from '../../src/sim/ai.js';
+import { UNITS } from '../../src/data/units.js';
 const [, , a, b, map, sa, sb, obr, f, od, doo, krok = '15'] = process.argv, sem = (t) => [...t].reduce((h, z) => (h * 31 + z.charCodeAt(0)) % 999983, 7);
 const o = +obr, fs = o ? [b, a] : [a, b], W = new World(buildMap(structuredClone(MAPS[map])), fs.map((q, i) => ({ faction: q, start: fs.length * 2 === MAPS[map].players ? i * 2 : i })), { seed: sem([1, map, a, b, sa, sb, o].join()), style: o ? [sb, sa] : [sa, sb], mista: true, udalosti: true, zver: true });
 W.ai = W.players.filter((p) => !p.neutral).map((p) => new AI(W, p, 2));

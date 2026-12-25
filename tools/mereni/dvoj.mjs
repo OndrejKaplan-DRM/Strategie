@@ -1,6 +1,6 @@
 // jedna dvojice a otevření, víc map a semínek: [SRC=/cesta/src] node dvoj.mjs a b sa sb mapy semínka [uprav={…}]
 import { availableParallelism } from 'node:os'; import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads';
-const S0 = process.env.SRC || '/home/claude/svetlolom/src';
+const S0 = process.env.SRC || new URL('../../src', import.meta.url).pathname;
 if (isMainThread) {
   const [, , a, b, sa, sb, mapy, sem] = process.argv, u = (process.argv[8] || '').replace('uprav=', ''), l = [];
   for (const s of sem.split(',')) for (const m of mapy.split(',')) for (const st of sa.split('+')) for (const sj of sb.split('+')) for (const o of [0, 1]) l.push([a, b, st, sj, m, s, o]);

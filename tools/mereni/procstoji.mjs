@@ -1,5 +1,5 @@
 // proč stojí technická dílna: node procstoji.mjs a b mapy semínka od do
-const S0 = process.env.SRC || '/home/claude/svetlolom/src';
+const S0 = process.env.SRC || new URL('../../src', import.meta.url).pathname;
 const { MAPS } = await import(S0 + '/data/maps.js'), { buildMap } = await import(S0 + '/sim/mapgen.js'), { World } = await import(S0 + '/sim/world.js'), { AI } = await import(S0 + '/sim/ai.js'), { UNITS } = await import(S0 + '/data/units.js');
 const [, , a, b, mapy, sem, od, doo] = process.argv, h = (t) => [...t].reduce((q, z) => (q * 31 + z.charCodeAt(0)) % 999983, 7), V = {};
 const puv = AI.prototype.train;

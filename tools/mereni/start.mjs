@@ -1,5 +1,5 @@
 // začátek partie: dělníci, zázemí, stavby; node start.mjs a b mapa sa sb obr národ do krok
-const SRC = '/home/claude/svetlolom/src';
+const SRC = new URL('../../src', import.meta.url).pathname;
 const { MAPS } = await import(SRC + '/data/maps.js'), { buildMap } = await import(SRC + '/sim/mapgen.js'), { World } = await import(SRC + '/sim/world.js'), { AI } = await import(SRC + '/sim/ai.js');
 const [, , a, b, map, sa, sb, obr, f, do_, krok] = process.argv, sem = (t) => [...t].reduce((h, z) => (h * 31 + z.charCodeAt(0)) % 999983, 7), o = +obr, fs = o ? [b, a] : [a, b];
 const W = new World(buildMap(structuredClone(MAPS[map])), fs.map((q, i) => ({ faction: q, start: 4 === MAPS[map].players ? i * 2 : i })), { seed: sem([1, map, a, b, sa, sb, o].join()), style: o ? [sb, sa] : [sa, sb], mista: true, udalosti: true, zver: true });

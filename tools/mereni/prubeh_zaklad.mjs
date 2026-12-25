@@ -1,10 +1,10 @@
 // průběh partií „bez výzkumu“: vojsko, dělníci, základny, výzkumy a složení v daných minutách
-import { MAPS } from '/home/claude/svetlolom/src/data/maps.js';
-import { buildMap } from '/home/claude/svetlolom/src/sim/mapgen.js';
-import { World } from '/home/claude/svetlolom/src/sim/world.js';
-import { AI } from '/home/claude/svetlolom/src/sim/ai.js';
-import { jenZaklad } from '/home/claude/svetlolom/tools/souboje.mjs';
-import { uprav } from '/home/claude/svetlolom/tools/uprava.mjs';
+import { MAPS } from '../../src/data/maps.js';
+import { buildMap } from '../../src/sim/mapgen.js';
+import { World } from '../../src/sim/world.js';
+import { AI } from '../../src/sim/ai.js';
+import { jenZaklad } from '../../tools/souboje.mjs';
+import { uprav } from '../../tools/uprava.mjs';
 const arg = process.argv.slice(2);
 uprav(arg);
 const [dv = 'chor-hut', mapy = 'hraz', sem = '11', cil = ''] = arg;

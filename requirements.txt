@@ -1,0 +1,22 @@
+# Python pro výrobu obsahu: modely, povrchy, zvuky, hlasy. Na hraní ani na sestavení hry není potřeba.
+numpy
+scipy
+opencv-python-headless
+Pillow
+# blender/: modely a zapékání (bpy s sebou nese bmesh a mathutils)
+bpy>=5.2,<6
+scikit-image
+xatlas
+# tools/audio, tools/zvuk, tools/hlasy
+soundfile
+pedalboard
+pyloudnorm
+pyworld
+praat-parselmouth
+faster-whisper
+onnxruntime
+tokenizers
+duckdb
+# tools/ikona.py
+cairocffi
+fonttools

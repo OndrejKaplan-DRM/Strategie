@@ -1,7 +1,7 @@
 // skutečné bitvy z partií přehrané v aréně: stejné jednotky, zdraví i výzkum, jen na rovině a naráz
 // node arena.mjs a b sa sb mapy semínka do
 import { availableParallelism } from 'node:os'; import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
-const S0 = process.env.SRC || '/home/claude/svetlolom/src';
+const S0 = process.env.SRC || new URL('../../src', import.meta.url).pathname;
 if (isMainThread) {
   const [, , a, b, sa, sb, mapy, sem, doo = '600'] = process.argv, l = [];
   for (const s of sem.split(',')) for (const m of mapy.split(',')) for (const st of sa.split('+')) for (const sj of sb.split('+')) for (const o of [0, 1]) l.push([a, b, st, sj, m, s, o]);

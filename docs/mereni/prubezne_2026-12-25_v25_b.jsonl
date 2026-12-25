@@ -66,3 +66,7 @@
 {"map":"lethe","s":241,"a":"chor","b":"hut","sa":"hospodar","sb":"hospodar","obr":0,"vitez":"hut","t":898}
 {"map":"kotel","s":241,"a":"priliv","b":"chor","sa":"hospodar","sb":"hospodar","obr":0,"vitez":"priliv","t":787}
 {"map":"kotel","s":241,"a":"chor","b":"hut","sa":"hospodar","sb":"hospodar","obr":0,"vitez":"chor","t":1086}
+{"map":"lethe","s":241,"a":"priliv","b":"chor","sa":"hospodar","sb":"hospodar","obr":1,"vitez":"priliv","t":852}
+{"map":"lethe","s":241,"a":"chor","b":"hut","sa":"hospodar","sb":"hospodar","obr":1,"vitez":"hut","t":708}
+{"map":"kotel","s":241,"a":"priliv","b":"chor","sa":"hospodar","sb":"hospodar","obr":1,"vitez":"priliv","t":616}
+{"map":"kotel","s":241,"a":"chor","b":"hut","sa":"hospodar","sb":"hospodar","obr":1,"vitez":"chor","t":567}

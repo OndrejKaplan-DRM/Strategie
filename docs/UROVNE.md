@@ -119,7 +119,11 @@ a voláním `tempo()` v `uroven_stredni.js`, nikdy čísly strojů.
 5. `Důstojník` za Benthos poráží `Velitele` za Molot: má v šesté minutě míň dělníků a větší vojsko. Vyšší obtížnost tedy neznamená silnějšího soupeře v prvním
    střetu, jen v delší partii.
 
-**Vzhled:** na velkých plochách kostěné země (třetí úroveň, Ossarium) je z výšky vidět, jak se opakují světlé skvrny v textuře. Nic jsem s tím nedělala.
+**Drobnosti, které jsem viděla a nechala být:**
+
+- Na velkých plochách kostěné země (třetí úroveň, Ossarium) je z výšky vidět, jak se opakují světlé skvrny v textuře.
+- Graf na výsledkové obrazovce má na telefonu první dva popisky času přes sebe („0 min1 min“).
+- Nové standardy 1.4 mají bránu K1 (importy existují) a padá na `tools/mereni/*.mjs`: skripty po přesunu hledají `./match.mjs` a `../src/…`. Ráčna je bez regrese.
 
 ## 5. Co jsem rozhodla sama
 

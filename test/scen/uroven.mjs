@@ -1,69 +1,10 @@
 // První úroveň od nabídky po výsledek ve skutečné stránce. Začátek myší a klávesnicí, nebo prstem (TOUCH=1 DPR=2 … 390 844), dál hraje
 // tentýž bot jako v test/urovne.mjs, jen přes stejnou cestu rozkazů jako hráč.
-import { build } from 'esbuild';
+import { pomucky } from '../uroven_stranka.mjs';
 
 export default async (p, T) => {
-  const prst = !!process.env.TOUCH,
-    { width: W0, height: H0 } = p.viewportSize(),
-    jm = prst ? (W0 < H0 ? '_vyska' : '_sirka') : '';
-  let bad = 0;
-  const ok = (c, t, x) => {
-    console.log(c ? '  ok ' : '  ✗ CHYBA', t, x === undefined ? '' : JSON.stringify(x));
-    if (!c) {
-      bad++;
-      T.errs.push(t);
-    }
-  };
-  const cdp = prst && (await p.context().newCDPSession(p)),
-    klik = async (x, y) => {
-      if (!prst) return p.mouse.click(x, y);
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 0 }] });
-      await T.wait(40);
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-      return T.wait(200);
-    },
-    /** Klikne na prvek; musí být v okně a nesmí ho nic zakrývat. */
-    na = async (sel, text) => {
-      let s = null;
-      // nabídka najíždí; při softwarovém kreslení to trvá déle než ve hře
-      for (let i = 0; i < 20 && !(s?.jde && s.w); i++) {
-        if (i) await T.wait(250);
-        s = await T.js(
-          ([sel, text]) => {
-            const e = [...document.querySelectorAll(sel)].find(
-              (q) => q.offsetParent !== null && (!text || q.textContent.includes(text))
-            );
-            if (!e) return null;
-            e.scrollIntoView({ block: 'center' });
-            const r = e.getBoundingClientRect(),
-              x = r.left + r.width / 2,
-              y = r.top + r.height / 2,
-              t = document.elementFromPoint(x, y);
-            return { x, y, jde: !!t && (e.contains(t) || t.contains(e)), w: r.right <= innerWidth + 1 && r.left >= -1 };
-          },
-          [sel, text]
-        );
-      }
-      ok(s?.jde && s.w, `na „${text || sel}“ jde kliknout`, s?.jde && s.w ? undefined : s);
-      if (s) await klik(s.x, s.y);
-      await T.wait(250);
-    },
-    text = (sel) => T.js((sel) => document.querySelector(sel)?.textContent || '', sel),
-    ukoly = () => T.js(() => app.session.mission.goals.map((g) => (g.done ? '✓ ' : '') + g.text)),
-    hra = () =>
-      p.waitForFunction(() => app.state === 'game' && app.session?.opened && !app.busy, null, { timeout: 150000 });
-
-  await klik(5, 5);
-  await T.js(() => {
-    localStorage.removeItem('dinferno.tazeni');
-    localStorage.removeItem('dinferno.urovneVsechny');
-    app.dev = false; // vývojové sestavení má jinak odemčené všechno
-    app.toMenu();
-  });
-  await p.waitForFunction(() => app.state === 'menu' && !app.hold && app.menu.name === 'hlavni', null, {
-    timeout: 60000,
-  });
-  await T.wait(800);
+  const { prst, jm, stav, ok, klik, na, text, ukoly, hra, odZacatku, nabidka, vlozBota } = await pomucky(p, T);
+  await odZacatku();
 
   // ── nabídka ──
   await na('.nav button', 'Zkušební úrovně');
@@ -82,7 +23,7 @@ export default async (p, T) => {
     await T.js(() => document.querySelectorAll('.mi')[1].click());
     await T.wait(300);
     ok((await text('.brief .go')) === 'Zamčeno', 'zamčená úroveň nejde spustit');
-    await na('.brief .vse', 'Odemknout všechny');
+    await na('.mlist .vse', 'Odemknout všechny');
     ok(await T.js(() => !document.querySelector('.mi.lock') && !document.querySelector('.brief .go').disabled), 'Odemknout všechny je otevře'); // prettier-ignore
     await T.wait(1200);
     await T.shot('uroven_nabidka2' + jm);
@@ -160,32 +101,7 @@ export default async (p, T) => {
   });
 
   // ── zbytek odehraje bot ──
-  const kod = await build({
-    stdin: {
-      contents: `import { BOTI_UROVNI } from './test/boti_urovni.mjs'; import { rng } from './src/core/math.js';
-        window.BOT = (S, k) => BOTI_UROVNI[S.mission.def.id](S.W, S.p, S.mission, rng(5), k, (l, c) => S.cmdIds(l, c));`,
-      resolveDir: process.cwd(),
-    },
-    bundle: true,
-    write: false,
-    format: 'iife',
-  });
-  await p.addScriptTag({ content: kod.outputFiles[0].text });
-  await T.js(() => {
-    window.bot = window.BOT(app.session, 0.5);
-    /** Odehraje s vteřin hry bez kreslení. */
-    window.hraj = (s) => {
-      const S = app.session;
-      for (let i = 0; i < s * 20 && !S.mission.over; i++) {
-        S.W.step();
-        S.drain();
-        S.W.events.length = 0;
-        window.bot();
-      }
-      S.evq.length = 0;
-      return S.W.t;
-    };
-  });
+  await vlozBota(0.5);
   await T.js(() => window.hraj(100));
   await T.wait(1200);
   u = await ukoly();
@@ -223,11 +139,9 @@ export default async (p, T) => {
   ok(await T.js(() => JSON.parse(localStorage.getItem('dinferno.tazeni')).zakladni === 1), 'postup se uložil');
   if (n > 1) {
     await na('.mid button', 'Další úroveň');
-    await p.waitForFunction(() => app.state === 'menu' && !app.hold && app.menu.name === 'urovne', null, {
-      timeout: 60000,
-    });
+    await nabidka('urovne');
     await T.wait(800);
     ok(/^2\./.test(await text('.mi.on b')), 'nabídka nabízí druhou úroveň', await text('.mi.on b'));
   }
-  console.log('nepovedlo se:', bad);
+  console.log('nepovedlo se:', stav.bad);
 };

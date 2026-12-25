@@ -62,6 +62,16 @@ export const MenuTazeni = {
         hlasyMise(L[cur]),
         hlasyMise(L[cur]) ? L[cur].brief.map((_, i) => `m${MISSIONS.indexOf(L[cur]) + 1}z${i}`) : []
       );
+    /** Zkušební úrovně jde otevřít všechny najednou, i bez dohrání té předchozí. */
+    const odemkni = () => {
+      const o = el('button', 'back pill vse', 'Odemknout všechny');
+      o.onclick = () => {
+        store.set('urovneVsechny', true);
+        a.audio?.ui('vyber');
+        draw();
+      };
+      return o;
+    };
     const draw = () => {
       l.innerHTML = '';
       L.forEach((m, i) => {
@@ -80,6 +90,7 @@ export const MenuTazeni = {
         };
         l.append(b);
       });
+      if (L.some((m, i) => m.vrstva && !open(i))) l.append(odemkni());
       const m = L[cur],
         ukoly = m.tise && !done[m.id] ? ['Zjistíš na místě'] : m.goals,
         souper = m.souperi && store.get('uroven3Souper', m.souperi[0]);
@@ -153,16 +164,15 @@ export const MenuTazeni = {
       go.dataset.first = 1;
       bt.append(go);
       if (!open(cur)) {
-        if (m.vrstva) {
-          const o = el('button', 'back pill vse', 'Odemknout všechny');
-          o.onclick = () => {
-            store.set('urovneVsechny', true);
-            a.audio?.ui('vyber');
-            draw();
-          };
-          bt.append(o);
-        }
-        bt.append(el('p', 'dd', m.vrstva ? 'Otevře se po předchozí úrovni.' : 'Nejdřív dokonči předchozí misi.'));
+        bt.append(
+          el(
+            'p',
+            'dd',
+            m.vrstva
+              ? 'Otevře se po předchozí úrovni, nebo hned tlačítkem pod seznamem.'
+              : 'Nejdřív dokonči předchozí misi.'
+          )
+        );
       }
       B.append(bt);
     };

@@ -25,7 +25,7 @@ function postav(W, me, R, dej, typ, x, z) {
 }
 
 /** Vojsko, jaké napovídá zadání; přepínač --kordity ho vymění za samé základní stroje. */
-const SMES = process.argv.includes('--kordity')
+const SMES = globalThis.process?.argv.includes('--kordity')
   ? { nytar: 1 }
   : { nytar: 0.3, topic: 0.2, beran: 0.28, houfnice: 0.17, magnet: 0.05 };
 /**

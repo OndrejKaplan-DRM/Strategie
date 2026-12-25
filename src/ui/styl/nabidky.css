@@ -408,6 +408,10 @@ h2 {
 .levy .mlist {
   flex: none;
 }
+.mlist .vse {
+  align-self: flex-start;
+  margin-top: 0.5em;
+}
 .smis {
   padding: 0.9em 1.1em 0.6em;
 }

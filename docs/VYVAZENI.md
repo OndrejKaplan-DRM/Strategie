@@ -29,8 +29,8 @@ oběma. Dotahovat ta čísla až k nule by celým partiím neprospělo, o výsle
 | Dvojice          | Rovnováha | Průměr všech směsí |
 | ---------------- | --------- | ------------------ |
 | Molot – Benthos  | **+0,43** | +0,30              |
-| Benthos – Pluton | **+0,01** | −0,20              |
-| Pluton – Molot   | **+0,30** | +0,23              |
+| Benthos – Pluton | **+0,10** | −0,13              |
+| Pluton – Molot   | **+0,30** | +0,21              |
 
 **Molot proti Benthos** (řádek: podíl jednotky Kordit, zbytek Thermit; sloupec: podíl Ocypode, zbytek Diadema)
 
@@ -46,21 +46,21 @@ oběma. Dotahovat ta čísla až k nule by celým partiím neprospělo, o výsle
 
 |       | 0 %   | 25 %  | 50 %  | 75 %  | 100 % |
 | ----- | ----- | ----- | ----- | ----- | ----- |
-| 0 %   | −0,41 | −0,50 | −0,55 | −0,48 | −0,27 |
-| 25 %  | −0,22 | −0,44 | −0,59 | −0,51 | −0,27 |
-| 50 %  | −0,12 | −0,41 | −0,54 | −0,50 | −0,15 |
-| 75 %  | +0,33 | +0,03 | −0,41 | −0,35 | +0,23 |
-| 100 % | +0,44 | +0,24 | +0,01 | +0,03 | +0,39 |
+| 0 %   | −0,07 | −0,28 | −0,50 | −0,46 | −0,26 |
+| 25 %  | −0,07 | −0,30 | −0,53 | −0,47 | −0,28 |
+| 50 %  | −0,03 | −0,28 | −0,48 | −0,46 | −0,16 |
+| 75 %  | +0,34 | +0,09 | −0,28 | −0,26 | +0,20 |
+| 100 % | +0,44 | +0,30 | +0,10 | +0,14 | +0,40 |
 
 **Pluton proti Molot** (řádek: podíl jednotky Paragon, zbytek Refractor; sloupec: podíl Kordit, zbytek Thermit)
 
 |       | 0 %   | 25 %  | 50 %  | 75 %  | 100 % |
 | ----- | ----- | ----- | ----- | ----- | ----- |
-| 0 %   | +0,27 | +0,31 | +0,27 | +0,07 | −0,07 |
-| 25 %  | +0,55 | +0,50 | +0,52 | +0,42 | +0,16 |
-| 50 %  | +0,42 | +0,54 | +0,56 | +0,50 | +0,30 |
-| 75 %  | +0,23 | +0,26 | +0,41 | +0,34 | +0,17 |
-| 100 % | −0,19 | −0,28 | −0,16 | −0,08 | −0,24 |
+| 0 %   | +0,30 | +0,24 | +0,28 | +0,07 | −0,08 |
+| 25 %  | +0,51 | +0,46 | +0,51 | +0,40 | +0,14 |
+| 50 %  | +0,37 | +0,52 | +0,55 | +0,47 | +0,30 |
+| 75 %  | +0,16 | +0,25 | +0,34 | +0,28 | +0,14 |
+| 100 % | −0,20 | −0,29 | −0,17 | −0,08 | −0,19 |
 
 <!-- /tab -->
 
@@ -244,11 +244,11 @@ Obě strany hraje počítač, ale jedna z nich hraje jinak.
 | ------------ | ----------- | ------------- | ------------ |
 | Molot        | 0 z 8       | 1 z 8         | 1 z 8        |
 | Benthos      | 3 z 8       | 0 z 8         | 1 z 8        |
-| Pluton       | 5 z 8       | 3 z 8         | 3 z 8        |
+| Pluton       | 8 z 16      | 2 z 16        | 4 z 16       |
 
 | Partie skončila    | do 9 minut | 9 až 11 | 11 až 15 | nad 15 | celkem  | obvyklá délka |
 | ------------------ | ---------- | ------- | -------- | ------ | ------- | ------------- |
-| výhry první strany | 6 z 8      | 7 z 23  | 2 z 31   | 2 z 10 | 17 z 72 | 11 minut      |
+| výhry první strany | 5 z 6      | 11 z 33 | 2 z 40   | 2 z 17 | 20 z 96 | 11 minut      |
 
 **Výhry první strany: Stratég proti úrovni Velitel** (Kaldera)
 
@@ -267,13 +267,16 @@ Obě strany hraje počítač, ale jedna z nich hraje jinak.
 **Jen základní jednotky bez výzkumu.** Ondřej 24. 12. 2026: nesmí platit „vykašli se na upgrady, stav jen základní jednotky, vyhraješ“. Taková strana smí
 vyhrát jen brzkým útokem, dokud druhá zaplatila laboratoř a techniku a ještě z nich nic nemá.
 
-Ve verzi 2.4.0 to neplatilo pro Pluton: vyhrál tak 28 ze 72 partií, Molot s Benthosem 6 ze 48. Pomohly dvě věci:
+Ve verzi 2.4.0 to neplatilo pro Pluton: vyhrál tak 28 ze 72 partií (39 %), Molot s Benthosem 6 ze 48.
 
-1. **Rozum soupeře.** Rozbor bitev (`tools/mereni/bitvy.mjs`) ukázal, že strana s výzkumem kolem šesté minuty sama vyrazila se slabším vojskem k cizí základně,
-   ztratila tam 800 až 1 300 surovin, obránce nic, a protiútok ji dorazil. Velitel a Stratég teď poprvé vyrážejí až se čtyřmi výzkumy, nejpozději v osmé minutě.
-   Kdo hraje na rychlý útok, nečeká. V běžné hře je to stejně dobré nebo o něco lepší (39 : 31 proti kratšímu čekání).
-2. **Síla schovaná ve výzkumu.** Phase Alignment přidává Plutonu čtvrtinu rány za stupeň (dřív 18 %) a zbraně bez něj jsou o 6 % slabší. S prvním výzkumem je
-   Pluton stejně silný jako dřív, bez něj slabší.
+**Co pomohlo: síla schovaná ve výzkumu.** Phase Alignment přidává Plutonu čtvrtinu rány za stupeň (dřív 18 %) a zbraně bez něj jsou o 6 % slabší. S prvním
+výzkumem je Pluton stejně silný jako dřív, bez něj slabší: 23 výher z 96 (24 %). Benthos a Pluton s výzkumem ho teď porážejí ve čtyřech partiích z pěti, Molotu
+to dělá potíže dál (13 z 32).
+
+**Co by pomohlo víc, a zatím to nejde.** Rozbor bitev (`tools/mereni/bitvy.mjs`) ukázal, že strana s výzkumem kolem šesté minuty sama vyrazí se slabším vojskem
+k cizí základně, ztratí tam 800 až 1 300 surovin, obránce nic, a protiútok ji dorazí. Když Velitel poprvé vyráží až se čtyřmi výzkumy (`vycka` v `ai_plany.js`), vyhraje
+strana bez výzkumu jen 10 partií z 93. Jenže se tím rozbije běžná hra: Benthos porážel Pluton v 64 % a Pluton Molot v 68 % (202 partií). Brzké útoky totiž drží
+rychlejší rozvoj Benthosu a Plutonu zkrátka. Vrátit se k tomu jde jen spolu s novými čísly pro obě dvojice.
 
 Nepomohlo: otočit vojsko před přesilou, srazit ho dohromady až u cizí základny, vázat lom paprsku Refractoru na výzkum, ubrat mu ránu proti lehkým strojům
 a stavět halu pro těžké stroje později. Podrobnosti jsou v deníku.
@@ -299,10 +302,9 @@ _Čtyři světla_ na těžkou jsou záměrně nejtvrdší: útok proti času, vl
 
 ## Co se kvůli číslům měnilo ve verzi 2.5
 
-| Nález                                                             | Úprava                                                                                                                                                      |
-| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Pluton vyhrával i bez jediného výzkumu** (28 ze 72)             | výzkum útoku +25 % za stupeň (18 %), všechny zbraně Plutonu o 6 % slabší: Paragon 16,5, Refractor 17,5, Slipstream 13, Pulsar 14,5, Vector 11,5, Eclipse 12 |
-| **Soupeř s výzkumem se vyčerpal zbytečným útokem v šesté minutě** | Velitel a Stratég poprvé vyrážejí až se čtyřmi výzkumy nebo v osmé minutě; v misích určuje první útok mise                                                  |
+| Nález                                                 | Úprava                                                                                                                                                      |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Pluton vyhrával i bez jediného výzkumu** (28 ze 72) | výzkum útoku +25 % za stupeň (18 %), všechny zbraně Plutonu o 6 % slabší: Paragon 16,5, Refractor 17,5, Slipstream 13, Pulsar 14,5, Vector 11,5, Eclipse 12 |
 
 ## Co se kvůli číslům měnilo ve verzi 2.4
 

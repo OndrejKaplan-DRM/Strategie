@@ -11,7 +11,7 @@ Windows ukážou modré okno, protože program nemá placený podpis: _Další i
 **Co je nového ve verzi 2.5**
 
 - Tři zkušební úrovně: malá mapa s dvěma stroji, střední s prvním výzkumem a plná hra na mapě 128 × 128. Postupně v nich přibývá, co smíš stavět.
-- Samé základní stroje bez výzkumu už na počítač nestačí ani za Pluton. Velitel a Stratég nevyrážejí naslepo, počkají si na výzkum.
+- Výzkum má pro Pluton větší cenu: bez něj jsou jeho zbraně slabší, s ním stejně silné jako dřív.
 - Pravidla se změnila: záznamy starších verzí nejdou přehrát, uložené pozice platí dál.
 
 **Verze 2.4**

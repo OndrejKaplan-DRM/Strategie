@@ -123,7 +123,11 @@ se nezměnila.
   pozdější první útok 3/8 (15:05); jen omezené vlny bez stropu vojska 1/4, 1/8, 0/4. Nečekané: `Důstojník` za Benthos poráží `Velitele` za Molot, má v
   šesté minutě míň dělníků a větší vojsko.
 
-- [ ] Druhá a třetí úroveň ve skutečné stránce od nabídky po výsledek a na telefonu (`test/scen/uroven.mjs` zatím hraje jen první).
-- [ ] Snímky mapy třetí úrovně prohlédnuté ve hře (druhá je prohlédnutá).
-- [ ] Zkouška `uroven.mjs` v seznamu `tools/zkousky.mjs`.
-- [ ] Artefakt „Dinferno – zkušební úrovně“ má všechny tři úrovně; po doladění třetí nahrát znovu `app.js`, `index.html` a `BUILD.json`.
+- [ ] **Navázat tady:** `test/scen/urovne_dal.mjs` hraje druhou a třetí úroveň ve stránce od nabídky po výsledek. Nabídka, zákazy a začátek druhé
+      úrovně prošly, dohrání botem ještě ne (běželo při přerušení 25. 12. v 10:14). Pustit znovu
+      `node tools/play.mjs test/scen/urovne_dal.mjs 1536 864`, pak na telefonu (`TOUCH=1 DPR=2 … 390 844`), a `uroven.mjs` po úpravě pomůcek taky.
+- [ ] Obě zkoušky zapsat do seznamu `tools/zkousky.mjs`.
+- [ ] Artefakt „Dinferno – zkušební úrovně“ má všechny tři úrovně, ale tlačítko „Odemknout všechny“ v něm je až u zamčené úrovně; v repu už je pod
+      seznamem. Nahrát znovu `app.js`, `index.html` a `BUILD.json` (`npm run build`).
+- [ ] Na velkých plochách kostěné mapy (třetí úroveň) je vidět opakování světlých skvrn v textuře země. Totéž má Ossarium.
+- [ ] `std session end`, lekce do `.std/lessons.md`, deník do STANDARDS (`std share`).

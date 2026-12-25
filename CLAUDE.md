@@ -81,7 +81,7 @@ národa), `foto.mjs` (libovolná scéna), `bitva.mjs`, `efekty.mjs`, `titul.mjs`
 | ------ | --------------- | -------------------------------------------------------------------------------------- |
 | hlavní | `vyvoj`, `main` | verze 2.4: vyrovnanost, soupeř, vydání, dokumenty                                      |
 | úrovně | `urovne`        | tři zkušební úrovně podle `docs/ZADANI_UROVNE.md` (tam je i tabulka, kdo smí co měnit) |
-| hlavní | `pluton`        | rozdělaná 2.4.1: Pluton nesmí vyhrávat bez výzkumu (stav v `TODO.md`)                  |
+| hlavní | `spoj25`        | připravená 2.5.0: úrovně + Pluton, co zbývá, je v `TODO.md`                            |
 
 Do cizí větve se neposílá. Deník `.std/journal.jsonl` se při slučování spojuje řádek po řádku.
 

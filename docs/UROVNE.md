@@ -1,6 +1,6 @@
 # Úrovně: tři zkušební a plán na dvanáct
 
-Zadání: `docs/ZADANI_UROVNE.md`. Větev `urovne`, naposledy spojená s 2.4.0 (`vyvoj` bcf0789). Stav k 25. 12. 2026.
+Zadání: `docs/ZADANI_UROVNE.md`. Větev `urovne`, naposledy spojená s `vyvoj` 05c7150 (2.4.0 a dvě drobné změny po ní). Stav k 25. 12. 2026.
 
 ## 1. Tři zkušební úrovně
 
@@ -84,6 +84,10 @@ ukládá jen nejvyšší dohraná obtížnost.
 **Připojit:** větev `urovne` do `vyvoj`. S 2.4.0 šla spojit bez konfliktu. Otisk tří běžných partií vychází stejně jako na `vyvoj` (`node tools/otisk.mjs`), pravidla
 se nezměnila.
 
+**Po sloučení větve `pluton` (2.4.1) přeměřit druhou a třetí úroveň.** Mění čísla strojů, výzkumy i plány soupeře a obě úrovně na nich stojí. Stačí
+`node test/urovne.mjs mereni stredni 0,1,2 1,2,3,4,5,6,7,8 0.5` a totéž s `plna … 1` (dohromady asi 40 minut na jednom jádru). Ladí se tabulkou `TEMPO` v `uroven_plna.js`
+a voláním `tempo()` v `uroven_stredni.js`, nikdy čísly strojů.
+
 **Soubory mimo povolený seznam ze zadání**, které jsem musela změnit:
 
 | Soubor                                                | Proč                                                                                                              |
@@ -91,9 +95,10 @@ se nezměnila.
 | `src/sim/commands.js` (`labItems`)                    | zakázaný výzkum se ukazoval a soupeř se o zakázaný druhý stupeň pokoušel dokola, takže po třech výzkumech přestal |
 | `src/game/session.js`, `src/main.js`                  | zvěř a výkyvy světla v misi, volba národa soupeře, začátek kamery na výšku, poradce mlčí o heliu, které hráč nemá |
 | `src/game/mise/skript.js`                             | `players()` dostane zvoleného soupeře; `zprava()` = krátká psaná zpráva bez hlasu                                 |
-| `src/ui/hud_vyber.js`, `src/ui/zarizeni.js`           | průduch bez Kondenzátoru, rady k úkolům na dotyku                                                                 |
-| `src/ui/styl/nabidky.css`, `kronika.css`, `mobil.css` | stránka úrovní; na telefonu bylo zadání mise uříznuté a výsledek neměl vidět tlačítka (i v tažení)                |
-| `package.json`, `test/mapy.mjs`, `tools/otisk.mjs`    | zkouška úrovní v `npm test`, kontrola jejich map, otisk partií                                                    |
+| `src/ui/hud_vyber.js`, `src/ui/zarizeni.js` | průduch bez Kondenzátoru, rady k úkolům na dotyku |
+| `src/ui/styl/nabidky.css`, `kronika.css`, `mobil.css` | stránka úrovní; na telefonu bylo zadání mise uříznuté a výsledek neměl vidět tlačítka (i v tažení) |
+| `src/ui/hud.js`, `mobil.css`, `hlaseni.css` | hlášky na telefonu ležely přes úkoly, velká čísla vytlačila tlačítko Menu z displeje; hláška druhu `tip` zakrývala ostatní hlášky (i na počítači a v běžné partii, protože třída `tip` patří plovoucí nápovědě) |
+| `package.json`, `test/mapy.mjs`, `tools/otisk.mjs`, `tools/zkousky.mjs` | zkouška úrovní v `npm test`, kontrola jejich map, otisk partií, zkoušky ve stránce |
 
 **Chyby soupeře, které jsem obešla v misi:**
 
@@ -104,6 +109,10 @@ se nezměnila.
 3. `Rekrut` s plným hospodářstvím má v 4:30 devatenáct krabů. Na úplného začátečníka je to moc i v běžné partii; stálo by za to zpomalit mu výrobu.
 4. Větev `pluton` mění první útok Plutonu (čeká na dva výzkumy). Druhá úroveň mu dva výzkumy dává na začátku, takže se jí to netýká; po změně čísel Plutonu
    ji ale přeměřit.
+5. `Důstojník` za Benthos poráží `Velitele` za Molot: má v šesté minutě míň dělníků a větší vojsko. Vyšší obtížnost tedy neznamená silnějšího soupeře v prvním
+   střetu, jen v delší partii.
+
+**Vzhled:** na velkých plochách kostěné země (třetí úroveň, Ossarium) je z výšky vidět, jak se opakují světlé skvrny v textuře. Nic jsem s tím nedělala.
 
 ## 5. Co jsem rozhodla sama
 
@@ -112,6 +121,9 @@ se nezměnila.
 - Ve druhé úrovni má Pluton zakázaný Mantle Bore: po vytěžení ložisek by těžil dál z hloubky a hráč ne.
 - Těžba soupeře ve druhé úrovni po desáté minutě klesá, aby se vyrovnaná partie nevlekla. Bez toho měly některé přes hodinu.
 - Úrovně nemají hlasy. Zprávy jsou psané.
+- Tlačítko „Odemknout všechny“ je pod seznamem úrovní, ne až u zamčené. Kdo si chce jen vyzkoušet třetí, nemusí hrát první dvě.
+- Rada v třetí úrovni se mění podle toho, kolik má hráč základen, ne podle času.
+- Třetí úroveň na střední a těžkou obtížnost jsem o kousek zpomalila, viz měření.
 
 ## 6. Co není hotové a kde navázat
 

@@ -11,16 +11,23 @@ const SOUPERI = ['priliv', 'chor', 'hut'];
  */
 const TEMPO = [
   { za: 75, nejvys: 9, vlna: 3, D: { first: 330, wave: 14, gap: 110 } },
-  { za: 62, nejvys: 11, vlna: 4, D: { first: 300, wave: 18, gap: 95 } },
-  { za: 52, nejvys: 13, vlna: 5, D: { first: 270, wave: 20, gap: 80 } },
+  { za: 85, nejvys: 8, vlna: 3, D: { first: 300, wave: 18, gap: 100 } },
+  { za: 72, nejvys: 9, vlna: 3, D: { first: 280, wave: 20, gap: 90 } },
 ];
 /** Rada pod úkolem podle toho, kolik má hráč hotových základen. */
 const RADY = [
   'Druhé ložisko leží pod nájezdem na východ. Obsaď ho dřív, než nepřítel zaútočí.',
   'Postav Blok VX a zkoumej. Základní stroje bez výzkumu pozdější vlny nezastaví.',
-  'Nepřítel posílá čím dál větší vlny. Jednu odraz doma a hned po ní vyraz.',
+  'Odraz vlnu doma a hned po ní vyraz. Věže u nepřítelova nájezdu rozbije Megaton z dálky.',
 ];
 const zazemi = (T, t) => Math.min(2 + t / T.za, T.nejvys);
+/** Věže u nájezdu na nepřítelovo druhé ložisko a na těžkou i u hlavního. Bez nich rozhodl partii první střet kolem osmé minuty. */
+const VEZE = [
+  [71.5, 19.5],
+  [86.5, 19.5],
+  [79.5, 16.5],
+  [102.5, 17.5],
+];
 
 export const U3 = {
   id: 'plna',
@@ -124,6 +131,8 @@ export const U3 = {
     for (const p of W.players) W.spawnStart(p);
     styl(W.players[1].ai, 'hospodar'); // žádný rychlý útok: na téhle mapě se má stihnout postavit všechno
     omez(W, U3.vrstva);
+    const vez = FACTIONS[W.players[1].faction].tower;
+    for (const [x, z] of VEZE.slice(0, K(M.diff, 2, 3, 4))) M.bld(vez, 1, x, z);
     povaha(W, 1, TEMPO[M.diff].D);
     tempo(W, 1, zazemi(TEMPO[M.diff], 0));
     bezneKonce(W);

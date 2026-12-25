@@ -52,6 +52,7 @@ export const HudKarta = {
         return out;
       }
       (d.train || []).forEach((u, i) => {
+        if (p.ban?.has(u)) return;
         const q = UNITS[u],
           m = W.missing(p, q);
         out[i] = {
@@ -111,6 +112,7 @@ export const HudKarta = {
       }
       if (d.lab)
         labItems(W, p, d).forEach((id, i) => {
+          if (!id) return;
           const q = UPGRADES[id],
             have = p.tech.has(id),
             m = W.missing(p, q) || (q.req && !p.done[q.req] ? BUILDINGS[q.req].name : '');
@@ -360,7 +362,7 @@ export const HudKarta = {
     const s = t.kind === 't' ? SUROVINY.iridium : SUROVINY.helium;
     this.najT = true;
     const [w, h] = this.bublina(
-      `<div class="tn" style="color:${s.barva}">${s.name}</div><div class="td">${t.kind === 't' ? `Zbývá ${Math.floor(t.amt)}. Dělníka sem pošleš pravým tlačítkem.` : `Postav na průduch ${BUILDINGS[this.p.F.well].name}.`}</div><div class="ts">${s.kcemu}</div>`
+      `<div class="tn" style="color:${s.barva}">${s.name}</div><div class="td">${t.kind === 't' ? `Zbývá ${Math.floor(t.amt)}. Dělníka sem pošleš pravým tlačítkem.` : this.p.ban?.has(this.p.F.well) ? 'V téhle úrovni ho nemáš čím jímat.' : `Postav na průduch ${BUILDINGS[this.p.F.well].name}.`}</div><div class="ts">${s.kcemu}</div>`
     );
     this.tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 18)) + 'px';
     this.tip.style.top = Math.max(8, y - h - 14) + 'px';

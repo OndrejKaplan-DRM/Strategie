@@ -1,14 +1,17 @@
 // Bojiště: na každé základně jde postavit hlavní stavba, na každém průduchu jímka, ruda i zahalená místa jsou dosažitelná a všichni
 // začínají stejně (souměrnost).
 import { MAPS } from '../src/data/maps.js';
-import { MISSIONS } from '../src/game/missions.js';
+import { MISSIONS, UROVNE } from '../src/game/missions.js';
 import { buildMap } from '../src/sim/mapgen.js';
 import { Nav } from '../src/sim/nav.js';
 import { hyp } from '../src/core/math.js';
 
 let chyb = 0,
   n = 0;
-const vsechny = [...Object.values(MAPS).map((m) => [m.id, m]), ...MISSIONS.map((m) => [`mise ${m.id}`, m.map])];
+const vsechny = [
+  ...Object.values(MAPS).map((m) => [m.id, m]),
+  ...[...MISSIONS, ...UROVNE].map((m) => [`mise ${m.id}`, m.map]),
+];
 for (const [id, def] of vsechny) {
   const m = buildMap(structuredClone(def)),
     nav = new Nav(m.w, m.h, m.stat),

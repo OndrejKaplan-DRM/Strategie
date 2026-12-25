@@ -1,5 +1,5 @@
 // Nabídky: hlavní, bitva, tažení, kronika, nastavení, pauza, konec.
-import { MISSIONS } from '../game/missions.js';
+import { EPIZODY, MISSIONS, UROVNE } from '../game/missions.js';
 import { store } from '../core/settings.js';
 import { icon } from './icons.js';
 import { el } from './hud.js';
@@ -111,7 +111,9 @@ export class Menu {
     const a = this.app,
       sv = a.poz.seznam(),
       done = store.get('tazeni', {}),
-      next = MISSIONS.findIndex((m) => !done[m.id]);
+      next = MISSIONS.findIndex((m) => !done[m.id]),
+      ep = EPIZODY.find((e) => !e.skryta && e.mise.some((m) => !done[m.id])),
+      ur = UROVNE.find((m) => !done[m.id]);
     s.append(
       (this.logo = el('h1', 'logo', 'Dinferno')),
       el(
@@ -126,9 +128,16 @@ export class Menu {
     it.push(
       [
         'Tažení',
-        next < 0 ? 'Dokončeno' : next === 0 ? 'Příběh tří národů, začni tady' : `Další mise: ${MISSIONS[next].name}`,
+        next < 0
+          ? ep
+            ? `Epizoda ${ep.id}: ${ep.name}`
+            : 'Dokončeno'
+          : next === 0
+            ? 'Příběh tří národů, začni tady'
+            : `Další mise: ${MISSIONS[next].name}`,
         () => this.open('tazeni'),
       ],
+      ['Zkušební úrovně', ur ? `${UROVNE.indexOf(ur) + 1}. ${ur.name}` : 'Všechny dohrané', () => this.open('urovne')],
       ['Vlastní hra', 'Mapa, soupeři, druh hry a pravidla podle tebe', () => this.open('bitva')],
       ['Kronika', 'Jednotky, stavby a pravidla zblízka', () => this.open('kronika')]
     );
@@ -148,6 +157,7 @@ export class Menu {
         },
       ]);
     const n = this.nav(it);
+    n.classList.toggle('dlouha', it.length > 8);
     n.firstChild.dataset.first = 1;
     s.append(
       n,

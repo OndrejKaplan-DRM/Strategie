@@ -10,7 +10,7 @@ import { command } from '../sim/commands.js';
 import { View } from '../gfx/view.js';
 import { Hud } from '../ui/hud.js';
 import { Input } from '../ui/input.js';
-import { MISSIONS, Mission } from './missions.js';
+import { Mission, hlasyMise, mise } from './missions.js';
 import { zpravaSveta, strazSveta } from './zpravy_sveta.js';
 import { ozivni } from './snimek.js';
 import { Soutez } from './soutez.js';
@@ -48,7 +48,7 @@ export class Session {
     this.lastEv = null;
     this.lightWas = null;
     this.tipT = 7;
-    const def = cfg.mid ? MISSIONS.find((m) => m.id === cfg.mid) : null,
+    const def = cfg.mid ? mise(cfg.mid) : null,
       ms = def ? new Mission(def, this, cfg.diff ?? 1) : null,
       map = buildMap(structuredClone(def ? def.map : MAPS[cfg.map]));
     this.players = ms ? ms.players() : cfg.players;
@@ -65,8 +65,8 @@ export class Session {
       noEnd: !!def,
       empty: !!def,
       mista: def ? !!def.map.mista : cfg.mista,
-      udalosti: !def && cfg.udalosti,
-      zver: !def && cfg.zver,
+      udalosti: def ? !!def.udalosti : cfg.udalosti,
+      zver: def ? !!def.zver : cfg.zver,
       druh: cfg.druh,
       cil: cfg.cil,
       cap: def?.cap || cfg.cap,
@@ -148,15 +148,17 @@ export class Session {
   home() {
     const l = this.W.builds.find((b) => b.owner === this.me && b.def.hq) ||
         this.W.units.find((u) => u.owner === this.me) || { x: this.W.map.w / 2, z: this.W.map.h / 2 },
-      c = this.mission?.def.cam;
+      d = this.mission?.def,
+      // na telefonu na výšku je vidět užší kus země: mise může mít vlastní začátek, aby na něm byli i dělníci
+      c = (innerWidth < innerHeight && d?.camV) || d?.cam;
     this.V.cam.x = c ? c[0] : l.x;
     this.V.cam.z = c ? c[1] : l.z + 2;
     this.V.cam.gy = undefined;
   }
   begin() {
     const a = this.app;
-    a.audio?.music('klid', this.p.faction, this.cfg.map);
-    if (this.mission) a.audio?.load('hlas_m' + (MISSIONS.indexOf(this.mission.def) + 1));
+    a.audio?.music(this.mission?.def.tise ? 'ticho' : 'klid', this.p.faction, this.cfg.map);
+    if (this.mission) a.audio?.load(hlasyMise(this.mission.def));
     if (this.mission) this.mission.intro();
     else if (this.nahrano) this.hud.banner(this.W.map.name, 'Pozice nahraná', 2);
     else if (this.watch) this.hud.banner(this.replaying ? 'Záznam' : 'Divák', this.title, 3);
@@ -463,7 +465,8 @@ export class Session {
     if (b && W.light.lock === null) {
       const l = W.light.at(b.x, b.z) > 0.5;
       if (this.lightWas !== null && l !== this.lightWas) {
-        this.say(l ? 'svetlo' : 'tma', 30);
+        // poradce při setmění mluví o jímání helia; v úrovni, kde ho hráč ještě neumí, mlčí
+        if (l || !this.p.ban?.has(this.p.F.well)) this.say(l ? 'svetlo' : 'tma', 30);
         this.hud.msg(l ? 'Nad základnou se rozednívá.' : 'Nad základnou se stmívá.', l ? 'day' : 'night');
       }
       this.lightWas = l;

@@ -1,7 +1,7 @@
 // Uložené hry: pojmenované pozice, rychlé a samočinné uložení, záznamy dohraných partií a záchrana po pádu.
 import { store } from '../core/settings.js';
 import { MAPS } from '../data/maps.js';
-import { MISSIONS } from './missions.js';
+import { mise } from './missions.js';
 import { sejmi, TVAR } from './snimek.js';
 import { otevri } from './uloziste.js';
 
@@ -193,6 +193,7 @@ export class Ukladani {
   }
   /** Údaje o partii pro nabídku: mise nebo mapa podle nastavení, i když se ve hře mezitím přejmenovala. */
   static popis(m) {
-    return m.cfg.mid ? MISSIONS.find((q) => q.id === m.cfg.mid)?.name || m.misto : MAPS[m.cfg.map]?.name || m.misto;
+    const q = m.cfg.mid && mise(m.cfg.mid);
+    return m.cfg.mid ? (q && !q.tise && q.name) || m.misto : MAPS[m.cfg.map]?.name || m.misto;
   }
 }

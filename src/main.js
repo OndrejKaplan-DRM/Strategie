@@ -8,7 +8,7 @@ import { Settings, store } from './core/settings.js';
 import { Quality } from './game/quality.js';
 import { Vykon } from './ui/vykon.js';
 import { Session } from './game/session.js';
-import { MISSIONS } from './game/missions.js';
+import { mise } from './game/missions.js';
 import { Ukladani } from './game/ukladani.js';
 import { Stage } from './ui/stage.js';
 import { loadEnv } from './gfx/pbr.js';
@@ -320,12 +320,14 @@ class App {
       title: `${M.name}, ${vyjmenuj(players.filter((p) => p.team !== players[0].team).map((p) => p.name))}`,
     });
   }
-  startMission(id, diff) {
+  startMission(id, diff, volby) {
+    const m = mise(id);
     this.begin({
       mid: id,
       diff,
+      ...volby,
       seed: 1 + Math.floor(Math.random() * 1e6),
-      title: MISSIONS.find((m) => m.id === id).name,
+      title: m.tise ? m.sub : m.name, // jméno tiché mise se hráč dozví až na jejím konci
     });
   }
   async begin(cfg, o = {}) {

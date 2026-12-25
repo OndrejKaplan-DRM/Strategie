@@ -1,20 +1,33 @@
 // ── Úroveň 3: Plné nasazení ──
 // Běžná partie bez zákazů na největší mapě: pět ložisek na hráče, zvěř, zahalená místa i výkyvy světla. Národ soupeře si hráč vybírá.
 import { P, K } from './skript.js';
-import { bezneKonce, odTedka, omez, povaha, styl, tempo, vyhra, zbyva } from './urovne.js';
+import { bezneKonce, odTedka, omez, porad, povaha, styl, tempo, vyhra, zbyva } from './urovne.js';
 import { FACTIONS } from '../../data/factions.js';
 
 const SOUPERI = ['priliv', 'chor', 'hut'];
 /**
  * Soupeř roste řízeným tempem, aby partii nerozhodl první střet v osmé minutě: kolik staveb zázemí smí mít, od kdy a jak velké vlny posílá.
- * Na nejtěžší obtížnosti (Stratég) je rychlejší, ale strop má každá.
+ * Na těžkou hraje Stratég, ten je silnější sám od sebe, a proto smí růst pomaleji než Velitel na střední.
  */
 const TEMPO = [
-  { za: 75, nejvys: 9, vlna: 3, D: { first: 330, wave: 14, gap: 110 } },
-  { za: 62, nejvys: 11, vlna: 4, D: { first: 300, wave: 18, gap: 95 } },
-  { za: 52, nejvys: 13, vlna: 5, D: { first: 270, wave: 20, gap: 80 } },
+  { za: 95, nejvys: 7, vlna: 2, D: { first: 330, wave: 14, gap: 120 } },
+  { za: 74, nejvys: 9, vlna: 3, D: { first: 300, wave: 18, gap: 100 } },
+  { za: 82, nejvys: 8, vlna: 3, D: { first: 280, wave: 20, gap: 95 } },
+];
+/** Rada pod úkolem podle toho, kolik má hráč hotových základen. */
+const RADY = [
+  'Druhé ložisko leží pod nájezdem na východ. Obsaď ho dřív, než nepřítel zaútočí.',
+  'Postav Blok VX a zkoumej. Základní stroje bez výzkumu pozdější vlny nezastaví.',
+  'Odraz vlnu doma a hned po ní vyraz. Věže u nepřítelova nájezdu rozbije Megaton z dálky.',
 ];
 const zazemi = (T, t) => Math.min(2 + t / T.za, T.nejvys);
+/** Věže u nájezdu na nepřítelovo druhé ložisko a na těžkou i u hlavního. Bez nich rozhodl partii první střet kolem osmé minuty. */
+const VEZE = [
+  [79.5, 16.5],
+  [71.5, 19.5],
+  [86.5, 19.5],
+  [102.5, 17.5],
+];
 
 export const U3 = {
   id: 'plna',
@@ -35,7 +48,7 @@ export const U3 = {
     [112.5, 16.5, '#ff7a5c', '!'],
   ],
   brief: [
-    'Žádné zákazy a soupeř má stejné podmínky jako ty. Na mapě je deset ložisek, pět na každé půlce.',
+    'Povolené je všechno, tobě i soupeři. Na mapě je deset ložisek, pět na každé půlce.',
     'Kdo zůstane na jedné základně, tomu dojde iridium. Rozšiřuj se a zkoumej.',
   ],
   goals: ['Znič nepřítele'],
@@ -118,12 +131,14 @@ export const U3 = {
     for (const p of W.players) W.spawnStart(p);
     styl(W.players[1].ai, 'hospodar'); // žádný rychlý útok: na téhle mapě se má stihnout postavit všechno
     omez(W, U3.vrstva);
+    const vez = FACTIONS[W.players[1].faction].tower;
+    for (const [x, z] of VEZE.slice(0, K(M.diff, 1, 3, 4))) M.bld(vez, 1, x, z);
     povaha(W, 1, TEMPO[M.diff].D);
     tempo(W, 1, zazemi(TEMPO[M.diff], 0));
     bezneKonce(W);
     W.recount();
     odTedka(M, W);
-    M.goal('kol', 'Znič nepřítele', 'Druhé ložisko leží pod nájezdem na východ. Obsaď ho dřív, než nepřítel zaútočí.');
+    M.goal('kol', 'Znič nepřítele', RADY[0]);
   },
   deje: {},
   tick(M, W) {
@@ -133,6 +148,9 @@ export const U3 = {
     tempo(W, 1, zazemi(T, W.t));
     ai.waveN = Math.min(ai.waveN, T.vlna);
     zbyva(M, W, 'kol', 'Znič nepřítele');
+    let central = 0;
+    for (const b of W.builds) if (b.owner === 0 && b.def.hq && b.ready && !b.dead) central++;
+    porad(M, 'kol', RADY[central < 2 ? 0 : central < 3 ? 1 : 2]);
     if (W.over) vyhra(M, 'Nepřítel je zničený. Tahle úroveň je poslední zkušební.');
   },
 };

@@ -25,9 +25,8 @@ function postav(W, me, R, dej, typ, x, z) {
 }
 
 /** Vojsko, jaké napovídá zadání; přepínač --kordity ho vymění za samé základní stroje. */
-const SMES = globalThis.process?.argv.includes('--kordity')
-  ? { nytar: 1 }
-  : { nytar: 0.3, topic: 0.2, beran: 0.28, houfnice: 0.17, magnet: 0.05 };
+const KORDITY = globalThis.process?.argv.includes('--kordity') ? { nytar: 1 } : null,
+  SMES = KORDITY || { nytar: 0.3, topic: 0.2, beran: 0.28, houfnice: 0.17, magnet: 0.05 };
 /**
  * Za hráče hraje stejný soupeř jako proti němu; zákazy úrovně si vyškrtne z plánu. Dovednost pod 1 je klidný člověk: rozhoduje se po dvou
  * vteřinách, dílny mu občas stojí a vyrazí až s pořádným vojskem.
@@ -52,7 +51,7 @@ export const BOTI_UROVNI = {
   // drží se zadání: do setmění se brání a teprve potom vyrazí
   stredni: pocitac({ first: 420, wave: 30 }, 'vyrovnany', SMES),
   // na dlouhou cestu nevyráží s hrstkou strojů: první útok odrazí doma
-  plna: pocitac({ first: 420, wave: 45 }, 'hospodar'),
+  plna: pocitac({ first: 420, wave: 45 }, 'hospodar', KORDITY),
   /** Začátečník: dělá věci po jedné a v pořadí úkolů, vojsko posílá najednou, až je ho dost. */
   zakladni: (W, me, M, R, k, dej = (l, c) => command(W, 0, l, c)) => {
     let dal = 10 / k; // napřed si přečte zadání

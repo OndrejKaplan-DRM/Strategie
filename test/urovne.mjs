@@ -1,6 +1,6 @@
 // Úrovně: zákazy platí pro hráče i soupeře, každá věc národa patří do jedné vrstvy a boti úrovněmi projdou.
 //   node test/urovne.mjs                          rychlá zkouška (je v npm test)
-//   node test/urovne.mjs mereni zakladni 0,1,2 1,2,3,4,5,6,7,8 0.5 [--nic]     tabulka výher a délek; na konci dovednost bota
+//   node test/urovne.mjs mereni zakladni 0,1,2 1,2,3,4,5,6,7,8 0.5 [--nic] [--souper=chor]   tabulka výher a délek; 0.5 je dovednost bota
 import { UNITS } from '../src/data/units.js';
 import { BUILDINGS } from '../src/data/buildings.js';
 import { UPGRADES } from '../src/data/upgrades.js';
@@ -19,10 +19,11 @@ const mmss = (t) => `${(t / 60) | 0}:${String((t | 0) % 60).padStart(2, '0')}`;
 
 function mereni([id = 'zakladni', obt = '0,1,2', sem = '1,2,3,4,5,6,7,8', dov = '1']) {
   const S = sem.split(',').map(Number),
+    souper = process.argv.find((a) => a.startsWith('--souper='))?.slice(9),
     vse = [];
   for (const diff of obt.split(',').map(Number)) {
     const l = S.map((seed) => {
-      const r = run(id, { diff, seed, skill: +dov, idle: process.argv.includes('--nic'), max: 75 });
+      const r = run(id, { diff, seed, skill: +dov, idle: process.argv.includes('--nic'), max: 75, souper });
       return { v: r.res === 'win', res: r.res, t: r.t, ztraty: r.lost, zabito: r.killed };
     });
     vse.push(...l);

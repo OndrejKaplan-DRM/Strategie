@@ -1,5 +1,5 @@
 // Druhá a třetí úroveň ve skutečné stránce: výběr v nabídce, zákazy v kartě, bot dohraje do konce, výsledek a cesta dál.
-import { pomucky } from '../uroven_stranka.mjs';
+import { pomucky } from './pomucky_urovni.mjs';
 
 export default async (p, T) => {
   const { prst, jm, stav, ok, na, text, ukoly, hra, odZacatku, nabidka, vlozBota } = await pomucky(p, T);

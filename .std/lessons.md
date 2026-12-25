@@ -39,3 +39,8 @@
 - **Rovnováhu nesuď ze dvou map.** Tatáž pravidla: dvě mapy 58 % pro Molot, druhé dvě 40 %, dohromady 49 %. Důkaz: `docs/VYVAZENI.md`.
 - **Zkouška nesmí brát „poslední tlačítko“.** Nová lišta ji shodila; prvek hledej podle jména. Shoda okolností: ukázala i skutečnou vadu
   (divák na telefonu viděl povely). Důkaz: `test/scen/divak.mjs`.
+- **Délku mise proti počítači řídí tempo soupeře, ne čísla strojů.** Strop zázemí rostoucí s časem, strop velikosti vlny a pár věží u nájezdu
+  posunuly medián z 10 na 20 minut a pravidel hry se nedotkly. Pouhé zpomalení soupeře partie zkrátilo: padl hned při prvním útoku.
+  Rozsah: mise a úrovně. Důkaz: `docs/UROVNE.md`, `TEMPO` a `VEZE` v `src/game/mise/uroven_plna.js`.
+- **Herní lištu zkoušej s nejdelším obsahem** (pět úkolů, pětimístné suroviny, dvě hlášky naráz). S prázdnou vypadala dobře, v dlouhé partii
+  hlášky zakryly úkoly a tlačítko Menu vyjelo z displeje. Rozsah: telefon. Důkaz: `test/scen/uroven.mjs`.

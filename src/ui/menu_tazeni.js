@@ -103,7 +103,7 @@ export const MenuTazeni = {
           )
         );
       B.className = `brief pan f-${m.f}`;
-      B.innerHTML = `<h2>${jmeno(m)}<button class="cist"${hlasyMise(m) && m.brief.length ? '' : ' hidden'} aria-label="Přečíst zadání znovu" title="Přečíst zadání znovu">${icon('zvuk')}</button></h2><div class="scroll" style="flex:1;min-height:0">${m.brief.map((t) => `<p>${t}</p>`).join('')}<div class="mrow"><canvas class="mprev"></canvas><div><h2 style="font-size:1.2em">Úkoly</h2><ul>${ukoly.map((t) => `<li>${t}</li>`).join('')}</ul>${m.delka ? `<p class="dd">Asi ${m.delka}.</p>` : ''}</div></div></div>${
+      B.innerHTML = `<h2>${jmeno(m)}<button class="cist"${hlasyMise(m) && m.brief.length ? '' : ' hidden'} aria-label="Přečíst zadání znovu" title="Přečíst zadání znovu">${icon('zvuk')}</button></h2><div class="scroll" style="flex:1;min-height:0">${m.brief.map((t) => `<p>${t}</p>`).join('')}<div class="mrow"><canvas class="mprev"></canvas><div><h2 style="font-size:1.2em">Úkoly</h2><ul>${ukoly.map((t) => `<li>${t}</li>`).join('')}</ul>${m.delka ? `<p class="dd">Asi ${m.delka}.</p>` : ''}${m.odkud ? `<p class="dd odk">${m.odkud}</p>` : ''}</div></div></div>${
         m.souperi
           ? `<div class="opt sou"><span>Soupeř</span>${seg(
               m.souperi.map((f) => [f, FACTIONS[f]?.name || 'Náhoda']),
@@ -195,6 +195,6 @@ export const MenuTazeni = {
           .join('');
     if (chybi.length) M.load(chybi).then(znovu);
     const v = o.vyzkum.map(([id]) => UPGRADES[id].name[m.f]);
-    return `<h2 style="font-size:1.2em">Co umíš</h2><div class="veci">${radek(o.stavby)}</div><div class="veci">${radek(o.stroje)}</div><p class="dd">${v.length ? `Výzkum: ${veta(v)}.` : 'Výzkum zatím žádný.'}</p>${m.odkud ? `<p class="dd odk">${m.odkud}</p>` : ''}`;
+    return `<h2 style="font-size:1.2em">Co umíš</h2><div class="veci">${radek(veci)}</div><p class="dd">${v.length ? `Výzkum: ${veta(v)}.` : 'Výzkum zatím žádný.'}</p>`;
   },
 };

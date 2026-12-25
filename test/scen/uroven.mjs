@@ -1,6 +1,6 @@
 // První úroveň od nabídky po výsledek ve skutečné stránce. Začátek myší a klávesnicí, nebo prstem (TOUCH=1 DPR=2 … 390 844), dál hraje
 // tentýž bot jako v test/urovne.mjs, jen přes stejnou cestu rozkazů jako hráč.
-import { pomucky } from '../uroven_stranka.mjs';
+import { pomucky } from './pomucky_urovni.mjs';
 
 export default async (p, T) => {
   const { prst, jm, stav, ok, klik, na, text, ukoly, hra, odZacatku, nabidka, vlozBota } = await pomucky(p, T);
@@ -44,6 +44,30 @@ export default async (p, T) => {
     app.set.v.okraj = false;
     app.quality.tick = () => 0;
   });
+  // nejplnější možný horní okraj: velká čísla a dvě hlášky najednou
+  const lista = await T.js(async () => {
+    const S = app.session,
+      { p: h, hud } = S,
+      puvodni = [h.J, h.R, h.supUsed, h.supMax];
+    hud.unbanner();
+    [h.J, h.R, h.supUsed, h.supMax] = [12345, 4321, 118, 120];
+    hud.msg('Základna je pod útokem.', 'bad', 60);
+    hud.msg('Setmělo se. Štíty Plutonu se teď nenabíjejí.', 'tip', 60);
+    for (let i = 0; i < 4; i++) await new Promise((r) => requestAnimationFrame(r));
+    const r = (q) => document.querySelector(q).getBoundingClientRect(),
+      pres = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1,
+      hl = [...hud.msgs.children].map((e) => e.getBoundingClientRect()),
+      v = {
+        menu: r('.bmenu').right <= innerWidth,
+        ukoly: !hl.some((q) => pres(q, r('.obj'))),
+        hlasky: !hl.some((q, i) => hl.slice(i + 1).some((d) => pres(q, d))),
+      };
+    hud.msgs.innerHTML = '';
+    [h.J, h.R, h.supUsed, h.supMax] = puvodni;
+    return v;
+  });
+  ok(lista.menu, 'tlačítko Menu je celé vidět i s velkými čísly');
+  ok(lista.ukoly && lista.hlasky, 'hlášky se nekladou přes úkoly ani přes sebe', lista);
   const bod = await T.js(() => {
     const { V, W } = app.session,
       u = W.units.find((q) => {

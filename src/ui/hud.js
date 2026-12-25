@@ -38,7 +38,7 @@ export class Hud {
     const r = (this.root = el('div', 'hud f-' + this.f));
     r.innerHTML = `<canvas class="deck"></canvas>
       <div class="top"><div class="obj"></div><div class="dialw"><div class="dialt"><span class="dl"></span></div><canvas class="dial" width="400" height="30"></canvas></div>
-        <div class="res"><div class="r" data-tip="ruda">${icon('ruda')}<b class="rj">0</b><i class="ij"></i></div><div class="r" data-tip="voda">${icon('voda')}<b class="rr">0</b><i class="ir"></i></div><div class="r rs" data-tip="zazemi">${icon('zazemi')}<b class="rz">0/0</b></div><div class="r rt"><b class="clock">0:00</b></div><button class="ib bcas" aria-label="Zastavit čas">${icon('pauza')}</button><button class="ib bmenu" data-tip="menu">${icon('menu')}<span>Menu</span></button></div></div>
+        <div class="res"><div class="r" data-tip="ruda">${icon('ruda')}<b class="rj">0</b><i class="ij"></i></div><div class="r" data-tip="voda">${icon('voda')}<b class="rr">0</b><i class="ir"></i></div><div class="r rs" data-tip="zazemi">${icon('zazemi')}<b class="rz">0/0</b></div><div class="r rt"><b class="clock">0:00</b></div><button class="ib bcas" aria-label="Zastavit čas">${icon('pauza')}</button><button class="ib bmenu" data-tip="menu" aria-label="Menu">${icon('menu')}<span>Menu</span></button></div></div>
       <div class="side"><button class="ib idle" data-tip="necinny">${icon('necinny')}<b></b></button><button class="ib army" data-tip="vojsko">${icon('vojsko')}<b></b></button><button class="ib tech" data-tip="technika">${icon('technika')}</button></div>
       <div class="blk bl"></div><div class="blk bc"></div><div class="blk br"></div><canvas class="mini"></canvas><div class="porh"><span class="pn"></span></div><div class="info"></div><div class="card"></div><div class="groups"></div><div class="msgs" aria-live="polite"></div><div class="subt"></div><div class="say"></div><div class="dlg" hidden></div><div class="legenda"><span class="lm">tvoje</span><span class="ln">nepřítel</span><i class="plna"></i>dostřel<i class="car"></i>dohled</div><div class="tip" hidden></div><div class="big" hidden></div>`;
     S.app.ui.append(r);
@@ -444,6 +444,8 @@ export class Hud {
         return `<div class="o${o.done ? ' ok' : ''}${o.clock ? ' ck' : ''}${o.c ? ' sk' : ''}"${o.c ? ` style="--c:${o.c}"` : ''}><i></i><span>${o.text}${t}</span></div>`;
       })
       .join('');
+    // na telefonu na výšku jsou hlášky pod úkoly, ne přes ně
+    this.obj.parentElement.parentElement.style.setProperty('--ukoly', this.obj.offsetHeight + 'px');
   }
   /** Dialog z tažení: { name, icon, color, f, text }. */
   /** Kdo mluví v tažení, ten se objeví i v portrétu dole. */

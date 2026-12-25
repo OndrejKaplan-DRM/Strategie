@@ -83,7 +83,7 @@ export const AiHospodarstvi = {
       if (type === F.tech && !done(type) && sup < 56 && this.zajem(F.tech) < 0.12) continue;
       if (sup < at && p.J < 700) break;
       if (W.missing(p, d)) {
-        if (this.bs.some((b) => b.type === d.req[0] && !b.ready)) break;
+        if (this.bs.some((b) => b.type === d.req?.[0] && !b.ready)) break;
         continue;
       }
       if (danger && !d.train) break;

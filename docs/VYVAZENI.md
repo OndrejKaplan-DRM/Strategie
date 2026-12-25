@@ -264,13 +264,19 @@ Obě strany hraje počítač, ale jedna z nich hraje jinak.
 
 <!-- /tab -->
 
-**Jen základní jednotky bez výzkumu.** Taková strana smí vyhrát útokem v osmé až desáté minutě, kdy druhá zaplatila laboratoř a techniku a ještě z nich
-nic nemá. V delší partii má prohrát: vojsko za stejné peníze má bez výzkumu slabší rány i pancíř, a když obě strany narazí na strop 120 míst, rozhoduje
-jen to, co se do nich vejde.
+**Jen základní jednotky bez výzkumu.** Ondřej 24. 12. 2026: nesmí platit „vykašli se na upgrady, stav jen základní jednotky, vyhraješ“. Taková strana smí
+vyhrát jen brzkým útokem, dokud druhá zaplatila laboratoř a techniku a ještě z nich nic nemá.
 
-- **Molot a Benthos** to splňují: 6 výher ze 48, poslední v 10:02.
-- **Pluton ne:** 11 z 24, čtyři z nich po dvanácté minutě. Jeho základní dílna umí tři jednotky a dvě z nich spotřebují helium, takže mu bez techniky skoro nic
-  nechybí. Náprava patří k první vlně nových upgradů (`docs/UPGRADY.md`); nejjednodušší možnost je dát Slipstream až za Resonance Core.
+Ve verzi 2.4.0 to neplatilo pro Pluton: vyhrál tak 28 ze 72 partií, Molot s Benthosem 6 ze 48. Pomohly dvě věci:
+
+1. **Rozum soupeře.** Rozbor bitev (`tools/mereni/bitvy.mjs`) ukázal, že strana s výzkumem kolem šesté minuty sama vyrazila se slabším vojskem k cizí základně,
+   ztratila tam 800 až 1 300 surovin, obránce nic, a protiútok ji dorazil. Velitel a Stratég teď poprvé vyrážejí až se čtyřmi výzkumy, nejpozději v osmé minutě.
+   Kdo hraje na rychlý útok, nečeká. V běžné hře je to stejně dobré nebo o něco lepší (39 : 31 proti kratšímu čekání).
+2. **Síla schovaná ve výzkumu.** Phase Alignment přidává Plutonu čtvrtinu rány za stupeň (dřív 18 %) a zbraně bez něj jsou o 6 % slabší. S prvním výzkumem je
+   Pluton stejně silný jako dřív, bez něj slabší.
+
+Nepomohlo: otočit vojsko před přesilou, srazit ho dohromady až u cizí základny, vázat lom paprsku Refractoru na výzkum, ubrat mu ránu proti lehkým strojům
+a stavět halu pro těžké stroje později. Podrobnosti jsou v deníku.
 
 **Obtížnosti.** Stratég těží o 15 % víc a zkoumá ve dvou laboratořích. Na Kaldeře s tím porazil Velitele 23 : 1. S dřívějšími třiceti procenty to bylo 21 : 0
 a partie končila kolem desáté minuty, bez přídavku 6 : 7. Hospodářství tedy rozhoduje víc než cokoli jiného: patnáct procent surovin navíc je skoro jistá výhra.
@@ -290,6 +296,13 @@ obcházení, takže je to spodní odhad pozorného hráče. Výhry z osmi parti�
 
 Chytřejší soupeř by z posledního _Zlomu_ na těžkou udělal zeď (jedna výhra z osmi). Vossova garda proto přišla o přídavek k těžbě.
 _Čtyři světla_ na těžkou jsou záměrně nejtvrdší: útok proti času, vlny každých 78 vteřin.
+
+## Co se kvůli číslům měnilo ve verzi 2.5
+
+| Nález                                                             | Úprava                                                                                                                                                      |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Pluton vyhrával i bez jediného výzkumu** (28 ze 72)             | výzkum útoku +25 % za stupeň (18 %), všechny zbraně Plutonu o 6 % slabší: Paragon 16,5, Refractor 17,5, Slipstream 13, Pulsar 14,5, Vector 11,5, Eclipse 12 |
+| **Soupeř s výzkumem se vyčerpal zbytečným útokem v šesté minutě** | Velitel a Stratég poprvé vyrážejí až se čtyřmi výzkumy nebo v osmé minutě; v misích určuje první útok mise                                                  |
 
 ## Co se kvůli číslům měnilo ve verzi 2.4
 

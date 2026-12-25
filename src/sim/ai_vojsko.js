@@ -1,7 +1,6 @@
 // Soupeř: vojsko. Kam táhnout, kdy ustoupit, nájezdy, obrana dělníků. Ovládání jednotek v boji je v ai_podpora.js.
 import { hyp } from '../core/math.js';
 import { like, median } from './ai_odhad.js';
-import { VYCKA } from './ai_plany.js';
 import { poradi } from './druhy.js';
 
 /** Metody třídy AI (this = soupeř). */
@@ -275,8 +274,7 @@ export const AiVojsko = {
         easy = pow > 250 && W.players.some((o) => o.alive && o.shown && !W.ally(o.id, p.id));
       const leti = this.vys && !this.vys.utok && ['nalozit', 'let'].includes(this.vys.faze); // výsadek k tomuhle útoku je už na cestě
       // Kdo právě zaplatil laboratoř, techniku a první výzkumy, má chvíli menší vojsko než ten, kdo to neudělal. Než se to vrátí, zůstane doma.
-      const ceka =
-        D.vycka && D.lab && this.style !== 'spech' && !this.waveN && p.tech.size < VYCKA[p.faction] && W.t < 480;
+      const ceka = D.vycka && D.lab && this.style !== 'spech' && !this.waveN && p.tech.size < D.vycka && W.t < 480;
       const ready =
         ((last || easy || leti) && us.length > 0) ||
         ((sup >= need || full) &&

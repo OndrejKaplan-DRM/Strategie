@@ -40,8 +40,7 @@ export const DIFFS = [
     first: 200,
     wave: 22,
     lab: 14,
-    vycka: 1,
-    technika: 12,
+    vycka: 4, // tolik výzkumů má hotových, než poprvé vyrazí (nejdéle do 8. minuty; rychlý útok nečeká)
     bonus: 1,
     prod: 1,
   },
@@ -56,8 +55,7 @@ export const DIFFS = [
     first: 180,
     wave: 24,
     lab: 14,
-    vycka: 1,
-    technika: 12,
+    vycka: 4,
     druhaLab: 46, // od jakého zázemí staví druhou laboratoř
     bonus: 1.15, // dřív 1,3: teď umí suroviny využít a s třiceti procenty porazil Velitele 21 : 0, obvykle v desáté minutě
     prod: 1,
@@ -123,14 +121,9 @@ const PLAN = {
     ['vyrobna', 9, 84],
   ],
 };
-/** S kolika výzkumy vyráží Velitel a Stratég poprvé (kromě rychlého útoku). Molot nečeká: Kordity jsou nejsilnější hned na začátku. */
-export const VYCKA = { hut: 0, priliv: 2, chor: 2 };
-// technika: o kolik zázemí později staví halu pro těžké stroje. Laboratoř, hala a první dva výzkumy stojí dohromady 825 surovin a kdo je
-// platí naráz, má v šesté minutě o třetinu menší vojsko než ten, kdo staví jen základní stroje (měřeno 25. 12. 2026: 44 : 28 proti dřívějšku).
 /** Plán národa: druhy staveb přeložené na jeho vlastní, na nejvyšší obtížnosti s druhou laboratoří. */
 export const plan = (F, styl, D = {}) =>
   [...PLAN[styl], ...(D.druhaLab ? [['lab', 2, D.druhaLab]] : [])]
-    .map(([co, n, od]) => [co, n, co === 'tech' && styl !== 'spech' ? od + (D.technika || 0) : od])
     .sort((a, b) => a[2] - b[2])
     .map(([co, n, od]) => [F[co] || co, n, od]);
 export const LAB = {

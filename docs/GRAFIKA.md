@@ -13,21 +13,21 @@ repo). Cesta je v `blender/dilna.py` (`ZD`). Co se opravdu používá, vypíše 
 Každý model je funkce v Pythonu pro Blender 5.2.2 (`pip install bpy==5.2.2 xatlas`), která staví **jemnou** a **hrubou** podobu zároveň.
 Cycles pak zapeče jemnou do textur hrubé.
 
-| Soubor | Obsah |
-| --- | --- |
-| `dilna.py` | základ: třída `Model`, tvary (`box, cyl, lathe, tube, plate, ball, rivets, greeble, text, scan`), materiály ze skenů |
-| `sada.py` | stavebnice Molotu (`hut`): laky, oceli, pásy, kola, písty, výfuky, zábradlí, nádrže, haly |
-| `hut.py`, `hut_b.py` | jednotky a stavby Molotu: původní sada, tvar |
-| `hut_c.py`, `hut_d.py` | druhá sada Molotu (od 2.3): palety, značky a výrazné díly staveb a strojů, bunkr Kasemata |
-| `organika.py` | tvorové: hmota z distančních polí (`Org`), krunýř, kůže, blána, kost |
-| `priliv.py`, `priliv_b.py` | jednotky a stavby Benthosu |
-| `chor.py`, `chor_b.py` | jednotky a stavby Plutonu (tmavé sklo a leštěný kov) |
-| `preprava.py` | tři transportéry (od 2.4) |
-| `zver.py` | sedm druhů zvěře (od 2.4) |
-| `svet.py` | ložisko rudy, průduch, skály, vraky, kosti |
-| `peceni.py` | ořez neviditelných ploch, UV (xatlas), zapékání, uložení |
-| `stavba.py` | příkaz: `python3 -I blender/stavba.py <jméno>…` |
-| `zeme.py`, `prostredi.py` | povrchy země a odrazy oblohy |
+| Soubor                     | Obsah                                                                                                                |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `dilna.py`                 | základ: třída `Model`, tvary (`box, cyl, lathe, tube, plate, ball, rivets, greeble, text, scan`), materiály ze skenů |
+| `sada.py`                  | stavebnice Molotu (`hut`): laky, oceli, pásy, kola, písty, výfuky, zábradlí, nádrže, haly                            |
+| `hut.py`, `hut_b.py`       | jednotky a stavby Molotu: původní sada, tvar                                                                         |
+| `hut_c.py`, `hut_d.py`     | druhá sada Molotu (od 2.3): palety, značky a výrazné díly staveb a strojů, bunkr Kasemata                            |
+| `organika.py`              | tvorové: hmota z distančních polí (`Org`), krunýř, kůže, blána, kost                                                 |
+| `priliv.py`, `priliv_b.py` | jednotky a stavby Benthosu                                                                                           |
+| `chor.py`, `chor_b.py`     | jednotky a stavby Plutonu (tmavé sklo a leštěný kov)                                                                 |
+| `preprava.py`              | tři transportéry (od 2.4)                                                                                            |
+| `zver.py`                  | sedm druhů zvěře (od 2.4)                                                                                            |
+| `svet.py`                  | ložisko rudy, průduch, skály, vraky, kosti                                                                           |
+| `peceni.py`                | ořez neviditelných ploch, UV (xatlas), zapékání, uložení                                                             |
+| `stavba.py`                | příkaz: `python3 -I blender/stavba.py <jméno>…`                                                                      |
+| `zeme.py`, `prostredi.py`  | povrchy země a odrazy oblohy                                                                                         |
 
 ```
 python3 -I blender/stavba.py nytar kovar                      # zapeče do assets/mod (25–150 s na model, 2 jádra)
@@ -41,12 +41,12 @@ node tools/fit.mjs > src/data/fit.js                      # po změně modelů: 
 Měří ji `node tools/play.mjs test/scen/citelnost.mjs 1536 864` (devět minut, čtyři mapy, den i noc): podíl bodů kusu, které se od země kolem
 liší aspoň o 14 ΔE. Verze 2.2.1 → 2.3, průměr přes jednotky národa:
 
-| Mapa | Molot noc / den | Benthos noc / den | Pluton noc / den | Zdroje noc / den |
-| --- | --- | --- | --- | --- |
+| Mapa           | Molot noc / den   | Benthos noc / den | Pluton noc / den  | Zdroje noc / den  |
+| -------------- | ----------------- | ----------------- | ----------------- | ----------------- |
 | Přehrada Sigma | 26 → 74 / 54 → 81 | 30 → 56 / 60 → 70 | 50 → 72 / 80 → 87 | 27 → 63 / 38 → 81 |
-| Solné zrcadlo | 30 → 64 / 46 → 68 | 30 → 41 / 52 → 59 | 46 → 55 / 63 → 68 | 58 → 76 / 60 → 84 |
-| Ossarium | 20 → 72 / 55 → 79 | 26 → 66 / 62 → 73 | 49 → 79 / 82 → 86 | 17 → 63 / 40 → 82 |
-| Kaldera | 19 → 71 / 48 → 70 | 26 → 56 / 47 → 58 | 47 → 73 / 65 → 75 | 27 → 53 / 42 → 65 |
+| Solné zrcadlo  | 30 → 64 / 46 → 68 | 30 → 41 / 52 → 59 | 46 → 55 / 63 → 68 | 58 → 76 / 60 → 84 |
+| Ossarium       | 20 → 72 / 55 → 79 | 26 → 66 / 62 → 73 | 49 → 79 / 82 → 86 | 17 → 63 / 40 → 82 |
+| Kaldera        | 19 → 71 / 48 → 70 | 26 → 56 / 47 → 58 | 47 → 73 / 65 → 75 | 27 → 53 / 42 → 65 |
 
 Co pomohlo: tenká linka v barvě hráče (obal modelu roztažený o bod, vidět je jen mimo siluety), plech do studené oceli, sytý nátěr
 a v noci kaluž světla pod jednotkou. Co nepomohlo: samotné přisvícení, ve dne tmavý stroj přiblíží jasu země.
@@ -58,7 +58,7 @@ jedné skvrny a kresba těla zmizí. Pár bodů čitelnosti to stojí.
 
 Ondřej 23. 12. 2026: budovy lidí „ac se mi libi“ schovat a navrhnout „vzajemne jasne odlisitelne“, stroje „az priliz barvove sjednocene“.
 Tvar zůstal, `hut_c.py` a `hut_d.py` každému kusu vymění paletu (`sada.PALETA`: `lak`, `pisek`, `rez`, `mosaz`, `vlnity`…) a přidají díly
-a značku (`tabule`). Původní vypečené modely jsou v `assets/mod_puvodni` a zapíná je *Nastavení → Vzhled Molotu*; znovu je vypeče
+a značku (`tabule`). Původní vypečené modely jsou v `assets/mod_puvodni` a zapíná je _Nastavení → Vzhled Molotu_; znovu je vypeče
 `stavba.py --puvodni <jméno>`. Do jednoho souboru (`offline.mjs`) se nevejdou, volba tam proto není.
 
 - Tenké desky, značky a malé díly natírej `barva()`, ne `lak()`: ten podle hran odírá barvu a z tenkého plechu zbude holá ocel.
@@ -93,7 +93,7 @@ stav animace (`w` krok, `v` rychlost, `k` průběh útoku, `T` čas, `work`, `ca
 ## 3. Krajina
 
 `python3 -I blender/zeme.py` → `assets/zem/<id>_{a,d}.webp`, 1024 px. Krajina (`src/data/biomes.js`) bere pět vrstev: základ, druhá, krusta, skála, suť;
-k tomu společné `ulita` (porost Benthosu) a `struska` (dvory Molotu). Shader je míchá podle výšky zrna, takže štěrk vystupuje z hlíny.
+k tomu společná `struska` (sutiny). Shader je míchá podle výšky zrna, takže štěrk vystupuje z hlíny.
 Základ se čte ve dvou měřítkách, aby nebylo vidět opakování.
 
 **Obydlená zem (2.4).** `blender/zeme_narody.py` dělá tři povrchy: betonové panely se struskou (Molot), povlak (Benthos), slinuté sklo (Pluton).
@@ -134,4 +134,5 @@ node tools/pack.mjs --dev
 S='[["pec",-1,-3],["nytar",0,3,0.4,{"k":0.1}]]' L=1 D=22 N=zkouska node tools/play.mjs test/scen/foto.mjs 1536 864   # out/zkouska.jpg
 A=hut B=priliv LOCK=0 TT=3,6 D=22 node tools/play.mjs test/scen/bitva.mjs 1536 864                                    # skutečná bitva
 ```
+
 `S` = seznam [druh, x, z, natočení, volby], `L` světlo 0–1, `D` vzdálenost kamery, `FS` frakce (kvůli načtení modelů), `MAP`, `AT=x,z`, `P` sklon, `Y` otočení.

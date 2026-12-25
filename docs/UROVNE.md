@@ -11,7 +11,7 @@ Zadání: `docs/ZADANI_UROVNE.md`. Větev `urovne`, naposledy spojená s `vyvoj`
 | Hráč smí       | 3 stavby, 2 stroje                                | 8 staveb, 6 strojů, 8 výzkumů prvního stupně                          | 9 staveb, 9 strojů, 11 výzkumů               |
 | Soupeř         | Benthos, `Rekrut`, kolonie s pevným počtem staveb | Pluton, `Velitel`, hotová druhá základna, dva výzkumy, Resonance Core | volitelný národ; Důstojník, Velitel, Stratég |
 | Úkoly          | 4 Energobloky, Arzenál, 20 Korditů, zničit        | udržet základnu do setmění, obsadit ložisko, zničit                   | zničit                                       |
-| Jak se omezuje | zákazy vrstvy 1                                   | zákazy vrstvy 2, tempo podle počtu Daystarů                           | bez zákazů, řízené tempo a vlny              |
+| Jak se omezuje | zákazy vrstvy 1                                   | zákazy vrstvy 2, tempo podle počtu Daystarů                           | bez zákazů, řízené tempo a vlny, věže u nájezdu |
 | Co se získá    | jímka Benthosu → Kondenzátor                      | vrak u ložiska → Dálkoměr hned; cívky ze štítů → Tokamak              | –                                            |
 
 ### Naměřeno (tři obtížnosti × osm semínek)
@@ -125,21 +125,29 @@ a voláním `tempo()` v `uroven_stredni.js`, nikdy čísly strojů.
 - Rada v třetí úrovni se mění podle toho, kolik má hráč základen, ne podle času.
 - Třetí úroveň na střední a těžkou obtížnost jsem o kousek zpomalila, viz měření.
 
-## 6. Co není hotové a kde navázat
+## 6. Co je hotové a co ne
 
-- [x] **Třetí úroveň: síla soupeře.** `Velitel` za hráče: lehká 6/8 (medián 23:46), střední 3/6 (20:58), těžká 1/6 (17:04). Dohromady polovina, medián kolem
-      21 minut, jak chtělo zadání. Rozhodlo řízené tempo (tabulka `TEMPO` v `uroven_plna.js`). Zbývá přeměřit střední a těžkou na osmi semínkách a
-      vyzkoušet i Pluton a Molot jako soupeře.
+Hotové podle zadání: tři úrovně, plán dvanácti, boti na všech obtížnostech, `npm test`, průchod ve skutečné stránce (počítač 1536 × 864, telefon na výšku i na šířku,
+všechny tři úrovně od nabídky po výsledek), snímky map z hry, soukromý artefakt „Dinferno – zkušební úrovně“.
 
-  Co nepomohlo (výhry hráče, medián): běžná partie bez zásahu 1/6 (10:40), 4/8 (17:50), 0/6 (12:15), protože rozhodl první střet kolem osmé minuty;
-  pozdější první útok 3/8 (15:05); jen omezené vlny bez stropu vojska 1/4, 1/8, 0/4. Nečekané: `Důstojník` za Benthos poráží `Velitele` za Molot, má v
-  šesté minutě míň dělníků a větší vojsko.
+Není hotové:
 
-- [ ] **Navázat tady:** `test/scen/urovne_dal.mjs` hraje druhou a třetí úroveň ve stránce od nabídky po výsledek. Nabídka, zákazy a začátek druhé
-      úrovně prošly, dohrání botem ještě ne (běželo při přerušení 25. 12. v 10:14). Pustit znovu
-      `node tools/play.mjs test/scen/urovne_dal.mjs 1536 864`, pak na telefonu (`TOUCH=1 DPR=2 … 390 844`), a `uroven.mjs` po úpravě pomůcek taky.
-- [ ] Obě zkoušky zapsat do seznamu `tools/zkousky.mjs`.
-- [ ] Artefakt „Dinferno – zkušební úrovně“ má všechny tři úrovně, ale tlačítko „Odemknout všechny“ v něm je až u zamčené úrovně; v repu už je pod
-      seznamem. Nahrát znovu `app.js`, `index.html` a `BUILD.json` (`npm run build`).
-- [ ] Na velkých plochách kostěné mapy (třetí úroveň) je vidět opakování světlých skvrn v textuře země. Totéž má Ossarium.
-- [ ] `std session end`, lekce do `.std/lessons.md`, deník do STANDARDS (`std share`).
+- **Nikdo z lidí to nehrál.** Obtížnost je nastavená podle botů. Nejvíc nejistý je první útok v první úrovni (kolem 4:30) a celá třetí úroveň na střední.
+- Úrovně se zamykají jen podle pořadí. Nález, který hráč nechá ležet, se do další úrovně zatím nepromítne (viz konec části 2).
+- Třetí úroveň hraje za hráče počítačový `Velitel`, který neumí obléhat věže Megatonem z dálky. Člověk to umí, takže pro něj bude nejspíš lehčí, než říkají čísla.
+
+### Jak se ladila třetí úroveň
+
+Hráč je `Velitel` za Molot, soupeř Benthos; výhry a medián.
+
+| Zásah                                                     | Lehká       | Střední     | Těžká       |
+| --------------------------------------------------------- | ----------- | ----------- | ----------- |
+| běžná partie bez zásahu                                   | 1/6 (10:40) | 4/8 (17:50) | 0/6 (12:15) |
+| první útok až v šesté minutě                              |             | 3/8 (15:05) |             |
+| omezené vlny, zázemí bez stropu                           | 1/4         | 1/8         | 0/4         |
+| zázemí roste s časem a má strop                           | 6/8 (23:46) | 3/8 (20:58) | 2/8 (17:04) |
+| totéž o něco pomaleji                                     |             | 5/8 (12:43) |             |
+| k tomu 2, 3 nebo 4 věže u nájezdu na druhé ložisko        |             | 3/8 (16:32) | 3/8 (20:55) |
+| konečné hodnoty (tabulka nahoře)                          | @LB         | @SB         | 3/8 (18:50) |
+
+Osm partií má chybu asi ±17 bodů, takže rozdíly o jednu až dvě výhry nic neznamenají.

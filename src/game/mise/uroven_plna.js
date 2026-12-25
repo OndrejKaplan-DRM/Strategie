@@ -7,11 +7,11 @@ import { FACTIONS } from '../../data/factions.js';
 const SOUPERI = ['priliv', 'chor', 'hut'];
 /**
  * Soupeř roste řízeným tempem, aby partii nerozhodl první střet v osmé minutě: kolik staveb zázemí smí mít, od kdy a jak velké vlny posílá.
- * Na střední a těžkou hraje Velitel a Stratég, ti jsou silnější sami od sebe, proto smějí růst pomaleji než Důstojník na lehkou.
+ * Na těžkou hraje Stratég, ten je silnější sám od sebe, a proto smí růst pomaleji než Velitel na střední.
  */
 const TEMPO = [
-  { za: 75, nejvys: 9, vlna: 3, D: { first: 330, wave: 14, gap: 110 } },
-  { za: 80, nejvys: 8, vlna: 3, D: { first: 300, wave: 18, gap: 100 } },
+  { za: 95, nejvys: 7, vlna: 2, D: { first: 330, wave: 14, gap: 120 } },
+  { za: 74, nejvys: 9, vlna: 3, D: { first: 300, wave: 18, gap: 100 } },
   { za: 82, nejvys: 8, vlna: 3, D: { first: 280, wave: 20, gap: 95 } },
 ];
 /** Rada pod úkolem podle toho, kolik má hráč hotových základen. */
@@ -23,9 +23,9 @@ const RADY = [
 const zazemi = (T, t) => Math.min(2 + t / T.za, T.nejvys);
 /** Věže u nájezdu na nepřítelovo druhé ložisko a na těžkou i u hlavního. Bez nich rozhodl partii první střet kolem osmé minuty. */
 const VEZE = [
+  [79.5, 16.5],
   [71.5, 19.5],
   [86.5, 19.5],
-  [79.5, 16.5],
   [102.5, 17.5],
 ];
 
@@ -132,7 +132,7 @@ export const U3 = {
     styl(W.players[1].ai, 'hospodar'); // žádný rychlý útok: na téhle mapě se má stihnout postavit všechno
     omez(W, U3.vrstva);
     const vez = FACTIONS[W.players[1].faction].tower;
-    for (const [x, z] of VEZE.slice(0, K(M.diff, 2, 3, 4))) M.bld(vez, 1, x, z);
+    for (const [x, z] of VEZE.slice(0, K(M.diff, 1, 3, 4))) M.bld(vez, 1, x, z);
     povaha(W, 1, TEMPO[M.diff].D);
     tempo(W, 1, zazemi(TEMPO[M.diff], 0));
     bezneKonce(W);

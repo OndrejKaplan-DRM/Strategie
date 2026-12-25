@@ -113,9 +113,22 @@ se nezměnila.
 - Těžba soupeře ve druhé úrovni po desáté minutě klesá, aby se vyrovnaná partie nevlekla. Bez toho měly některé přes hodinu.
 - Úrovně nemají hlasy. Zprávy jsou psané.
 
-## 6. Co není hotové
+## 6. Co není hotové a kde navázat
 
-- [ ] Třetí úroveň: doladit sílu soupeře (cíl: `Velitel` za hráče vyhraje asi polovinu, medián nad 20 minut). Poslední měření v `.std/journal.jsonl`.
+- [ ] **Třetí úroveň: síla soupeře.** Cíl: `Velitel` za hráče vyhraje asi polovinu, medián nad 20 minut. Zatím naměřeno (výhry hráče, medián):
+
+  | Nastavení soupeře                                         | Lehká       | Střední     | Těžká       |
+  | --------------------------------------------------------- | ----------- | ----------- | ----------- |
+  | otevření `hospodar`, jinak běžná partie (**teď v kódu**)  | 1/6 (10:40) | 4/8 (17:50) | 0/6 (12:15) |
+  | totéž, bot první útok odrazí doma a vyráží se 45 zázemími | 1/4 (12:48) | 2/4 (27:05) | –           |
+  | první útok v 6. minutě                                    | –           | 3/8 (15:05) | –           |
+  | rostoucí omezené vlny, `gap` 100 / 80 / 60 s              | 1/4 (14:40) | 1/8 (18:58) | 0/4 (15:14) |
+
+  Nečekané: `Důstojník` za Benthos poráží `Velitele` za Molot, protože má v šesté minutě míň dělníků a větší vojsko (1 890 proti 1 330). Další krok: na lehké
+  `povaha(W, 1, { first: 330, wave: 14, gap: 110 })` a `tempo()` jako ve druhé úrovni, na střední nechat běžnou partii, na těžké Stratéga s pozdějším prvním
+  útokem. Potom přeměřit všechny tři obtížnosti na osmi semínkách.
+
 - [ ] Druhá a třetí úroveň ve skutečné stránce od nabídky po výsledek a na telefonu (`test/scen/uroven.mjs` zatím hraje jen první).
-- [ ] Snímky map třetí úrovně prohlédnuté ve hře.
+- [ ] Snímky mapy třetí úrovně prohlédnuté ve hře (druhá je prohlédnutá).
 - [ ] Zkouška `uroven.mjs` v seznamu `tools/zkousky.mjs`.
+- [ ] Artefakt „Dinferno – zkušební úrovně“ má všechny tři úrovně; po doladění třetí nahrát znovu `app.js`, `index.html` a `BUILD.json`.

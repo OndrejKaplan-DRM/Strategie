@@ -51,7 +51,8 @@ const pocitac =
 export const BOTI_UROVNI = {
   // drží se zadání: do setmění se brání a teprve potom vyrazí
   stredni: pocitac({ first: 420, wave: 30 }, 'vyrovnany', SMES),
-  plna: pocitac(),
+  // na dlouhou cestu nevyráží s hrstkou strojů: první útok odrazí doma
+  plna: pocitac({ first: 420, wave: 45 }, 'hospodar'),
   /** Začátečník: dělá věci po jedné a v pořadí úkolů, vojsko posílá najednou, až je ho dost. */
   zakladni: (W, me, M, R, k, dej = (l, c) => command(W, 0, l, c)) => {
     let dal = 10 / k; // napřed si přečte zadání

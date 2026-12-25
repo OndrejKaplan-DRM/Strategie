@@ -1,7 +1,7 @@
 // ── Úroveň 3: Plné nasazení ──
 // Běžná partie bez zákazů na největší mapě: pět ložisek na hráče, zvěř, zahalená místa i výkyvy světla. Národ soupeře si hráč vybírá.
 import { P, K } from './skript.js';
-import { bezneKonce, odTedka, omez, povaha, styl, vyhra, zbyva } from './urovne.js';
+import { bezneKonce, odTedka, omez, styl, vyhra, zbyva } from './urovne.js';
 import { FACTIONS } from '../../data/factions.js';
 
 const SOUPERI = ['priliv', 'chor', 'hut'];
@@ -107,7 +107,6 @@ export const U3 = {
   setup(M, W) {
     for (const p of W.players) W.spawnStart(p);
     styl(W.players[1].ai, 'hospodar'); // žádný rychlý útok: na téhle mapě se má stihnout postavit všechno
-    povaha(W, 1, { first: K(M.diff, 300, 240, 210), wave: K(M.diff, 16, 22, 24), gap: K(M.diff, 100, 80, 60) });
     omez(W, U3.vrstva);
     bezneKonce(W);
     W.recount();

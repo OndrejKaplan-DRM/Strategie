@@ -20,7 +20,7 @@ Zadání: `docs/ZADANI_UROVNE.md`. Větev `urovne`, naposledy spojená s 2.4.0 (
 | ------ | ---------------------------------------------------------------- | ----------- | ----------- | ----------- | ------------- |
 | První  | pomalý bot, jeden rozkaz za 14 vteřin                            | 8/8         | 8/8         | 8/8         | prohraje vždy |
 | Druhá  | klidný bot, rozhoduje se po dvou vteřinách, vyráží až po setmění | 8/8 (10:30) | 8/8 (13:39) | 6/8 (22:36) | prohraje vždy |
-| Třetí  | `Velitel` jako počítač                                           | měří se     | měří se     | měří se     | nezkoušeno    |
+| Třetí  | `Velitel` jako počítač                                           | 6/8 (23:46) | 3/6 (20:58) | 1/6 (17:04) | nezkoušeno    |
 
 První úroveň: medián 8:39, rozpětí 7:45 až 10:39. Druhá: v závorce je medián. Samé Kordity na střední a těžké vyhrály 8 z 16, pestré vojsko 13 z 16
 (měřeno před posledním doladěním).

@@ -15,7 +15,7 @@ nestála na jediném vylepšení. Pátou si Ondřej vyžádal 24. 12.: nesmí pl
 
 **Jak číst čísla v prvních třech tabulkách.** Obě strany mají vojsko za stejné peníze. Číslo říká, o kolik lépe z bitvy vyšla strana v řádku:
 0 je rovnost, ±1 naprostá převaha. **Rovnováha** je výsledek, když si obě strany vybírají složení co nejlíp (řešení maticové hry). Cíl
-v dlouhých bitvách je do ±0,1.
+v dlouhých bitvách je do ±0,1. Výjimka je Pluton proti Benthosu, viz konec kapitoly 2.
 
 ## 1. Rané střety
 
@@ -28,39 +28,39 @@ oběma. Dotahovat ta čísla až k nule by celým partiím neprospělo, o výsle
 
 | Dvojice          | Rovnováha | Průměr všech směsí |
 | ---------------- | --------- | ------------------ |
-| Molot – Benthos  | **+0,31** | +0,24              |
-| Benthos – Pluton | **+0,14** | −0,09              |
-| Pluton – Molot   | **+0,23** | +0,30              |
+| Molot – Benthos  | **+0,43** | +0,30              |
+| Benthos – Pluton | **+0,01** | −0,20              |
+| Pluton – Molot   | **+0,30** | +0,23              |
 
 **Molot proti Benthos** (řádek: podíl jednotky Kordit, zbytek Thermit; sloupec: podíl Ocypode, zbytek Diadema)
 
 |       | 0 %   | 25 %  | 50 %  | 75 %  | 100 % |
 | ----- | ----- | ----- | ----- | ----- | ----- |
-| 0 %   | +0,32 | +0,27 | +0,35 | +0,33 | +0,39 |
-| 25 %  | +0,46 | +0,34 | +0,38 | +0,30 | +0,32 |
-| 50 %  | +0,34 | +0,20 | +0,25 | +0,05 | −0,10 |
-| 75 %  | +0,36 | +0,31 | +0,28 | +0,06 | −0,16 |
-| 100 % | +0,46 | +0,44 | +0,38 | +0,05 | −0,31 |
+| 0 %   | +0,38 | +0,35 | +0,46 | +0,42 | +0,51 |
+| 25 %  | +0,49 | +0,43 | +0,46 | +0,45 | +0,48 |
+| 50 %  | +0,36 | +0,30 | +0,29 | +0,17 | 0,00  |
+| 75 %  | +0,35 | +0,33 | +0,33 | +0,10 | −0,10 |
+| 100 % | +0,46 | +0,43 | +0,39 | +0,05 | −0,31 |
 
-**Benthos proti Pluton** (řádek: podíl jednotky Ocypode, zbytek Diadema; sloupec: podíl Paragon, zbytek Vector)
-
-|       | 0 %   | 25 %  | 50 %  | 75 %  | 100 % |
-| ----- | ----- | ----- | ----- | ----- | ----- |
-| 0 %   | −0,08 | −0,27 | −0,51 | −0,48 | −0,27 |
-| 25 %  | +0,05 | −0,25 | −0,52 | −0,50 | −0,28 |
-| 50 %  | +0,18 | −0,15 | −0,47 | −0,45 | −0,15 |
-| 75 %  | +0,46 | +0,17 | −0,21 | −0,20 | +0,19 |
-| 100 % | +0,50 | +0,40 | +0,14 | +0,16 | +0,40 |
-
-**Pluton proti Molot** (řádek: podíl jednotky Paragon, zbytek Vector; sloupec: podíl Kordit, zbytek Thermit)
+**Benthos proti Pluton** (řádek: podíl jednotky Ocypode, zbytek Diadema; sloupec: podíl Paragon, zbytek Refractor)
 
 |       | 0 %   | 25 %  | 50 %  | 75 %  | 100 % |
 | ----- | ----- | ----- | ----- | ----- | ----- |
-| 0 %   | +0,35 | +0,17 | +0,24 | +0,14 | −0,07 |
-| 25 %  | +0,63 | +0,49 | +0,52 | +0,40 | +0,08 |
-| 50 %  | +0,62 | +0,61 | +0,59 | +0,46 | +0,23 |
-| 75 %  | +0,45 | +0,49 | +0,51 | +0,38 | +0,10 |
-| 100 % | +0,14 | +0,12 | +0,19 | +0,02 | −0,24 |
+| 0 %   | −0,41 | −0,50 | −0,55 | −0,48 | −0,27 |
+| 25 %  | −0,22 | −0,44 | −0,59 | −0,51 | −0,27 |
+| 50 %  | −0,12 | −0,41 | −0,54 | −0,50 | −0,15 |
+| 75 %  | +0,33 | +0,03 | −0,41 | −0,35 | +0,23 |
+| 100 % | +0,44 | +0,24 | +0,01 | +0,03 | +0,39 |
+
+**Pluton proti Molot** (řádek: podíl jednotky Paragon, zbytek Refractor; sloupec: podíl Kordit, zbytek Thermit)
+
+|       | 0 %   | 25 %  | 50 %  | 75 %  | 100 % |
+| ----- | ----- | ----- | ----- | ----- | ----- |
+| 0 %   | +0,27 | +0,31 | +0,27 | +0,07 | −0,07 |
+| 25 %  | +0,55 | +0,50 | +0,52 | +0,42 | +0,16 |
+| 50 %  | +0,42 | +0,54 | +0,56 | +0,50 | +0,30 |
+| 75 %  | +0,23 | +0,26 | +0,41 | +0,34 | +0,17 |
+| 100 % | −0,19 | −0,28 | −0,16 | −0,08 | −0,24 |
 
 <!-- /tab -->
 
@@ -78,7 +78,79 @@ Univerzální vojsko by poznal řádek, ve kterém ani nejlepší odpověď nevy
 
 <!-- tab:orakulum -->
 
+| Dvojice          | Fáze    | Rovnováha | Vojsk v tabulce |
+| ---------------- | ------- | --------- | --------------- |
+| Molot – Benthos  | střední | **+0,06** | 5 × 5           |
+| Benthos – Pluton | střední | **−0,15** | 5 × 5           |
+| Pluton – Molot   | střední | **+0,04** | 4 × 5           |
+| Molot – Benthos  | pozdní  | **−0,03** | 5 × 5           |
+| Benthos – Pluton | pozdní  | **−0,18** | 5 × 5           |
+| Pluton – Molot   | pozdní  | **+0,06** | 5 × 5           |
+
+**Molot a Benthos, střední fáze**
+
+| Kdo     | Silné vojsko                                    | Co na něj platí                                 | O kolik |
+| ------- | ----------------------------------------------- | ----------------------------------------------- | ------- |
+| Molot   | Kordit 75, Impaktor 25                          | Alpheus 40, Diadema 30, Archelon 20, Ocypode 10 | +0,12   |
+| Molot   | Impaktor 65, Kordit 30, Thermit 5               | Ocypode 100                                     | +0,10   |
+| Benthos | Diadema 60, Archelon 40                         | Kordit 85, Impaktor 15                          | +0,26   |
+| Benthos | Alpheus 50, Diadema 35, Ocypode 10, Archelon 5  | Impaktor 75, Kordit 25                          | +0,29   |
+| Benthos | Alpheus 40, Diadema 30, Archelon 20, Ocypode 10 | Impaktor 65, Kordit 30, Thermit 5               | +0,34   |
+| Benthos | Ocypode 100                                     | Kordit 85, Impaktor 15                          | +0,32   |
+
+**Benthos a Pluton, střední fáze**
+
+| Kdo     | Silné vojsko                                    | Co na něj platí                                 | O kolik |
+| ------- | ----------------------------------------------- | ----------------------------------------------- | ------- |
+| Benthos | Alpheus 30, Archelon 30, Diadema 20, Ocypode 20 | Paragon 40, Slipstream 40, Refractor 20         | +0,20   |
+| Benthos | Diadema 40, Alpheus 40, Archelon 20             | Paragon 50, Refractor 40, Slipstream 10         | +0,62   |
+| Pluton  | Refractor 70, Paragon 20, Slipstream 10         | Archelon 40, Diadema 20, Alpheus 20, Ocypode 20 | −0,04   |
+| Pluton  | Paragon 40, Slipstream 40, Refractor 20         | Diadema 50, Alpheus 50                          | +0,17   |
+
+**Pluton a Molot, střední fáze**
+
+| Kdo    | Silné vojsko                        | Co na něj platí                         | O kolik |
+| ------ | ----------------------------------- | --------------------------------------- | ------- |
+| Pluton | Refractor 55, Paragon 45            | Kordit 85, Impaktor 15                  | +0,05   |
+| Pluton | Paragon 50, Pulsar 50               | Kordit 50, Megaton 35, Impaktor 15      | +0,20   |
+| Pluton | Paragon 60, Refractor 20, Pulsar 20 | Kordit 74, Megaton 21, Impaktor 5       | +0,04   |
+| Molot  | Kordit 74, Megaton 21, Impaktor 5   | Refractor 55, Paragon 45                | +0,06   |
+| Molot  | Megaton 55, Kordit 30, Impaktor 15  | Refractor 45, Paragon 35, Slipstream 20 | +0,44   |
+| Molot  | Kordit 85, Impaktor 15              | Paragon 50, Pulsar 50                   | +0,25   |
+
+**Molot a Benthos, pozdní fáze**
+
+| Kdo     | Silné vojsko                                    | Co na něj platí                                 | O kolik |
+| ------- | ----------------------------------------------- | ----------------------------------------------- | ------- |
+| Molot   | Kordit 58, Tokamak 32, Impaktor 11              | Archelon 42, Alpheus 32, Diadema 21, Ocypode 5  | +0,30   |
+| Molot   | Impaktor 60, Kordit 40                          | Diadema 40, Archelon 30, Alpheus 20, Ocypode 10 | +0,10   |
+| Benthos | Diadema 40, Archelon 30, Alpheus 20, Ocypode 10 | Kordit 58, Tokamak 32, Impaktor 11              | +0,01   |
+| Benthos | Archelon 42, Alpheus 32, Diadema 21, Ocypode 5  | Impaktor 60, Kordit 40                          | +0,50   |
+
+**Benthos a Pluton, pozdní fáze**
+
+| Kdo     | Silné vojsko                                               | Co na něj platí                                | O kolik |
+| ------- | ---------------------------------------------------------- | ---------------------------------------------- | ------- |
+| Benthos | Alpheus 40, Diadema 35, Archelon 20, Ocypode 5             | Paragon 40, Refractor 30, Eclipse 30           | +0,21   |
+| Pluton  | Refractor 40, Paragon 25, Pulsar 15, Eclipse 10, Vector 10 | Alpheus 40, Diadema 35, Archelon 20, Ocypode 5 | −0,16   |
+| Pluton  | Refractor 40, Paragon 35, Pulsar 15, Eclipse 10            | Alpheus 40, Archelon 30, Diadema 25, Ocypode 5 | −0,03   |
+| Pluton  | Paragon 40, Refractor 30, Eclipse 30                       | Diadema 85, Archelon 10, Alpheus 5             | +0,52   |
+
+**Pluton a Molot, pozdní fáze**
+
+| Kdo    | Silné vojsko                                                  | Co na něj platí                                   | O kolik |
+| ------ | ------------------------------------------------------------- | ------------------------------------------------- | ------- |
+| Pluton | Refractor 48, Paragon 24, Pulsar 24, Slipstream 5             | Kordit 85, Tokamak 10, Impaktor 5                 | +0,04   |
+| Pluton | Refractor 48, Paragon 24, Pulsar 14, Eclipse 10, Slipstream 5 | Kordit 70, Impaktor 20, Solenoid 10               | +0,35   |
+| Molot  | Kordit 85, Tokamak 10, Impaktor 5                             | Paragon 50, Pulsar 50                             | +0,22   |
+| Molot  | Kordit 45, Tokamak 45, Solenoid 10                            | Refractor 48, Paragon 24, Pulsar 24, Slipstream 5 | +0,07   |
+| Molot  | Kordit 70, Impaktor 20, Solenoid 10                           | Paragon 50, Pulsar 50                             | +0,50   |
+
 <!-- /tab -->
+
+**Pluton proti Benthosu** vychází za stejnou cenu o 15 až 18 setin líp. Je to schválně: v celých partiích to Benthos dorovná, protože se zadarmo hojí
+a ztrácí míň dělníků (Pluton v desáté minutě průměrně osmnáct, Benthos dva až pět). Dokud Refractor neměl o dva body silnější ránu, vyhrával Benthos
+62 % partií.
 
 Podle stejných vojsk hraje i soupeř (`src/data/souhra.js`): vyjde ze svého oblíbeného, a když vidí, co staví nepřítel, přejde na to, které na to platí.
 Helium si rozděluje do přihrádek, aby se dostalo i na drahé stroje.
@@ -90,6 +162,27 @@ tolik co první. Nejvíc dávají první stupně útoku a Anaerobiosis, kolem t�
 už by žádný dávat neměl, na jednom vylepšení nemá stát celá partie.
 
 <!-- tab:vyzkum -->
+
+| Národ   | Výzkum              | Cena | O kolik posune bitvu        |
+| ------- | ------------------- | ---- | --------------------------- |
+| Molot   | Wolframové jádro    | 175  | Benthos +0,33, Pluton +0,37 |
+| Molot   | Hlaveň L/60         | 150  | Benthos +0,05, Pluton +0,17 |
+| Molot   | Tříštivá munice     | 225  | Benthos +0,09, Pluton +0,19 |
+| Molot   | Kompozitní pancíř   | 175  | Benthos +0,10, Pluton +0,08 |
+| Molot   | Dálkoměr            | 200  | Benthos +0,08, Pluton +0,12 |
+| Molot   | Wolframové jádro II | 325  | Benthos +0,21, Pluton +0,10 |
+| Benthos | Hydrolasis          | 175  | Molot +0,22, Pluton +0,19   |
+| Benthos | Radula              | 175  | Molot +0,19, Pluton +0,21   |
+| Benthos | Anaerobiosis        | 400  | Molot +0,38, Pluton +0,40   |
+| Benthos | Conotoxin           | 200  | Molot +0,08, Pluton +0,15   |
+| Benthos | Radula II           | 325  | Molot +0,19, Pluton +0,14   |
+| Benthos | Carapax             | 175  | Molot +0,14, Pluton +0,03   |
+| Pluton  | Phase Alignment     | 175  | Molot +0,25, Benthos +0,27  |
+| Pluton  | Perovskite Shell    | 175  | Molot +0,19, Benthos +0,17  |
+| Pluton  | Superconductor      | 175  | Molot +0,13, Benthos +0,18  |
+| Pluton  | Phase Alignment II  | 325  | Molot +0,19, Benthos +0,25  |
+| Pluton  | Perovskite Shell II | 325  | Molot +0,17, Benthos +0,18  |
+| Pluton  | Diamond Optics      | 200  | Molot +0,11, Benthos +0,04  |
 
 <!-- /tab -->
 
@@ -103,28 +196,29 @@ Obě strany hraje Velitel. Každá dvojice hraje každé otevření proti každ�
 
 <!-- tab:partie -->
 
-| Dvojice          | Výhry     | Podíl prvního | 95% interval |
-| ---------------- | --------- | ------------- | ------------ |
-| Molot – Benthos  | 111 : 105 | 51 %          | 45–58 %      |
-| Benthos – Pluton | 102 : 112 | 48 %          | 41–54 %      |
-| Pluton – Molot   | 99 : 111  | 47 %          | 41–54 %      |
+| Dvojice          | Výhry   | Podíl prvního | 95% interval | Podíl podle četnosti otevření |
+| ---------------- | ------- | ------------- | ------------ | ----------------------------- |
+| Molot – Benthos  | 59 : 66 | 47 %          | 39–56 %      | 45 %                          |
+| Benthos – Pluton | 67 : 58 | 54 %          | 45–62 %      | 53 %                          |
+| Pluton – Molot   | 57 : 57 | 50 %          | 41–59 %      | 47 %                          |
 
 | Národ   | Výhry     | Podíl | otevření vyrovnané | otevření rychlý útok | otevření hospodářské |
 | ------- | --------- | ----- | ------------------ | -------------------- | -------------------- |
-| Molot   | 222 z 426 | 52 %  | 59 %               | 35 %                 | 63 %                 |
-| Benthos | 207 z 430 | 48 %  | 62 %               | 36 %                 | 47 %                 |
-| Pluton  | 211 z 424 | 50 %  | 56 %               | 48 %                 | 45 %                 |
+| Molot   | 116 z 239 | 49 %  | 60 %               | 38 %                 | 47 %                 |
+| Benthos | 133 z 250 | 53 %  | 64 %               | 39 %                 | 57 %                 |
+| Pluton  | 115 z 239 | 48 %  | 52 %               | 44 %                 | 48 %                 |
 
 | Mapa           | Molot | Benthos | Pluton |
 | -------------- | ----- | ------- | ------ |
-| Přehrada Sigma | 35    | 31      | 41     |
-| Solné zrcadlo  | 40    | 34      | 30     |
-| Ossarium       | 31    | 39      | 37     |
-| Kaldera        | 30    | 39      | 38     |
-| Acheron        | 40    | 36      | 31     |
-| Lethe          | 46    | 28      | 34     |
+| Přehrada Sigma | 15    | 18      | 20     |
+| Solné zrcadlo  | 16    | 23      | 12     |
+| Ossarium       | 16    | 21      | 16     |
+| Kaldera        | 20    | 20      | 14     |
+| Acheron        | 19    | 20      | 13     |
+| Lethe          | 12    | 18      | 24     |
+| Relé Lambda    | 18    | 13      | 16     |
 
-Partií 648, z toho 8 bez vítěze do 40 minut. Obvyklá délka 12 minut.
+Partií 378, z toho 14 bez vítěze do 40 minut. Obvyklá délka 15 minut.
 
 <!-- /tab -->
 
@@ -143,6 +237,30 @@ Partií 648, z toho 8 bez vítěze do 40 minut. Obvyklá délka 12 minut.
 Obě strany hraje počítač, ale jedna z nich hraje jinak.
 
 <!-- tab:souboje -->
+
+**Výhry první strany: jen základní jednotky bez výzkumu proti normální hře** (Přehrada Sigma, Solné zrcadlo, Ossarium, Lethe)
+
+| První strana | proti Molot | proti Benthos | proti Pluton |
+| ------------ | ----------- | ------------- | ------------ |
+| Molot        | 0 z 8       | 1 z 8         | 1 z 8        |
+| Benthos      | 3 z 8       | 0 z 8         | 1 z 8        |
+| Pluton       | 5 z 8       | 3 z 8         | 3 z 8        |
+
+| Partie skončila    | do 9 minut | 9 až 11 | 11 až 15 | nad 15 | celkem  | obvyklá délka |
+| ------------------ | ---------- | ------- | -------- | ------ | ------- | ------------- |
+| výhry první strany | 6 z 8      | 7 z 23  | 2 z 31   | 2 z 10 | 17 z 72 | 11 minut      |
+
+**Výhry první strany: Stratég proti úrovni Velitel** (Kaldera)
+
+| První strana | proti Molot | proti Benthos | proti Pluton |
+| ------------ | ----------- | ------------- | ------------ |
+| Molot        | 3 z 3       | 3 z 3         | 3 z 3        |
+| Benthos      | 3 z 3       | 3 z 3         | 3 z 3        |
+| Pluton       | 2 z 2       | 2 z 2         | 1 z 2        |
+
+| Partie skončila    | do 9 minut | 9 až 11 | 11 až 15 | nad 15 | celkem  | obvyklá délka |
+| ------------------ | ---------- | ------- | -------- | ------ | ------- | ------------- |
+| výhry první strany | –          | 7 z 7   | 10 z 11  | 6 z 6  | 23 z 24 | 12 minut      |
 
 <!-- /tab -->
 

@@ -57,7 +57,7 @@ table{border-spacing:3px;margin-top:14px;font-size:20px}th{color:#9c9c9c;font-we
 </style>
 <h1>Stačí stavět jen základní jednotky a kašlat na výzkum?</h1>
 <p>Jedna strana staví jen jednotky ze základní dílny a nic nezkoumá, druhá hraje normálně. Obě řídí počítač na úrovni Velitel. ${vn} partií na čtyřech mapách.
-Strana bez výzkumu vyhrála ${vk} z nich (${Math.round((100 * vk) / vn)} %), po 11. minutě ${pozde[0] ? `${pozde[0]} z ${pozde[1]}` : 'ani jednou'}.</p>
+Strana bez výzkumu vyhrála ${vk} z nich (${Math.round((100 * vk) / vn)} %), po 11. minutě ${pozde[0] ? `${pozde[0]} z ${pozde[1]}` : 'ani jednou'}. Podle národů: ${N.map((a) => `${JM[a]} ${pocet(P.filter((p) => p.a === a)).join(' z ')}`).join(', ')}.</p>
 <div class="r"><div class="k"><h2>Kdy strana bez výzkumu vyhrávala</h2><p>podíl jejích výher podle toho, v které minutě partie skončila</p>
 <svg width="${46 + USEKY.length * S}" height="${V + 58}">${mrizka}${sloupce}</svg></div>
 <div class="k" style="flex:1"><h2>Kdo na koho</h2><p>výhry strany bez výzkumu (řádek) proti normální hře (sloupec)</p>

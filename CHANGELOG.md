@@ -1,6 +1,6 @@
 # Změny
 
-## 2.4.0 (24. 12. 2026)
+## 2.4.0 (25. 12. 2026)
 
 Transportéry, zvěř, obydlená zem a nová podoba krystalů. Pravidla se změnila: záznamy starších verzí v ní nejdou přehrát, uložené pozice
 platí dál.

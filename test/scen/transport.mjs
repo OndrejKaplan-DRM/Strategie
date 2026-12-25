@@ -76,8 +76,11 @@ export default async (p, T) => {
   await T.js(() => app.session.input.select(window.N));
   await klik(await T.js(() => window.C), 'right');
   await T.sim(9);
-  await T.wait(500);
   let q = await stav();
+  for (let i = 0; i < 40 && q.vyber; i++) {
+    await T.wait(250); // výběr se pročistí s nejbližším překreslením panelu, to bez grafické karty trvá i vteřiny
+    q = await stav();
+  }
   ok(q.paluba === 5 && q.vyber === 0, 'pravé tlačítko na transportér naloží celé vojsko', q);
   await T.wait(500);
   await klik(await T.js(() => window.C));

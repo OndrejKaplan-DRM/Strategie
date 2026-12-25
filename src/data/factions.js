@@ -84,7 +84,7 @@ export const FACTIONS = {
     tower: 'cocka',
     build: ['klenba', 'majak', 'kalich', 'zkusebna', 'kur', 'rozeta', 'ladirna', 'cocka'],
     start: 6,
-    utok: 0.18,
+    utok: 0.25, // víc než ostatní: bez výzkumu jsou základní stroje slabší
     prurazne: 0,
     ohen: 1.5, // kolikrát rychleji oheň vyřadí štít
     glow: '#c3ccff',

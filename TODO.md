@@ -1,5 +1,22 @@
 # Co dál
 
+## Rozdělané: 2.4.1, Pluton nesmí vyhrávat bez výzkumu (větev `pluton`)
+
+Stav 25. 12. 2026 v 9:55, přerušeno limitem. Verze 2.4.0 je vydaná a celá, tohle na ni navazuje.
+
+- **Proč:** strana, která staví jen základní stroje a nic nevyzkoumá, vyhrává za Pluton 28 ze 72 partií (39 %); za Molot a Benthos 6 ze 48.
+- **Na větvi `pluton` už je:**
+  - část síly Plutonu přesunutá do výzkumu Phase Alignment (18 → 25 %, základ zbraní −6 %): bez výzkumu 58 z 239 (24 %);
+  - Benthos a Pluton (Velitel, Stratég) vyrážejí poprvé až se dvěma výzkumy (`VYCKA`): proti starému chování 32 : 14; Molot nečeká, jemu to škodilo 8 : 16;
+  - hala pro těžké stroje o 12 zázemí později (`technika`): proti starému chování 44 : 28, ale bez výzkumu proti němu Pluton vyhrál 18 ze 48. Nerozhodnuto.
+- **Nepomohlo (nezkoušet znovu stejně):** otočit vojsko před přesilou 1,2× (32 : 40), poslední shromáždění u cizí základny (30 : 41), lom paprsku až
+  s Diamond Optics, menší přídavek Refractoru proti lehkým.
+- **Co jsem zjistila:** o výsledku nerozhodují čísla, ale útoky. Kolem 6. minuty vyrazí strana s výzkumem se slabším vojskem k cizí základně, ztratí 800–1 300
+  surovin a obránce nic (`tools/mereni/bitvy.mjs`). Pak ji dorazí protiútok.
+- **Další krok:** soupeř nemá útočit, když nemá jasně víc. Vyzkoušet: průzkumník kolem 4. minuty, odhad cizího vojska podle vlastního příjmu,
+  útok až při přesile 1,3×, doma se bránit u věží. Měřit `tools/mereni/ab.mjs` a `tools/souboje.mjs zaklad`.
+- **Před vydáním:** `RULES` a verze 2.4.1, `src/data/vs.js`, všechny tři dvojice znovu (378 partií, asi 90 minut), tabulky ve `docs/VYVAZENI.md`, `npm test`.
+
 ## Čeká na Ondřeje
 
 - [ ] **Poslech zvuků.** Stránka [Zvukovna](https://claude.ai/artifact/Kr4CLDiH9YqRfdeJbJpE77): začít volbou „Jen ze hry“ (288 kusů),

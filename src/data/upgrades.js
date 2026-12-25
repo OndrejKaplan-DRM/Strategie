@@ -99,7 +99,7 @@ export const UPGRADES = {
     desc: {
       hut: 'Střely s wolframovým jádrem: jednotky i věže dávají o 12 % větší poškození a proniknou jedním bodem pancíře.',
       priliv: 'Zoubky z magnetitu, jaké má chroustnatka: všichni tvorové dávají o 12 % větší poškození.',
-      chor: 'Všechny emitory září ve stejné fázi: o 18 % větší poškození.',
+      chor: 'Všechny emitory září ve stejné fázi: o čtvrtinu větší poškození.',
     },
   },
   utok2: {
@@ -111,7 +111,7 @@ export const UPGRADES = {
     desc: {
       hut: 'Dalších 12 % poškození a další bod proniknutého pancíře.',
       priliv: 'Dalších 12 % poškození.',
-      chor: 'Dalších 18 % poškození.',
+      chor: 'Další čtvrtina poškození.',
     },
   },
   pancir1: {

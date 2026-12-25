@@ -6,7 +6,7 @@ Stav 25. 12. 2026 v 9:55, přerušeno limitem. Verze 2.4.0 je vydaná a celá, t
 
 - **Proč:** strana, která staví jen základní stroje a nic nevyzkoumá, vyhrává za Pluton 28 ze 72 partií (39 %); za Molot a Benthos 6 ze 48.
 - **Na větvi `pluton` už je:**
-  - část síly Plutonu přesunutá do výzkumu Phase Alignment (18 → 25 %, základ zbraní −6 %): bez výzkumu 58 z 239 (24 %);
+  - část síly Plutonu přesunutá do výzkumu Phase Alignment (18 → 25 %, základ zbraní −6 %): bez výzkumu 24 % (58 z 239, součet pěti podobných variant);
   - Benthos a Pluton (Velitel, Stratég) vyrážejí poprvé až se dvěma výzkumy (`VYCKA`): proti starému chování 32 : 14; Molot nečeká, jemu to škodilo 8 : 16;
   - hala pro těžké stroje o 12 zázemí později (`technika`): proti starému chování 44 : 28, ale bez výzkumu proti němu Pluton vyhrál 18 ze 48. Nerozhodnuto.
 - **Nepomohlo (nezkoušet znovu stejně):** otočit vojsko před přesilou 1,2× (32 : 40), poslední shromáždění u cizí základny (30 : 41), lom paprsku až

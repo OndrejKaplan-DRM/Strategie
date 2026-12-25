@@ -11,7 +11,7 @@ import { BUILDINGS } from '../data/buildings.js';
 import { UPGRADES } from '../data/upgrades.js';
 import { FACTIONS } from '../data/factions.js';
 import { rng } from '../core/math.js';
-import { MISSIONS, Mission } from './missions.js';
+import { VSECHNY_MISE, Mission } from './missions.js';
 
 const TRIDY = { World, AI, Nav, Fog, Light, Mission },
   JMENA = new Map(Object.entries(TRIDY).map(([k, t]) => [t, k])),
@@ -21,7 +21,7 @@ const TRIDY = { World, AI, Nav, Fog, Light, Mission },
     v: UPGRADES,
     n: FACTIONS,
     a: ABILITIES,
-    m: Object.fromEntries(MISSIONS.map((m) => [m.id, m])),
+    m: Object.fromEntries(VSECHNY_MISE.map((m) => [m.id, m])),
   },
   ODKAZ = new Map();
 for (const t in TABULKY) for (const k in TABULKY[t]) ODKAZ.set(TABULKY[t][k], `${t}:${k}`);

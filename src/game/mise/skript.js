@@ -2,9 +2,11 @@
 import { command } from '../../sim/commands.js';
 import { BUILDINGS } from '../../data/buildings.js';
 import { TAZENI, POSTAVY } from '../../data/hlasy.js';
+import { EPIZODA1 } from '../../data/epizoda1.js';
 import { hyp } from '../../core/math.js';
 
 export const P = Math.PI;
+const REPLIKY = { ...TAZENI, ...EPIZODA1 };
 export class Mission {
   constructor(def, S, diff) {
     this.def = def;
@@ -18,6 +20,7 @@ export class Mission {
     this.g = {};
     this.dir = null;
     this.clock = null;
+    this.hodiny = null; // stopky v ději: { text, od: minuty na začátku, k: minut za vteřinu hry }
     this.spots = [];
   }
   players() {
@@ -158,7 +161,7 @@ export class Mission {
   }
   intro() {
     const d = this.def;
-    this.S.hud.banner(d.name, d.sub, 4.5);
+    if (!d.tise) this.S.hud.banner(d.name, d.sub, 4.5);
     this.wait = this.S.nahrano ? 0.8 : 1.6;
   }
   frame(dt) {
@@ -184,8 +187,10 @@ export class Mission {
         this.endQ = { win: a[0], text: a[1], t: this.q.length || this.cur ? 0 : 0.5 };
       }
     }
-    const sig =
-      this.goals.map((g) => g.text + g.done).join() + (this.clock ? Math.ceil(this.clock.end - this.W.t) : '');
+    const h = this.hodiny,
+      min = h ? Math.floor(h.od + this.W.t * h.k) : 0,
+      sig =
+        this.goals.map((g) => g.text + g.done).join() + (this.clock ? Math.ceil(this.clock.end - this.W.t) : '') + min;
     if (sig !== this.sig || this.dirty) {
       this.sig = sig;
       this.dirty = false;
@@ -194,6 +199,8 @@ export class Mission {
         const r = Math.max(0, Math.ceil(this.clock.end - this.W.t));
         l.push({ text: `${this.clock.name}: ${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`, clock: true });
       }
+      if (h)
+        l.push({ text: `${h.text} ${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min`, clock: true });
       S.hud.objectives(l);
     }
     if (this.wait > 0) {
@@ -236,7 +243,13 @@ export class Mission {
       S.hud.dialog(null);
       return;
     }
-    const [w, text] = TAZENI[k],
+    if (k[0] === '-') {
+      // ticho mezi replikami patří k ději
+      this.cur = { k, t: +k.slice(1) };
+      S.hud.dialog(null);
+      return;
+    }
+    const [w, text] = REPLIKY[k],
       c = POSTAVY[w];
     // bez hlasu čas na přečtení, s hlasem tak dlouho, dokud postava nedomluví
     this.cur = { k, t: 1.6 + text.length * 0.058 };

@@ -10,7 +10,7 @@ import { command } from '../sim/commands.js';
 import { View } from '../gfx/view.js';
 import { Hud } from '../ui/hud.js';
 import { Input } from '../ui/input.js';
-import { MISSIONS, Mission } from './missions.js';
+import { Mission, hlasyMise, mise } from './missions.js';
 import { zpravaSveta, strazSveta } from './zpravy_sveta.js';
 import { ozivni } from './snimek.js';
 import { Soutez } from './soutez.js';
@@ -48,7 +48,7 @@ export class Session {
     this.lastEv = null;
     this.lightWas = null;
     this.tipT = 7;
-    const def = cfg.mid ? MISSIONS.find((m) => m.id === cfg.mid) : null,
+    const def = cfg.mid ? mise(cfg.mid) : null,
       ms = def ? new Mission(def, this, cfg.diff ?? 1) : null,
       map = buildMap(structuredClone(def ? def.map : MAPS[cfg.map]));
     this.players = ms ? ms.players() : cfg.players;
@@ -155,8 +155,8 @@ export class Session {
   }
   begin() {
     const a = this.app;
-    a.audio?.music('klid', this.p.faction, this.cfg.map);
-    if (this.mission) a.audio?.load('hlas_m' + (MISSIONS.indexOf(this.mission.def) + 1));
+    a.audio?.music(this.mission?.def.tise ? 'ticho' : 'klid', this.p.faction, this.cfg.map);
+    if (this.mission) a.audio?.load(hlasyMise(this.mission.def));
     if (this.mission) this.mission.intro();
     else if (this.nahrano) this.hud.banner(this.W.map.name, 'Pozice nahraná', 2);
     else if (this.watch) this.hud.banner(this.replaying ? 'Záznam' : 'Divák', this.title, 3);

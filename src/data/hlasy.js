@@ -225,6 +225,8 @@ export const POSTAVY = {
   matka: { name: 'Mater', icon: 'sirena', color: 1, f: 'priliv' },
   hejno: { name: 'Legio', icon: 'hejno', color: 1, f: 'priliv' },
   ut: { name: 'Seven', icon: 'kantor', color: 4, f: 'chor' },
+  brandt: { name: 'Seřizovač Brandt', icon: 'kovar', color: 0, f: 'hut' },
+  centrala: { name: 'Centrála', icon: 'vzducholod', color: 5, f: 'hut' },
 };
 export const TAZENI = {
   m1a: [

@@ -1,11 +1,9 @@
 # Lekce projektu (nejvýš 40 řádků)
 
 - **Vada, která vypadá jako styl, je pořád vada.** Překryv ostrovů v textuře (až 45 %) jsem tři kola brala jako „rezavý vzhled“. Co jde
-  spočítat (překryv, díry, překročený půdorys), počítej testem hned při vzniku modelu. Rozsah: všechny zapékané modely. Důkaz:
-  `test/models.mjs`, 44 z 66 modelů před opravou.
+  spočítat (překryv, díry, půdorys), počítej testem hned. Rozsah: zapékané modely. Důkaz: `test/models.mjs`, vadných bylo 44 z 66 modelů.
 - **`xatlas.add_uv_mesh` slepí ostrovy se shodnou hranou v UV.** Před balením dej každý ostrov na vlastní místo. Rozsah: xatlas 0.0.11.
-- **Vzhled posuzuj ze hry.** Blender ukázal hezký vak, hra „oči“; Blender hezký kouř, hra zakrytou bitvu. Rozsah: všude, kde hra kreslí
-  jinak než nástroj.
+- **Vzhled posuzuj ze hry, ne z nástroje.** Blender ukázal hezký vak, hra „oči“; Blender hezký kouř, hra zakrytou bitvu. Rozsah: všude.
 - **Test cyklu najde, co počty kreslení ne.** Po každé partii zůstávalo v grafice 106 geometrií. Rozsah: všechny hry s více partiemi.
 - **Svítící plochy zeslabuj podle denního světla** a jejich barvu drž tmavou, jinak ve dne vypadají jako oranžový nebo bílý nátěr.
 - **Dělení souborů skriptem + shoda dvou celých partií** (stejné semínko před a po) dovolí přeskládat i simulaci bez obav.
@@ -27,9 +25,8 @@
   souborů hry trvá deset minut a řekne, kde ubrat. Rozsah: všude, kde se hlas zpracovává. Důkaz: `tools/hlasy/kontrola.py --hra`.
 - **Klíč, který sešna nesmí vidět, patří do tajných proměnných repa** a práci s ním dělá Actions: úkol tam jde commitem, výsledek zpátky
   větví. Údaje z účtu šifruj, logy veřejného repa čte kdokoli.
-- **Data a tabulka k nim musí přijít ze stejné verze.** Zvuk pod stejným jménem si prohlížeč vezme z paměti a nová tabulka ho rozstříhá
-  špatně. Načítat s `cache: 'no-cache'`, nebo dát do jména otisk. Rozsah: všechny hry s balenými zvuky. Důkaz: zkouška se serverem
-  `max-age=3600`, po výměně přišel nový soubor.
+- **Data a tabulka k nim musí přijít ze stejné verze.** Zvuk pod stejným jménem vezme prohlížeč z paměti a nová tabulka ho rozstříhá špatně.
+  Načítat s `cache: 'no-cache'`, nebo dát do jména otisk. Rozsah: hry s balenými zvuky. Důkaz: zkouška se serverem `max-age=3600`.
 - **Výměnu hlasu ověř otiskem mluvčího.** Id, stránka a nahrávka jsou tři místa, kde se dá splést; shoda s ukázkou, kterou člověk vybral,
   je 0,70–0,92, s ostatními pod 0,61. Rozsah: obsazování hlasů.
 - **Čitelnost dělá odstín a obrys, ne jas.** Zesvětlení kusů nic nezvedlo (54 → 48 %), nátěr v barvě hráče a linka ano (v noci 26 → 71 %).
@@ -39,8 +36,6 @@
 - **Rovnováhu nesuď ze dvou map.** Tatáž pravidla: dvě mapy 58 % pro Molot, druhé dvě 40 %, dohromady 49 %. Důkaz: `docs/VYVAZENI.md`.
 - **Zkouška nesmí brát „poslední tlačítko“.** Nová lišta ji shodila; prvek hledej podle jména. Shoda okolností: ukázala i skutečnou vadu
   (divák na telefonu viděl povely). Důkaz: `test/scen/divak.mjs`.
-- **Délku mise proti počítači řídí tempo soupeře, ne čísla strojů.** Strop zázemí rostoucí s časem, strop velikosti vlny a pár věží u nájezdu
-  posunuly medián z 10 na 20 minut a pravidel hry se nedotkly. Pouhé zpomalení soupeře partie zkrátilo: padl hned při prvním útoku.
-  Rozsah: mise a úrovně. Důkaz: `docs/UROVNE.md`, `TEMPO` a `VEZE` v `src/game/mise/uroven_plna.js`.
-- **Herní lištu zkoušej s nejdelším obsahem** (pět úkolů, pětimístné suroviny, dvě hlášky naráz). S prázdnou vypadala dobře, v dlouhé partii
-  hlášky zakryly úkoly a tlačítko Menu vyjelo z displeje. Rozsah: telefon. Důkaz: `test/scen/uroven.mjs`.
+- **Délku mise řídí tempo soupeře, ne čísla strojů.** Strop zázemí rostoucí s časem a věže u nájezdu: medián z 10 na 20 minut. Samotné zpomalení
+  partie zkrátilo, soupeř padl při prvním útoku. Rozsah: úrovně proti počítači. Důkaz: `docs/UROVNE.md`.
+- **Herní lištu zkoušej s nejdelším obsahem** (pět úkolů, pětimístná čísla, dvě hlášky). Rozsah: telefon. Důkaz: `test/scen/uroven.mjs`.

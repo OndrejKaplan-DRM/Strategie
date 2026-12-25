@@ -5,8 +5,16 @@ import { bezneKonce, odTedka, omez, povaha, styl, tempo, vyhra, zbyva } from './
 import { FACTIONS } from '../../data/factions.js';
 
 const SOUPERI = ['priliv', 'chor', 'hut'];
-/** Lehká: kolik staveb zázemí smí mít soupeř. Roste tak pomalu, aby hráč stihl postavit druhou základnu dřív, než na něj přijde velké vojsko. */
-const zazemi = (t) => Math.min(2 + t / 75, 9);
+/**
+ * Soupeř roste řízeným tempem, aby partii nerozhodl první střet v osmé minutě: kolik staveb zázemí smí mít, od kdy a jak velké vlny posílá.
+ * Na nejtěžší obtížnosti (Stratég) je rychlejší, ale strop má každá.
+ */
+const TEMPO = [
+  { za: 75, nejvys: 9, vlna: 3, D: { first: 330, wave: 14, gap: 110 } },
+  { za: 62, nejvys: 11, vlna: 4, D: { first: 300, wave: 18, gap: 95 } },
+  { za: 52, nejvys: 13, vlna: 5, D: { first: 270, wave: 20, gap: 80 } },
+];
+const zazemi = (T, t) => Math.min(2 + t / T.za, T.nejvys);
 
 export const U3 = {
   id: 'plna',
@@ -110,10 +118,8 @@ export const U3 = {
     for (const p of W.players) W.spawnStart(p);
     styl(W.players[1].ai, 'hospodar'); // žádný rychlý útok: na téhle mapě se má stihnout postavit všechno
     omez(W, U3.vrstva);
-    if (!M.diff) {
-      povaha(W, 1, { first: 330, wave: 14, gap: 110 });
-      tempo(W, 1, zazemi(0));
-    }
+    povaha(W, 1, TEMPO[M.diff].D);
+    tempo(W, 1, zazemi(TEMPO[M.diff], 0));
     bezneKonce(W);
     W.recount();
     odTedka(M, W);
@@ -122,10 +128,10 @@ export const U3 = {
   deje: {},
   tick(M, W) {
     if (W.over && W.over.team !== W.players[0].team) return M.lose('Základna padla.');
-    if (!M.diff) {
-      tempo(W, 1, zazemi(W.t));
-      W.players[1].ai.waveN = Math.min(W.players[1].ai.waveN, 3);
-    }
+    const T = TEMPO[M.diff],
+      ai = W.players[1].ai;
+    tempo(W, 1, zazemi(T, W.t));
+    ai.waveN = Math.min(ai.waveN, T.vlna);
     zbyva(M, W, 'kol', 'Znič nepřítele');
     if (W.over) vyhra(M, 'Nepřítel je zničený. Tahle úroveň je poslední zkušební.');
   },

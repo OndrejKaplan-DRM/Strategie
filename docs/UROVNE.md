@@ -11,7 +11,7 @@ Zadání: `docs/ZADANI_UROVNE.md`. Větev `urovne`, naposledy spojená s 2.4.0 (
 | Hráč smí       | 3 stavby, 2 stroje                                | 8 staveb, 6 strojů, 8 výzkumů prvního stupně                          | 9 staveb, 9 strojů, 11 výzkumů               |
 | Soupeř         | Benthos, `Rekrut`, kolonie s pevným počtem staveb | Pluton, `Velitel`, hotová druhá základna, dva výzkumy, Resonance Core | volitelný národ; Důstojník, Velitel, Stratég |
 | Úkoly          | 4 Energobloky, Arzenál, 20 Korditů, zničit        | udržet základnu do setmění, obsadit ložisko, zničit                   | zničit                                       |
-| Jak se omezuje | zákazy vrstvy 1                                   | zákazy vrstvy 2, tempo podle počtu Daystarů                           | bez zákazů, jen pozdější a rostoucí vlny     |
+| Jak se omezuje | zákazy vrstvy 1                                   | zákazy vrstvy 2, tempo podle počtu Daystarů                           | bez zákazů, řízené tempo a vlny              |
 | Co se získá    | jímka Benthosu → Kondenzátor                      | vrak u ložiska → Dálkoměr hned; cívky ze štítů → Tokamak              | –                                            |
 
 ### Naměřeno (tři obtížnosti × osm semínek)
@@ -115,18 +115,13 @@ se nezměnila.
 
 ## 6. Co není hotové a kde navázat
 
-- [ ] **Třetí úroveň: síla soupeře.** Cíl: `Velitel` za hráče vyhraje asi polovinu, medián nad 20 minut. Zatím naměřeno (výhry hráče, medián):
+- [x] **Třetí úroveň: síla soupeře.** `Velitel` za hráče: lehká 6/8 (medián 23:46), střední 3/6 (20:58), těžká 1/6 (17:04). Dohromady polovina, medián kolem
+      21 minut, jak chtělo zadání. Rozhodlo řízené tempo (tabulka `TEMPO` v `uroven_plna.js`). Zbývá přeměřit střední a těžkou na osmi semínkách a
+      vyzkoušet i Pluton a Molot jako soupeře.
 
-  | Nastavení soupeře                                         | Lehká       | Střední     | Těžká       |
-  | --------------------------------------------------------- | ----------- | ----------- | ----------- |
-  | otevření `hospodar`, jinak běžná partie (**teď v kódu**)  | 1/6 (10:40) | 4/8 (17:50) | 0/6 (12:15) |
-  | totéž, bot první útok odrazí doma a vyráží se 45 zázemími | 1/4 (12:48) | 2/4 (27:05) | –           |
-  | první útok v 6. minutě                                    | –           | 3/8 (15:05) | –           |
-  | rostoucí omezené vlny, `gap` 100 / 80 / 60 s              | 1/4 (14:40) | 1/8 (18:58) | 0/4 (15:14) |
-
-  Nečekané: `Důstojník` za Benthos poráží `Velitele` za Molot, protože má v šesté minutě míň dělníků a větší vojsko (1 890 proti 1 330). Další krok: na lehké
-  `povaha(W, 1, { first: 330, wave: 14, gap: 110 })` a `tempo()` jako ve druhé úrovni, na střední nechat běžnou partii, na těžké Stratéga s pozdějším prvním
-  útokem. Potom přeměřit všechny tři obtížnosti na osmi semínkách.
+  Co nepomohlo (výhry hráče, medián): běžná partie bez zásahu 1/6 (10:40), 4/8 (17:50), 0/6 (12:15), protože rozhodl první střet kolem osmé minuty;
+  pozdější první útok 3/8 (15:05); jen omezené vlny bez stropu vojska 1/4, 1/8, 0/4. Nečekané: `Důstojník` za Benthos poráží `Velitele` za Molot, má v
+  šesté minutě míň dělníků a větší vojsko.
 
 - [ ] Druhá a třetí úroveň ve skutečné stránce od nabídky po výsledek a na telefonu (`test/scen/uroven.mjs` zatím hraje jen první).
 - [ ] Snímky mapy třetí úrovně prohlédnuté ve hře (druhá je prohlédnutá).

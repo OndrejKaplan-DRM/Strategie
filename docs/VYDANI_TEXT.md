@@ -6,9 +6,15 @@ Dinferno je strategie v reálném čase: stavba základny, těžba, tři odlišn
 - `Dinferno_…_slozka.zip` – rozbalit a spustit `Dinferno.exe`. Startuje rychleji.
 - `Dinferno_….html` – celá hra v jedné stránce, otevřít v Chromu nebo Edgi. Funguje i na jiných systémech a bez internetu.
 
-Windows ukážou modré okno, protože program nemá placený podpis: *Další informace → Přesto spustit*.
+Windows ukážou modré okno, protože program nemá placený podpis: _Další informace → Přesto spustit_.
 
-**Co je nového ve verzi 2.4**
+**Co je nového ve verzi 2.5**
+
+- Tři zkušební úrovně: malá mapa s dvěma stroji, střední s prvním výzkumem a plná hra na mapě 128 × 128. Postupně v nich přibývá, co smíš stavět.
+- Samé základní stroje bez výzkumu už na počítač nestačí ani za Pluton. Velitel a Stratég nevyrážejí naslepo, počkají si na výzkum.
+- Pravidla se změnila: záznamy starších verzí nejdou přehrát, uložené pozice platí dál.
+
+**Verze 2.4**
 
 - Transportéry: Dural, Nautilus a Tesseract přenesou vojsko i přes útesy. Soupeř s nimi vysazuje taky a umí se jim bránit.
 - V každé krajině žije zvěř. Plachá prozradí, že jde někdo kolem, krotká nosí iridium, dravá hlídá vzdálená ložiska.

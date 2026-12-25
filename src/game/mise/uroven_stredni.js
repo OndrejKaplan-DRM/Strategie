@@ -4,9 +4,9 @@ import { P, K } from './skript.js';
 import { bezneKonce, odTedka, omez, povaha, predej, styl, tempo, vyhra, zbyva } from './urovne.js';
 import { hyp } from '../../core/math.js';
 
-const TEZBA = [0.6, 0.75, 0.85]; // kolik Pluton vytěží proti běžné partii
+const TEZBA = [0.65, 0.68, 0.74]; // kolik Pluton vytěží proti běžné partii
 /** Kolik Daystarů smí Pluton zrovna mít: přibývají s časem až po strop, na těžší obtížnosti rychleji a víc. */
-const daystaru = (d, t) => Math.min(2 + t / K(d, 105, 90, 75), K(d, 7, 8, 9));
+const daystaru = (d, t) => Math.min(2 + t / K(d, 95, 90, 80), K(d, 8, 8, 9));
 const DRUHE = [12.5, 37.5]; // ložisko, které má hráč obsadit; vedle leží vrak stroje Plutonu
 
 export const U2 = {
@@ -97,31 +97,32 @@ export const U2 = {
     omez(W, U2.vrstva);
     bezneKonce(W);
     // hráč pokračuje se závodem z první úrovně
-    M.bld('kotelna', 0, 20, 71);
+    M.bld('kotelna', 0, 24.5, 72.5);
     M.bld('kotelna', 0, 23.5, 67.5);
     M.bld('kovarna', 0, 21, 61.5);
+    M.bld('baterie', 0, 25, 57.5);
     M.unit('kovar', 0, 12, 62.5, 4);
     M.unit('nytar', 0, 20, 57, 6);
     // Pluton je napřed: druhá centrála s dělníky a dva hotové výzkumy
     const [x, z] = [80 - DRUHE[0], 80 - DRUHE[1]];
     M.bld('klenba', 1, x, z);
-    M.bld('majak', 1, 59, 11);
+    M.bld('majak', 1, 56, 13);
     M.bld('majak', 1, 63, 46.5);
-    M.bld('cocka', 1, 60, 36);
+    M.bld('cocka', 1, 61, 37);
     M.bld('zkusebna', 1, 60, 17);
     M.bld('kur', 1, 65, 21);
     // Pulsary na stráži: na samotné Kordity platí, na Impaktory a Megatony ne
     M.unit('kanon', 1, 61, 41, K(d, 1, 1, 2), { t: 'hold' });
     M.unit('kanon', 1, 58, 27, 1, { t: 'hold' });
     predej(W, M.unit('stripek', 1, x - 3.5, z, K(d, 2, 4, 6)));
-    for (const id of ['utok1', 'lesk1'].slice(0, K(d, 1, 2, 2))) W.finishResearch(nepr, id, W.builds[1]);
+    for (const id of ['utok1', 'lesk1']) W.finishResearch(nepr, id, W.builds[1]);
     nepr.ban.add('vrt'); // jinak by po vytěžení ložisek těžil dál z hloubky a hráč ne
     tempo(W, 1, daystaru(d, 0));
     povaha(W, 1, {
-      workers: K(d, 20, 24, 28),
+      workers: K(d, 22, 24, 26),
       first: K(d, 300, 270, 240),
-      wave: K(d, 10, 14, 18),
-      gap: K(d, 110, 95, 80),
+      wave: K(d, 10, 14, 15),
+      gap: K(d, 110, 95, 95),
     });
     W.recount();
     odTedka(M, W);
@@ -138,8 +139,10 @@ export const U2 = {
   tick(M, W) {
     if (W.over && W.over.team !== W.players[0].team) return M.lose('Základna padla.');
     tempo(W, 1, daystaru(M.diff, W.t));
-    // od třinácté minuty mu ložiska řídnou, aby se vyrovnaná partie nevlekla donekonečna
-    W.players[1].bonus = TEZBA[M.diff] * Math.max(0.35, 1 - Math.max(0, W.t - 780) / 600);
+    // po desáté minutě mu ložiska řídnou, aby se vyrovnaná partie nevlekla donekonečna
+    const nepr = W.players[1];
+    nepr.ai.waveN = Math.min(nepr.ai.waveN, K(M.diff, 2, 2, 3)); // vlny přestanou růst, jinak by čekal na vojsko, jaké už nepostaví
+    nepr.bonus = TEZBA[M.diff] * Math.max(W.t > 1200 ? 0.1 : 0.3, 1 - Math.max(0, W.t - 600) / 480);
     const b = W.builds.find((q) => q.owner === 0 && q.def.hq && !q.dead);
     if (b && W.t > 60 && W.light.at(b.x, b.z) < 0.3 && M.done('drz'))
       M.zprava('Setmělo se. Štíty Plutonu se teď nenabíjejí.');

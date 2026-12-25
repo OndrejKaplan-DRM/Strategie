@@ -36,13 +36,12 @@ function mereni([id = 'zakladni', obt = '0,1,2', sem = '1,2,3,4,5,6,7,8', dov = 
   console.log(`celkem ${vse.filter((r) => r.v).length}/${vse.length}, medián ${mmss(T[T.length >> 1])}, ${mmss(T[0])} až ${mmss(T.at(-1))}`); // prettier-ignore
 }
 
-/** Uložená pozice úrovně: oživený svět musí s dějem, zákazy i povahou soupeře pokračovat stejně jako původní. Vrací, kdy se rozešel. */
-function ulozeni(def, od, dal) {
-  const mapa = () => buildMap(structuredClone(def.map)),
-    M = new Mission(def, { ff: false }, 1),
+/** Rozjede úroveň jako hra: svět, soupeři a začátek mise. */
+function zacni(def, diff, seed = 4) {
+  const M = new Mission(def, { ff: false }, diff),
     pl = M.players(),
-    W = new World(mapa(), pl, {
-      seed: 4,
+    W = new World(buildMap(structuredClone(def.map)), pl, {
+      seed,
       light: def.light,
       noEnd: true,
       empty: true,
@@ -50,7 +49,39 @@ function ulozeni(def, od, dal) {
       mista: !!def.map.mista,
       zver: !!def.zver,
       udalosti: !!def.udalosti,
-    }),
+    });
+  W.ai = W.players.filter((p) => !p.neutral && !p.human && !pl[p.id].noAI).map((p) => new AI(W, p, pl[p.id].diff ?? 1));
+  W.mission = M;
+  M.start(W);
+  return W;
+}
+
+/** Stavby, které stojí od začátku, mise pokládá bez kontroly: nesmí být na průduchu, v krystalech, na srázu ani přes sebe. */
+function spatneStavby(W) {
+  const ven = [],
+    { lev, flat, w } = W.map;
+  for (const b of W.builds) {
+    const s = b.def.size,
+      cx = Math.round(b.x - s / 2),
+      cz = Math.round(b.z - s / 2),
+      kryje = (q, k) => cx < q.cx + k && cx + s > q.cx && cz < q.cz + k && cz + s > q.cz;
+    if (!b.def.well && W.wells.some((q) => kryje(q, 3))) ven.push(`${b.type} na průduchu`);
+    if (W.trees.some((t) => Math.abs(t.x - b.x) < s / 2 + 0.8 && Math.abs(t.z - b.z) < s / 2 + 0.8)) ven.push(`${b.type} v krystalech`); // prettier-ignore
+    if (W.builds.some((o) => o.id > b.id && Math.abs(o.x - b.x) < (s + o.def.size) / 2 && Math.abs(o.z - b.z) < (s + o.def.size) / 2)) ven.push(`${b.type} přes jinou stavbu`); // prettier-ignore
+    for (let i = 0; i < s * s; i++) {
+      const q = (cz + ((i / s) | 0)) * w + cx + (i % s);
+      if (!flat[q] || lev[q] !== lev[cz * w + cx]) {
+        ven.push(`${b.type} na srázu`);
+        break;
+      }
+    }
+  }
+  return ven;
+}
+
+/** Uložená pozice úrovně: oživený svět musí s dějem, zákazy i povahou soupeře pokračovat stejně jako původní. Vrací, kdy se rozešel. */
+function ulozeni(def, od, dal) {
+  const W = zacni(def, 1),
     krok = (Q, s) => {
       for (let i = 0; i < s * 20; i++) {
         Q.step();
@@ -66,11 +97,8 @@ function ulozeni(def, od, dal) {
         Q.ai.map((a) => a.D),
         [Q.mission.goals, Q.mission.timers, Q.mission.flags, Q.mission.over],
       ]);
-  W.ai = W.players.filter((p) => !p.neutral && !p.human && !pl[p.id].noAI).map((p) => new AI(W, p, pl[p.id].diff ?? 1));
-  W.mission = M;
-  M.start(W);
   krok(W, od);
-  const Q = ozivni(structuredClone(sejmi(W)), mapa(), { ff: false });
+  const Q = ozivni(structuredClone(sejmi(W)), buildMap(structuredClone(def.map)), { ff: false });
   for (let t = 0; t <= dal; t += 30) {
     if (otisk(W) !== otisk(Q)) return `${t} s po načtení`;
     krok(W, 30);
@@ -164,8 +192,14 @@ function zkouska() {
   const r = run('zakladni', { diff: 1, seed: 3, skill: 0.35 });
   over('první úroveň: pomalý bot vyhraje', r.res === 'win', `${r.res} v ${mmss(r.t)}`);
   over('a splní přitom všechny úkoly', r.M.goals.every((g) => g.done), r.M.goals.map((g) => g.text).join()); // prettier-ignore
+  const stoji = run('stredni', { diff: 0, seed: 2, skill: 1, idle: true });
+  over('druhá úroveň: kdo jen stojí, prohraje', stoji.res === 'lose', `${stoji.res} v ${mmss(stoji.t)}`);
   for (const m of UROVNE) {
     over(`${m.id}: má vrstvu, zadání a úkoly`, m.vrstva > 0 && m.brief.length > 0 && m.goals.length > 0);
+    for (const d of [0, 1, 2]) {
+      const spatne = spatneStavby(zacni(m, d));
+      over(`${m.id}, obtížnost ${d}: stavby na začátku mají místo`, !spatne.length, spatne.join());
+    }
     const kde = ulozeni(m, 200, 120);
     over(`${m.id}: uložená pozice pokračuje stejně`, !kde, kde);
     over(`${m.id}: texty jsou krátké`, m.brief.every((t) => t.length < 130), m.brief.map((t) => t.length).join()); // prettier-ignore

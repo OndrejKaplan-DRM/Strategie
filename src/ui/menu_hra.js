@@ -32,8 +32,11 @@ function graph(cv, W) {
     c.fillText(v, L - 6 * d, Y(v) + 4 * d);
   }
   c.textAlign = 'center';
-  const ms = Math.max(1, Math.ceil(T / 60 / 7));
-  for (let q = 0; q * 60 <= T; q += ms) c.fillText(q + ' min', Math.max(L + 10 * d, X(q * 60)), h - 6 * d);
+  // popisků jen tolik, kolik se jich vedle sebe vejde (na telefonu se první dva překrývaly)
+  const vejde = Math.min(7, Math.max(2, Math.floor((w - L) / (54 * d)))),
+    ms = [1, 2, 5, 10, 15, 20, 30].find((q) => T / 60 / q <= vejde) || 60;
+  for (let q = 0; q * 60 <= T; q += ms)
+    c.fillText(q + ' min', Math.min(w - 20 * d, Math.max(L + 10 * d, X(q * 60))), h - 6 * d);
   c.textAlign = 'left';
   c.fillStyle = '#d9cfbd';
   c.fillText('Hodnota vojska', L, 15 * d);

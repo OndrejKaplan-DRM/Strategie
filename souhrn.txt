@@ -1,0 +1,6 @@
+commit 466f5e0b23e8fa76830630d60361641abc8ed951
+zkouška success
+-rwxr-xr-x 1 runneradmin 197121 207248255 Dec 26 04:18 out/win/Dinferno_2.5.0.exe
+-rw-r--r-- 1 runneradmin 197121 247635421 Dec 26 04:16 out/win/Dinferno_2.5.0_slozka.zip
+412a641cfc7fdb383b865783e6dd4ca0667bca53a5e92745b96b8bf494635816 *Dinferno_2.5.0.exe
+7a3999dbfb2cee641c72edb85a9b4e4952e18516ccb05c40b9238571272a1ada *Dinferno_2.5.0_slozka.zip

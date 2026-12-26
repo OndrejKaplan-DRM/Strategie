@@ -1,0 +1,18 @@
+{
+ "version": "2.5.0",
+ "platform": "win32",
+ "ok": true,
+ "menu": true,
+ "battle": {
+  "snimku": 10,
+  "fps": 1.1,
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "kresleni": 46,
+  "trojuhelniku": 418635,
+  "jednotek": 104,
+  "staveb": 36,
+  "cas": 301,
+  "ukladani": "databáze",
+  "chyby": []
+ }
+}

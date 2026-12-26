@@ -11,6 +11,7 @@ Windows ukážou modré okno, protože program nemá placený podpis: _Další i
 **Co je nového ve verzi 2.5**
 
 - Tři zkušební úrovně: malá mapa s dvěma stroji, střední s prvním výzkumem a plná hra na mapě 128 × 128. Postupně v nich přibývá, co smíš stavět.
+- Nabídky se na telefonu vejdou celé, na výšku i na šířku.
 - Výzkum má pro Pluton větší cenu: bez něj jsou jeho zbraně slabší, s ním stejně silné jako dřív.
 - Pravidla se změnila: záznamy starších verzí nejdou přehrát, uložené pozice platí dál.
 

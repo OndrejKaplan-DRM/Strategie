@@ -5,7 +5,6 @@
 - **`xatlas.add_uv_mesh` slepí ostrovy se shodnou hranou v UV.** Před balením dej každý ostrov na vlastní místo. Rozsah: xatlas 0.0.11.
 - **Vzhled posuzuj ze hry, ne z nástroje.** Blender ukázal hezký vak, hra „oči“; Blender hezký kouř, hra zakrytou bitvu. Rozsah: všude.
 - **Test cyklu najde, co počty kreslení ne.** Po každé partii zůstávalo v grafice 106 geometrií. Rozsah: všechny hry s více partiemi.
-- **Dělení souborů skriptem + shoda dvou celých partií** (stejné semínko před a po) dovolí přeskládat i simulaci bez obav.
 - **Nevyrovnané partie nejdřív znamenají nestejné hospodářství nebo rozum soupeře, ne čísla jednotek.** Porovnej v míru vytěžené suroviny po
   minutách, vypiš odmítnuté rozkazy, co soupeř chce a kupuje **a co mu leží ve skladu**. Když přídavek surovin výsledkem nepohne, ztrácí se
   jinde: strop pěti dílen nechával ladem až 900 iridia. Šest takových chyb pohnulo výsledkem o 20–40 bodů. Důkaz: `docs/VYVAZENI.md`.
@@ -33,8 +32,9 @@
 - **Rovnováhu nesuď ze dvou map.** Tatáž pravidla: dvě mapy 58 % pro Molot, druhé dvě 40 %, dohromady 49 %. Důkaz: `docs/VYVAZENI.md`.
 - **Délku mise řídí tempo soupeře, ne čísla strojů.** Strop zázemí rostoucí s časem a věže u nájezdu: medián z 10 na 20 minut. Samotné zpomalení
   partie zkrátilo, soupeř padl při prvním útoku. Rozsah: úrovně proti počítači. Důkaz: `docs/UROVNE.md`.
-- **Herní lištu zkoušej s nejdelším obsahem** (pět úkolů, pětimístná čísla, dvě hlášky). Rozsah: telefon. Důkaz: `test/scen/uroven.mjs`.
 - **Rozbor deníku (26. 12.):** ze 40 chyb 11 v rozumu soupeře, 9 v rozložení na telefonu nebo malém okně, 5 v umístění na mapě, 4 v modelech.
-  Co se opakuje, dostane hlídače: `velikosti.mjs` teď projde nabídky i na telefonu a tabletu.
+  Co se opakuje, dostane hlídače: `velikosti.mjs` projde nabídky i na telefonu a tabletu. Hned první spuštění našlo, že telefonní styl platil až po první
+  bitvě. Prvek před měřením posunout doprostřed, jinak ho „překryje“ lišta u okraje a polovina nálezů je falešná.
+- **Celá sada zkoušek i po změně, která vypadá jako jen vzhled:** oprava stylu hlášek zastavila každý záznam mise (26. 12.).
 - **Většina nápadů na soupeře nevyjde** (18 z 48 nevydařených pokusů). Nejdřív nové chování proti starému na nových semínkách, hned potom i
   rovnováha národů, a měnit jednu věc naráz: 25. 12. jsem posun rovnováhy připsala čekání soupeře, a půlku dělala nová čísla Plutonu.

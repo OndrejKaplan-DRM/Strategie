@@ -9,7 +9,7 @@ Počítač umí ověřit, že hra nespadne a že partie vycházejí. Neumí ří
 | 3. Plné nasazení (kolem 20 minut)   | „Odemknout všechny“, třetí, střední obtížnost | Je soupeř napřed tak, aby to bylo napínavé? Vleče se konec?                                 |
 | 4. Transportér                      | třetí úroveň nebo Vlastní hra                 | Rotory, nakládání pravým tlačítkem, vysazení za útes                                        |
 | 5. Obydlená zem, krystaly a zvířata | kterákoli mapa, po deseti minutách            | Vynikají jednotky na vyšlapané zemi? Pletou se krystaly s něčím?                            |
-| 6. Plynulost                        | Nastavení → ukazatel výkonu, velká bitva      | Kolik snímků dává T460 při stovce jednotek                                                  |
+| 6. Plynulost                        | klávesa F8 ukáže výkon, velká bitva           | Kolik snímků dává T460 při stovce jednotek                                                  |
 | 7. Telefon                          | první úroveň na výšku i na šířku              | Dá se to dohrát jen prstem?                                                                 |
 
 ## O čem vím, že není ideální

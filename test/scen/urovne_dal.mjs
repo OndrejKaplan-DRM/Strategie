@@ -45,6 +45,11 @@ export default async (p, T) => {
   await T.wait(500);
   await na('.mlist .vse', 'Odemknout všechny');
 
+  /** Po prohře nabídne hra opakování; zkouška se vrátí na seznam úrovní. */
+  const poProhre = async (kde) => {
+    ok(/Hrát znovu/.test(await text('.mid .btns')), `${kde}: po prohře jde hrát znovu`);
+    await T.js(() => app.toMenu('urovne'));
+  };
   // ── druhá ──
   await na('.mi', 'Druhé ložisko');
   await T.wait(1500);
@@ -63,7 +68,7 @@ export default async (p, T) => {
   if (vyhra) {
     ok(/Tokamak/.test(await text('.mid p')), 'druhá: výsledek říká, co hráč získal', await text('.mid p'));
     await na('.mid button', 'Další úroveň');
-  } else await na('.mid button', 'Zpět na úrovně');
+  } else await poProhre('druhá');
   await nabidka('urovne');
   await T.wait(800);
 
@@ -82,9 +87,10 @@ export default async (p, T) => {
   s = await stavby();
   ok(s.length === 9 && s.includes('Aerodok'), 'třetí: devět staveb i s Aerodokem', s);
   await T.shot('plna_start' + jm);
-  await dohraj('plna', 1, 22);
+  const treti = (await dohraj('plna', 1, 22)) === 'win'; // semínko je pokaždé jiné, bot smí i prohrát
   ok(await T.js(() => ![...document.querySelectorAll('.mid button')].some((b) => /Další úroveň/.test(b.textContent))), 'po poslední úrovni se další nenabízí'); // prettier-ignore
-  await na('.mid button', 'Zpět na úrovně');
+  if (treti) await na('.mid button', 'Zpět na úrovně');
+  else await poProhre('třetí');
   await nabidka('urovne');
   console.log('nepovedlo se:', stav.bad);
 };

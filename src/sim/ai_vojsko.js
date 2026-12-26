@@ -273,9 +273,13 @@ export const AiVojsko = {
       const last = W.t > 150 && !this.ws.length && !this.bs.some((b) => b.def.hq && b.queue.length),
         easy = pow > 250 && W.players.some((o) => o.alive && o.shown && !W.ally(o.id, p.id));
       const leti = this.vys && !this.vys.utok && ['nalozit', 'let'].includes(this.vys.faze); // výsadek k tomuhle útoku je už na cestě
+      // Kdo právě zaplatil laboratoř, techniku a první výzkumy, má chvíli menší vojsko než ten, kdo to neudělal. Než se to vrátí, zůstane doma. V misích určuje první útok mise.
+      const ceka =
+        D.vycka && D.lab && !W.mission && this.style !== 'spech' && !this.waveN && p.tech.size < D.vycka && W.t < 480;
       const ready =
         ((last || easy || leti) && us.length > 0) ||
         ((sup >= need || full) &&
+          !ceka &&
           (W.t > D.first * this.chut * (this.style === 'spech' ? 0.7 : this.style === 'hospodar' ? 1.3 : 1) || full) &&
           (full || W.t > (this.atkAt ?? -1e9) + (D.gap || 0)));
       if (ready) {

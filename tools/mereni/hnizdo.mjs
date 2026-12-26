@@ -1,5 +1,5 @@
 // co se stane, když počítač otevře hnízdo: hodnota vojska před a po, kolik stráží přežilo, kolik dělníků padlo
-const SRC = '/home/claude/svetlolom/src';
+const SRC = new URL('../../src', import.meta.url).pathname;
 const { MAPS } = await import(SRC + '/data/maps.js'), { buildMap } = await import(SRC + '/sim/mapgen.js'), { World } = await import(SRC + '/sim/world.js'), { AI } = await import(SRC + '/sim/ai.js');
 const [, , mapy] = process.argv, sem = (t) => [...t].reduce((h, z) => (h * 31 + z.charCodeAt(0)) % 999983, 7), S = {};
 for (const map of mapy.split(',')) for (const [a, b] of [['hut', 'priliv'], ['priliv', 'chor'], ['chor', 'hut']]) for (const [sa, sb] of [['vyrovnany', 'vyrovnany'], ['hospodar', 'spech'], ['spech', 'hospodar']]) for (const obr of [0, 1]) {

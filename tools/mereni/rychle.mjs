@@ -1,7 +1,7 @@
 // rychlé srovnání: partie jen do zadané vteřiny, poměr zničeného a ztraceného a poměr majetku i s chybou
 // [SRC=…] [JMENO=…] node rychle.mjs a b sa sb mapy semínka do [uprav={…}]
 import { availableParallelism } from 'node:os'; import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads';
-const S0 = process.env.SRC || '/home/claude/svetlolom/src';
+const S0 = process.env.SRC || new URL('../../src', import.meta.url).pathname;
 if (isMainThread) {
   const [, , a, b, sa, sb, mapy, sem, doo = '660'] = process.argv, u = (process.argv[9] || '').replace('uprav=', ''), l = [], t0 = Date.now();
   for (const s of sem.split(',')) for (const m of mapy.split(',')) for (const st of sa.split('+')) for (const sj of sb.split('+')) for (const o of [0, 1]) l.push([a, b, st, sj, m, s, o]);

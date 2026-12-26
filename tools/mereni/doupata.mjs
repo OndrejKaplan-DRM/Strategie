@@ -1,4 +1,4 @@
-const SRC = '/home/claude/svetlolom/src';
+const SRC = new URL('../../src', import.meta.url).pathname;
 const { MAPS } = await import(SRC + '/data/maps.js'), { buildMap } = await import(SRC + '/sim/mapgen.js'), { World } = await import(SRC + '/sim/world.js');
 for (const map of ['hraz', 'zrcadlo', 'zebra', 'acheron', 'lethe', 'kotel', 'lambda']) {
   const W = new World(buildMap(structuredClone(MAPS[map])), ['hut', 'chor'].map((f, i) => ({ faction: f, start: 4 === MAPS[map].players ? i * 2 : i })), { seed: 5, mista: true, udalosti: true, zver: true });

@@ -11,3 +11,5 @@ přijmou jiné zdrojáky přes proměnnou `SRC`. Trvalé nástroje jsou o složk
 | `vlny.mjs`, `staryAI.mjs` | útoky a síla nového soupeře proti starému |
 | `arena.mjs`, `boje.mjs` | skutečné bitvy z partií přehrané na rovině |
 | `vazene.py`, `prubeh.py`, `regrese.py`, `rozpad.py` | čtení výsledků `tools/otevreni.mjs` |
+| `ab.mjs`, `soucet.py` | dvě chování soupeře proti sobě: `node ab.mjs hut-hut,chor-chor hraz,zebra 301,302 '{"takt":1}' '{}'` (přepíše položky z `DIFFS`, umí i posun haly `techOd`) |
+| `bitvy.mjs`, `prubeh_zaklad.mjs` | partie bez výzkumu: kde a s jakými vojsky se bojovalo, průběh po minutách |

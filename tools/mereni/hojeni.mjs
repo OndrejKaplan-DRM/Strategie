@@ -1,8 +1,8 @@
-import { play } from './match.mjs';
+import { play } from '../match.mjs';
 const [mapy='hraz,zebra', sem='1', kdy='600,900,1200'] = process.argv.slice(2);
 const S = {};
 const T = kdy.split(',').map(Number);
-import { World } from '../src/sim/world.js';
+import { World } from '../../src/sim/world.js';
 const kr = World.prototype.step;
 World.prototype.step = function () { const r = kr.call(this); for (const t of T) if (Math.abs(this.t - t) < 0.026 && !(this.zap ||= {})[t]) { this.zap[t] = 1; for (const p of this.players) if (!p.neutral) { const v = this.units.filter((u) => !u.dead && u.owner === p.id && u.type !== p.F.worker).reduce((q, u) => q + u.def.cost[0] + u.def.cost[1], 0); ((S[p.faction] ||= {})[t] ||= []).push([p.hojeno || 0, v, p.stat.J + p.stat.R]); } } return r; };
 for (const map of mapy.split(',')) for (const s of sem.split(',')) for (const [a, b] of [['hut','priliv'],['priliv','chor'],['chor','hut']]) for (const st of [['vyrovnany','vyrovnany'],['spech','vyrovnany'],['vyrovnany','spech']])

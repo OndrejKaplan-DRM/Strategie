@@ -1,5 +1,5 @@
 // rozpočet v obyčejných partiích po dvojicích (vyrovnané otevření): node rozpar.mjs dvojice mapy semínka [časy] ; přepis čísel přes --uprav
-const S0 = process.env.SRC || '/home/claude/svetlolom/src', T0 = S0.replace(/src$/, 'tools');
+const S0 = process.env.SRC || new URL('../../src', import.meta.url).pathname, T0 = S0.replace(/src$/, 'tools');
 const { MAPS } = await import(S0 + '/data/maps.js'), { buildMap } = await import(S0 + '/sim/mapgen.js'), { World } = await import(S0 + '/sim/world.js'), { AI } = await import(S0 + '/sim/ai.js'), { UPGRADES } = await import(S0 + '/data/upgrades.js'), { uprav } = await import(T0 + '/uprava.mjs');
 const Z = uprav(process.argv); if (Z) console.log('zkušebně', Z);
 const [, , dv, mapy, sem, casy = '360,480,600,720'] = process.argv, C = casy.split(',').map(Number), h = (t) => [...t].reduce((q, z) => (q * 31 + z.charCodeAt(0)) % 999983, 7), kill = World.prototype.kill, cena = (e) => e.def.cost[0] + e.def.cost[1];

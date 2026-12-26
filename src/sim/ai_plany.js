@@ -40,6 +40,7 @@ export const DIFFS = [
     first: 200,
     wave: 22,
     lab: 14,
+    vycka: 0, // tolik výzkumů má hotových, než poprvé vyrazí (0 = nečeká); čtyři zatím rozbijí rovnováhu národů, viz docs/VYVAZENI.md
     bonus: 1,
     prod: 1,
   },
@@ -54,6 +55,7 @@ export const DIFFS = [
     first: 180,
     wave: 24,
     lab: 14,
+    vycka: 0,
     druhaLab: 46, // od jakého zázemí staví druhou laboratoř
     bonus: 1.15, // dřív 1,3: teď umí suroviny využít a s třiceti procenty porazil Velitele 21 : 0, obvykle v desáté minutě
     prod: 1,

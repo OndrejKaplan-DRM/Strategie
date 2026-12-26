@@ -1,6 +1,6 @@
 // kdy kdo založí 2. základnu, techniku, laboratoř, 3. základnu, letectvo; a jak dlouho sedí na iridiu; node milniky.mjs mapy sem [src]
 import { readFileSync } from 'node:fs';
-const [, , mapy, semena = '1', SRC = '/home/claude/svetlolom/src'] = process.argv;
+const [, , mapy, semena = '1', SRC = new URL('../../src', import.meta.url).pathname] = process.argv;
 const { MAPS } = await import(SRC + '/data/maps.js'), { buildMap } = await import(SRC + '/sim/mapgen.js'), { World } = await import(SRC + '/sim/world.js'), { AI } = await import(SRC + '/sim/ai.js');
 const sem = (t) => [...t].reduce((h, z) => (h * 31 + z.charCodeAt(0)) % 999983, 7), D = [['hut', 'priliv'], ['priliv', 'chor'], ['chor', 'hut']], S = {}, V = {};
 const fmt = (t) => `${(t / 60) | 0}:${String((t | 0) % 60).padStart(2, '0')}`;

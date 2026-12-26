@@ -1,9 +1,9 @@
 // kdo koho a kde: ztráty vojska podle místa (u vlastní základny, u cizí, v poli) a účinnost druhů; node kdo.mjs a b mapy [bezvysadku] [bezzvere] [uprav={…}]
-import { MAPS } from '/home/claude/svetlolom/src/data/maps.js';
-import { buildMap } from '/home/claude/svetlolom/src/sim/mapgen.js';
-import { World } from '/home/claude/svetlolom/src/sim/world.js';
-import { AI } from '/home/claude/svetlolom/src/sim/ai.js';
-import { UNITS } from '/home/claude/svetlolom/src/data/units.js';
+import { MAPS } from '../../src/data/maps.js';
+import { buildMap } from '../../src/sim/mapgen.js';
+import { World } from '../../src/sim/world.js';
+import { AI } from '../../src/sim/ai.js';
+import { UNITS } from '../../src/data/units.js';
 const [, , a, b, mapy, ...volby] = process.argv, sem = (t) => [...t].reduce((h, z) => (h * 31 + z.charCodeAt(0)) % 999983, 7), kill = World.prototype.kill;
 if (volby.includes('bezvysadku')) { AI.prototype.chceNosic = () => false; AI.prototype.vysadek = () => {}; }
 for (const v of volby) if (v.startsWith('uprav=')) for (const [k, x] of Object.entries(JSON.parse(v.slice(6)))) { const c = k.split('.'), p = c.pop(); let o = UNITS[c.shift()]; for (const q of c) o = o[q] ||= {}; o[p] = x; }

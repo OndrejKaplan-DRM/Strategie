@@ -1,5 +1,5 @@
 // kolik má kdo výroben a jak dlouho stojí: node vyrobny.mjs dvojice mapy semínka časy
-const S0 = process.env.SRC || '/home/claude/svetlolom/src';
+const S0 = process.env.SRC || new URL('../../src', import.meta.url).pathname;
 const { MAPS } = await import(S0 + '/data/maps.js'), { buildMap } = await import(S0 + '/sim/mapgen.js'), { World } = await import(S0 + '/sim/world.js'), { AI } = await import(S0 + '/sim/ai.js');
 const [, , dv, mapy, sem, casy = '360,480,600'] = process.argv, C = casy.split(',').map(Number), h = (t) => [...t].reduce((q, z) => (q * 31 + z.charCodeAt(0)) % 999983, 7), S = {};
 for (const d of dv.split(',')) for (const map of mapy.split(',')) for (const s of sem.split(',')) for (const o of [0, 1]) { const [a, b] = d.split('-'), fs = o ? [b, a] : [a, b];

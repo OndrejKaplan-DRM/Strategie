@@ -1,10 +1,10 @@
 // útoky Důstojníka: kdy a jak silné, nový proti starému (proti sobě ve stejné partii, stejný národ); node vlny.mjs mapy semínka obtížnost změna
-import { MAPS } from '/home/claude/svetlolom/src/data/maps.js';
-import { buildMap } from '/home/claude/svetlolom/src/sim/mapgen.js';
-import { World } from '/home/claude/svetlolom/src/sim/world.js';
-import { AI } from '/home/claude/svetlolom/src/sim/ai.js';
-import { AI as STARY } from '/tmp/stary/src/sim/ai.js';
-import { DIFFS } from '/home/claude/svetlolom/src/sim/ai_plany.js';
+import { MAPS } from '../../src/data/maps.js';
+import { buildMap } from '../../src/sim/mapgen.js';
+import { World } from '../../src/sim/world.js';
+import { AI } from '../../src/sim/ai.js';
+const { AI: STARY } = await import((process.env.STARY || '/tmp/stary') + '/src/sim/ai.js'); // starší verze: git worktree add /tmp/stary <commit>
+import { DIFFS } from '../../src/sim/ai_plany.js';
 const [, , mapy, sem, d = '1', zmena = '{}'] = process.argv, semeno = (t) => [...t].reduce((h, z) => (h * 31 + z.charCodeAt(0)) % 999983, 7), S = { nový: [], starý: [] }, V = [0, 0], A = {};
 Object.assign(DIFFS[+d], JSON.parse(zmena));
 for (const s of sem.split(',')) for (const map of mapy.split(',')) for (const f of ['hut', 'priliv', 'chor']) for (const o of [0, 1]) {

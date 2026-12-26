@@ -1,9 +1,9 @@
 // podrobný průběh jedné partie: node sleduj.mjs a b mapa sa sb obr od do [krok]
-import { MAPS } from '/home/claude/svetlolom/src/data/maps.js';
-import { buildMap } from '/home/claude/svetlolom/src/sim/mapgen.js';
-import { World } from '/home/claude/svetlolom/src/sim/world.js';
-import { AI } from '/home/claude/svetlolom/src/sim/ai.js';
-import { UNITS } from '/home/claude/svetlolom/src/data/units.js';
+import { MAPS } from '../../src/data/maps.js';
+import { buildMap } from '../../src/sim/mapgen.js';
+import { World } from '../../src/sim/world.js';
+import { AI } from '../../src/sim/ai.js';
+import { UNITS } from '../../src/data/units.js';
 const [, , a, b, map, sa, sb, obr, od, do_, krok = '15'] = process.argv, sem = (t) => [...t].reduce((h, z) => (h * 31 + z.charCodeAt(0)) % 999983, 7), kill = World.prototype.kill;
 const Z = [{}, {}]; const fmt = (t) => `${(t / 60) | 0}:${String((t | 0) % 60).padStart(2, '0')}`;
 World.prototype.kill = function (e, by) { if (!e.dead && e.kind === 'u' && !e.zv && e.owner >= 0 && e.owner < 2) { const k = (e.def.worker ? 'děl' : e.def.name) + (by ? '' : '?'); Z[e.owner][k] = (Z[e.owner][k] || 0) + 1; } return kill.call(this, e, by); };

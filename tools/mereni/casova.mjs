@@ -1,5 +1,5 @@
 // časová osa partie: základny, dělníci, vojsko, těžba, ztráty; node casova.mjs a b mapa semínka(seznam) [krok s]
-const S0 = process.env.SRC || '/home/claude/svetlolom/src';
+const S0 = process.env.SRC || new URL('../../src', import.meta.url).pathname;
 const { MAPS } = await import(S0 + '/data/maps.js'), { buildMap } = await import(S0 + '/sim/mapgen.js'), { World } = await import(S0 + '/sim/world.js'), { AI } = await import(S0 + '/sim/ai.js');
 const [, , a, b, mapy, sem, krok = '120'] = process.argv, h = (t) => [...t].reduce((q, z) => (q * 31 + z.charCodeAt(0)) % 999983, 7), cena = (e) => e.def.cost[0] + e.def.cost[1], kill = World.prototype.kill;
 World.prototype.kill = function (e, by) { if (!e.dead && !e.zv && e.owner >= 0 && this.L?.[e.owner]) { const L = this.L[e.owner], k = e.kind === 'b' ? (e.def.hq ? 'hq' : 'st') : e.def.worker ? 'd' : 'v', kdo = by && by.zv ? 'zv' : 'np'; L[k + kdo] = (L[k + kdo] || 0) + (k === 'v' ? cena(e) : 1); } return kill.call(this, e, by); };

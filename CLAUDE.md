@@ -79,7 +79,7 @@ národa), `foto.mjs` (libovolná scéna), `bitva.mjs`, `efekty.mjs`, `titul.mjs`
 
 | Sešna  | Větev           | Co dělá                                                  |
 | ------ | --------------- | -------------------------------------------------------- |
-| hlavní | `vyvoj`, `main` | verze 2.4: vyrovnanost, soupeř, vydání, dokumenty        |
+| hlavní | `vyvoj`, `main` | vývoj, vyrovnanost národů, vydání, dokumenty             |
 | úrovně | `urovne`        | hotovo a připojeno ve verzi 2.5.0, větev se už nepoužívá |
 
 Do cizí větve se neposílá. Deník `.std/journal.jsonl` se při slučování spojuje řádek po řádku.

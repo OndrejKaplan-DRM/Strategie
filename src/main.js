@@ -19,6 +19,7 @@ import { LIGHT_OPT, VYCHOZI, ZASOBY } from './ui/menu_bitva.js';
 import { buildMap } from './sim/mapgen.js';
 import { Audio_ } from './audio/audio.js';
 import { el } from './ui/hud.js';
+import { zarizeni } from './ui/zarizeni.js';
 import { ICON_DEFS } from './ui/icons.js';
 import { MAPS } from './data/maps.js';
 import { UNITS } from './data/units.js';
@@ -106,6 +107,7 @@ class App {
     this.stage = new Stage(this);
     this.progress(0.8, 'Zaostření');
     await idle();
+    zarizeni(this.set); // telefonní styl musí platit už v první nabídce, ne až od první bitvy
     this.menu = new Menu(this);
     await this.poz.start();
     await this.E.warm([...this.E.passes, ...this.stage.V.scenes, ...this.por.scenes], (k) =>
@@ -187,6 +189,7 @@ class App {
   resize() {
     clearTimeout(this.rsT);
     this.rsT = setTimeout(() => {
+      zarizeni(this.set, this.session?.input?.touch);
       this.quality.size();
       this.session?.resize();
       if (this.stage) this.stage.r = null;

@@ -23,9 +23,10 @@ verzí v ní nejdou přehrát, uložené pozice platí dál.
 
 **Opravy**
 
+- **Nabídky na telefonu:** styl pro malý displej platí hned od první obrazovky, ne až po první bitvě. Na šířku je hlavní nabídka ve dvou sloupcích a vejde
+  se celá, hráči ve vlastní hře a uložené pozice už nemají tlačítka přes sebe. Zkouška projde všechny obrazovky v šesti velikostech telefonu a tabletu.
 - Graf na výsledkové obrazovce nemá na telefonu popisky přes sebe.
 - Soupeř nespadne, když má v misi zakázaný průduch nebo centrálu.
-- Záznam mise se zase přehraje do konce (ve verzi 2.4.0 se zastavil hned na začátku).
 
 ## 2.4.0 (25. 12. 2026)
 

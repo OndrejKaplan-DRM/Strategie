@@ -46,7 +46,7 @@ export default async (p, T) => {
       };
       for (const b of document.querySelectorAll('.menu button, .menu select, .menu input')) {
         if (!vis(b)) continue;
-        b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        b.scrollIntoView({ block: 'center', inline: 'center' });
         const r = b.getBoundingClientRect(),
           x = r.left + r.width / 2,
           y = r.top + r.height / 2;

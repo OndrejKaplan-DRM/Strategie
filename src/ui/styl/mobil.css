@@ -405,6 +405,47 @@
   height: 20vh;
 }
 
+/* hráči ve vlastní hře: volby pod jménem, každá skupina na vlastním řádku */
+.stojato .row {
+  grid-template-columns: 2.6em minmax(0, 1fr);
+}
+.stojato .row .kdo {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 0.35em 0.8em;
+}
+.stojato .row .ss {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+}
+.stojato .row .seg button {
+  padding-left: 0.6em;
+  padding-right: 0.6em;
+}
+/* hlavní nabídka na šířku: položky ve dvou sloupcích vedle sebe, úvodní věty se nevejdou */
+.lezato .scr {
+  padding-top: 14px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+.lezato .scr > .logo {
+  font-size: 60px;
+  flex: none;
+}
+.lezato .tagl {
+  display: none;
+}
+.lezato .scr > .nav {
+  display: grid;
+  grid-template-rows: repeat(5, auto);
+  grid-auto-flow: column;
+  gap: 0.2em 2.4em;
+  justify-content: start;
+}
+.lezato .nav.dlouha button {
+  font-size: 1.6em;
+}
+
 /* na výšku: deska přes celou šířku, lišty nad ní */
 .stojato .lista.vpravo {
   right: 8px;

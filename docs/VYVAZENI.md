@@ -199,26 +199,26 @@ Obě strany hraje Velitel. Každá dvojice hraje každé otevření proti každ�
 | Dvojice          | Výhry   | Podíl prvního | 95% interval | Podíl podle četnosti otevření |
 | ---------------- | ------- | ------------- | ------------ | ----------------------------- |
 | Molot – Benthos  | 59 : 66 | 47 %          | 39–56 %      | 45 %                          |
-| Benthos – Pluton | 67 : 58 | 54 %          | 45–62 %      | 53 %                          |
-| Pluton – Molot   | 57 : 57 | 50 %          | 41–59 %      | 47 %                          |
+| Benthos – Pluton | 71 : 54 | 57 %          | 48–65 %      | 58 %                          |
+| Pluton – Molot   | 71 : 48 | 60 %          | 51–68 %      | 60 %                          |
 
 | Národ   | Výhry     | Podíl | otevření vyrovnané | otevření rychlý útok | otevření hospodářské |
 | ------- | --------- | ----- | ------------------ | -------------------- | -------------------- |
-| Molot   | 116 z 239 | 49 %  | 60 %               | 38 %                 | 47 %                 |
-| Benthos | 133 z 250 | 53 %  | 64 %               | 39 %                 | 57 %                 |
-| Pluton  | 115 z 239 | 48 %  | 52 %               | 44 %                 | 48 %                 |
+| Molot   | 107 z 244 | 44 %  | 52 %               | 38 %                 | 41 %                 |
+| Benthos | 137 z 250 | 55 %  | 72 %               | 38 %                 | 54 %                 |
+| Pluton  | 125 z 244 | 51 %  | 64 %               | 44 %                 | 44 %                 |
 
 | Mapa           | Molot | Benthos | Pluton |
 | -------------- | ----- | ------- | ------ |
-| Přehrada Sigma | 15    | 18      | 20     |
-| Solné zrcadlo  | 16    | 23      | 12     |
-| Ossarium       | 16    | 21      | 16     |
-| Kaldera        | 20    | 20      | 14     |
-| Acheron        | 19    | 20      | 13     |
-| Lethe          | 12    | 18      | 24     |
-| Relé Lambda    | 18    | 13      | 16     |
+| Přehrada Sigma | 14    | 20      | 20     |
+| Solné zrcadlo  | 14    | 19      | 19     |
+| Ossarium       | 14    | 24      | 14     |
+| Kaldera        | 19    | 16      | 19     |
+| Acheron        | 13    | 19      | 21     |
+| Lethe          | 18    | 23      | 10     |
+| Relé Lambda    | 15    | 16      | 22     |
 
-Partií 378, z toho 14 bez vítěze do 40 minut. Obvyklá délka 15 minut.
+Partií 384, z toho 15 bez vítěze do 40 minut. Obvyklá délka 14 minut.
 
 <!-- /tab -->
 
@@ -273,10 +273,11 @@ Ve verzi 2.4.0 to neplatilo pro Pluton: vyhrál tak 28 ze 72 partií (39 %), Mol
 výzkumem je Pluton stejně silný jako dřív, bez něj slabší: 23 výher z 96 (24 %). Benthos a Pluton s výzkumem ho teď porážejí ve čtyřech partiích z pěti, Molotu
 to dělá potíže dál (13 z 32).
 
-**Co by pomohlo víc, a zatím to nejde.** Rozbor bitev (`tools/mereni/bitvy.mjs`) ukázal, že strana s výzkumem kolem šesté minuty sama vyrazí se slabším vojskem
-k cizí základně, ztratí tam 800 až 1 300 surovin, obránce nic, a protiútok ji dorazí. Když Velitel poprvé vyráží až se čtyřmi výzkumy (`vycka` v `ai_plany.js`), vyhraje
-strana bez výzkumu jen 10 partií z 93. Jenže se tím rozbije běžná hra: Benthos porážel Pluton v 64 % a Pluton Molot v 68 % (202 partií). Brzké útoky totiž drží
-rychlejší rozvoj Benthosu a Plutonu zkrátka. Vrátit se k tomu jde jen spolu s novými čísly pro obě dvojice.
+**Co by pomohlo víc, a zatím je to vypnuté.** Rozbor bitev (`tools/mereni/bitvy.mjs`) ukázal, že strana s výzkumem kolem šesté minuty sama vyrazí se slabším
+vojskem k cizí základně, ztratí tam 800 až 1 300 surovin, obránce nic, a protiútok ji dorazí. Když Velitel poprvé vyráží až se čtyřmi výzkumy (`vycka`
+v `ai_plany.js`), vyhraje strana bez výzkumu jen 10 partií z 93. V běžné hře ale tehdy Benthos porážel Pluton v 64 % a Pluton Molot v 68 % (202 partií). Část toho
+dělají nová čísla Plutonu sama: bez čekání je to 57 a 60 % (258 partií) a rozdíl mezi oběma měřeními je v mezích náhody. Nejdřív se proto musí dorovnat obě
+dvojice a teprve pak čekání zkusit znovu.
 
 Nepomohlo: otočit vojsko před přesilou, srazit ho dohromady až u cizí základny, vázat lom paprsku Refractoru na výzkum, ubrat mu ránu proti lehkým strojům
 a stavět halu pro těžké stroje později. Podrobnosti jsou v deníku.

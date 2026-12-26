@@ -20,6 +20,7 @@ const SADA = [
   ['hlasy', 1280, 720],
   ['preklad', 1536, 864],
   ['velikosti', 1536, 864],
+  ['velikosti', 390, 844, { TOUCH: '1', DPR: '2' }],
   ['stavba', 1536, 864],
   ['bunkr', 1536, 864],
   ['transport', 1536, 864],

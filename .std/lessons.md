@@ -5,7 +5,6 @@
 - **`xatlas.add_uv_mesh` slepí ostrovy se shodnou hranou v UV.** Před balením dej každý ostrov na vlastní místo. Rozsah: xatlas 0.0.11.
 - **Vzhled posuzuj ze hry, ne z nástroje.** Blender ukázal hezký vak, hra „oči“; Blender hezký kouř, hra zakrytou bitvu. Rozsah: všude.
 - **Test cyklu najde, co počty kreslení ne.** Po každé partii zůstávalo v grafice 106 geometrií. Rozsah: všechny hry s více partiemi.
-- **Svítící plochy zeslabuj podle denního světla** a jejich barvu drž tmavou, jinak ve dne vypadají jako oranžový nebo bílý nátěr.
 - **Dělení souborů skriptem + shoda dvou celých partií** (stejné semínko před a po) dovolí přeskládat i simulaci bez obav.
 - **Nevyrovnané partie nejdřív znamenají nestejné hospodářství nebo rozum soupeře, ne čísla jednotek.** Porovnej v míru vytěžené suroviny po
   minutách, vypiš odmítnuté rozkazy, co soupeř chce a kupuje **a co mu leží ve skladu**. Když přídavek surovin výsledkem nepohne, ztrácí se
@@ -31,11 +30,11 @@
   je 0,70–0,92, s ostatními pod 0,61. Rozsah: obsazování hlasů.
 - **Čitelnost dělá odstín a obrys, ne jas.** Zesvětlení kusů nic nezvedlo (54 → 48 %), nátěr v barvě hráče a linka ano (v noci 26 → 71 %).
   U ostnatých tvarů linku ztenčit, jinak je slije do skvrny. Rozsah: hry shora. Důkaz: `test/scen/citelnost.mjs`, `docs/GRAFIKA.md`.
-- **Opotřebení hran sní barvu tenkým plechům.** Blatníky skončily jako holá ocel a stroj splynul se zemí; chtějí vlastní nátěr
-  (`tymova()` v `blender/hut_d.py`). Rozsah: zapékané modely strojů.
 - **Rovnováhu nesuď ze dvou map.** Tatáž pravidla: dvě mapy 58 % pro Molot, druhé dvě 40 %, dohromady 49 %. Důkaz: `docs/VYVAZENI.md`.
-- **Zkouška nesmí brát „poslední tlačítko“.** Nová lišta ji shodila; prvek hledej podle jména. Shoda okolností: ukázala i skutečnou vadu
-  (divák na telefonu viděl povely). Důkaz: `test/scen/divak.mjs`.
 - **Délku mise řídí tempo soupeře, ne čísla strojů.** Strop zázemí rostoucí s časem a věže u nájezdu: medián z 10 na 20 minut. Samotné zpomalení
   partie zkrátilo, soupeř padl při prvním útoku. Rozsah: úrovně proti počítači. Důkaz: `docs/UROVNE.md`.
 - **Herní lištu zkoušej s nejdelším obsahem** (pět úkolů, pětimístná čísla, dvě hlášky). Rozsah: telefon. Důkaz: `test/scen/uroven.mjs`.
+- **Rozbor deníku (26. 12.):** ze 40 chyb 11 v rozumu soupeře, 9 v rozložení na telefonu nebo malém okně, 5 v umístění na mapě, 4 v modelech.
+  Co se opakuje, dostane hlídače: `velikosti.mjs` teď projde nabídky i na telefonu a tabletu.
+- **Většina nápadů na soupeře nevyjde** (18 z 48 nevydařených pokusů). Nejdřív nové chování proti starému na nových semínkách, hned potom i
+  rovnováha národů, a měnit jednu věc naráz: 25. 12. jsem posun rovnováhy připsala čekání soupeře, a půlku dělala nová čísla Plutonu.

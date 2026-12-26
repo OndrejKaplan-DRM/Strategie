@@ -1,19 +1,16 @@
 # Co dál
 
-## Rozdělané: vydání 2.5.0 (větev `spoj25`)
+## Kde se skončilo: vydaná 2.5.0 (26. 12. 2026)
 
-Stav 25. 12. 2026 v 15:05, před pauzou kvůli limitu. Hraje se vydaná 2.4.0; 2.5.0 = zkušební úrovně (větev `urovne`, připojeno po be666a4) + výzkum
-s větší cenou pro Pluton.
+Co má vyzkoušet Ondřej, je v `docs/KONTROLA_2.5.md`. Další kroky v tomhle pořadí:
 
-- **Hotovo:** sloučení, čísla, texty (`CHANGELOG.md`, `docs/VYDANI_TEXT.md`, `docs/VYVAZENI.md` kap. 5), `RULES` 2.5.0, standardy 1.4 bez padlé brány, `npm test`,
-  úrovně přeměřené s novými čísly, ve stránce prošly pruchod, zaznam, ukladani a uroven (počítač i telefon na výšku).
-- **Naměřeno (neúplně, 144 partií, čtyři mapy):** Pluton–Molot 49 %, Benthos–Pluton 57 %, interval ±12.
-- **Zbývá do vydání:**
-  1. `git merge origin/urovne`, kdyby druhá sešna ještě něco přidala, a znovu `npm test`;
-  2. zbytek `node tools/zkousky.mjs` (hlavně urovne_dal, ostra, cyklus, telefon);
-  3. doměřit dvojice na zrcadle, lambdě a acheronu a Molot–Benthos (`tools/otevreni.mjs`, semínko 241), pak `python3 tools/vyvazeni.py`;
-  4. `npm run build`, artefakt, `desktop/vydani.txt` pokus 9, `spoj25` → `vyvoj` → `main`.
-- **Po vydání:** Benthos o kousek lepší než Pluton; soupeř, který čeká na výzkum (`vycka`), jen spolu s novými čísly dvojic; útok s přesilou a průzkumník.
+- [ ] Opravit, co Ondřej při zkoušení najde.
+- [ ] **Dorovnat dvě dvojice** (Pluton–Molot 60 %, Benthos–Pluton 57 %): Refractoru +1 proti lehkým a −1 proti strojům, přeměřit obě
+      (`tools/otevreni.mjs`, nové semínko).
+- [ ] Pak znovu zkusit, aby Velitel vyrazil až se čtyřmi výzkumy (`vycka` v `ai_plany.js`): bez výzkumu by se vyhrávalo 11 % místo 21 %.
+- [ ] Soupeř: útok s přesilou, průzkumník kolem 4. minuty, obrana u věží.
+- [ ] Útočná vlna soupeře roste o 7 bez ohledu na to, kolik vojska smí mít (`need` v `ai_vojsko.js`).
+- [ ] První vlna upgradů proti mase základních strojů (`docs/UPGRADY.md`).
 
 ## Čeká na Ondřeje
 

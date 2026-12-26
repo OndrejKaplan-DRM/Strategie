@@ -1,19 +1,31 @@
 // Všechny obrazovky v několika velikostech: nic nesmí přetékat a každé tlačítko musí jít zasáhnout.
+// S proměnnou TOUCH=1 totéž na telefonu a tabletu: chyby rozložení na malém displeji byly druhá nejčastější příčina v deníku.
+const POCITAC = [
+    [1536, 864],
+    [1366, 768],
+    [1280, 640],
+    [1024, 600],
+    [1920, 1080],
+    [2560, 1300],
+    [1100, 900],
+  ],
+  DOTYK = [
+    [390, 844],
+    [844, 390],
+    [360, 640],
+    [640, 360],
+    [820, 1180],
+    [1180, 820],
+  ];
 export default async (p, T) => {
-  const V = [
-      [1536, 864],
-      [1366, 768],
-      [1280, 640],
-      [1024, 600],
-      [1920, 1080],
-      [2560, 1300],
-      [1100, 900],
-    ],
+  const telefon = process.env.TOUCH === '1',
+    V = telefon ? DOTYK : POCITAC,
     SC = [
       ['hlavni'],
       ['bitva', 'hraci'],
       ['bitva', 'pravidla'],
       ['tazeni'],
+      ['urovne'],
       ['kronika'],
       ['kronika', 'planeta'],
       ['nastaveni'],
@@ -102,6 +114,11 @@ export default async (p, T) => {
       }
     }
   }
+  const konec = () => {
+    console.log('vad:', bad);
+    if (bad) T.errs.push('rozložení: ' + bad + ' vad');
+  };
+  if (telefon) return konec(); // samotnou hru na telefonu hlídá telefon.mjs a uroven.mjs
   await p.setViewportSize({ width: 1536, height: 864 });
   await T.js(() => {
     app.hold = false;
@@ -145,6 +162,5 @@ export default async (p, T) => {
     }
     if (w === 1024 || w === 2560) await T.shot('hra_' + w);
   }
-  console.log('vad:', bad);
-  if (bad) T.errs.push('rozložení: ' + bad + ' vad');
+  konec();
 };

@@ -77,11 +77,10 @@ národa), `foto.mjs` (libovolná scéna), `bitva.mjs`, `efekty.mjs`, `titul.mjs`
 
 ## Souběžné sešny (od 24. 12. 2026)
 
-| Sešna  | Větev           | Co dělá                                                                                |
-| ------ | --------------- | -------------------------------------------------------------------------------------- |
-| hlavní | `vyvoj`, `main` | verze 2.4: vyrovnanost, soupeř, vydání, dokumenty                                      |
-| úrovně | `urovne`        | tři zkušební úrovně podle `docs/ZADANI_UROVNE.md` (tam je i tabulka, kdo smí co měnit) |
-| hlavní | `pluton`        | rozdělaná 2.4.1: Pluton nesmí vyhrávat bez výzkumu (stav v `TODO.md`)                  |
+| Sešna  | Větev           | Co dělá                                                  |
+| ------ | --------------- | -------------------------------------------------------- |
+| hlavní | `vyvoj`, `main` | verze 2.4: vyrovnanost, soupeř, vydání, dokumenty        |
+| úrovně | `urovne`        | hotovo a připojeno ve verzi 2.5.0, větev se už nepoužívá |
 
 Do cizí větve se neposílá. Deník `.std/journal.jsonl` se při slučování spojuje řádek po řádku.
 

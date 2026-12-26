@@ -1,6 +1,6 @@
 # Změny
 
-## 2.5.0 (25. 12. 2026)
+## 2.5.0 (26. 12. 2026)
 
 Tři zkušební úrovně, ve kterých postupně přibývají možnosti, a výzkum, který má pro Pluton větší cenu. Pravidla se změnila: záznamy starších
 verzí v ní nejdou přehrát, uložené pozice platí dál.
@@ -19,9 +19,11 @@ verzí v ní nejdou přehrát, uložené pozice platí dál.
 - Phase Alignment dává Plutonu o čtvrtinu větší ránu za stupeň (dřív 18 %) a jeho zbraně bez výzkumu jsou o 6 % slabší. S prvním výzkumem je stejně
   silný jako dřív.
 - Kdo za Pluton staví jen základní stroje a nezkoumá, vyhraje proti stejně dobrému počítači 24 % partií místo 39 %. Molot a Benthos 13 %.
+- Daň za to: v běžné hře počítačů je Pluton proti Molotu o něco silnější než dřív (60 % partií, předtím 50 %). Dorovná se v příští verzi.
 
-**Oprava**
+**Opravy**
 
+- Graf na výsledkové obrazovce nemá na telefonu popisky přes sebe.
 - Soupeř nespadne, když má v misi zakázaný průduch nebo centrálu.
 
 ## 2.4.0 (25. 12. 2026)

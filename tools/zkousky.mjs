@@ -10,6 +10,7 @@ const SADA = [
   ['klik', 1536, 864],
   ['pruchod', 1536, 864],
   ['zaznam', 1536, 864],
+  ['zaznam_mise', 1536, 864],
   ['ukladani', 1536, 864],
   ['vlastni', 1536, 864],
   ['divak', 1536, 864],

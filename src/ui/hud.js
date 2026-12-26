@@ -445,7 +445,8 @@ export class Hud {
       })
       .join('');
     // na telefonu na výšku jsou hlášky pod úkoly, ne přes ně
-    this.obj.parentElement.parentElement.style.setProperty('--ukoly', this.obj.offsetHeight + 'px');
+    // (v záznamu je místo úkolů lišta diváka a panel úkolů ve stránce není, proto přes kořen)
+    this.root.style.setProperty('--ukoly', this.obj.offsetHeight + 'px');
   }
   /** Dialog z tažení: { name, icon, color, f, text }. */
   /** Kdo mluví v tažení, ten se objeví i v portrétu dole. */

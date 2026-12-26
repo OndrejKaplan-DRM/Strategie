@@ -25,6 +25,7 @@ verzí v ní nejdou přehrát, uložené pozice platí dál.
 
 - Graf na výsledkové obrazovce nemá na telefonu popisky přes sebe.
 - Soupeř nespadne, když má v misi zakázaný průduch nebo centrálu.
+- Záznam mise se zase přehraje do konce (ve verzi 2.4.0 se zastavil hned na začátku).
 
 ## 2.4.0 (25. 12. 2026)
 

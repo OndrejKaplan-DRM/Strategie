@@ -24,9 +24,40 @@ function postav(W, me, R, dej, typ, x, z) {
   return !!s && !!w && dej([w.id], { t: 'build', type: typ, ...s });
 }
 
+/** Karbid k vraku, který chce úkol `id`. Počítačový hráč ho nechá být (script), jinak by ho hned poslal zpátky těžit. */
+function kVraku(W, M, id, dej) {
+  const m = M.spots.find((q) => q.id === id);
+  if (!m) return false;
+  const u = W.get(M.sberac) || delnici(W).sort((a, b) => hyp(a.x - m.x, a.z - m.z) - hyp(b.x - m.x, b.z - m.z))[0];
+  if (!u) return false;
+  M.sberac = u.id;
+  u.script = true;
+  if (u.order.t !== 'move' && hyp(u.x - m.x, u.z - m.z) > 2.6) dej([u.id], { t: 'move', x: m.x, z: m.z });
+  return true;
+}
+
 /** Vojsko, jaké napovídá zadání; přepínač --kordity ho vymění za samé základní stroje. */
 const KORDITY = globalThis.process?.argv.includes('--kordity') ? { nytar: 1 } : null,
   SMES = KORDITY || { nytar: 0.3, topic: 0.2, beran: 0.28, houfnice: 0.17, magnet: 0.05 };
+/** S přepínačem --civky si hráč ve druhé úrovni dojde i pro nepovinný vrak: osm strojů napřed, Karbid za nimi. */
+const CIVKY = globalThis.process?.argv.includes('--civky');
+function proCivky(W, M) {
+  const m = M.spots.find((q) => q.id === 'civ'),
+    dej = (l, c) => command(W, 0, l, c);
+  if (!m) {
+    for (const i of [M.sberac, ...(M.parta || [])]) if (W.get(i)) W.get(i).script = false;
+    M.parta = M.sberac = null;
+    return;
+  }
+  const volni = vojsko(W).filter((u) => !u.script);
+  if (!M.parta && volni.length >= 16) {
+    M.parta = ids(volni.slice(0, 8));
+    for (const i of M.parta) W.get(i).script = true;
+    dej(M.parta, { t: 'amove', x: m.x, z: m.z - 3 });
+  }
+  if (M.parta && !W.units.some((u) => !u.dead && u.owner === 1 && hyp(u.x - m.x, u.z - m.z) < 12))
+    kVraku(W, M, 'civ', dej);
+}
 /**
  * Za hráče hraje stejný soupeř jako proti němu; zákazy úrovně si vyškrtne z plánu. Dovednost pod 1 je klidný člověk: rozhoduje se po dvou
  * vteřinách, dílny mu občas stojí a vyrazí až s pořádným vojskem.
@@ -44,7 +75,10 @@ const pocitac =
         return Object.fromEntries(druhy.map((t) => [t, (smes[t] || 0) / n]));
       };
     me.human = false; // soupeř ložiska zná, ale člověku hra dovolí stavět jen tam, kam se už podíval
-    return () => ai.step();
+    return () => {
+      ai.step();
+      if (CIVKY && W.tick % 40 === 0) proCivky(W, M);
+    };
   };
 
 export const BOTI_UROVNI = {
@@ -79,6 +113,7 @@ export const BOTI_UROVNI = {
         dej(ids(a), { t: 'amove', x: utok.x, z: utok.z });
         return;
       }
+      if (W.over && kVraku(W, M, 'jim', dej)) return;
       M.jde ||= a.length >= 20;
       if (M.jde && a.length < 4) M.jde = false;
       const c = cizi(W);

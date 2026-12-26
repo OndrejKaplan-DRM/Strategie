@@ -9,6 +9,7 @@ import { Quality } from './game/quality.js';
 import { Vykon } from './ui/vykon.js';
 import { Session } from './game/session.js';
 import { mise } from './game/missions.js';
+import { pridejZisk } from './game/mise/urovne.js';
 import { Ukladani } from './game/ukladani.js';
 import { Stage } from './ui/stage.js';
 import { loadEnv } from './gfx/pbr.js';
@@ -326,6 +327,7 @@ class App {
       mid: id,
       diff,
       ...volby,
+      ...(m.prenos && { prenos: m.prenos(store.get('urovneZisk', {})) }), // co si hráč nese z předchozí úrovně; patří k partii, tedy i do záznamu
       seed: 1 + Math.floor(Math.random() * 1e6),
       title: m.tise ? m.sub : m.name, // jméno tiché mise se hráč dozví až na jejím konci
     });
@@ -420,6 +422,8 @@ class App {
       const d = store.get('tazeni', {});
       d[S.mission.def.id] = 1;
       store.set('tazeni', d);
+      const { zisk, def } = S.mission;
+      if (zisk) store.set('urovneZisk', pridejZisk(store.get('urovneZisk', {}), def.id, zisk));
     }
     S.hud.root.classList.add('off');
     this.menu.open('konec', { S, win, text, zaznam: S.odRozkazu && zaznam, watch: S.replaying });

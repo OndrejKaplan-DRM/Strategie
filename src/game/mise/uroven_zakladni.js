@@ -1,11 +1,25 @@
 // ── Úroveň 1: První závod ──
 // Zkouška, jestli hráč rozumí hře: těžit, postavit pár staveb, vycvičit vojsko a dojít s ním k nepříteli. Nic víc tu není.
 import { P, K } from './skript.js';
-import { bezneKonce, odTedka, omez, pocitej, postaveno, povaha, vycviceno, vyhra, zbyva } from './urovne.js';
+import {
+  bezneKonce,
+  odnes,
+  odTedka,
+  omez,
+  pocitej,
+  postaveno,
+  povaha,
+  rozebirej,
+  vrak,
+  vycviceno,
+  vyhra,
+  zbyva,
+} from './urovne.js';
 
 const BLOKU = 4,
   ARZENALU = 1,
-  KORDITU = 20;
+  KORDITU = 20,
+  JIMKA = [50.5, 18.5]; // průduch za kolonií; z trosek jímky je Kondenzátor pro další úroveň
 
 export const U1 = {
   id: 'zakladni',
@@ -25,7 +39,12 @@ export const U1 = {
     'Postav základnu, vycvič vojsko a znič kolonii Benthosu na druhé straně údolí.',
     'Umíš zatím jen to nejnutnější. Soupeř na tom není líp.',
   ],
-  goals: ['Postav čtyři Energobloky a Arzenál', 'Vycvič dvacet Korditů', 'Znič kolonii Benthosu'],
+  goals: [
+    'Postav čtyři Energobloky a Arzenál',
+    'Vycvič dvacet Korditů',
+    'Znič kolonii Benthosu',
+    'Rozeber trosky jejich jímky',
+  ],
   // setmí se chvíli před prvním útokem (4:35) a na odvetu je u kolonie světlo (5:20 až 10:30)
   light: { period: 520, share: 0.6, wave: 2.4, dir: 2.54, phase: 0.23 },
   cap: 60,
@@ -90,8 +109,7 @@ export const U1 = {
     omez(W, U1.vrstva);
     bezneKonce(W);
     // Kolonie se nerozrůstá: má pevný počet staveb, a tím i nejvíc krabů, kolik uživí. Rekrut by jich jinak měl v páté minutě devatenáct.
-    // Jímka na průduchu je tu kvůli nálezu na konci.
-    M.bld('vak', 1, 50.5, 18.5);
+    M.bld('vak', 1, ...JIMKA);
     M.bld('lihen', 1, 36, 13);
     if (d) M.bld('polyp', 1, 43.5, 20.5);
     if (d > 1) M.bld('lihen', 1, 36, 7);
@@ -124,7 +142,12 @@ export const U1 = {
     ];
     zbyva(M, W, 'kol', 'Znič kolonii Benthosu');
     if (hotovo[2] && M.once('cesta')) M.ping(43.5, 13);
-    if (W.over && hotovo.every(Boolean))
-      vyhra(M, 'V troskách zůstala jímka na helium-3. Od příští úrovně umíš postavit Kondenzátor.');
+    if (!W.builds.some((b) => !b.dead && b.type === 'vak') && M.once('trosky'))
+      vrak(M, 'jim', 'Rozeber trosky jímky', 'Vyber Karbid a pravým tlačítkem ho pošli k troskám za kolonií.', JIMKA);
+    const jimka = rozebirej(M, W, 'jim', 'Rozeber trosky jímky');
+    if (W.over && jimka && hotovo.every(Boolean)) {
+      odnes(M, W, ['jimka']);
+      vyhra(M, 'Víš, jak zachytit helium-3. Od příští úrovně umíš postavit Kondenzátor.');
+    }
   },
 };

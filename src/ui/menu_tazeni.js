@@ -15,6 +15,20 @@ import { el } from './hud.js';
 import { seg } from './spolecne.js';
 
 const veta = (l) => l.join(', ').replace(/, ([^,]*)$/, ' a $1');
+const zisky = () => store.get('urovneZisk', {});
+/** Věta pod dohranou úrovní: co si z ní hráč odnesl a co tam ještě leží. */
+const odneseno = (m) => {
+  const z = zisky()[m.id];
+  if (!z || !m.lezi) return '';
+  const co = [...z.veci.map((v) => m.lezi[v]).filter(Boolean)],
+    zbylo = Object.keys(m.lezi).filter((v) => !z.veci.includes(v));
+  return [
+    co.length && `Odnesl sis: ${veta(co)}.`,
+    zbylo.length && `Leží tu ještě: ${veta(zbylo.map((v) => m.lezi[v]))}.`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+};
 
 /** Metody třídy Menu (this = nabídka). */
 export const MenuTazeni = {
@@ -93,6 +107,7 @@ export const MenuTazeni = {
       if (L.some((m, i) => m.vrstva && !open(i))) l.append(odemkni());
       const m = L[cur],
         ukoly = m.tise && !done[m.id] ? ['Zjistíš na místě'] : m.goals,
+        neseno = odneseno(m),
         souper = m.souperi && store.get('uroven3Souper', m.souperi[0]);
       if (Z)
         Z.replaceChildren(
@@ -103,7 +118,7 @@ export const MenuTazeni = {
           )
         );
       B.className = `brief pan f-${m.f}`;
-      B.innerHTML = `<h2>${jmeno(m)}<button class="cist"${hlasyMise(m) && m.brief.length ? '' : ' hidden'} aria-label="Přečíst zadání znovu" title="Přečíst zadání znovu">${icon('zvuk')}</button></h2><div class="scroll" style="flex:1;min-height:0">${m.brief.map((t) => `<p>${t}</p>`).join('')}<div class="mrow"><canvas class="mprev"></canvas><div><h2 style="font-size:1.2em">Úkoly</h2><ul>${ukoly.map((t) => `<li>${t}</li>`).join('')}</ul>${m.delka ? `<p class="dd">Asi ${m.delka}.</p>` : ''}${m.odkud ? `<p class="dd odk">${m.odkud}</p>` : ''}</div></div></div>${
+      B.innerHTML = `<h2>${jmeno(m)}<button class="cist"${hlasyMise(m) && m.brief.length ? '' : ' hidden'} aria-label="Přečíst zadání znovu" title="Přečíst zadání znovu">${icon('zvuk')}</button></h2><div class="scroll" style="flex:1;min-height:0">${m.brief.map((t) => `<p>${t}</p>`).join('')}<div class="mrow"><canvas class="mprev"></canvas><div><h2 style="font-size:1.2em">Úkoly</h2><ul>${ukoly.map((t) => `<li>${t}</li>`).join('')}</ul>${m.delka ? `<p class="dd">Asi ${m.delka}.</p>` : ''}${m.odkud ? `<p class="dd odk">${m.odkud}</p>` : ''}${neseno ? `<p class="dd odk">${neseno}</p>` : ''}</div></div></div>${
         m.souperi
           ? `<div class="opt sou"><span>Soupeř</span>${seg(
               m.souperi.map((f) => [f, FACTIONS[f]?.name || 'Náhoda']),
@@ -181,20 +196,26 @@ export const MenuTazeni = {
   /** Co hráč v úrovni smí postavit, vyrobit a vyzkoumat; co přibylo proti minulé, je zvýrazněné. */
   smis(m, znovu) {
     const o = moznosti(m.f, m.vrstva),
+      nese = m.prenos?.(zisky()) || { vyzkum: [], chybi: [] },
       veci = [...o.stavby, ...o.stroje],
       M = models(),
-      chybi = veci.map(([id]) => id).filter((id) => !M.has(id)),
-      ic = chybi.length ? {} : this.app.iconsFor(0),
+      nemaji = veci.map(([id]) => id).filter((id) => !M.has(id)),
+      ic = nemaji.length ? {} : this.app.iconsFor(0),
       jm = (id) => (UNITS[id] || BUILDINGS[id]).name,
+      vyz = (l) => veta(l.map((id) => UPGRADES[id].name[m.f])),
       radek = (l) =>
         l
-          .map(
-            ([id, nove]) =>
-              `<span class="vec${nove ? ' nove' : ''}" title="${jm(id)}${nove ? ', nové' : ''}">${ic[id] ? `<img src="${ic[id]}" alt="">` : '<i></i>'}<small>${jm(id)}</small></span>`
-          )
+          .map(([id, nove]) => {
+            const chybi = nese.chybi.includes(id);
+            return `<span class="vec${chybi ? ' chybi' : nove ? ' nove' : ''}" title="${jm(id)}${chybi ? ', chybí' : nove ? ', nové' : ''}">${ic[id] ? `<img src="${ic[id]}" alt="">` : '<i></i>'}<small>${jm(id)}</small></span>`;
+          })
           .join('');
-    if (chybi.length) M.load(chybi).then(znovu);
-    const v = o.vyzkum.map(([id]) => UPGRADES[id].name[m.f]);
-    return `<h2 style="font-size:1.2em">Co umíš</h2><div class="veci">${radek(veci)}</div><p class="dd">${v.length ? `Výzkum: ${veta(v)}.` : 'Výzkum zatím žádný.'}</p>`;
+    if (nemaji.length) M.load(nemaji).then(znovu);
+    const vety = [
+      o.vyzkum.length ? `Výzkum: ${vyz(o.vyzkum.map(([id]) => id))}.` : 'Výzkum zatím žádný.',
+      nese.vyzkum.length && `Hotový z minulé úrovně: ${vyz(nese.vyzkum)}.`,
+      ...nese.chybi.map((id) => `${jm(id)} chybí: ${m.proc[id]}`),
+    ].filter(Boolean);
+    return `<h2 style="font-size:1.2em">Co umíš</h2><div class="veci">${radek(veci)}</div>${vety.map((t) => `<p class="dd">${t}</p>`).join('')}`;
   },
 };

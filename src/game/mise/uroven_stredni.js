@@ -1,13 +1,29 @@
 // ── Úroveň 2: Druhé ložisko ──
 // Přibývá helium-3, těžké stroje a první stupně výzkumu. Pluton má stejná omezení, jen je o kousek napřed: stojí mu už druhá základna.
 import { P, K } from './skript.js';
-import { bezneKonce, odTedka, omez, povaha, predej, styl, tempo, vyhra, zbyva } from './urovne.js';
+import {
+  bezneKonce,
+  odnes,
+  odTedka,
+  omez,
+  povaha,
+  predej,
+  rozebirej,
+  styl,
+  tempo,
+  vrak,
+  vyhra,
+  zbyva,
+} from './urovne.js';
 import { hyp } from '../../core/math.js';
 
 const TEZBA = [0.65, 0.68, 0.74]; // kolik Pluton vytěží proti běžné partii
 /** Kolik Daystarů smí Pluton zrovna mít: přibývají s časem až po strop, na těžší obtížnosti rychleji a víc. */
 const daystaru = (d, t) => Math.min(2 + t / K(d, 95, 90, 80), K(d, 8, 8, 9));
 const DRUHE = [12.5, 37.5]; // ložisko, které má hráč obsadit; vedle leží vrak stroje Plutonu
+const TRANSPORTER = [56.5, 75.5]; // vrak ve slepém koutě na jihovýchodě: cívky na Tokamak, kdo pro ně nedojde, ve třetí úrovni ho nemá
+
+const CIVKY = 'Nepovinné: rozeber vrak transportéru';
 
 export const U2 = {
   id: 'stredni',
@@ -17,6 +33,8 @@ export const U2 = {
   sub: 'Střední: Pluton je o kousek napřed',
   delka: '15 až 25 minut',
   odkud: 'Kondenzátor je podle jímky, která zůstala po Benthosu. Helium-3 pohání Kombinát i Blok VX.',
+  /** Co se dá z úrovně odnést do další. */
+  lezi: { civky: 'cívky na Tokamak' },
   needBase: true,
   cam: [16, 65],
   camV: [11, 67],
@@ -29,7 +47,12 @@ export const U2 = {
     'Udrž základnu, než se setmí. Štíty Plutonu se nabíjejí světlem, ve tmě mu dojdou.',
     'Potom obsaď druhé ložisko a znič ho. Pluton má totéž co ty, jen začal dřív.',
   ],
-  goals: ['Udrž základnu, než se setmí', 'Postav Konvertor u druhého ložiska', 'Znič Pluton'],
+  goals: [
+    'Udrž základnu, než se setmí',
+    'Postav Konvertor u druhého ložiska',
+    'Znič Pluton',
+    'Nepovinné: rozeber vrak transportéru',
+  ],
   // nad oběma základnami zhasne naráz, asi v šesté minutě
   light: { period: 620, share: 0.62, wave: 2.4, dir: 0.785, phase: 0.04 },
   cap: 120,
@@ -75,6 +98,7 @@ export const U2 = {
       { t: 'fulgurit', x: 28, z: 34, r: 1 },
       { t: 'kost', x: 60, z: 70, r: 1.3, rot: 0.6 },
       { t: 'vrak', x: 21, z: 32.5, r: 1.3, rot: 0.5, once: 1 },
+      { t: 'vrak', x: TRANSPORTER[0], z: TRANSPORTER[1], r: 1.7, rot: 2.1, once: 1 },
     ],
   },
   players: (d) => [
@@ -111,10 +135,11 @@ export const U2 = {
     M.bld('cocka', 1, 61, 37);
     M.bld('zkusebna', 1, 60, 17);
     M.bld('kur', 1, 65, 21);
-    // Pulsary na stráži: na samotné Kordity platí, na Impaktory a Megatony ne
-    M.unit('kanon', 1, 61, 41, K(d, 1, 1, 2), { t: 'hold' });
-    M.unit('kanon', 1, 58, 27, 1, { t: 'hold' });
+    // Pulsary na stráži: paprsek projde celou řadou Korditů, Impaktor ho ustojí a Megaton má delší dostřel
+    M.unit('kanon', 1, 62, 40, K(d, 1, 2, 3), { t: 'hold' });
+    M.unit('kanon', 1, 59, 25, 1, { t: 'hold' });
     predej(W, M.unit('stripek', 1, x - 3.5, z, K(d, 2, 4, 6)));
+    M.unit('tenor', 1, 57.5, 70.5, K(d, 3, 4, 6), { t: 'hold' }); // hlídka u vraku transportéru
     for (const id of ['utok1', 'lesk1']) W.finishResearch(nepr, id, W.builds[1]);
     nepr.ban.add('vrt'); // jinak by po vytěžení ložisek těžil dál z hloubky a hráč ne
     tempo(W, 1, daystaru(d, 0));
@@ -144,8 +169,18 @@ export const U2 = {
     nepr.ai.waveN = Math.min(nepr.ai.waveN, K(M.diff, 2, 2, 3)); // vlny přestanou růst, jinak by čekal na vojsko, jaké už nepostaví
     nepr.bonus = TEZBA[M.diff] * Math.max(W.t > 1200 ? 0.1 : 0.3, 1 - Math.max(0, W.t - 600) / 480);
     const b = W.builds.find((q) => q.owner === 0 && q.def.hq && !q.dead);
-    if (b && W.t > 60 && W.light.at(b.x, b.z) < 0.3 && M.done('drz'))
+    if (b && W.t > 60 && W.light.at(b.x, b.z) < 0.3 && M.done('drz')) {
       M.zprava('Setmělo se. Štíty Plutonu se teď nenabíjejí.');
+      vrak(
+        M,
+        'civ',
+        CIVKY,
+        'Leží na jihovýchodě a hlídá ho pár Paragonů. Dojdi tam s vojskem a Karbidem.',
+        TRANSPORTER
+      );
+    }
+    if (rozebirej(M, W, 'civ', CIVKY) && M.once('civky'))
+      M.zprava('Cívky z vraku udrží plazmu. Ve třetí úrovni z nich bude Tokamak.');
     const druha = W.builds.find(
       (q) => q.owner === 0 && q.def.hq && q.ready && !q.dead && hyp(q.x - DRUHE[0], q.z - DRUHE[1]) < 9
     );
@@ -154,7 +189,15 @@ export const U2 = {
       M.zprava('Vrak u ložiska je stroj Plutonu. Z jeho optiky máš Dálkoměr.');
     }
     zbyva(M, W, 'kol', 'Znič Pluton');
-    if (W.over && M.goals.every((g) => g.done || g.id === 'drz'))
-      vyhra(M, 'V troskách zůstaly supravodivé cívky. V příští úrovni z nich postavíš Tokamak.');
+    if (W.over && M.goals.every((g) => g.done || g.id === 'drz' || g.id === 'civ')) {
+      const ma = !!M.flags.civky;
+      odnes(M, W, ma ? ['civky'] : []);
+      vyhra(
+        M,
+        ma
+          ? 'Cívky z vraku máš. V příští úrovni z nich postavíš Tokamak.'
+          : 'Cívky zůstaly ve vraku transportéru. Příští úroveň začneš bez Tokamaku.'
+      );
+    }
   },
 };

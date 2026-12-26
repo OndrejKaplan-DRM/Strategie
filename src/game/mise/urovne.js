@@ -4,6 +4,7 @@ import { UNITS } from '../../data/units.js';
 import { BUILDINGS } from '../../data/buildings.js';
 import { UPGRADES } from '../../data/upgrades.js';
 import { plan } from '../../sim/ai_plany.js';
+import { hyp } from '../../core/math.js';
 
 /** Co přidá vrstva 1, 2 a 3; vyšší má i všechno z nižších. Každá stavba, jednotka a výzkum národa patří právě do jedné. */
 export const VRSTVY = {
@@ -126,14 +127,60 @@ export function zbyva(M, W, id, text) {
     ).length,
     g = M.goals.find((q) => q.id === id);
   if (!g || g.done) return;
-  if (W.over?.team === W.players[0].team) M.done(id);
-  else M.text(id, `${text} (zbývá ${n} ${n === 1 ? 'stavba' : n > 1 && n < 5 ? 'stavby' : 'staveb'})`);
+  if (W.over?.team === W.players[0].team) {
+    M.text(id, text);
+    M.done(id);
+  } else M.text(id, `${text} (zbývá ${n} ${n === 1 ? 'stavba' : n > 1 && n < 5 ? 'stavby' : 'staveb'})`);
 }
 /** Vymění radu pod úkolem; rada má mluvit o tom, co hráč ještě nemá. */
 export function porad(M, id, tip) {
   const g = M.goals.find((q) => q.id === id);
   if (g && g.tip !== tip) g.tip = tip;
 }
+
+// ── co si hráč odnáší do další úrovně ──
+/** Kolik hotových výzkumů si hráč nese dál. Je to odměna za zkoumání, víc by z další úrovně udělalo procházku. */
+const NESE = 3;
+/** Úkol dojít s Karbidem k vraku a rozebrat ho. Místo je vidět v krajině i na malé mapě. */
+export function vrak(M, id, text, tip, [x, z]) {
+  M.goal(id, text, tip);
+  M.spots.push({ id, x, z, r: 2.2 });
+  M.ping(x, z);
+}
+/** Karbid u vraku ho za šest vteřin rozebere, procenta jsou v úkolu. Když žádný Karbid nežije, zvládne to kdokoli. Vrátí true, když je hotovo. */
+export function rozebirej(M, W, id, text, s = 6) {
+  const g = M.goals.find((q) => q.id === id),
+    m = M.spots.find((q) => q.id === id);
+  if (!g || !m) return !!g?.done;
+  const moje = W.units.filter((u) => u.owner === 0 && !u.dead),
+    karbid = moje.some((u) => u.def.worker),
+    r = (M.rozbor ||= {});
+  if (moje.some((u) => (u.def.worker || !karbid) && hyp(u.x - m.x, u.z - m.z) < 3.4)) r[id] = (r[id] || 0) + 0.25; // tick() běží čtyřikrát za vteřinu
+  if (r[id]) M.text(id, `${text} (${Math.min(100, Math.round((r[id] / s) * 100))} %)`);
+  if (!(r[id] >= s)) return false;
+  M.spots = M.spots.filter((q) => q.id !== id);
+  return M.done(id);
+}
+/** Co si hráč z úrovně odnese: věci z vraků a výzkum, který dokončil. Uloží se až s výhrou (App.finish). */
+export function odnes(M, W, veci) {
+  M.zisk = { veci, vyzkum: [...W.players[0].tech] };
+}
+/** Přidá zisk k tomu, co už hráč má: nalezené se neztrácí, výzkum platí z té partie, kde ho bylo víc. */
+export function pridejZisk(vse, id, z) {
+  const m = vse[id] || { veci: [], vyzkum: [] };
+  return {
+    ...vse,
+    [id]: {
+      veci: [...new Set([...m.veci, ...z.veci])],
+      vyzkum: z.vyzkum.length >= m.vyzkum.length ? z.vyzkum : m.vyzkum,
+    },
+  };
+}
+/** S čím hráč do úrovně přichází: hotové výzkumy a co mu chybí. Kdo předchozí úroveň přeskočil, o nic nepřijde. */
+export const prines = (z, chce) => ({
+  vyzkum: (z?.vyzkum || []).slice(0, NESE),
+  chybi: z ? Object.keys(chce).filter((co) => !z.veci.includes(chce[co])) : [],
+});
 
 /** Vítězství i s větou, co hráč z úrovně získal. */
 export function vyhra(M, text) {

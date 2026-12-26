@@ -1,7 +1,7 @@
 // ── Úroveň 3: Plné nasazení ──
 // Běžná partie bez zákazů na největší mapě: pět ložisek na hráče, zvěř, zahalená místa i výkyvy světla. Národ soupeře si hráč vybírá.
 import { P, K } from './skript.js';
-import { bezneKonce, odTedka, omez, porad, povaha, styl, tempo, vyhra, zbyva } from './urovne.js';
+import { bezneKonce, odTedka, omez, porad, povaha, prines, styl, tempo, vyhra, zbyva } from './urovne.js';
 import { FACTIONS } from '../../data/factions.js';
 
 const SOUPERI = ['priliv', 'chor', 'hut'];
@@ -38,6 +38,9 @@ export const U3 = {
   delka: '25 až 45 minut',
   odkud: 'Cívky ze štítů Plutonu udrží plazmu: z nich je Tokamak. Aerodok staví Aerostaty a Duraly.',
   souperi: [...SOUPERI, 'nahoda'],
+  /** Z druhé úrovně: hotové výzkumy a Tokamak, když hráč rozebral vrak s cívkami. */
+  prenos: (zisk) => prines(zisk.stredni, { vyhen: 'civky' }),
+  proc: { vyhen: 'cívky zůstaly ve vraku na jihovýchodě druhé úrovně. Můžeš se pro ně vrátit.' },
   needBase: true,
   zver: true,
   udalosti: true,
@@ -131,6 +134,11 @@ export const U3 = {
     for (const p of W.players) W.spawnStart(p);
     styl(W.players[1].ai, 'hospodar'); // žádný rychlý útok: na téhle mapě se má stihnout postavit všechno
     omez(W, U3.vrstva);
+    const { vyzkum = [], chybi = [] } = M.S.cfg?.prenos || {},
+      [me] = W.players,
+      dum = W.builds.find((b) => b.owner === 0);
+    for (const id of vyzkum) W.finishResearch(me, id, dum);
+    for (const id of chybi) me.ban.add(id);
     const vez = FACTIONS[W.players[1].faction].tower;
     for (const [x, z] of VEZE.slice(0, K(M.diff, 1, 3, 4))) M.bld(vez, 1, x, z);
     povaha(W, 1, TEMPO[M.diff].D);

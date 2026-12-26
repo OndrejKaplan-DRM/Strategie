@@ -4,26 +4,33 @@ Zadání: `docs/ZADANI_UROVNE.md`. Větev `urovne`, naposledy spojená s `vyvoj`
 
 ## 1. Tři zkušební úrovně
 
-|                | 1. První závod                                    | 2. Druhé ložisko                                                      | 3. Plné nasazení                             |
-| -------------- | ------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------- |
-| Soubor         | `src/game/mise/uroven_zakladni.js`                | `src/game/mise/uroven_stredni.js`                                     | `src/game/mise/uroven_plna.js`               |
-| Mapa           | 56 × 52, jedna cesta, jeden průduch               | 80 × 80, hlavní a druhé ložisko, slané jezero uprostřed               | 128 × 128, pět ložisek na hráče              |
-| Hráč smí       | 3 stavby, 2 stroje                                | 8 staveb, 6 strojů, 8 výzkumů prvního stupně                          | 9 staveb, 9 strojů, 11 výzkumů               |
-| Soupeř         | Benthos, `Rekrut`, kolonie s pevným počtem staveb | Pluton, `Velitel`, hotová druhá základna, dva výzkumy, Resonance Core | volitelný národ; Důstojník, Velitel, Stratég |
-| Úkoly          | 4 Energobloky, Arzenál, 20 Korditů, zničit        | udržet základnu do setmění, obsadit ložisko, zničit                   | zničit                                       |
+|                | 1. První závod                                    | 2. Druhé ložisko                                                      | 3. Plné nasazení                                |
+| -------------- | ------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------- |
+| Soubor         | `src/game/mise/uroven_zakladni.js`                | `src/game/mise/uroven_stredni.js`                                     | `src/game/mise/uroven_plna.js`                  |
+| Mapa           | 56 × 52, jedna cesta, jeden průduch               | 80 × 80, hlavní a druhé ložisko, slané jezero uprostřed               | 128 × 128, pět ložisek na hráče                 |
+| Hráč smí       | 3 stavby, 2 stroje                                | 8 staveb, 6 strojů, 8 výzkumů prvního stupně                          | 9 staveb, 9 strojů, 11 výzkumů                  |
+| Soupeř         | Benthos, `Rekrut`, kolonie s pevným počtem staveb | Pluton, `Velitel`, hotová druhá základna, dva výzkumy, Resonance Core | volitelný národ; Důstojník, Velitel, Stratég    |
+| Úkoly          | 4 Energobloky, Arzenál, 20 Korditů, zničit        | udržet základnu do setmění, obsadit ložisko, zničit                   | zničit                                          |
 | Jak se omezuje | zákazy vrstvy 1                                   | zákazy vrstvy 2, tempo podle počtu Daystarů                           | bez zákazů, řízené tempo a vlny, věže u nájezdu |
-| Co se získá    | jímka Benthosu → Kondenzátor                      | vrak u ložiska → Dálkoměr hned; cívky ze štítů → Tokamak              | –                                            |
+| Co se získá    | jímka Benthosu → Kondenzátor                      | vrak u ložiska → Dálkoměr hned; cívky ze štítů → Tokamak              | –                                               |
 
 ### Naměřeno (tři obtížnosti × osm semínek)
 
-| Úroveň | Kdo hraje za hráče                                               | Lehká       | Střední     | Těžká       | Kdo jen stojí |
-| ------ | ---------------------------------------------------------------- | ----------- | ----------- | ----------- | ------------- |
-| První  | pomalý bot, jeden rozkaz za 14 vteřin                            | 8/8         | 8/8         | 8/8         | prohraje vždy |
-| Druhá  | klidný bot, rozhoduje se po dvou vteřinách, vyráží až po setmění | 8/8 (10:30) | 8/8 (13:39) | 6/8 (22:36) | prohraje vždy |
-| Třetí  | `Velitel` jako počítač                                           | 6/8 (23:46) | 3/6 (20:58) | 1/6 (17:04) | nezkoušeno    |
+Výhry hráče, v závorce medián délky.
 
-První úroveň: medián 8:39, rozpětí 7:45 až 10:39. Druhá: v závorce je medián. Samé Kordity na střední a těžké vyhrály 8 z 16, pestré vojsko 13 z 16
-(měřeno před posledním doladěním).
+| Úroveň                | Kdo hraje za hráče                                               | Lehká       | Střední     | Těžká       | Kdo jen stojí |
+| --------------------- | ---------------------------------------------------------------- | ----------- | ----------- | ----------- | ------------- |
+| První                 | pomalý bot, jeden rozkaz za 14 vteřin                            | 8/8         | 8/8         | 8/8         | prohraje vždy |
+| Druhá                 | klidný bot, rozhoduje se po dvou vteřinách, vyráží až po setmění | 8/8 (10:30) | 8/8 (13:39) | 6/8 (22:36) | prohraje vždy |
+| Třetí, soupeř Benthos | počítačový `Velitel`                                             | 6/8 (22:59) | 5/8 (19:37) | 3/8 (17:19) | prohraje vždy |
+| Třetí, soupeř Pluton  | počítačový `Velitel`                                             | 8/8 (20:45) | 6/8 (14:52) | 4/8 (24:29) |               |
+| Třetí, soupeř Molot   | počítačový `Velitel`                                             | 7/8 (23:05) | 5/8 (18:36) | 2/8 (17:13) |               |
+
+První úroveň: medián 8:39, rozpětí 7:45 až 10:39. Třetí dohromady: 46 ze 72 (21, 16 a 9 z 24), medián 20:20, rozpětí 10:48 až 50:23.
+
+**Vyplatí se jen Kordity?** Ondřej nechce, aby stačilo stavět základní stroje. Druhá úroveň na střední a těžkou: pestré vojsko 14 z 16, samé Kordity 9 z 16 a tři
+partie bez konce i po 75 minutách. Třetí na střední proti Benthosu: 5 z 8 proti 3 z 8. Je to tedy horší volba, ale ne prohraná: na střední ve druhé úrovni
+vyhrály samé Kordity 6 z 8. Víc se s tím dá udělat jen čísly strojů (hlavní sešna, 2.4.1).
 
 **Pozor na výklad:** bot není člověk. Rychlé příkazy mu nahrazují přehled, který hráč má, a naopak. Jestli je první útok (4:30 až 5:00) akorát, ukáže až
 Ondřejovo hraní.
@@ -90,15 +97,15 @@ a voláním `tempo()` v `uroven_stredni.js`, nikdy čísly strojů.
 
 **Soubory mimo povolený seznam ze zadání**, které jsem musela změnit:
 
-| Soubor                                                | Proč                                                                                                              |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `src/sim/commands.js` (`labItems`)                    | zakázaný výzkum se ukazoval a soupeř se o zakázaný druhý stupeň pokoušel dokola, takže po třech výzkumech přestal |
-| `src/game/session.js`, `src/main.js`                  | zvěř a výkyvy světla v misi, volba národa soupeře, začátek kamery na výšku, poradce mlčí o heliu, které hráč nemá |
-| `src/game/mise/skript.js`                             | `players()` dostane zvoleného soupeře; `zprava()` = krátká psaná zpráva bez hlasu                                 |
-| `src/ui/hud_vyber.js`, `src/ui/zarizeni.js` | průduch bez Kondenzátoru, rady k úkolům na dotyku |
-| `src/ui/styl/nabidky.css`, `kronika.css`, `mobil.css` | stránka úrovní; na telefonu bylo zadání mise uříznuté a výsledek neměl vidět tlačítka (i v tažení) |
-| `src/ui/hud.js`, `mobil.css`, `hlaseni.css` | hlášky na telefonu ležely přes úkoly, velká čísla vytlačila tlačítko Menu z displeje; hláška druhu `tip` zakrývala ostatní hlášky (i na počítači a v běžné partii, protože třída `tip` patří plovoucí nápovědě) |
-| `package.json`, `test/mapy.mjs`, `tools/otisk.mjs`, `tools/zkousky.mjs` | zkouška úrovní v `npm test`, kontrola jejich map, otisk partií, zkoušky ve stránce |
+| Soubor                                                                  | Proč                                                                                                                                                                                                            |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/sim/commands.js` (`labItems`)                                      | zakázaný výzkum se ukazoval a soupeř se o zakázaný druhý stupeň pokoušel dokola, takže po třech výzkumech přestal                                                                                               |
+| `src/game/session.js`, `src/main.js`                                    | zvěř a výkyvy světla v misi, volba národa soupeře, začátek kamery na výšku, poradce mlčí o heliu, které hráč nemá                                                                                               |
+| `src/game/mise/skript.js`                                               | `players()` dostane zvoleného soupeře; `zprava()` = krátká psaná zpráva bez hlasu                                                                                                                               |
+| `src/ui/hud_vyber.js`, `src/ui/zarizeni.js`                             | průduch bez Kondenzátoru, rady k úkolům na dotyku                                                                                                                                                               |
+| `src/ui/styl/nabidky.css`, `kronika.css`, `mobil.css`                   | stránka úrovní; na telefonu bylo zadání mise uříznuté a výsledek neměl vidět tlačítka (i v tažení)                                                                                                              |
+| `src/ui/hud.js`, `mobil.css`, `hlaseni.css`                             | hlášky na telefonu ležely přes úkoly, velká čísla vytlačila tlačítko Menu z displeje; hláška druhu `tip` zakrývala ostatní hlášky (i na počítači a v běžné partii, protože třída `tip` patří plovoucí nápovědě) |
+| `package.json`, `test/mapy.mjs`, `tools/otisk.mjs`, `tools/zkousky.mjs` | zkouška úrovní v `npm test`, kontrola jejich map, otisk partií, zkoušky ve stránce                                                                                                                              |
 
 **Chyby soupeře, které jsem obešla v misi:**
 
@@ -107,12 +114,14 @@ a voláním `tempo()` v `uroven_stredni.js`, nikdy čísly strojů.
 2. `need` útočné vlny roste o 7 za každou vlnu bez ohledu na to, kolik vojska soupeř vůbec může mít. S omezeným zázemím pak čeká doma napořád, i když je hráč na
    dně. V druhé úrovni drží `waveN` na dvou až třech.
 3. `Rekrut` s plným hospodářstvím má v 4:30 devatenáct krabů. Na úplného začátečníka je to moc i v běžné partii; stálo by za to zpomalit mu výrobu.
-4. Větev `pluton` mění první útok Plutonu (čeká na dva výzkumy). Druhá úroveň mu dva výzkumy dává na začátku, takže se jí to netýká; po změně čísel Plutonu
-   ji ale přeměřit.
-5. `Důstojník` za Benthos poráží `Velitele` za Molot: má v šesté minutě míň dělníků a větší vojsko. Vyšší obtížnost tedy neznamená silnějšího soupeře v prvním
+4. `Důstojník` za Benthos poráží `Velitele` za Molot: má v šesté minutě míň dělníků a větší vojsko. Vyšší obtížnost tedy neznamená silnějšího soupeře v prvním
    střetu, jen v delší partii.
 
-**Vzhled:** na velkých plochách kostěné země (třetí úroveň, Ossarium) je z výšky vidět, jak se opakují světlé skvrny v textuře. Nic jsem s tím nedělala.
+**Drobnosti, které jsem viděla a nechala být:**
+
+- Na velkých plochách kostěné země (třetí úroveň, Ossarium) je z výšky vidět, jak se opakují světlé skvrny v textuře.
+- Graf na výsledkové obrazovce má na telefonu první dva popisky času přes sebe („0 min1 min“).
+- Nové standardy 1.4 mají bránu K1 (importy existují) a padá na `tools/mereni/*.mjs`: skripty po přesunu hledají `./match.mjs` a `../src/…`. Ráčna je bez regrese.
 
 ## 5. Co jsem rozhodla sama
 
@@ -140,14 +149,14 @@ Není hotové:
 
 Hráč je `Velitel` za Molot, soupeř Benthos; výhry a medián.
 
-| Zásah                                                     | Lehká       | Střední     | Těžká       |
-| --------------------------------------------------------- | ----------- | ----------- | ----------- |
-| běžná partie bez zásahu                                   | 1/6 (10:40) | 4/8 (17:50) | 0/6 (12:15) |
-| první útok až v šesté minutě                              |             | 3/8 (15:05) |             |
-| omezené vlny, zázemí bez stropu                           | 1/4         | 1/8         | 0/4         |
-| zázemí roste s časem a má strop                           | 6/8 (23:46) | 3/8 (20:58) | 2/8 (17:04) |
-| totéž o něco pomaleji                                     |             | 5/8 (12:43) |             |
-| k tomu 2, 3 nebo 4 věže u nájezdu na druhé ložisko        |             | 3/8 (16:32) | 3/8 (20:55) |
-| konečné hodnoty (tabulka nahoře)                          | @LB         | @SB         | 3/8 (18:50) |
+| Zásah                                              | Lehká       | Střední     | Těžká       |
+| -------------------------------------------------- | ----------- | ----------- | ----------- |
+| běžná partie bez zásahu                            | 1/6 (10:40) | 4/8 (17:50) | 0/6 (12:15) |
+| první útok až v šesté minutě                       |             | 3/8 (15:05) |             |
+| omezené vlny, zázemí bez stropu                    | 1/4         | 1/8         | 0/4         |
+| zázemí roste s časem a má strop                    | 6/8 (23:46) | 3/8 (20:58) | 2/8 (17:04) |
+| totéž o něco pomaleji                              |             | 5/8 (12:43) |             |
+| k tomu 2, 3 nebo 4 věže u nájezdu na druhé ložisko |             | 3/8 (16:32) | 3/8 (20:55) |
+| konečné hodnoty (tabulka nahoře)                   | 6/8 (22:59) | 5/8 (19:37) | 3/8 (17:19) |
 
 Osm partií má chybu asi ±17 bodů, takže rozdíly o jednu až dvě výhry nic neznamenají.

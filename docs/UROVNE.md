@@ -1,36 +1,34 @@
 # Úrovně: tři zkušební a plán na dvanáct
 
-Zadání: `docs/ZADANI_UROVNE.md`. Větev `urovne`, naposledy spojená s `vyvoj` 05c7150 (2.4.0 a dvě drobné změny po ní). Stav k 25. 12. 2026.
+Zadání: `docs/ZADANI_UROVNE.md`. Větev `urovne`, naposledy spojená se `spoj25` 51e4621 (připravená 2.5.0). Stav 26. 12. 2026.
 
 ## 1. Tři zkušební úrovně
 
-|                | 1. První závod                                    | 2. Druhé ložisko                                                      | 3. Plné nasazení                                |
-| -------------- | ------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------- |
-| Soubor         | `src/game/mise/uroven_zakladni.js`                | `src/game/mise/uroven_stredni.js`                                     | `src/game/mise/uroven_plna.js`                  |
-| Mapa           | 56 × 52, jedna cesta, jeden průduch               | 80 × 80, hlavní a druhé ložisko, slané jezero uprostřed               | 128 × 128, pět ložisek na hráče                 |
-| Hráč smí       | 3 stavby, 2 stroje                                | 8 staveb, 6 strojů, 8 výzkumů prvního stupně                          | 9 staveb, 9 strojů, 11 výzkumů                  |
-| Soupeř         | Benthos, `Rekrut`, kolonie s pevným počtem staveb | Pluton, `Velitel`, hotová druhá základna, dva výzkumy, Resonance Core | volitelný národ; Důstojník, Velitel, Stratég    |
-| Úkoly          | 4 Energobloky, Arzenál, 20 Korditů, zničit        | udržet základnu do setmění, obsadit ložisko, zničit                   | zničit                                          |
-| Jak se omezuje | zákazy vrstvy 1                                   | zákazy vrstvy 2, tempo podle počtu Daystarů                           | bez zákazů, řízené tempo a vlny, věže u nájezdu |
-| Co se získá    | jímka Benthosu → Kondenzátor                      | vrak u ložiska → Dálkoměr hned; cívky ze štítů → Tokamak              | –                                               |
+|                | 1. První závod                                                    | 2. Druhé ložisko                                                                                 | 3. Plné nasazení                                |
+| -------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| Soubor         | `src/game/mise/uroven_zakladni.js`                                | `src/game/mise/uroven_stredni.js`                                                                | `src/game/mise/uroven_plna.js`                  |
+| Mapa           | 56 × 52, jedna cesta, jeden průduch                               | 80 × 80, hlavní a druhé ložisko, slané jezero uprostřed                                          | 128 × 128, pět ložisek na hráče                 |
+| Hráč smí       | 3 stavby, 2 stroje                                                | 8 staveb, 6 strojů, 8 výzkumů prvního stupně                                                     | 9 staveb, 9 strojů, 11 výzkumů                  |
+| Soupeř         | Benthos, `Rekrut`, kolonie s pevným počtem staveb                 | Pluton, `Velitel`, hotová druhá základna, dva výzkumy, Resonance Core                            | volitelný národ; Důstojník, Velitel, Stratég    |
+| Úkoly          | 4 Energobloky, Arzenál, 20 Korditů, zničit, rozebrat trosky jímky | udržet základnu do setmění, obsadit ložisko, zničit; nepovinně vrak s cívkami                    | zničit                                          |
+| Jak se omezuje | zákazy vrstvy 1                                                   | zákazy vrstvy 2, tempo podle počtu Daystarů                                                      | bez zákazů, řízené tempo a vlny, věže u nájezdu |
+| Co se nese dál | trosky jímky (povinné) → Kondenzátor                              | vrak u ložiska → Dálkoměr hned; nepovinný vrak transportéru → Tokamak; nejvýš tři hotové výzkumy | –                                               |
 
-### Naměřeno (tři obtížnosti × osm semínek)
+### Naměřeno s čísly 2.5.0 (26. 12., tři obtížnosti × osm semínek)
 
-Výhry hráče, v závorce medián délky.
+Semínka 11 až 18, na kterých se neladilo (kromě jedné úpravy: těžká druhá úroveň podle nich přišla o jeden Pulsar). Výhry hráče.
 
-| Úroveň                | Kdo hraje za hráče                                               | Lehká       | Střední     | Těžká       | Kdo jen stojí |
-| --------------------- | ---------------------------------------------------------------- | ----------- | ----------- | ----------- | ------------- |
-| První                 | pomalý bot, jeden rozkaz za 14 vteřin                            | 8/8         | 8/8         | 8/8         | prohraje vždy |
-| Druhá                 | klidný bot, rozhoduje se po dvou vteřinách, vyráží až po setmění | 8/8 (10:30) | 8/8 (13:39) | 6/8 (22:36) | prohraje vždy |
-| Třetí, soupeř Benthos | počítačový `Velitel`                                             | 6/8 (22:59) | 5/8 (19:37) | 3/8 (17:19) | prohraje vždy |
-| Třetí, soupeř Pluton  | počítačový `Velitel`                                             | 8/8 (20:45) | 6/8 (14:52) | 4/8 (24:29) |               |
-| Třetí, soupeř Molot   | počítačový `Velitel`                                             | 7/8 (23:05) | 5/8 (18:36) | 2/8 (17:13) |               |
+| Úroveň                | Kdo hraje za hráče                                               | Lehká | Střední | Těžká | Medián a rozpětí       |
+| --------------------- | ---------------------------------------------------------------- | ----- | ------- | ----- | ---------------------- |
+| První                 | pomalý bot, jeden rozkaz za 14 vteřin                            | 8/8   | 8/8     | 8/8   | 9:34 (8:11 až 11:17)   |
+| Druhá                 | klidný bot, rozhoduje se po dvou vteřinách, vyráží až po setmění | 8/8   | 5/8     | 3/8   | kolem 12:00, až 45:04  |
+| Třetí, soupeř Benthos | počítačový `Velitel`, nic si nenese                              | 8/8   | 4/8     | 2/8   | 18:29 (10:59 až 43:07) |
 
-První úroveň: medián 8:39, rozpětí 7:45 až 10:39. Třetí dohromady: 46 ze 72 (21, 16 a 9 z 24), medián 20:20, rozpětí 10:48 až 50:23.
-
-**Vyplatí se jen Kordity?** Ondřej nechce, aby stačilo stavět základní stroje. Druhá úroveň na střední a těžkou: pestré vojsko 14 z 16, samé Kordity 9 z 16 a tři
-partie bez konce i po 75 minutách. Třetí na střední proti Benthosu: 5 z 8 proti 3 z 8. Je to tedy horší volba, ale ne prohraná: na střední ve druhé úrovni
-vyhrály samé Kordity 6 z 8. Víc se s tím dá udělat jen čísly strojů (hlavní sešna, 2.4.1).
+- **Vyplatí se výzkum z druhé úrovně?** Třetí na střední: se třemi hotovými výzkumy 7/8, bez nich 4/8.
+- **Vyplatí se jen Kordity?** Druhá na střední, semínka 1 až 8: pestré vojsko 8/8 (medián 21:55), samé Kordity 6/8 (19:45). S čísly 2.5.0 to bez zásahu bylo 7/8 už
+  v osmé minutě, proto stojí před Plutonem tři Pulsary. Šest Pulsarů Kordity zastavilo úplně (0/8), jenže partie s pestrým vojskem pak trvaly 50 minut.
+- Třetí úroveň proti Plutonu a Molotu je měřená jen s čísly 2.4.0 (18/24 a 14/24). S 2.5.0 ji hlavní sešna ani já nepřeměřily.
+- Kdo jen stojí, prohraje druhou i třetí úroveň vždycky (měřeno s 2.4.0).
 
 **Pozor na výklad:** bot není člověk. Rychlé příkazy mu nahrazují přehled, který hráč má, a naopak. Jestli je první útok (4:30 až 5:00) akorát, ukáže až
 Ondřejovo hraní.
@@ -66,16 +64,20 @@ Pravidla: nejvýš šest nových věcí najednou, nová stavba dřív než stroj
 
 ### Co z toho už zkušební úrovně ověřily
 
-| Mechanika                                           | Kde běží                                            |
-| --------------------------------------------------- | --------------------------------------------------- |
-| Zákazy staveb, strojů i výzkumu pro hráče i soupeře | všechny tři; jedna tabulka `VRSTVY` v `urovne.js`   |
-| Nález na mapě, který dá hotový výzkum               | druhá: vrak u ložiska → Dálkoměr                    |
-| Věc do další úrovně z trosek                        | první a druhá, zatím jen textem; zámek hlídá pořadí |
-| Soupeř s náskokem, který neroste donekonečna        | druhá: `tempo()`                                    |
-| Úkol vázaný na světlo                               | druhá: udrž základnu, než se setmí                  |
+| Mechanika                                           | Kde běží                                          |
+| --------------------------------------------------- | ------------------------------------------------- |
+| Zákazy staveb, strojů i výzkumu pro hráče i soupeře | všechny tři; jedna tabulka `VRSTVY` v `urovne.js` |
+| Nález na mapě, který dá hotový výzkum               | druhá: vrak u ložiska → Dálkoměr                  |
+| Věc do další úrovně z trosek a z výzkumu            | první → druhá, druhá → třetí                      |
+| Soupeř s náskokem, který neroste donekonečna        | druhá: `tempo()`                                  |
+| Úkol vázaný na světlo                               | druhá: udrž základnu, než se setmí                |
 
-**Co zatím chybí:** aby si hráč neobsazený nález opravdu neodnesl do další úrovně (úroveň 3). Je na to potřeba uložit do postupu i získané věci, dnes se
-ukládá jen nejvyšší dohraná obtížnost.
+### Jak se věci nosí do další úrovně
+
+1. V úrovni leží vrak: `vrak()` přidá úkol, kruh v krajině a značku na mapě, `rozebirej()` odečítá šest vteřin, po které u něj stojí Karbid.
+2. Při výhře `odnes()` zapíše věci a hotové výzkumy do `M.zisk`. Hra je uloží (`urovneZisk`), nalezené se už neztrácí.
+3. Další úroveň má `prenos(zisk)`: vrátí hotové výzkumy (nejvýš tři) a co chybí. Je to součást nastavení partie, takže platí i v uložené pozici a v záznamu.
+4. Kdo předchozí úroveň přeskočil tlačítkem „Odemknout všechny“, o nic nepřijde.
 
 ## 3. Jak přidat další úroveň
 
@@ -88,12 +90,12 @@ ukládá jen nejvyšší dohraná obtížnost.
 
 ## 4. Pro hlavní sešnu
 
-**Připojit:** větev `urovne` do `vyvoj`. S 2.4.0 šla spojit bez konfliktu. Otisk tří běžných partií vychází stejně jako na `vyvoj` (`node tools/otisk.mjs`), pravidla
-se nezměnila.
+**Připojit:** větev `urovne` do `spoj25` (nebo rovnou do `vyvoj`). `spoj25` je v ní už sloučená, takže to půjde bez konfliktu až na vygenerovaný výtah deníku. Otisk
+tří běžných partií je stejný jako na `spoj25`: `7f9db2b1`, `a90fa304`, `a95ca0d0`. Do `CHANGELOG.md` patří navíc: nálezy a výzkum se nosí do další úrovně, tlačítko
+„Zkopírovat průběh partie“.
 
-**Po sloučení větve `pluton` (2.4.1) přeměřit druhou a třetí úroveň.** Mění čísla strojů, výzkumy i plány soupeře a obě úrovně na nich stojí. Stačí
-`node test/urovne.mjs mereni stredni 0,1,2 1,2,3,4,5,6,7,8 0.5` a totéž s `plna … 1` (dohromady asi 40 minut na jednom jádru). Ladí se tabulkou `TEMPO` v `uroven_plna.js`
-a voláním `tempo()` v `uroven_stredni.js`, nikdy čísly strojů.
+**Po každé změně čísel přeměřit druhou a třetí úroveň na nových semínkách:** `node test/urovne.mjs mereni stredni 0,1,2 21,22,23,24,25,26,27,28 0.5` a totéž s `plna … 1`
+(přepínače `--souper=chor`, `--prenos`, `--kordity`). Ladí se tabulkou `TEMPO` v `uroven_plna.js` a strážemi a `tempo()` v `uroven_stredni.js`, nikdy čísly strojů.
 
 **Soubory mimo povolený seznam ze zadání**, které jsem musela změnit:
 
@@ -105,6 +107,7 @@ a voláním `tempo()` v `uroven_stredni.js`, nikdy čísly strojů.
 | `src/ui/hud_vyber.js`, `src/ui/zarizeni.js`                             | průduch bez Kondenzátoru, rady k úkolům na dotyku                                                                                                                                                               |
 | `src/ui/styl/nabidky.css`, `kronika.css`, `mobil.css`                   | stránka úrovní; na telefonu bylo zadání mise uříznuté a výsledek neměl vidět tlačítka (i v tažení)                                                                                                              |
 | `src/ui/hud.js`, `mobil.css`, `hlaseni.css`                             | hlášky na telefonu ležely přes úkoly, velká čísla vytlačila tlačítko Menu z displeje; hláška druhu `tip` zakrývala ostatní hlášky (i na počítači a v běžné partii, protože třída `tip` patří plovoucí nápovědě) |
+| `src/game/prubeh.js`, `src/ui/menu_hra.js`                              | průběh úrovně jako text ke zkopírování, aby šla obtížnost ladit podle člověka                                                                                                                                   |
 | `package.json`, `test/mapy.mjs`, `tools/otisk.mjs`, `tools/zkousky.mjs` | zkouška úrovní v `npm test`, kontrola jejich map, otisk partií, zkoušky ve stránce                                                                                                                              |
 
 **Chyby soupeře, které jsem obešla v misi:**
@@ -123,7 +126,6 @@ a voláním `tempo()` v `uroven_stredni.js`, nikdy čísly strojů.
 
 - Na velkých plochách kostěné země (třetí úroveň, Ossarium) je z výšky vidět, jak se opakují světlé skvrny v textuře.
 - Graf na výsledkové obrazovce má na telefonu první dva popisky času přes sebe („0 min1 min“).
-- Nové standardy 1.4 mají bránu K1 (importy existují) a padá na `tools/mereni/*.mjs`: skripty po přesunu hledají `./match.mjs` a `../src/…`. Ráčna je bez regrese.
 
 ## 5. Co jsem rozhodla sama
 
@@ -132,6 +134,8 @@ a voláním `tempo()` v `uroven_stredni.js`, nikdy čísly strojů.
 - Ve druhé úrovni má Pluton zakázaný Mantle Bore: po vytěžení ložisek by těžil dál z hloubky a hráč ne.
 - Těžba soupeře ve druhé úrovni po desáté minutě klesá, aby se vyrovnaná partie nevlekla. Bez toho měly některé přes hodinu.
 - Úrovně nemají hlasy. Zprávy jsou psané.
+- Trosky jímky v první úrovni jsou povinné, aby začátečník o nic nepřišel. Vrak s cívkami ve druhé je nepovinný a má následky.
+- Do třetí úrovně se nesou nejvýš tři výzkumy, ty první dokončené.
 - Tlačítko „Odemknout všechny“ je pod seznamem úrovní, ne až u zamčené. Kdo si chce jen vyzkoušet třetí, nemusí hrát první dvě.
 - Rada v třetí úrovni se mění podle toho, kolik má hráč základen, ne podle času.
 - Třetí úroveň na střední a těžkou obtížnost jsem o kousek zpomalila, viz měření.
@@ -141,13 +145,15 @@ a voláním `tempo()` v `uroven_stredni.js`, nikdy čísly strojů.
 Hotové podle zadání: tři úrovně, plán dvanácti, boti na všech obtížnostech, `npm test`, průchod ve skutečné stránce (počítač 1536 × 864, telefon na výšku i na šířku,
 všechny tři úrovně od nabídky po výsledek), snímky map z hry, soukromý artefakt „Dinferno – zkušební úrovně“.
 
+**Co zkontrolovat při hraní:** přijde první útok v první úrovni (kolem 4:30) brzy, akorát, nebo pozdě? Je jasné, co dělat s troskami jímky? Všimneš si ve druhé úrovni
+nepovinného vraku a stojí za to pro něj jít? Po partii tlačítko „Zkopírovat průběh partie“ a vložit do chatu.
+
 Není hotové:
 
 - **Nikdo z lidí to nehrál.** Obtížnost je nastavená podle botů. Nejvíc nejistý je první útok v první úrovni (kolem 4:30) a celá třetí úroveň na střední.
-- Úrovně se zamykají jen podle pořadí. Nález, který hráč nechá ležet, se do další úrovně zatím nepromítne (viz konec části 2).
 - Třetí úroveň hraje za hráče počítačový `Velitel`, který neumí obléhat věže Megatonem z dálky. Člověk to umí, takže pro něj bude nejspíš lehčí, než říkají čísla.
 
-### Jak se ladila třetí úroveň
+### Jak se ladila třetí úroveň (s čísly 2.4.0)
 
 Hráč je `Velitel` za Molot, soupeř Benthos; výhry a medián.
 

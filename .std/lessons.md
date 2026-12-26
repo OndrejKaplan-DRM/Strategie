@@ -36,6 +36,6 @@
 - **Rovnováhu nesuď ze dvou map.** Tatáž pravidla: dvě mapy 58 % pro Molot, druhé dvě 40 %, dohromady 49 %. Důkaz: `docs/VYVAZENI.md`.
 - **Zkouška nesmí brát „poslední tlačítko“.** Nová lišta ji shodila; prvek hledej podle jména. Shoda okolností: ukázala i skutečnou vadu
   (divák na telefonu viděl povely). Důkaz: `test/scen/divak.mjs`.
-- **Délku mise řídí tempo soupeře, ne čísla strojů.** Strop zázemí rostoucí s časem a věže u nájezdu: medián z 10 na 20 minut. Samotné zpomalení
-  partie zkrátilo, soupeř padl při prvním útoku. Rozsah: úrovně proti počítači. Důkaz: `docs/UROVNE.md`.
+- **Délku mise řídí tempo soupeře a stráže, ne čísla strojů.** Strop zázemí a věže: medián z 10 na 20 minut; šest Pulsarů místo tří už na 50.
+  Závěr měř na semínkách, na kterých se neladilo (8/8 kleslo na 5/8). Rozsah: úrovně proti počítači. Důkaz: `docs/UROVNE.md`.
 - **Herní lištu zkoušej s nejdelším obsahem** (pět úkolů, pětimístná čísla, dvě hlášky). Rozsah: telefon. Důkaz: `test/scen/uroven.mjs`.

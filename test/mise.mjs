@@ -8,9 +8,12 @@ import { MISSIONS, UROVNE, Mission, mise } from '../src/game/missions.js';
 import { rng, hyp } from '../src/core/math.js';
 import { BOTI_UROVNI } from './boti_urovni.mjs';
 const fmt = (t) => `${(t / 60) | 0}:${String((t | 0) % 60).padStart(2, '0')}`;
-export function run(id, { diff = 1, seed = 1, max = 40, skill = 1, idle = false, verbose = false, souper } = {}) {
+export function run(
+  id,
+  { diff = 1, seed = 1, prenos = null, max = 40, skill = 1, idle = false, verbose = false, souper } = {}
+) {
   const def = mise(id),
-    S = { ff: false, cfg: { souper } }, // národ soupeře, kde si ho hráč vybírá
+    S = { ff: false, cfg: { souper, prenos } }, // národ soupeře, kde si ho hráč vybírá
     ms = new Mission(def, S, diff),
     map = buildMap(structuredClone(def.map)),
     pl = ms.players(),

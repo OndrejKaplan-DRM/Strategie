@@ -161,6 +161,10 @@ export default async (p, T) => {
   ok(/Kondenzátor/.test(await text('.mid p')), 'výsledek říká, co hráč získal', await text('.mid p'));
   await T.shot('uroven_vysledek' + jm);
   ok(await T.js(() => JSON.parse(localStorage.getItem('dinferno.tazeni')).zakladni === 1), 'postup se uložil');
+  ok(await T.js(() => JSON.parse(localStorage.getItem('dinferno.urovneZisk')).zakladni.veci.includes('jimka')), 'a s ním i to, co si hráč odnesl'); // prettier-ignore
+  const prubeh = await T.js(() => document.querySelector('.prubeh pre')?.textContent || '');
+  T.log(prubeh);
+  ok(/První závod/.test(prubeh) && /Kordit \d+/.test(prubeh) && /Energoblok \d+:/.test(prubeh), 'průběh partie jde zkopírovat', prubeh.length); // prettier-ignore
   if (n > 1) {
     await na('.mid button', 'Další úroveň');
     await nabidka('urovne');

@@ -419,3 +419,17 @@ table.sc {
     margin-top: 0.6em;
   }
 }
+
+/* průběh úrovně ke zkopírování */
+.prubeh {
+  margin-top: 0.7em;
+  text-align: center;
+}
+.prubeh pre {
+  max-height: 9em;
+  overflow: auto;
+  text-align: left;
+  white-space: pre-wrap;
+  font-size: 0.8em;
+  user-select: text;
+}

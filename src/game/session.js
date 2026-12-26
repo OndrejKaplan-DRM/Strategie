@@ -7,6 +7,7 @@ import { UNITS } from '../data/units.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { UPGRADES } from '../data/upgrades.js';
 import { command } from '../sim/commands.js';
+import { Prubeh } from './prubeh.js';
 import { View } from '../gfx/view.js';
 import { Hud } from '../ui/hud.js';
 import { Input } from '../ui/input.js';
@@ -324,6 +325,7 @@ export class Session {
     for (const e of this.W.events)
       if (!e.seen) {
         e.seen = true;
+        (this.prubeh ||= new Prubeh(this.W.t)).zapis(e, this.W, this.me);
         this.evq.push(e);
       }
   }

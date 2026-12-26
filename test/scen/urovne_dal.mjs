@@ -61,7 +61,7 @@ export default async (p, T) => {
   await T.shot('stredni_stavby' + jm);
   const vyhra = (await dohraj('stredni', 0.5, 13)) === 'win';
   if (vyhra) {
-    ok(/cívky/.test(await text('.mid p')), 'druhá: výsledek říká, co hráč získal', await text('.mid p'));
+    ok(/Tokamak/.test(await text('.mid p')), 'druhá: výsledek říká, co hráč získal', await text('.mid p'));
     await na('.mid button', 'Další úroveň');
   } else await na('.mid button', 'Zpět na úrovně');
   await nabidka('urovne');

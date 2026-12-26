@@ -176,6 +176,26 @@ export const MenuHra = {
       });
     add('Do nabídky', () => a.toMenu());
     m.append(b);
+    if (S.mission && jeUroven(S.mission.def) && !o.watch && S.prubeh) m.append(this.prubehPartie(S, o.win));
+  },
+  /** Tlačítko, které zkopíruje průběh úrovně jako text. Kde schránka nejde, text ukáže označený, aby šel zkopírovat ručně. */
+  prubehPartie(S, win) {
+    const k = el('div', 'prubeh'),
+      t = el('pre', 'dd'),
+      c = el('button', 'back pill', 'Zkopírovat průběh partie');
+    t.textContent = S.prubeh.text(S, win);
+    t.hidden = true;
+    c.onclick = () => {
+      this.app.audio?.ui('klik');
+      const rucne = () => {
+        t.hidden = false;
+        getSelection().selectAllChildren(t);
+        c.textContent = document.execCommand('copy') ? 'Zkopírováno' : 'Označ text a zkopíruj ho ručně';
+      };
+      (navigator.clipboard?.writeText(t.textContent) || Promise.reject()).then(() => (c.textContent = 'Zkopírováno, vlož ho do chatu'), rucne); // prettier-ignore
+    };
+    k.append(c, t);
+    return k;
   },
   zaver(s) {
     this.back = () => this.open('hlavni');

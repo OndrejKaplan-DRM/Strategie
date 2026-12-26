@@ -27,7 +27,7 @@ Semínka 11 až 18, na kterých se neladilo (kromě jedné úpravy: těžká dru
 - **Vyplatí se výzkum z druhé úrovně?** Třetí na střední: se třemi hotovými výzkumy 7/8, bez nich 4/8.
 - **Vyplatí se jen Kordity?** Druhá na střední, semínka 1 až 8: pestré vojsko 8/8 (medián 21:55), samé Kordity 6/8 (19:45). S čísly 2.5.0 to bez zásahu bylo 7/8 už
   v osmé minutě, proto stojí před Plutonem tři Pulsary. Šest Pulsarů Kordity zastavilo úplně (0/8), jenže partie s pestrým vojskem pak trvaly 50 minut.
-- Třetí úroveň proti Plutonu a Molotu je měřená jen s čísly 2.4.0 (18/24 a 14/24). S 2.5.0 ji hlavní sešna ani já nepřeměřily.
+- Třetí na střední proti Plutonu 7/8 (medián 20:19) a proti Molotu 7/8 (20:45). Nejtěžší soupeř je Benthos. Lehká a těžká proti nim jsou měřené jen s 2.4.0.
 - Kdo jen stojí, prohraje druhou i třetí úroveň vždycky (měřeno s 2.4.0).
 
 **Pozor na výklad:** bot není člověk. Rychlé příkazy mu nahrazují přehled, který hráč má, a naopak. Jestli je první útok (4:30 až 5:00) akorát, ukáže až

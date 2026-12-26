@@ -63,7 +63,12 @@ export default async (p, T) => {
   if (vyhra) {
     ok(/cívky/.test(await text('.mid p')), 'druhá: výsledek říká, co hráč získal', await text('.mid p'));
     await na('.mid button', 'Další úroveň');
-  } else await na('.mid button', 'Zpět na úrovně');
+  } else {
+    // bot umí i prohrát a po prohře vede cesta k úrovním přes hlavní nabídku
+    await na('.mid button', 'Do nabídky');
+    await nabidka('hlavni');
+    await na('.nav button', 'Zkušební úrovně');
+  }
   await nabidka('urovne');
   await T.wait(800);
 
@@ -82,9 +87,9 @@ export default async (p, T) => {
   s = await stavby();
   ok(s.length === 9 && s.includes('Aerodok'), 'třetí: devět staveb i s Aerodokem', s);
   await T.shot('plna_start' + jm);
-  await dohraj('plna', 1, 22);
+  const plna = await dohraj('plna', 1, 22);
   ok(await T.js(() => ![...document.querySelectorAll('.mid button')].some((b) => /Další úroveň/.test(b.textContent))), 'po poslední úrovni se další nenabízí'); // prettier-ignore
-  await na('.mid button', 'Zpět na úrovně');
-  await nabidka('urovne');
+  await na('.mid button', plna === 'win' ? 'Zpět na úrovně' : 'Do nabídky');
+  await nabidka(plna === 'win' ? 'urovne' : 'hlavni');
   console.log('nepovedlo se:', stav.bad);
 };

@@ -489,3 +489,13 @@ h2 {
 .nav.dlouha button {
   font-size: 1.74em;
 }
+/* co by hráč uměl, ale nález nechal ležet v předchozí úrovni */
+.vec.chybi img,
+.vec.chybi i {
+  filter: grayscale(1) brightness(0.55);
+  border-style: dashed;
+  border-color: var(--dim);
+}
+.vec.chybi small {
+  text-decoration: line-through;
+}

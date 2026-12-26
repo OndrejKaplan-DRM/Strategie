@@ -1,14 +1,16 @@
 // Úrovně: zákazy platí pro hráče i soupeře, každá věc národa patří do jedné vrstvy a boti úrovněmi projdou.
 //   node test/urovne.mjs                          rychlá zkouška (je v npm test)
 //   node test/urovne.mjs mereni zakladni 0,1,2 1,2,3,4,5,6,7,8 0.5 [--nic] [--souper=chor]   tabulka výher a délek; 0.5 je dovednost bota
+import { hyp } from '../src/core/math.js';
 import { UNITS } from '../src/data/units.js';
 import { BUILDINGS } from '../src/data/buildings.js';
 import { UPGRADES } from '../src/data/upgrades.js';
 import { FACTIONS, FACTION_IDS } from '../src/data/factions.js';
 import { MAPS } from '../src/data/maps.js';
-import { UROVNE, Mission } from '../src/game/missions.js';
+import { UROVNE, Mission, mise } from '../src/game/missions.js';
+import { U3 } from '../src/game/mise/uroven_plna.js';
 import { ozivni, sejmi } from '../src/game/snimek.js';
-import { VRSTVY, moznosti, omez, zakazy } from '../src/game/mise/urovne.js';
+import { VRSTVY, moznosti, omez, pridejZisk, zakazy } from '../src/game/mise/urovne.js';
 import { buildMap } from '../src/sim/mapgen.js';
 import { World } from '../src/sim/world.js';
 import { AI } from '../src/sim/ai.js';
@@ -38,8 +40,8 @@ function mereni([id = 'zakladni', obt = '0,1,2', sem = '1,2,3,4,5,6,7,8', dov = 
 }
 
 /** Rozjede úroveň jako hra: svět, soupeři a začátek mise. */
-function zacni(def, diff, seed = 4) {
-  const M = new Mission(def, { ff: false }, diff),
+function zacni(def, diff, seed = 4, cfg = {}) {
+  const M = new Mission(def, { ff: false, cfg }, diff),
     pl = M.players(),
     W = new World(buildMap(structuredClone(def.map)), pl, {
       seed,
@@ -55,6 +57,13 @@ function zacni(def, diff, seed = 4) {
   W.mission = M;
   M.start(W);
   return W;
+}
+
+/** Úroveň na střední obtížnost po `s` vteřinách, kdy hráč nic nedělá. */
+function jdi(id, s, cfg) {
+  const W = zacni(mise(id), 1, 4, cfg);
+  for (let i = 0; i < s * 20; i++) W.step();
+  return { W, M: W.mission };
 }
 
 /** Stavby, které stojí od začátku, mise pokládá bez kontroly: nesmí být na průduchu, v krystalech, na srázu ani přes sebe. */
@@ -204,6 +213,44 @@ function zkouska() {
     const kde = ulozeni(m, 200, 120);
     over(`${m.id}: uložená pozice pokračuje stejně`, !kde, kde);
     over(`${m.id}: texty jsou krátké`, m.brief.every((t) => t.length < 130), m.brief.map((t) => t.length).join()); // prettier-ignore
+  }
+  // co se nosí do další úrovně
+  {
+    over('první úroveň: trosky jímky se rozebraly a patří k zisku', r.M.zisk?.veci.includes('jimka') && r.M.spots.length === 0); // prettier-ignore
+    const { M, W } = jdi('stredni', 61);
+    W.light.at = () => 0.1; // setmí se hned, nečinný hráč by se tmy nedočkal
+    for (let i = 0; i < 10; i++) W.step();
+    const u = W.units.find((q) => q.owner === 0 && q.def.worker),
+      m = M.spots.find((q) => q.id === 'civ');
+    over('druhá úroveň: po setmění je na mapě vrak s cívkami', !!m, `${mmss(W.t)} ${M.over}`);
+    if (m) {
+      for (const q of W.units) if (q.owner === 1 && hyp(q.x - m.x, q.z - m.z) < 12) W.kill(q, null); // hlídka je pryč
+      u.script = true;
+      u.x = m.x - 2.6;
+      u.z = m.z - 1;
+      for (let i = 0; i < 160; i++) W.step();
+      over('Karbid vrak rozebere', M.flags.civky && !M.spots.length, JSON.stringify(M.rozbor));
+    }
+    // výhra bez vraku a s vrakem
+    for (const ma of [false, true]) {
+      const q = jdi('stredni', 1);
+      q.M.goals.push({ id: 'dve', done: true });
+      for (const g of q.M.goals) g.done = true;
+      q.M.flags.civky = ma;
+      q.W.players[0].tech.add('hlaven');
+      q.W.over = { team: 0 };
+      q.M.def.tick(q.M, q.W);
+      over(`výhra ${ma ? 's cívkami' : 'bez cívek'} se zapíše`, q.M.over === 'win' && q.M.zisk.veci.includes('civky') === ma && q.M.zisk.vyzkum.includes('hlaven')); // prettier-ignore
+      const z = pridejZisk({}, 'stredni', q.M.zisk),
+        nese = U3.prenos(z),
+        { W: V } = jdi('plna', 0, { prenos: nese });
+      over(`třetí úroveň ${ma ? 's Tokamakem' : 'bez Tokamaku'}`, V.players[0].ban.has('vyhen') === !ma && !V.players[1].ban.has('vyhen')); // prettier-ignore
+      over('a s hotovým výzkumem', V.players[0].tech.has('hlaven') && !V.players[1].tech.has('hlaven'));
+    }
+    over('kdo druhou úroveň přeskočil, o nic nepřijde', !U3.prenos({}).chybi.length);
+    over('nese se nejvýš tolik výzkumů, kolik smí', U3.prenos({ stredni: { veci: [], vyzkum: ['a', 'b', 'c', 'd'] } }).vyzkum.length === 3); // prettier-ignore
+    const z2 = pridejZisk({ stredni: { veci: ['civky'], vyzkum: ['a', 'b'] } }, 'stredni', { veci: [], vyzkum: ['c'] });
+    over('další hraní o nález nepřipraví', z2.stredni.veci.length === 1 && z2.stredni.vyzkum.length === 2);
   }
   over('soupeř patří k jinému národu', Object.keys(FACTIONS).length === 3);
   console.log(`úrovně: ${ok} v pořádku, ${chyb} chyb`);

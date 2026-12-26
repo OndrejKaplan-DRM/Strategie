@@ -136,10 +136,10 @@ export const U2 = {
     M.bld('zkusebna', 1, 60, 17);
     M.bld('kur', 1, 65, 21);
     // Pulsary na stráži: paprsek projde celou řadou Korditů, Impaktor ho ustojí a Megaton má delší dostřel
-    M.unit('kanon', 1, 62, 40, K(d, 1, 2, 3), { t: 'hold' });
+    M.unit('kanon', 1, 62, 40, K(d, 1, 2, 2), { t: 'hold' });
     M.unit('kanon', 1, 59, 25, 1, { t: 'hold' });
     predej(W, M.unit('stripek', 1, x - 3.5, z, K(d, 2, 4, 6)));
-    M.unit('tenor', 1, 57.5, 70.5, K(d, 3, 4, 6), { t: 'hold' }); // hlídka u vraku transportéru
+    M.unit('tenor', 1, 57.5, 70.5, K(d, 3, 4, 4), { t: 'hold' }); // hlídka u vraku transportéru
     for (const id of ['utok1', 'lesk1']) W.finishResearch(nepr, id, W.builds[1]);
     nepr.ban.add('vrt'); // jinak by po vytěžení ložisek těžil dál z hloubky a hráč ne
     tempo(W, 1, daystaru(d, 0));

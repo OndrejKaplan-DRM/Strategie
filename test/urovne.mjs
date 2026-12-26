@@ -225,10 +225,10 @@ function zkouska() {
     over('druhá úroveň: po setmění je na mapě vrak s cívkami', !!m, `${mmss(W.t)} ${M.over}`);
     if (m) {
       for (const q of W.units) if (q.owner === 1 && hyp(q.x - m.x, q.z - m.z) < 12) W.kill(q, null); // hlídka je pryč
-      u.script = true;
-      u.x = m.x - 2.6;
-      u.z = m.z - 1;
-      for (let i = 0; i < 160; i++) W.step();
+      u.x = m.x;
+      u.z = m.z - 7;
+      command(W, 0, [u.id], { t: 'move', x: m.x, z: m.z });
+      for (let i = 0; i < 400; i++) W.step();
       over('Karbid vrak rozebere', M.flags.civky && !M.spots.length, JSON.stringify(M.rozbor));
     }
     // výhra bez vraku a s vrakem

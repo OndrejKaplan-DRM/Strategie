@@ -36,7 +36,7 @@ export const U3 = {
   name: 'Plné nasazení',
   sub: 'Plná: velká mapa, všechno povoleno',
   delka: '25 až 45 minut',
-  odkud: 'Cívky ze štítů Plutonu udrží plazmu: z nich je Tokamak. Aerodok staví Aerostaty a Duraly.',
+  odkud: 'Cívky z vraku transportéru udrží plazmu: z nich je Tokamak. Aerodok staví Aerostaty a Duraly.',
   souperi: [...SOUPERI, 'nahoda'],
   /** Z druhé úrovně: hotové výzkumy a Tokamak, když hráč rozebral vrak s cívkami. */
   prenos: (zisk) => prines(zisk.stredni, { vyhen: 'civky' }),
